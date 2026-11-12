@@ -30,10 +30,40 @@ test("interpreta o formato textual observado no Arduino Uno em COM3", () => {
   assert.equal(interpretarLinhaArduino("LEITURAS = 5; BOMBA = 0; BRUTO = 770; UMIDADE = 75%", "COM3").bombaLigada, false);
 });
 
-test("ignora o scanner I2C e rejeita estado de bomba ausente ou ambíguo", () => {
+test("aceita a leitura da COM3 sem BOMBA sem inventar estado do relé", () => {
+  for (const umidade of [40, 75, 90]) {
+    for (const prefixo of ["", "; "]) {
+      const dados = interpretarLinhaArduino(`${prefixo}UMIDADE = ${umidade}%; BRUTO = 929; LEITURAS = 2\r`, "COM3");
+      assert.equal(dados.umidadeSolo, umidade);
+      assert.equal(dados.valorBrutoSensor, 929);
+      assert.equal(dados.numeroLeitura, 2);
+      assert.equal(dados.bombaLigada, null);
+      assert.equal(dados.estadoArduino.conexao, "conectado");
+    }
+  }
+});
+
+test("aceita a capitalização e a grafia Desigada observadas na placa", () => {
+  const recebida = "Bomba = Desigada; UMIDADE = 99%; BRUTO = 1018; LEITURAS = 1";
+  assert.equal(interpretarLinhaArduino(recebida, "COM3").bombaLigada, false);
+  assert.equal(interpretarLinhaArduino(recebida.replace("Desigada", "Desligada"), "COM3").bombaLigada, false);
+  assert.equal(interpretarLinhaArduino(recebida.replace("Desigada", "Ligada"), "COM3").bombaLigada, true);
+  assert.equal(interpretarLinhaArduino("umidade = 99%; bruto = 1018; leituras = 1", "COM3").umidadeSolo, 99);
+  assert.equal(interpretarLinhaArduino("Bomba = Ligada; BOMBA = Desigada; UMIDADE = 99%; LEITURAS = 1", "COM3"), null);
+});
+
+test("ignora o scanner I2C e rejeita campos ausentes, repetidos ou inválidos", () => {
   for (const invalida of [
     "Procurando dispositivos I2C...", "Dispositivo encontrado: 0x27", "Busca finalizada!",
-    "; UMIDADE = 75%; BRUTO = 770; LEITURAS = 5",
+    "; UMIDADE = 75%; LEITURAS = 5",
+    "BOMBA = LIGADA; UMIDADE = 75%; LEITURAS = 5",
+    "UMIDADE = 75%; BRUTO = 770; UMIDADE = 75%",
+    "UMIDADE = 175%; BRUTO = 770; LEITURAS = 5",
+    "UMIDADE = 75%; BRUTO = 1024; LEITURAS = 5",
+    "UMIDADE = 75%; BRUTO = 770; LEITURAS = 999999999999999999",
+    ";; UMIDADE = 75%; BRUTO = 770; LEITURAS = 5",
+    "; UMIDADE = 75%; BRUTO = 770; LEITURAS = 5;",
+    "BOMBA = ; UMIDADE = 75%; BRUTO = 770; LEITURAS = 5",
     "BOMBA = DESLIGADA; UMIDADE = 75%; BRUTO = 770; BOMBA = LIGADA",
     "BOMBA = DESCONHECIDA; UMIDADE = 75%; BRUTO = 770; LEITURAS = 5",
   ]) assert.equal(interpretarLinhaArduino(invalida, "COM3"), null);
@@ -84,6 +114,28 @@ test("sincroniza com mensagens textuais fragmentadas após o scanner I2C", async
     assert.equal(eventos.at(-1).dados.bombaLigada, false);
     assert.ok(eventos.some(e => e.dados.estado === "conectado"));
   } finally { await servico.finalizar(); }
+});
+
+test("conecta sem BOMBA e mantém a porta aberta enquanto essas leituras chegam", async () => {
+  const { portas, eventos, servico } = prepararServico({ tempoSemLeitura: 150 });
+  const mensagem = "; UMIDADE = 90%; BRUTO = 929; LEITURAS = 2\r\n";
+  servico.iniciar();
+  let envio;
+  try {
+    portas[0].emit("data", Buffer.from(mensagem.slice(0, 15)));
+    portas[0].emit("data", Buffer.from(mensagem.slice(15)));
+    assert.equal(eventos.at(-1).dados.bombaLigada, null);
+    assert.ok(eventos.some(e => e.dados.estado === "conectado"));
+    portas[0].emit("data", Buffer.from(`${linha}\n${mensagem}`));
+    assert.deepEqual(eventos.filter(e => e.tipo === "leitura").map(e => e.dados.bombaLigada), [null, true, null]);
+    envio = setInterval(() => portas[0].emit("data", Buffer.from(mensagem)), 20);
+    await esperar(350);
+    assert.equal(portas.length, 1);
+    assert.equal(portas[0].isOpen, true);
+    assert.equal(eventos.some(e => e.dados.estado === "desconectado"), false);
+    portas[0].emit("data", Buffer.from(`${linha.replace("BOMBA = 1", "BOMBA = 0")}\n`));
+    assert.equal(eventos.at(-1).dados.bombaLigada, false);
+  } finally { clearInterval(envio); await servico.finalizar(); }
 });
 
 test("reconecta após desconectar e cancela tentativas ao encerrar", async () => {

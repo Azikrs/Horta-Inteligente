@@ -45,7 +45,9 @@ O aplicativo também aceita o formato textual da placa, com os campos em outra o
 BOMBA = DESLIGADA; UMIDADE = 99%; BRUTO = 1014; LEITURAS = 4
 ```
 
-`BOMBA` aceita `0`/`1` ou `DESLIGADA`/`LIGADA`. As mensagens do scanner I2C são ignoradas. Os quatro campos devem estar presentes, sem repetições.
+`BOMBA` aceita `0`/`1` ou `DESLIGADA`/`LIGADA`. Versões da placa que omitem esse campo também são aceitas, por exemplo `; UMIDADE = 90%; BRUTO = 929; LEITURAS = 2`. Nesse caso, o painel abre com os dados recebidos e mostra a bomba como **não informada**, sem deduzir seu estado pela umidade nem conservar um estado antigo. Umidade, valor bruto e contador continuam obrigatórios; campos repetidos ou inválidos são rejeitados. As mensagens do scanner I2C são ignoradas.
+
+Maiúsculas e minúsculas são equivalentes. A grafia `Bomba = Desigada`, observada em outra versão instalada na placa, também é reconhecida como desligada.
 
 O sketch em `arduino/Horta_Codigo/Horta_Codigo.ino` corrige a ausência do campo `BOMBA` entre 70% e 80% no código original. Mantém os pinos, os limites, o relé ativo em LOW e o intervalo de 4 segundos; passa a informar o estado da saída em toda leitura. Para aplicar essa correção na placa, feche o aplicativo, abra esse sketch na Arduino IDE, selecione Arduino Uno e a porta reconhecida pelo Windows e envie o código. Feche o Monitor Serial antes de iniciar o aplicativo novamente. Alterar o arquivo `.ino` no computador não atualiza automaticamente a placa.
 
@@ -83,7 +85,7 @@ intervaloAtualizacao
 fonteDados
 ```
 
-O painel não exige LDR. Os campos de iluminação e RTC são opcionais e permanecem nulos quando não enviados pela fonte.
+O painel não exige LDR. Os campos de bomba, iluminação e RTC permanecem nulos quando não enviados pela fonte.
 
 ## Arquivos principais
 

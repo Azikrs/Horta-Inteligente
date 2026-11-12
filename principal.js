@@ -289,8 +289,9 @@ function normalizarDadosHorta(dadosRecebidos) {
  * importante porque limitar automaticamente um valor inválido (por exemplo,
  * transformar 180% em 100%) não pode ser confundido com uma leitura real.
  *
- * Umidade, valor bruto, bomba e sequência são obrigatórios. RTC e iluminação
- * podem estar ausentes no firmware; quando presentes, também são validados.
+ * Umidade, valor bruto e sequência são obrigatórios. A fonte Arduino pode
+ * declarar bomba desconhecida com null; valores inválidos continuam rejeitados.
+ * RTC e iluminação podem estar ausentes; quando presentes, também são validados.
  */
 function leituraDaHortaValida(dadosRecebidos) {
   if (!dadosRecebidos || typeof dadosRecebidos !== "object" || Array.isArray(dadosRecebidos)) {
@@ -321,7 +322,8 @@ function leituraDaHortaValida(dadosRecebidos) {
     && valorBrutoSensor >= 0
     && valorBrutoSensor <= 1023
     && Number.isInteger(valorBrutoSensor)
-    && bombaLigada !== null
+    && (bombaLigada !== null
+      || (dadosRecebidos.fonteDados === "arduino-serial" && dadosRecebidos.bombaLigada === null))
     && (dadosRecebidos.iluminacaoLigada == null || iluminacaoLigada !== null)
     && (dadosRecebidos.horarioRtc == null || horarioRtc !== null)
     && (dadosRecebidos.horarioIluminacaoInicio == null || horarioIluminacaoInicio !== null)
@@ -593,7 +595,9 @@ function processarEventos(dadosAnteriores, dadosHorta) {
   );
 
   if (dadosAnteriores) {
-    if (textosDiferentes(dadosAnteriores.bombaLigada, dadosHorta.bombaLigada)) {
+    if (typeof dadosAnteriores.bombaLigada === "boolean"
+      && typeof dadosHorta.bombaLigada === "boolean"
+      && dadosAnteriores.bombaLigada !== dadosHorta.bombaLigada) {
       const ligada = dadosHorta.bombaLigada === true;
       registrarEvento(
         "irrigacao",
@@ -1163,7 +1167,7 @@ function obterConfiguracaoDetalhes(tipo, dadosHorta) {
   const horario = dadosHorta.ultimaAtualizacao
     ? formatadorHorario.format(dadosHorta.ultimaAtualizacao)
     : "Não informado";
-  const bomba = dadosHorta.bombaLigada === true ? "Ligada" : "Desligada";
+  const bomba = dadosHorta.bombaLigada === null ? "Não informada" : dadosHorta.bombaLigada ? "Ligada" : "Desligada";
   const iluminacao = dadosHorta.iluminacaoLigada === null ? "Não informada" : dadosHorta.iluminacaoLigada ? "Ligada" : "Desligada";
   const limiteMinimo = obterConfiguracao("horta.limiteUmidadeMinima", 45);
   const limiteMaximo = obterConfiguracao("horta.limiteUmidadeMaxima", 72);
@@ -1211,13 +1215,16 @@ function obterConfiguracaoDetalhes(tipo, dadosHorta) {
 
   if (tipo === "automacao") {
     const totalAtivos = [dadosHorta.bombaLigada, dadosHorta.iluminacaoLigada].filter(Boolean).length;
+    const estadosCompletos = dadosHorta.bombaLigada !== null && dadosHorta.iluminacaoLigada !== null;
     return {
       rotulo: "Controle automático",
       titulo: "Decisões dos atuadores",
-      estado: totalAtivos > 0 ? "Automação atuando" : "Sistema em repouso",
-      valor: formatadorInteiro.format(totalAtivos),
-      unidade: totalAtivos === 1 ? " ativo" : " ativos",
-      descricao: totalAtivos > 0
+      estado: totalAtivos > 0 ? "Automação atuando" : estadosCompletos ? "Sistema em repouso" : "Estados não informados",
+      valor: totalAtivos > 0 || estadosCompletos ? formatadorInteiro.format(totalAtivos) : "--",
+      unidade: totalAtivos === 1 ? (estadosCompletos ? " ativo" : " ativo confirmado") : estadosCompletos ? " ativos" : "",
+      descricao: !estadosCompletos
+        ? "A fonte não informou todos os estados dos atuadores. Não é possível confirmar o estado completo da automação."
+        : totalAtivos > 0
         ? "Os atuadores estão respondendo às condições recebidas dos sensores."
         : "Os limites atuais não exigem compensação por irrigação ou iluminação.",
       metricas: [

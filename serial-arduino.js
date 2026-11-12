@@ -2,27 +2,32 @@
 
 const { SerialPort } = require("serialport");
 
-// O firmware informa somente estes quatro campos. Ausência de RTC ou Grow Light
-// não pode ser preenchida com valores simulados ou com o relógio do computador.
+// A placa informa umidade, valor bruto, contador e, em algumas versões, bomba.
+// Estados de atuadores ausentes nunca são deduzidos a partir da umidade.
 function interpretarLinhaArduino(linha, porta) {
   // As versões da placa mudam a ordem dos campos e usam 0/1 ou
-  // LIGADA/DESLIGADA para a bomba. Exige os quatro campos, sem duplicatas.
+  // LIGADA/DESLIGADA para a bomba. Os campos presentes não podem se repetir.
   const formatos = {
     UMIDADE: /^(\d+)%$/,
     BRUTO: /^\d+$/,
-    BOMBA: /^(?:[01]|LIGADA|DESLIGADA)$/,
+    // "Desigada" é a grafia enviada por uma versão instalada na placa.
+    BOMBA: /^(?:[01]|LIGADA|DESLIGADA|DESIGADA)$/,
     LEITURAS: /^-?\d+$/,
   };
   const campos = new Map();
   const partes = linha.trim().split(";");
-  if (partes.length !== 4) return null;
+  // O firmware legado deixa um delimitador inicial quando não imprime BOMBA.
+  if (partes[0].trim() === "") partes.shift();
+  if (partes.length !== 3 && partes.length !== 4) return null;
   for (const parte of partes) {
-    const campo = /^\s*(UMIDADE|BRUTO|BOMBA|LEITURAS)\s*=\s*(\S+)\s*$/.exec(parte);
+    const campo = /^\s*(UMIDADE|BRUTO|BOMBA|LEITURAS)\s*=\s*(\S+)\s*$/i.exec(parte);
     if (!campo) return null;
-    const [, nome, valor] = campo;
+    const nome = campo[1].toUpperCase();
+    const valor = campo[2].toUpperCase();
     if (campos.has(nome) || !formatos[nome].test(valor)) return null;
     campos.set(nome, valor);
   }
+  if (!["UMIDADE", "BRUTO", "LEITURAS"].every(nome => campos.has(nome))) return null;
   const umidade = Number(campos.get("UMIDADE").slice(0, -1));
   const bruto = Number(campos.get("BRUTO"));
   const bomba = campos.get("BOMBA");
@@ -31,7 +36,7 @@ function interpretarLinhaArduino(linha, porta) {
   return {
     umidadeSolo: umidade,
     valorBrutoSensor: bruto,
-    bombaLigada: bomba === "1" || bomba === "LIGADA",
+    bombaLigada: bomba === undefined ? null : bomba === "1" || bomba === "LIGADA",
     iluminacaoLigada: null,
     horarioRtc: null,
     horarioIluminacaoInicio: null,
