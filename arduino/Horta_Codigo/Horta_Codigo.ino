@@ -19,7 +19,7 @@ void loop() {
 
   
 umidadeBruto = analogRead(pinoSensor);
-umidade = map(umidadeBruto, 300, 690, 0, 100);
+umidade = map(umidadeBruto, 950, 300, 0, 100);
 umidade = constrain(umidade, 0, 100);
 
 
