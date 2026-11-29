@@ -117,6 +117,7 @@
     elemento("estado-cabecalho").dataset.estado = estadoVisual;
     elemento("estado-geral-compacto").dataset.estado = estadoVisual;
     elemento("cartao-arduino").dataset.conexao = estadoTransporte === "conectado" ? "conectado" : estadoVisual;
+    elemento("fase-automacao").dataset.fase = atual ? visto.fase : "";
     elemento("fase-automacao").dataset.protecao = String(atual && visto.estado === "ERRO");
     texto("texto-estado-cabecalho", rotulo);
     texto("texto-estado-geral-compacto", rotulo);
