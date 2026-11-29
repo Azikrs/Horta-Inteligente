@@ -18,6 +18,7 @@
       href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230f3026'/%3E%3Cpath d='M32 51V30M32 38C21 38 15 31 15 20c11 0 17 7 17 18ZM32 30c0-11 7-17 18-17 0 11-7 17-18 17Z' fill='none' stroke='%236ee7a8' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"
     />
     <link rel="stylesheet" href="estilos.css" />
+    <link rel="stylesheet" href="abertura-living.css" />
   </head>
 
   <body class="inicializacao-ativa">
@@ -63,8 +64,59 @@
         </div>
       </header>
 
+      <div class="luz-abertura" aria-hidden="true"></div>
       <div class="conteudo-abertura">
-        <span class="simbolo-inicializacao"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M32 51V30M32 38C21 38 15 31 15 20c11 0 17 7 17 18ZM32 30c0-11 7-17 18-17 0 11-7 17-18 17Z"/></svg></span>
+        <svg class="folha-abertura" viewBox="0 0 76 76" aria-hidden="true">
+          <defs>
+            <path id="abertura-haste" d="M32 51V30" pathLength="1"/>
+            <path id="abertura-folha-esquerda" d="M32 38C21 38 15 31 15 20c11 0 17 7 17 18Z" pathLength="1"/>
+            <path id="abertura-folha-direita" d="M32 30c0-11 7-17 18-17 0 11-7 17-18 17Z" pathLength="1"/>
+            <linearGradient id="abertura-material" x1="11" y1="13" x2="49" y2="49" gradientUnits="userSpaceOnUse">
+              <stop stop-color="#d7dec1"/><stop offset=".31" stop-color="#9fac81"/>
+              <stop offset=".53" stop-color="#4f664a"/><stop offset=".78" stop-color="#243b30"/><stop offset="1" stop-color="#769177"/>
+            </linearGradient>
+            <linearGradient id="abertura-bisel" x1="14" y1="12" x2="46" y2="49" gradientUnits="userSpaceOnUse">
+              <stop stop-color="#f5efd2"/><stop offset=".52" stop-color="#7e8d64"/><stop offset=".83" stop-color="#425a41"/><stop offset="1" stop-color="#a1b98e"/>
+            </linearGradient>
+            <linearGradient id="abertura-reflexo" x1="8" y1="6" x2="42" y2="46" gradientUnits="userSpaceOnUse">
+              <stop offset=".34" stop-color="#f8f4c8" stop-opacity="0"/>
+              <stop offset=".5" stop-color="#fcf3c9" stop-opacity=".88"/>
+              <stop offset=".62" stop-color="#ddeac1" stop-opacity=".22"/>
+              <stop offset=".72" stop-color="#ddeac1" stop-opacity="0"/>
+            </linearGradient>
+            <mask id="abertura-silhueta" maskUnits="userSpaceOnUse" x="0" y="0" width="64" height="64">
+              <use href="#abertura-folha-esquerda" fill="white" stroke="white" stroke-width="1.7"/>
+              <use href="#abertura-folha-direita" fill="white" stroke="white" stroke-width="1.7"/>
+              <use href="#abertura-haste" stroke="white" stroke-width="3.4" stroke-linecap="round"/>
+            </mask>
+            <filter id="abertura-granulado" x="0" y="0" width="100%" height="100%">
+              <feTurbulence type="fractalNoise" baseFrequency=".74" numOctaves="2" seed="31"/>
+              <feColorMatrix type="saturate" values="0"/>
+            </filter>
+          </defs>
+          <g transform="translate(6 8)">
+            <g class="abertura-relevo" stroke-linecap="round" stroke-linejoin="round">
+              <g fill="#101e15" stroke="#101e15" stroke-width="2.8" transform="translate(1 1.9)">
+                <use href="#abertura-folha-esquerda"/><use href="#abertura-folha-direita"/><use href="#abertura-haste"/>
+              </g>
+              <g fill="url(#abertura-material)" stroke="url(#abertura-bisel)" stroke-width="1.2">
+                <use href="#abertura-folha-esquerda"/><use href="#abertura-folha-direita"/>
+                <use href="#abertura-haste" stroke-width="2.5"/>
+              </g>
+              <g mask="url(#abertura-silhueta)">
+                <rect class="abertura-textura" x="12" y="10" width="42" height="44" filter="url(#abertura-granulado)" opacity=".19"/>
+                <rect class="abertura-reflexo" x="-16" y="-10" width="83" height="80" fill="url(#abertura-reflexo)"/>
+              </g>
+              <path fill="none" stroke="#f4ebc9" stroke-opacity=".52" stroke-width=".34"
+                d="M30 35 17 22m9 9-7-.7m5-1.4-.9-4m5.9 8.8-7-.6M34 28l14-13m-8 8 .8-4.4m1.8 1.7 4.4-.7m-10 6 .5-5.2M31.6 39v10"/>
+            </g>
+            <g class="abertura-contorno" fill="none" stroke="#ebedc7" stroke-width=".63" stroke-linecap="round">
+              <use class="abertura-traco-haste" href="#abertura-haste" transform="translate(0 81) scale(1 -1)"/>
+              <use class="abertura-traco-esquerdo" href="#abertura-folha-esquerda"/>
+              <use class="abertura-traco-direito" href="#abertura-folha-direita"/>
+            </g>
+          </g>
+        </svg>
         <h1 id="titulo-inicializacao" data-nome-sistema>Horta Inteligente</h1>
         <p id="modo-inicializacao">Arduino USB</p>
         <div class="mensagem-inicializacao" id="mensagem-inicializacao" role="status" aria-live="polite" aria-atomic="true">
@@ -72,6 +124,7 @@
           <p id="descricao-inicializacao">Preparando a interface.</p>
         </div>
       </div>
+      <button type="button" class="pular-abertura" id="pular-abertura">Ir para o Painel <span aria-hidden="true">↵</span></button>
     </section>
 
     <div class="painel-aplicacao" id="painel-aplicacao" hidden inert aria-hidden="true">

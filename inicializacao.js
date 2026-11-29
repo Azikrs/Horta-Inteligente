@@ -118,8 +118,11 @@
     );
   }
 
-  function revelarPainel() {
-    if (painelLiberado) return;
+  function revelarPainel(imediato = false) {
+    if (painelLiberado) {
+      if (imediato) concluirAbertura();
+      return;
+    }
     painelLiberado = true;
 
     // Informa aos recursos complementares que a transição visual começou.
@@ -131,37 +134,53 @@
     painel.hidden = false;
     document.body.classList.add("painel-preparado");
 
+    if (imediato) {
+      concluirAbertura();
+      return;
+    }
+
     escopoAplicacao.requestAnimationFrame(() => {
       escopoAplicacao.requestAnimationFrame(() => {
+        if (tela.hidden) return;
         tela.classList.add("esta-saindo");
         document.body.classList.add("inicializacao-saindo");
       });
     });
 
-    agendar(() => {
-      tela.hidden = true;
-      tela.setAttribute("aria-busy", "false");
-      tela.setAttribute("aria-hidden", "true");
-      painel.removeAttribute("inert");
-      painel.setAttribute("aria-hidden", "false");
-      document.body.classList.remove(
-        "inicializacao-ativa",
-        "inicializacao-saindo",
-        "painel-preparado",
-      );
-      document.body.classList.add("painel-visivel");
-
-      // O foco é movido uma única vez, depois da abertura, para que leitores de
-      // tela encontrem diretamente o conteúdo que acabou de ficar disponível.
-      if (elementos.conteudoPrincipal) {
-        elementos.conteudoPrincipal.setAttribute("tabindex", "-1");
-        elementos.conteudoPrincipal.focus({ preventScroll: true });
-      }
-
-      temporizadores.forEach((identificador) => escopoAplicacao.clearTimeout(identificador));
-      temporizadores.clear();
-    }, tempos.transicao);
+    agendar(concluirAbertura, tempos.transicao);
   }
+
+  function concluirAbertura() {
+    if (tela.hidden) return;
+    tela.hidden = true;
+    tela.setAttribute("aria-busy", "false");
+    tela.setAttribute("aria-hidden", "true");
+    painel.removeAttribute("inert");
+    painel.setAttribute("aria-hidden", "false");
+    document.body.classList.remove(
+      "inicializacao-ativa",
+      "inicializacao-saindo",
+      "painel-preparado",
+    );
+    document.body.classList.add("painel-visivel");
+
+    // O foco é movido uma única vez, depois da abertura, para que leitores de
+    // tela encontrem diretamente o conteúdo que acabou de ficar disponível.
+    if (elementos.conteudoPrincipal) {
+      elementos.conteudoPrincipal.setAttribute("tabindex", "-1");
+      elementos.conteudoPrincipal.focus({ preventScroll: true });
+    }
+
+    temporizadores.forEach((identificador) => escopoAplicacao.clearTimeout(identificador));
+    temporizadores.clear();
+  }
+
+  document.querySelector("#pular-abertura")?.addEventListener("click", () => revelarPainel(true));
+  escopoAplicacao.addEventListener("keydown", (evento) => {
+    if (tela.hidden || evento.key !== "Escape" || evento.defaultPrevented || document.querySelector("dialog[open]")) return;
+    evento.preventDefault();
+    revelarPainel(true);
+  });
 
   function interpretarEstadoDaFonte(estadoRecebido) {
     if (typeof estadoRecebido === "string") return estadoRecebido.toLowerCase();

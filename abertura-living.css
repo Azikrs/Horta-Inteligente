@@ -1,0 +1,145 @@
+/* A cena usa a silhueta da Horta como superfície e como máscara de luz. */
+@property --abertura-raio {
+  syntax: "<percentage>";
+  inherits: false;
+  initial-value: -2%;
+}
+
+body .tela-inicializacao {
+  --abertura-texto: #eee8d5;
+  --abertura-suave: #b3bdab;
+  isolation: isolate;
+  background: #080e0b;
+  color: var(--abertura-texto);
+  opacity: 1;
+  transition: none;
+}
+
+body.painel-preparado .painel-aplicacao {
+  opacity: 1;
+  transition: none;
+}
+
+body .tela-inicializacao.esta-saindo {
+  opacity: 1;
+  mask-image: radial-gradient(ellipse 90% 100% at 50% 45%, transparent calc(var(--abertura-raio) - 7%), #000 var(--abertura-raio));
+  animation: atravessar-abertura 480ms cubic-bezier(.52, .06, .24, 1) 905ms both;
+}
+
+.luz-abertura {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(113deg, transparent 25%, #a6ac6d0e 43%, #bcb17b17 47%, transparent 64%),
+    radial-gradient(ellipse 50% 61% at 49% 34%, #48533a 0, #27392a 36%, transparent 76%),
+    radial-gradient(ellipse 52% 35% at 52% 95%, #1e3028 0, transparent 80%);
+  animation: luz-abertura 430ms cubic-bezier(.21, .66, .32, 1) both;
+}
+
+.tela-inicializacao .conteudo-abertura {
+  width: min(100%, 58ch);
+  padding: 0;
+  align-self: center;
+}
+
+.conteudo-abertura .folha-abertura {
+  display: block;
+  width: min(390px, 67vw, 49vh);
+  height: auto;
+  margin: 0 auto;
+  overflow: visible;
+  stroke: none;
+  filter: drop-shadow(14px 18px 15px #07120cb3);
+}
+
+.abertura-traco-haste,
+.abertura-traco-esquerdo,
+.abertura-traco-direito {
+  stroke-dasharray: 1;
+  animation: tracar-abertura 620ms cubic-bezier(.28, .33, .24, 1) both;
+}
+
+.abertura-traco-haste { animation-delay: 270ms; }
+.abertura-traco-esquerdo { animation-delay: 420ms; }
+.abertura-traco-direito { animation-delay: 540ms; }
+
+.abertura-relevo { animation: revelar-relevo 660ms ease-out 845ms both; }
+.abertura-contorno { animation: assentar-contorno 570ms ease 1080ms both; }
+.abertura-reflexo { animation: varrer-bisel 750ms ease-in-out 980ms both; }
+
+.conteudo-abertura h1 {
+  margin: -14px 0 0;
+  color: var(--abertura-texto);
+  font-size: clamp(1.8em, 4vw, 3.35em);
+  font-weight: 530;
+  line-height: 1.14;
+  letter-spacing: -.045em;
+  animation: revelar-nome 350ms cubic-bezier(.15, .7, .3, 1) 1510ms both;
+}
+
+.conteudo-abertura :is(#modo-inicializacao, #descricao-inicializacao) { color: var(--abertura-suave); }
+.conteudo-abertura #modo-inicializacao { margin-top: 10px; animation: revelar-relevo 260ms ease-out 1580ms both; }
+
+.conteudo-abertura .mensagem-inicializacao {
+  min-height: 3.8em;
+  margin-top: 16px;
+  color: var(--abertura-texto);
+  animation: revelar-relevo 270ms ease-out 1570ms both;
+}
+.conteudo-abertura .mensagem-inicializacao.esta-mudando { animation: revelar-relevo 270ms ease-out 1570ms both; }
+.tela-inicializacao[data-estado="erro"] #estado-inicializacao { color: #ffc2ac; }
+
+.tela-inicializacao :is(.botao-som-inicializacao, .botao-configuracoes-inicializacao) {
+  border-color: #abb89c35;
+  background: #122019;
+  color: var(--abertura-texto);
+}
+.tela-inicializacao :is(.botao-som-inicializacao, .botao-configuracoes-inicializacao):hover { background: #2b392c; }
+
+.pular-abertura {
+  justify-self: end;
+  align-self: end;
+  min-height: 42px;
+  padding: 0 12px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: #101a14;
+  color: var(--abertura-texto);
+  font: inherit;
+  cursor: pointer;
+}
+.pular-abertura span { margin-inline-start: 4px; color: var(--abertura-suave); }
+.pular-abertura:hover { border-color: #abb89c69; }
+
+@keyframes luz-abertura {
+  from { opacity: .12; transform: scale(1.045); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes tracar-abertura { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes revelar-relevo { from { opacity: 0; } to { opacity: 1; } }
+@keyframes assentar-contorno { to { opacity: .2; } }
+@keyframes varrer-bisel {
+  from { transform: translate(-45px, -21px); opacity: 0; }
+  34%, 65% { opacity: .8; }
+  to { transform: translate(46px, 26px); opacity: 0; }
+}
+@keyframes revelar-nome {
+  from { clip-path: inset(0 0 100%); opacity: .4; }
+  to { clip-path: inset(0); opacity: 1; }
+}
+@keyframes atravessar-abertura { to { --abertura-raio: 112%; } }
+
+@media (max-height: 465px) {
+  .conteudo-abertura .folha-abertura { width: min(46vh, 65vw); }
+  .conteudo-abertura .mensagem-inicializacao { margin-top: 6px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  body .tela-inicializacao :where(*) { animation: none !important; }
+  body .tela-inicializacao.esta-saindo { animation: none; mask-image: none; }
+  .abertura-reflexo { display: none; }
+}
+html:is([data-animacoes-ativas="false"], [data-movimento-reduzido="true"]) .tela-inicializacao :where(*) { animation: none !important; }
+html:is([data-animacoes-ativas="false"], [data-movimento-reduzido="true"]) .tela-inicializacao.esta-saindo { animation: none; mask-image: none; }
+html:is([data-animacoes-ativas="false"], [data-movimento-reduzido="true"]) .abertura-reflexo { display: none; }
