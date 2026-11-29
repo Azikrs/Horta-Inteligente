@@ -138,6 +138,9 @@ test("retira contagem ao vencer ou desconectar e sincroniza o resumo das outras 
   p.ler("REPOSICAO", { RESTANTE_S: 1 });
   p.quadro();
   assert.equal(p.no("contagem-automacao").hidden, false);
+  assert.equal(p.no("instrumento-automacao").dataset.fase, "REPOSICAO");
+  assert.equal(p.no("progresso-automacao").max, 10);
+  assert.equal(p.no("progresso-automacao").value, 1);
   p.relogio(1000);
   assert.equal(p.no("contagem-automacao").hidden, true);
   p.relogio(2000);
@@ -145,9 +148,12 @@ test("retira contagem ao vencer ou desconectar e sincroniza o resumo das outras 
   p.ler("REARME_PROTECAO");
   p.quadro();
   assert.equal(p.no("contagem-automacao").hidden, false);
+  assert.equal(p.no("progresso-automacao").max, 5);
   p.estado("desconectado");
   p.quadro();
   assert.equal(p.no("contagem-automacao").hidden, true);
+  assert.equal(p.no("instrumento-automacao").dataset.fase, "");
+  assert.equal(p.no("progresso-automacao").value, 0);
   const resumo = p.eventos.filter(e => e.type === "dadoshortaatualizados").at(-1).detail;
   assert.equal(p.no("fase-automacao").textContent, "Rearme da proteção");
   assert.equal(p.no("observacao-automacao").hidden, false);

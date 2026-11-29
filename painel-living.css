@@ -1,0 +1,201 @@
+/* O instrumento ocupa a superfície expressiva. A leitura e o diagnóstico seguem a grade do Painel. */
+.pagina-dashboard {
+  --instrumento-topo-frio: #65877c;
+  --instrumento-topo-quente: #b3a17a;
+  --instrumento-ferragem: #7f9689;
+  --instrumento-vidro: #a0b7a516;
+  --instrumento-cobre: #a38d67;
+  --instrumento-sombra: #071b16;
+  --instrumento-campo: #232d24;
+  --instrumento-luz: #a7ac7b20;
+  --instrumento-campo-fundo: var(--produto-superficie-1);
+}
+
+html[data-modo-cor="claro"] .pagina-dashboard {
+  --instrumento-topo-frio: #718676;
+  --instrumento-topo-quente: #8b7550;
+  --instrumento-ferragem: #5d6e62;
+  --instrumento-vidro: #c0c9ad43;
+  --instrumento-cobre: #725d3a;
+  --instrumento-sombra: #5e6144;
+  --instrumento-campo: #e4e8d8;
+  --instrumento-luz: #f7e8c0ad;
+}
+
+.pagina-dashboard .abertura-painel h2 {
+  font-size: clamp(1.95em, 2.5vw, 2.55em);
+  line-height: 1.15;
+  letter-spacing: -.045em;
+}
+
+.pagina-dashboard .grade-painel > .cartao-automacao {
+  isolation: isolate;
+  position: relative;
+  overflow: hidden;
+  padding-bottom: 18px;
+  background: var(--instrumento-campo-fundo);
+}
+
+.pagina-dashboard .cartao-automacao .cabecalho-cartao { position: relative; z-index: 1; }
+.pagina-dashboard .cartao-automacao .corpo-automacao {
+  display: grid;
+  grid-template-columns: minmax(11.5em, .82fr) minmax(0, 1.5fr);
+  align-items: center;
+  gap: 12px 10px;
+  margin-top: 2px;
+}
+
+.pagina-dashboard .leituras-automacao { position: relative; z-index: 1; min-width: 0; align-self: start; padding-top: 14px; }
+.pagina-dashboard #fase-automacao {
+  margin: 0;
+  font-size: clamp(1.8em, 2.7vw, 2.85em);
+  font-weight: 620;
+  line-height: 1.08;
+  letter-spacing: -.045em;
+  overflow-wrap: break-word;
+}
+
+.pagina-dashboard .leituras-automacao .dados-conexao { margin-top: 19px; }
+.pagina-dashboard .leituras-automacao .dados-conexao > div { gap: 6px; }
+.pagina-dashboard #contagem-automacao { margin: 10px 0 0; max-width: 25ch; }
+.pagina-dashboard #contagem-automacao > strong {
+  display: block;
+  font-size: 2.8em;
+  line-height: 1;
+  letter-spacing: -.045em;
+}
+.pagina-dashboard #contagem-automacao > span { margin-top: 4px; }
+
+.pagina-dashboard #progresso-automacao {
+  display: block;
+  width: 100%;
+  height: 6px;
+  margin: 10px 0 3px;
+  appearance: none;
+}
+.pagina-dashboard #progresso-automacao::-webkit-progress-bar {
+  background: var(--neutro-5);
+  border-radius: 2px;
+}
+.pagina-dashboard #progresso-automacao::-webkit-progress-value {
+  background: var(--cor-amarelo);
+  border-radius: 2px;
+}
+.pagina-dashboard [data-fase="REPOSICAO"] ~ #contagem-automacao #progresso-automacao::-webkit-progress-value { background: var(--blue-11); }
+.pagina-dashboard [data-fase="REARME_PROTECAO"] ~ #contagem-automacao #progresso-automacao::-webkit-progress-value { background: var(--red-11); }
+
+.instrumento-automacao {
+  position: relative;
+  min-width: 0;
+  margin: 0 -18px 0 0;
+}
+.instrumento-automacao::before {
+  content: "";
+  z-index: -1;
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 74% 62% at 69% 25%, var(--instrumento-luz), transparent 83%),
+    linear-gradient(108deg, transparent 3%, var(--instrumento-campo) 69%);
+  mask-image: radial-gradient(ellipse 105% 90% at 78% 43%, #000 18%, transparent 77%);
+}
+.instrumento-automacao svg {
+  display: block;
+  width: 100%;
+  overflow: hidden;
+}
+.instrumento-automacao figcaption {
+  margin: -2px 12px 0;
+  color: var(--produto-texto-2);
+  font-size: .86em;
+  line-height: 1.35;
+  text-align: center;
+}
+.instrumento-contornos {
+  opacity: .38;
+  mask-image: linear-gradient(90deg, transparent 1%, #000 24%, #000 76%, transparent 100%);
+}
+.instrumento-sombra { fill: var(--instrumento-sombra); opacity: .43; }
+.instrumento-legenda { fill: var(--produto-texto-1); font: 600 17px Inter, system-ui, sans-serif; }
+.instrumento-cabo { stroke: var(--instrumento-cobre); stroke-width: 1.8; opacity: .82; }
+.instrumento-contato-boia { fill: #a59263; }
+.instrumento-contato-placa { fill: var(--grass-9); }
+.instrumento-sinal-entrada, .instrumento-sinal-bomba, .instrumento-corte { opacity: 0; }
+.instrumento-flutuador { transition: transform 250ms cubic-bezier(.2, .7, .25, 1); }
+.instrumento-automacao[data-nivel="BAIXO"] .instrumento-flutuador { transform: translateY(20px); }
+
+.instrumento-automacao[data-fase="CONFIRMACAO"] :is(.instrumento-sinal-entrada, .instrumento-contato-boia),
+.instrumento-automacao[data-fase="AGUARDA_NIVEL"] .instrumento-contato-boia {
+  opacity: 1;
+  stroke: var(--cor-amarelo);
+  stroke-width: 3;
+}
+.instrumento-automacao[data-fase="CONFIRMACAO"] .instrumento-sinal-entrada { stroke-dasharray: 2 6; }
+
+.instrumento-automacao[data-fase="REPOSICAO"] .instrumento-sinal-bomba {
+  opacity: 1;
+  stroke: var(--blue-11);
+  stroke-width: 3;
+  stroke-dasharray: 8 12;
+  animation: comando-instrumento 520ms linear infinite;
+}
+.instrumento-automacao[data-fase="REPOSICAO"] .instrumento-tampa-bomba {
+  stroke: var(--blue-11);
+  stroke-width: 2.5;
+}
+@keyframes comando-instrumento { to { stroke-dashoffset: -20; } }
+
+.instrumento-automacao:is([data-fase="PROTECAO"], [data-fase="REARME_PROTECAO"]) .instrumento-cabo[href="#instrumento-saida"] {
+  stroke: var(--red-11);
+  stroke-dasharray: 14 3 14 22 17 3;
+  opacity: .76;
+}
+.instrumento-automacao:is([data-fase="PROTECAO"], [data-fase="REARME_PROTECAO"]) .instrumento-corte {
+  opacity: 1;
+  stroke: var(--red-11);
+  stroke-width: 2.8;
+}
+.instrumento-automacao[data-fase="REARME"] .instrumento-contato-placa,
+.instrumento-automacao[data-fase="REARME_PROTECAO"] .instrumento-contato-placa { fill: var(--cor-amarelo); }
+.instrumento-automacao[data-fase=""] svg { opacity: .61; }
+.instrumento-automacao[data-fase=""] .instrumento-contato-placa { fill: var(--instrumento-cobre); }
+.instrumento-automacao[data-fase=""] .instrumento-flutuador { transition: none; }
+.instrumento-automacao[data-oculto="true"] .instrumento-sinal-bomba { animation-play-state: paused; }
+
+.pagina-dashboard .cartao-arduino .carimbo-atualizacao.leitura-recebida .icone-atividade { color: var(--produto-texto-2); }
+.pagina-dashboard .cartao-arduino .carimbo-atualizacao.leitura-recebida { background: none; }
+.pagina-dashboard .cartao-arduino .estado-comunicacao-arduino i { transition: background-color 180ms ease; }
+
+.pagina-dashboard .cartao-metricas-v5 .metricas-v5 dd { font-weight: 620; letter-spacing: -.035em; }
+.pagina-dashboard .cartao-fluxo .lista-atividades li[data-tom] { position: relative; }
+.pagina-dashboard .cartao-fluxo .lista-atividades li[data-tom]:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  width: 1px;
+  top: calc(50% + 6px);
+  bottom: calc(-50% + 5px);
+  grid-column: 2 / 3;
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--produto-borda);
+  pointer-events: none;
+}
+.pagina-dashboard .cartao-fluxo .lista-atividades li[data-tom]::before { z-index: 1; }
+
+@media (max-width: 1120px) and (min-width: 961px) {
+  .pagina-dashboard .cartao-automacao .corpo-automacao { grid-template-columns: minmax(10.3em, .88fr) minmax(0, 1.25fr); }
+}
+
+@media (max-width: 620px) {
+  .pagina-dashboard .cartao-automacao .corpo-automacao { grid-template-columns: minmax(0, 1fr); }
+  .instrumento-automacao { margin: 6px -8px 0; }
+  .pagina-dashboard .leituras-automacao .dados-conexao { margin-top: 12px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .instrumento-flutuador { transition: none; }
+  .instrumento-automacao[data-fase="REPOSICAO"] .instrumento-sinal-bomba { animation: none; }
+}
+html:is([data-animacoes-ativas="false"], [data-movimento-reduzido="true"]) .instrumento-flutuador { transition: none; }
+html:is([data-animacoes-ativas="false"], [data-movimento-reduzido="true"]) .instrumento-automacao[data-fase="REPOSICAO"] .instrumento-sinal-bomba { animation: none; }

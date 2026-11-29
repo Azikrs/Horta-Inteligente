@@ -20,9 +20,17 @@
   const aviso = elemento("aviso-sistema");
   const listaAtividades = elemento("lista-atividades");
   const detalhes = elemento("painel-detalhes");
+  const instrumento = elemento("instrumento-automacao");
+  const progresso = elemento("progresso-automacao");
   const botaoPausar = elemento("botao-pausar");
   const eventos = [];
   const abas = [...document.querySelectorAll(".abas-cartao [role=tab]")];
+
+  function atualizarVisibilidadeInstrumento() {
+    instrumento.dataset.oculto = String(Boolean(document.hidden));
+  }
+  document.addEventListener("visibilitychange", atualizarVisibilidadeInstrumento);
+  atualizarVisibilidadeInstrumento();
 
   let demonstracao = false;
   let ultimo = null;
@@ -146,6 +154,14 @@
     texto("valor-contagem-automacao", contagem);
     texto("rotulo-contagem-automacao", contagem ? fase.contagem : "");
     elemento("contagem-automacao").hidden = !contagem;
+    instrumento.dataset.fase = atual ? visto.fase : "";
+    instrumento.dataset.nivel = atual ? visto.nivel : "";
+    if (contagem) {
+      progresso.max = fase.limite;
+      progresso.value = visto.restanteS;
+    } else {
+      progresso.value = 0;
+    }
     texto("acionamentos-v5", visto ? numero.format(visto.acionamentos) : "—");
     texto("uptime-v5", duracao(visto?.tempoLigadoS));
     texto("ultimo-acionamento-v5", duracao(visto?.desdeUltimoS));
