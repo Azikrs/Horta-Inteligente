@@ -30,59 +30,8 @@
       aria-labelledby="titulo-inicializacao"
       aria-describedby="descricao-inicializacao"
     >
-      <div class="ambiente-inicializacao" aria-hidden="true">
-        <span class="halo-inicializacao halo-inicializacao--verde"></span>
-        <span class="halo-inicializacao halo-inicializacao--azul"></span>
-        <span class="grade-inicializacao"></span>
-        <span class="varredura-inicializacao"></span>
-
-        <svg class="circuitos-inicializacao" viewBox="0 0 1600 900" preserveAspectRatio="none">
-          <g class="trilhas-circuito trilhas-circuito--primarias">
-            <path d="M-40 172h236l58 58h206l76 76h298" />
-            <path d="M1640 132h-238l-66 66h-136l-58 58H912" />
-            <path d="M-20 690h272l82-82h202l72-72h186" />
-            <path d="M1620 716h-250l-82-82h-164l-76-76H892" />
-          </g>
-          <g class="trilhas-circuito trilhas-circuito--secundarias">
-            <path d="M122 0v116l74 74" />
-            <path d="M410 900V770l82-82" />
-            <path d="M1378 0v126l-58 58" />
-            <path d="M1486 900V756l-74-74" />
-          </g>
-          <g class="nos-circuito">
-            <circle cx="254" cy="230" r="5" />
-            <circle cx="536" cy="306" r="5" />
-            <circle cx="1336" cy="198" r="5" />
-            <circle cx="334" cy="608" r="5" />
-            <circle cx="1288" cy="634" r="5" />
-            <circle cx="1048" cy="558" r="5" />
-          </g>
-        </svg>
-
-        <div class="particulas-inicializacao">
-          <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
-        </div>
-      </div>
-
       <header class="topo-inicializacao">
-        <div class="assinatura-inicializacao">
-          <span class="simbolo-inicializacao" aria-hidden="true">
-            <svg viewBox="0 0 64 64">
-              <path
-                d="M32 51V30M32 38C21 38 15 31 15 20c11 0 17 7 17 18ZM32 30c0-11 7-17 18-17 0 11-7 17-18 17Z"
-              />
-            </svg>
-          </span>
-          <span><strong>INICIALIZANDO</strong><small>/ SISTEMA 01</small></span>
-        </div>
-
         <div class="controles-topo-inicializacao">
-          <div class="metadados-inicializacao">
-            <span><i></i> SISTEMA LOCAL</span> 
-            <span>CASEMOD / CULTIVO</span>
-            <span class="modo-inicializacao" id="modo-inicializacao">FONTE EM ANÁLISE</span>
-          </div>
-
           <button
             class="botao-som-inicializacao"
             id="botao-som-inicializacao"
@@ -109,87 +58,19 @@
             aria-haspopup="dialog"
             title="Central de Configurações"
           >
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7Z" />
-              <path d="M19.4 15a1.7 1.7 0 0 0 .34 1.88l.06.06-1.86 1.86-.06-.06A1.7 1.7 0 0 0 16 18.4a1.7 1.7 0 0 0-1 1.55V20h-2.64v-.05a1.7 1.7 0 0 0-1-1.55 1.7 1.7 0 0 0-1.88.34l-.06.06-1.86-1.86.06-.06A1.7 1.7 0 0 0 7.96 15a1.7 1.7 0 0 0-1.55-1H6.3v-2.64h.11a1.7 1.7 0 0 0 1.55-1 1.7 1.7 0 0 0-.34-1.88l-.06-.06 1.86-1.86.06.06a1.7 1.7 0 0 0 1.88.34 1.7 1.7 0 0 0 1-1.55V5.3H15v.11a1.7 1.7 0 0 0 1 1.55 1.7 1.7 0 0 0 1.88-.34l.06-.06 1.86 1.86-.06.06a1.7 1.7 0 0 0-.34 1.88 1.7 1.7 0 0 0 1.55 1h.05V14h-.05a1.7 1.7 0 0 0-1.55 1Z" />
-            </svg>
+            <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z" /><circle cx="12" cy="12" r="3" /></svg>
           </button>
         </div>
       </header>
 
-      <div class="corpo-inicializacao">
-        <div class="apresentacao-inicializacao">
-          <p class="sobretitulo-inicializacao">
-            <span>01</span>
-            Estação automatizada de cultivo
-          </p>
-
-          <h1 class="titulo-inicializacao" id="titulo-inicializacao" aria-label="Horta Inteligente">
-            <span class="mascara-palavra"><i>HORTA</i></span>
-            <span class="mascara-palavra mascara-palavra--recuada"><i>INTELIGENTE</i></span>
-          </h1>
-
-          <div class="apoio-inicializacao">
-            <p>Natureza monitorada.<br />Decisões automatizadas.</p>
-            <span class="coordenadas-inicializacao">S 23°32' / W 46°38'</span>
-          </div>
+      <div class="conteudo-abertura">
+        <span class="simbolo-inicializacao"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M32 51V30M32 38C21 38 15 31 15 20c11 0 17 7 17 18ZM32 30c0-11 7-17 18-17 0 11-7 17-18 17Z"/></svg></span>
+        <h1 id="titulo-inicializacao" data-nome-sistema>Horta Inteligente</h1>
+        <p id="modo-inicializacao">Arduino USB</p>
+        <div class="mensagem-inicializacao" id="mensagem-inicializacao" role="status" aria-live="polite" aria-atomic="true">
+          <strong id="estado-inicializacao">Iniciando</strong>
+          <p id="descricao-inicializacao">Preparando a interface.</p>
         </div>
-
-        <div class="nucleo-inicializacao" aria-hidden="true">
-          <span class="orbita-nucleo orbita-nucleo--externa"><i></i><i></i></span>
-          <span class="orbita-nucleo orbita-nucleo--media"><i></i></span>
-          <span class="orbita-nucleo orbita-nucleo--interna"></span>
-          <span class="mira-nucleo mira-nucleo--horizontal"></span>
-          <span class="mira-nucleo mira-nucleo--vertical"></span>
-          <span class="onda-nucleo"></span>
-
-          <div class="centro-nucleo">
-            <svg viewBox="0 0 128 128">
-              <path
-                class="folha-nucleo"
-                d="M64 105V58M64 77C39 77 26 61 26 35c25 0 38 16 38 42ZM64 58c0-25 16-38 42-38 0 25-16 38-42 38Z"
-              />
-              <path class="energia-nucleo" d="M64 105V58M64 77 42 53M64 58l22-20" />
-            </svg>
-          </div>
-
-          <span class="rotulo-nucleo rotulo-nucleo--superior">BIO / DIGITAL</span>
-          <span class="rotulo-nucleo rotulo-nucleo--inferior">SINAL 00.00</span>
-        </div>
-      </div>
-
-      <footer class="rodape-inicializacao">
-        <div class="bloco-estado-inicializacao">
-          <span class="numero-etapa" id="numero-etapa-inicializacao" aria-hidden="true">01 / 04</span>
-          <div
-            class="mensagem-inicializacao"
-            id="mensagem-inicializacao"
-            role="status"
-            aria-live="polite"
-            aria-atomic="true"
-          >
-            <small id="rotulo-etapa-inicializacao">Preparação do sistema</small>
-            <strong id="estado-inicializacao">INICIANDO</strong>
-            <p id="descricao-inicializacao">Preparando a interface e os módulos locais...</p>
-          </div>
-        </div>
-
-        <div class="progresso-inicializacao" aria-hidden="true">
-          <span><i></i></span>
-          <span><i></i></span>
-          <span><i></i></span>
-          <span><i></i></span>
-        </div>
-
-        <div class="telemetria-inicializacao" aria-hidden="true">
-          <span><small>COMUNICAÇÃO</small><strong id="comunicacao-inicializacao">VERIFICANDO</strong></span>
-          <span><small>DADOS DO CULTIVO</small><strong id="dados-inicializacao">AGUARDANDO</strong></span>
-          <span class="atividade-inicializacao"><i></i><i></i><i></i><i></i><i></i></span>
-        </div>
-      </footer>
-
-      <div class="transicao-inicializacao" aria-hidden="true">
-        <span></span><span></span><span></span><span></span>
       </div>
     </section>
 
@@ -311,6 +192,7 @@
           <div class="corpo-automacao">
             <div class="estado-automacao">
               <p class="fase-automacao" id="fase-automacao" role="status">Aguardando Arduino</p>
+              <p id="observacao-automacao" hidden></p>
               <p id="contagem-automacao" hidden>
                 <strong id="valor-contagem-automacao"></strong>
                 <span id="rotulo-contagem-automacao"></span>
@@ -467,35 +349,22 @@
         inert
         aria-labelledby="titulo-estacao"
       >
-        <div class="atmosfera-estacao" aria-hidden="true">
-          <span class="cor-capa-estacao"></span>
-          <span class="grade-estacao"></span>
-        </div>
-
         <header class="cabecalho-estacao">
-          <div>
-            <p class="sobretitulo"><span></span> Central multimídia local</p>
-            <h2 id="titulo-estacao">Estação</h2>
-            <p id="saudacao-estacao">Sua trilha sonora, em sintonia com o cultivo.</p>
-          </div>
+          <h2 id="titulo-estacao">Estação</h2>
           <div class="acoes-estacao">
             <button class="botao-secundario-estacao" id="botao-biblioteca-estacao" type="button">
               <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 14 1.5-2.9A2 2 0 0 1 9.24 10H20a2 2 0 0 1 1.94 2.5l-1.54 6a2 2 0 0 1-1.95 1.5H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3.9a2 2 0 0 1 1.69.9l.81 1.2a2 2 0 0 0 1.67.9H18a2 2 0 0 1 2 2v2" /></svg>
               Biblioteca
             </button>
             <button class="botao-secundario-estacao" id="botao-modo-imersivo" type="button" aria-pressed="false">
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3H3v5M16 3h5v5M8 21H3v-5M16 21h5v-5" /></svg>
+              <svg class="icone-expandir" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3" /><path d="M21 8V5a2 2 0 0 0-2-2h-3" /><path d="M3 16v3a2 2 0 0 0 2 2h3" /><path d="M16 21h3a2 2 0 0 0 2-2v-3" /></svg><svg class="icone-recolher" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3v3a2 2 0 0 1-2 2H3" /><path d="M21 8h-3a2 2 0 0 1-2-2V3" /><path d="M3 16h3a2 2 0 0 1 2 2v3" /><path d="M16 21v-3a2 2 0 0 1 2-2h3" /></svg>
               Modo imersivo
             </button>
           </div>
         </header>
 
         <section class="estado-vazio-estacao" id="estado-vazio-estacao" aria-labelledby="titulo-estado-vazio">
-          <div class="sinal-biblioteca" aria-hidden="true">
-            <span></span><span></span><span></span><i></i>
-          </div>
-          <p class="rotulo-cartao">Biblioteca local</p>
-          <h3 id="titulo-estado-vazio">Dê uma trilha sonora ao CaseMod.</h3>
+          <h3 id="titulo-estado-vazio">Biblioteca vazia</h3>
           <p id="descricao-estado-vazio">
             Escolha uma pasta com suas músicas. A Estação lê os arquivos no próprio computador,
             funciona offline e não altera nenhum original.
@@ -514,18 +383,11 @@
         <div class="conteudo-estacao" id="conteudo-estacao" hidden>
           <section class="palco-estacao" aria-label="Reprodutor da Estação">
             <div class="visual-musica-estacao">
-              <canvas id="visualizador-estacao" class="visualizador-estacao" aria-hidden="true"></canvas>
-              <div class="halo-capa-estacao" aria-hidden="true"></div>
               <div class="capa-estacao" id="capa-estacao" data-tem-capa="false">
                 <img id="imagem-capa-estacao" alt="" hidden />
                 <div class="capa-generativa" id="capa-generativa" aria-hidden="true">
-                  <span>HI</span><i></i><i></i><i></i>
+                  <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="18" r="4" /><path d="M12 18V2l7 4" /></svg>
                 </div>
-                <span class="selo-capa-estacao">ESTAÇÃO / LOCAL</span>
-              </div>
-              <div class="indicador-estereo" aria-label="Sinal de áudio">
-                <span><i id="nivel-estereo-esquerdo"></i></span>
-                <span><i id="nivel-estereo-direito"></i></span>
               </div>
             </div>
 
@@ -549,7 +411,7 @@
                   aria-pressed="false"
                   aria-label="Adicionar música às favoritas"
                 >
-                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1.1L12 21l7.8-7.5 1.1-1.1a5.5 5.5 0 0 0-.1-7.8Z" /></svg>
+                  <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z" /></svg>
                 </button>
               </div>
 
@@ -561,36 +423,40 @@
 
               <div class="acoes-reproducao-estacao">
                 <button type="button" data-acao-player="aleatorio" aria-pressed="false" aria-label="Reprodução aleatória" title="Aleatório">
-                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 3h5v5M4 20l5.5-5.5M21 16v5h-5M4 4l16.5 16.5M15 8.5 20.5 3" /></svg>
+                  <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m18 14 4 4-4 4" /><path d="m18 2 4 4-4 4" /><path d="M2 18h1.973a4 4 0 0 0 3.3-1.7l5.454-8.6a4 4 0 0 1 3.3-1.7H22" /><path d="M2 6h1.972a4 4 0 0 1 3.6 2.2" /><path d="M22 18h-6.041a4 4 0 0 1-3.3-1.8l-.359-.45" /></svg>
                 </button>
                 <button type="button" data-acao-player="anterior" aria-label="Música anterior">
-                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5v14M18 6l-8 6 8 6Z" /></svg>
+                  <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="19 20 9 12 19 4 19 20" /><line x1="5" x2="5" y1="19" y2="5" /></svg>
                 </button>
                 <button class="botao-reproduzir-estacao" type="button" data-acao-player="alternar" aria-label="Reproduzir">
-                  <svg class="icone-reproduzir" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 9 6-9 6Z" /></svg>
-                  <svg class="icone-pausar-musica" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6v12M15 6v12" /></svg>
+                  <svg class="icone-reproduzir" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="6 3 20 12 6 21 6 3" /></svg><svg class="icone-pausar-musica" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="14" y="4" width="4" height="16" rx="1" /><rect x="6" y="4" width="4" height="16" rx="1" /></svg>
                 </button>
                 <button type="button" data-acao-player="proxima" aria-label="Próxima música">
-                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 5v14M6 6l8 6-8 6Z" /></svg>
+                  <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 4 15 12 5 20 5 4" /><line x1="19" x2="19" y1="5" y2="19" /></svg>
                 </button>
                 <button type="button" data-acao-player="repeticao" data-modo="biblioteca" aria-label="Repetir biblioteca" title="Repetição">
-                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m17 1 4 4-4 4M3 11V9a4 4 0 0 1 4-4h14M7 23l-4-4 4-4M21 13v2a4 4 0 0 1-4 4H3" /><text x="9" y="15">1</text></svg>
+                  <svg class="icone-repeticao" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m17 2 4 4-4 4" /><path d="M3 11v-1a4 4 0 0 1 4-4h14" /><path d="m7 22-4-4 4-4" /><path d="M21 13v1a4 4 0 0 1-4 4H3" /></svg><svg class="icone-repeticao-faixa" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m17 2 4 4-4 4" /><path d="M3 11v-1a4 4 0 0 1 4-4h14" /><path d="m7 22-4-4 4-4" /><path d="M21 13v1a4 4 0 0 1-4 4H3" /><path d="M11 10h1v4" /></svg>
                 </button>
               </div>
 
               <div class="volume-estacao">
                 <button id="botao-mute-musica" type="button" aria-pressed="false" aria-label="Silenciar música">
-                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4zM16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11" /><path class="corte-volume" d="m5 5 14 14" /></svg>
+                  <svg class="icone-volume" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z" /><path d="M16 9a5 5 0 0 1 0 6" /><path d="M19.364 18.364a9 9 0 0 0 0-12.728" /></svg><svg class="icone-mudo" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z" /><line x1="22" x2="16" y1="9" y2="15" /><line x1="16" x2="22" y1="9" y2="15" /></svg>
                 </button>
                 <label class="rotulo-oculto" for="controle-volume-musica">Volume da música</label>
                 <input id="controle-volume-musica" type="range" min="0" max="100" value="62" />
                 <span id="valor-volume-musica">62%</span>
               </div>
+              <canvas id="visualizador-estacao" class="visualizador-estacao" aria-hidden="true"></canvas>
+              <div class="indicador-estereo" aria-label="Sinal de áudio">
+                <span><i id="nivel-estereo-esquerdo"></i></span>
+                <span><i id="nivel-estereo-direito"></i></span>
+              </div>
             </div>
 
             <aside class="fila-estacao" aria-labelledby="titulo-fila-estacao">
               <header>
-                <div><p class="rotulo-cartao">Sequência</p><h3 id="titulo-fila-estacao">A seguir</h3></div>
+                <h3 id="titulo-fila-estacao">A seguir</h3>
                 <span id="quantidade-fila-estacao">0 faixas</span>
               </header>
               <ol id="lista-fila-estacao" class="lista-fila-estacao"></ol>
@@ -608,7 +474,6 @@
           <section class="biblioteca-estacao" aria-labelledby="titulo-biblioteca-estacao">
             <header class="cabecalho-biblioteca-estacao">
               <div>
-                <p class="rotulo-cartao">Acervo offline</p>
                 <h3 id="titulo-biblioteca-estacao">Biblioteca</h3>
                 <p id="resumo-biblioteca-estacao">0 músicas encontradas</p>
               </div>
@@ -638,14 +503,14 @@
 
     <aside class="mini-player" id="mini-player" hidden aria-label="Reprodutor de música compacto">
       <button class="mini-player-identificacao" type="button" data-abrir-estacao aria-label="Abrir Estação">
-        <span class="mini-player-capa" id="mini-player-capa" aria-hidden="true"><img id="mini-player-imagem" alt="" hidden /><i>HI</i></span>
+        <span class="mini-player-capa" id="mini-player-capa" aria-hidden="true"><img id="mini-player-imagem" alt="" hidden /><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="18" r="4" /><path d="M12 18V2l7 4" /></svg></span>
         <span><strong id="mini-player-titulo" aria-live="polite">Nenhuma música</strong><small id="mini-player-artista">Estação</small></span>
       </button>
       <div class="mini-player-acoes">
-        <button type="button" data-acao-player="anterior" aria-label="Música anterior"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5v14M18 6l-8 6 8 6Z" /></svg></button>
-        <button class="mini-player-reproduzir" type="button" data-acao-player="alternar" aria-label="Reproduzir"><svg class="icone-reproduzir" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 9 6-9 6Z" /></svg><svg class="icone-pausar-musica" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6v12M15 6v12" /></svg></button>
-        <button type="button" data-acao-player="proxima" aria-label="Próxima música"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 5v14M6 6l8 6-8 6Z" /></svg></button>
-        <button type="button" data-ocultar-mini-player aria-label="Ocultar mini-player" title="Ocultar mini-player"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg></button>
+        <button type="button" data-acao-player="anterior" aria-label="Música anterior"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="19 20 9 12 19 4 19 20" /><line x1="5" x2="5" y1="19" y2="5" /></svg></button>
+        <button class="mini-player-reproduzir" type="button" data-acao-player="alternar" aria-label="Reproduzir"><svg class="icone-reproduzir" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="6 3 20 12 6 21 6 3" /></svg><svg class="icone-pausar-musica" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="14" y="4" width="4" height="16" rx="1" /><rect x="6" y="4" width="4" height="16" rx="1" /></svg></button>
+        <button type="button" data-acao-player="proxima" aria-label="Próxima música"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 4 15 12 5 20 5 4" /><line x1="19" x2="19" y1="5" y2="19" /></svg></button>
+        <button type="button" data-ocultar-mini-player aria-label="Ocultar mini-player" title="Ocultar mini-player"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18" /><path d="m6 6 12 12" /></svg></button>
       </div>
       <span class="mini-player-progresso" aria-hidden="true"><i id="mini-player-barra"></i></span>
     </aside>
@@ -706,28 +571,22 @@
     </div>
 
     <section class="modo-ambiente" id="modo-ambiente" hidden inert aria-label="Modo ambiente da Horta Inteligente">
-      <div class="atmosfera-modo-ambiente" aria-hidden="true"><i></i><i></i><i></i></div>
       <header>
-        <span class="assinatura-modo-ambiente"><i></i><strong data-dado-ambiente="nome-sistema" data-nome-sistema>HORTA INTELIGENTE</strong></span>
-        <span data-dado-ambiente="fonte">—</span>
+        <span class="assinatura-modo-ambiente"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M32 51V30M32 38C21 38 15 31 15 20c11 0 17 7 17 18ZM32 30c0-11 7-17 18-17 0 11-7 17-18 17Z"/></svg><strong data-dado-ambiente="nome-sistema" data-nome-sistema>Horta Inteligente</strong></span>
+        <div class="comunicacao-ambiente"><span data-dado-ambiente="fonte">—</span><strong data-dado-ambiente="arduino">—</strong></div>
       </header>
       <div class="centro-modo-ambiente">
-        <p data-dado-ambiente="data">--</p>
         <time data-dado-ambiente="hora">--:--</time>
-        <div class="planta-modo-ambiente" aria-hidden="true">
-          <svg viewBox="0 0 128 128"><path d="M64 110V59M64 82C39 82 25 65 25 37c25 0 39 17 39 45ZM64 59c0-25 16-40 42-40 0 27-16 40-42 40Z" /></svg>
-          <span></span>
-        </div>
-        <p class="leitura-modo-ambiente"><small>AUTOMAÇÃO</small><strong data-dado-ambiente="fase">—</strong></p>
+        <p class="data-modo-ambiente" data-dado-ambiente="data">--</p>
+        <p class="leitura-modo-ambiente"><small>Automação</small><strong data-dado-ambiente="fase">—</strong></p>
         <div class="estados-modo-ambiente">
-          <span>NÍVEL <strong data-dado-ambiente="nivel">—</strong></span>
-          <span>BOMBA (COMANDO) <strong data-dado-ambiente="bomba">—</strong></span>
+          <span>Nível <strong data-dado-ambiente="nivel">—</strong></span>
+          <span>Bomba (comando) <strong data-dado-ambiente="bomba">—</strong></span>
           <span>LCD <strong data-dado-ambiente="lcd">—</strong></span>
-          <span>COMUNICAÇÃO <strong data-dado-ambiente="arduino">—</strong></span>
         </div>
       </div>
       <footer>
-        <div><span>♪</span><p><strong data-dado-ambiente="musica">Estação em repouso</strong><small data-dado-ambiente="artista">Nenhuma música tocando</small></p></div>
+        <div class="musica-modo-ambiente" hidden><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="18" r="4" /><path d="M12 18V2l7 4" /></svg><p><strong data-dado-ambiente="musica">Estação em repouso</strong><small data-dado-ambiente="artista">Nenhuma música tocando</small></p></div>
         <p>Mova o mouse ou pressione uma tecla para retornar</p>
       </footer>
     </section>

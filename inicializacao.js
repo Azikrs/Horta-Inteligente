@@ -13,14 +13,10 @@
   if (!tela || !painel) return;
 
   const elementos = {
-    numeroEtapa: document.querySelector("#numero-etapa-inicializacao"),
-    rotuloEtapa: document.querySelector("#rotulo-etapa-inicializacao"),
     estado: document.querySelector("#estado-inicializacao"),
     descricao: document.querySelector("#descricao-inicializacao"),
     mensagem: document.querySelector("#mensagem-inicializacao"),
     modo: document.querySelector("#modo-inicializacao"),
-    comunicacao: document.querySelector("#comunicacao-inicializacao"),
-    dados: document.querySelector("#dados-inicializacao"),
     conteudoPrincipal: document.querySelector("#conteudo-principal"),
   };
 
@@ -35,43 +31,28 @@
   const estadosVisuais = {
     iniciando: {
       etapa: 1,
-      rotulo: "Preparação do sistema",
-      titulo: "INICIANDO",
-      descricao: "Preparando a interface e os módulos locais...",
-      comunicacao: "VERIFICANDO",
-      dados: "AGUARDANDO",
+      titulo: "Iniciando",
+      descricao: "Preparando a interface.",
     },
     aguardando: {
       etapa: 2,
-      rotulo: "Comunicação serial",
-      titulo: "AGUARDANDO ARDUINO",
-      descricao: "Verificando a comunicação USB e aguardando dados do cultivo...",
-      comunicacao: "BUSCANDO",
-      dados: "AGUARDANDO",
+      titulo: "Procurando Arduino",
+      descricao: "O Painel abre mesmo sem o Arduino.",
     },
     sincronizando: {
       etapa: 3,
-      rotulo: "Dispositivo detectado",
-      titulo: "ARDUINO ENCONTRADO",
-      descricao: "Sincronizando e conferindo todos os dados do circuito...",
-      comunicacao: "ATIVA",
-      dados: "VALIDANDO",
+      titulo: "Arduino encontrado",
+      descricao: "Aguardando a primeira telemetria válida.",
     },
     conectado: {
       etapa: 4,
-      rotulo: "Conexão confirmada",
-      titulo: "SISTEMA ONLINE",
-      descricao: "Telemetria recebida. Abrindo o painel da horta...",
-      comunicacao: "CONECTADA",
-      dados: "RECEBIDOS",
+      titulo: "Telemetria recebida",
+      descricao: "Abrindo o Painel.",
     },
     erro: {
       etapa: 2,
-      rotulo: "Diagnóstico do sistema",
-      titulo: "FALHA NA INICIALIZAÇÃO",
+      titulo: "Falha na inicialização",
       descricao: "Não foi possível preparar a fonte de dados.",
-      comunicacao: "INDISPONÍVEL",
-      dados: "INTERROMPIDOS",
     },
   };
 
@@ -100,15 +81,13 @@
     // Arduino físico está conectado enquanto os dados ainda vêm do simulador.
     if (modoFonte === "simulador") {
       if (nomeEstado === "aguardando") {
-        estadoBase.rotulo = "Modo de demonstração";
-        estadoBase.titulo = "AGUARDANDO DADOS";
-        estadoBase.descricao = "Preparando a primeira leitura do simulador local...";
+        estadoBase.titulo = "Preparando a demonstração";
+        estadoBase.descricao = "Aguardando os dados simulados.";
       }
 
       if (nomeEstado === "sincronizando") {
-        estadoBase.rotulo = "Pacote de demonstração";
-        estadoBase.titulo = "FONTE RESPONDEU";
-        estadoBase.descricao = "Validando o pacote completo antes de abrir o painel...";
+        estadoBase.titulo = "Simulador encontrado";
+        estadoBase.descricao = "Validando a primeira leitura simulada.";
       }
     }
 
@@ -124,12 +103,8 @@
 
     tela.dataset.estado = nomeEstado;
     tela.dataset.etapa = String(estado.etapa);
-    elementos.numeroEtapa.textContent = `${String(estado.etapa).padStart(2, "0")} / 04`;
-    elementos.rotuloEtapa.textContent = estado.rotulo;
     elementos.estado.textContent = estado.titulo;
     elementos.descricao.textContent = descricaoPersonalizada || estado.descricao;
-    elementos.comunicacao.textContent = estado.comunicacao;
-    elementos.dados.textContent = estado.dados;
 
     elementos.mensagem.classList.remove("esta-mudando");
     escopoAplicacao.requestAnimationFrame(() => {
@@ -241,8 +216,8 @@
     const tipoInformado = fonteDados?.tipoFonte ?? fonteDados?.tipo ?? "arduino";
     modoFonte = String(tipoInformado).toLowerCase() === "simulador" ? "simulador" : "arduino";
     elementos.modo.textContent = modoFonte === "simulador"
-      ? "DEMONSTRAÇÃO / SIMULADOR"
-      : "SERIAL / ARDUINO";
+      ? "Demonstração · Simulador"
+      : "Arduino USB";
   }
 
   const controlador = Object.freeze({

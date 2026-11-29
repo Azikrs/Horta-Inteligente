@@ -119,11 +119,13 @@ test("registra cada transição antes do quadro, inclusive durante pausa", () =>
   p.ler("REPOSICAO");
   p.ler("REARME");
   p.quadro();
-  assert.match(p.no("fase-automacao").textContent, /Último estado observado.*Nível normal/);
+  assert.equal(p.no("fase-automacao").textContent, "Nível normal");
+  assert.match(p.no("observacao-automacao").textContent, /Último estado observado às \d{2}:\d{2}:\d{2}/);
   assert.equal(p.no("contagem-automacao").hidden, true);
   assert.deepEqual(p.atividade(), []);
   p.no("botao-pausar").click();
   assert.deepEqual(p.atividade(), ["Rearme", "Repondo água", "Confirmando nível baixo"]);
+  assert.deepEqual(p.no("lista-atividades").children.map(item => item.dataset.tom), ["atencao", "reposicao", "atencao"]);
   assert.equal(p.no("valor-contagem-automacao").textContent, "5 s");
   assert.equal(p.no("rotulo-contagem-automacao").textContent, "Tempo até o rearme");
   p.ler("REARME");
@@ -147,6 +149,8 @@ test("retira contagem ao vencer ou desconectar e sincroniza o resumo das outras 
   p.quadro();
   assert.equal(p.no("contagem-automacao").hidden, true);
   const resumo = p.eventos.filter(e => e.type === "dadoshortaatualizados").at(-1).detail;
+  assert.equal(p.no("fase-automacao").textContent, "Rearme da proteção");
+  assert.equal(p.no("observacao-automacao").hidden, false);
   assert.equal(resumo.atual, false);
   assert.match(resumo.fase, /Último estado observado.*Rearme da proteção/);
   p.ler("NORMAL");
@@ -160,6 +164,7 @@ test("reinício possível e LCD indisponível permanecem distintos da proteção
   p.ler("NORMAL", { ACIONAMENTOS: 0, TEMPO_LIGADO_S: 0, DESDE_ULTIMO_S: "NA", LCD: "INDISPONIVEL" });
   p.quadro();
   assert.deepEqual(p.atividade(), ["Possível reinício do Arduino"]);
+  assert.equal(p.no("lista-atividades").children[0].dataset.tom, "atencao");
   assert.equal(p.no("lcd-arduino").textContent, "Indisponível");
   assert.equal(p.no("fase-automacao").dataset.protecao, "false");
   assert.equal(p.no("ultimo-acionamento-v5").textContent, "—");

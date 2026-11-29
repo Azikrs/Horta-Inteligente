@@ -36,7 +36,6 @@
     favorito: document.querySelector("#botao-favorito-estacao"),
     capa: document.querySelector("#capa-estacao"),
     imagemCapa: document.querySelector("#imagem-capa-estacao"),
-    capaGenerativa: document.querySelector("#capa-generativa"),
     miniPlayer: document.querySelector("#mini-player"),
     miniTitulo: document.querySelector("#mini-player-titulo"),
     miniArtista: document.querySelector("#mini-player-artista"),
@@ -294,21 +293,15 @@
     }
   }
 
-  function criarArteGenerativa(faixa, alvo = elementos.capaGenerativa) {
+  function definirCorAlternativa(faixa) {
     const semente = [...`${faixa?.album ?? ""}${faixa?.artista ?? ""}${faixa?.titulo ?? "HI"}`]
       .reduce((total, caractere) => ((total * 31) + caractere.charCodeAt(0)) >>> 0, 2166136261);
-    const matiz = 135 + (semente % 95);
-    const iniciais = `${faixa?.artista?.[0] ?? "H"}${faixa?.titulo?.[0] ?? "I"}`.toLocaleUpperCase("pt-BR");
-    alvo?.style.setProperty("--matiz-capa", String(matiz));
-    const texto = alvo?.querySelector("span, i");
-    if (texto) texto.textContent = iniciais;
     elementos.pagina.style.setProperty("--cor-capa-rgb", `${70 + (semente % 35)}, ${150 + (semente % 70)}, ${125 + (semente % 50)}`);
   }
 
   function aplicarCapa(faixa) {
     const url = faixa ? obterUrlCapa(faixa) : "";
-    criarArteGenerativa(faixa);
-    criarArteGenerativa(faixa, elementos.miniCapa);
+    definirCorAlternativa(faixa);
 
     const aplicarImagem = (imagem, urlImagem) => {
       if (!imagem) return;
@@ -328,6 +321,7 @@
         aplicarImagem(elementos.imagemCapa, "");
         aplicarImagem(elementos.miniImagem, "");
         elementos.capa.dataset.temCapa = "false";
+        elementos.miniCapa.dataset.temCapa = "false";
       };
     }
   }
@@ -352,13 +346,13 @@
         azul += pixels[indice + 2];
         amostras += 1;
       }
-      if (!amostras) return criarArteGenerativa(faixa);
+      if (!amostras) return definirCorAlternativa(faixa);
       elementos.pagina.style.setProperty(
         "--cor-capa-rgb",
         `${Math.round(vermelho / amostras)}, ${Math.round(verde / amostras)}, ${Math.round(azul / amostras)}`,
       );
     } catch {
-      criarArteGenerativa(faixa);
+      definirCorAlternativa(faixa);
     }
   }
 
@@ -426,7 +420,7 @@
         imagem.alt = "";
         capa.append(imagem);
       } else {
-        capa.textContent = `${faixa.artista[0] ?? "H"}${faixa.titulo[0] ?? "I"}`.toLocaleUpperCase("pt-BR");
+        capa.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="18" r="4" /><path d="M12 18V2l7 4" /></svg>';
       }
 
       const identificacao = document.createElement("button");
@@ -435,9 +429,11 @@
       identificacao.dataset.tocarFaixa = faixa.id;
       const titulo = document.createElement("strong");
       titulo.textContent = faixa.titulo;
-      const detalhes = document.createElement("small");
-      detalhes.textContent = `${faixa.artista} · ${faixa.album}`;
-      identificacao.append(titulo, detalhes);
+      const artista = document.createElement("small");
+      artista.textContent = faixa.artista;
+      const album = document.createElement("small");
+      album.textContent = faixa.album;
+      identificacao.append(titulo, artista, album);
 
       const duracao = document.createElement("span");
       duracao.className = "duracao-faixa-biblioteca";
@@ -475,8 +471,10 @@
       const item = document.createElement("li");
       item.dataset.idFila = id;
       item.draggable = true;
-      const ordem = document.createElement("span");
-      ordem.textContent = String(indice + 1).padStart(2, "0");
+      const alca = document.createElement("span");
+      alca.className = "alca-fila-estacao";
+      alca.setAttribute("aria-hidden", "true");
+      alca.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="12" r="1" /><circle cx="9" cy="5" r="1" /><circle cx="9" cy="19" r="1" /><circle cx="15" cy="12" r="1" /><circle cx="15" cy="5" r="1" /><circle cx="15" cy="19" r="1" /></svg>';
       const tocar = document.createElement("button");
       tocar.type = "button";
       tocar.dataset.tocarFila = id;
@@ -487,7 +485,7 @@
       tocar.append(titulo, artista);
       const remover = criarBotaoIcone("Remover da fila", "M6 6l12 12M18 6 6 18", "remover-fila");
       remover.dataset.removerFila = String(indice);
-      item.append(ordem, tocar, remover);
+      item.append(alca, tocar, remover);
       elementos.listaFila.append(item);
     });
 
@@ -537,7 +535,7 @@
   function atualizarIdentificacao(faixa) {
     elementos.titulo.textContent = faixa?.titulo ?? "Escolha uma música";
     elementos.artista.textContent = faixa?.artista ?? "Sua biblioteca aparecerá abaixo";
-    elementos.album.textContent = faixa?.album?.toLocaleUpperCase("pt-BR") ?? "ESTAÇÃO HORTA INTELIGENTE";
+    elementos.album.textContent = faixa?.album ?? "";
     elementos.miniTitulo.textContent = faixa?.titulo ?? "Nenhuma música";
     elementos.miniArtista.textContent = faixa?.artista ?? "Estação";
     aplicarCapa(faixa);
@@ -1417,27 +1415,19 @@
     if (analisador && estado.dadosFrequencia) analisador.getByteFrequencyData(estado.dadosFrequencia);
     const dados = estado.dadosFrequencia;
     const pontos = 54;
-    const centro = altura * 0.54;
-    const estilo = getComputedStyle(elementos.pagina).getPropertyValue("--cor-capa-rgb").trim() || "110, 231, 168";
-    contexto.beginPath();
-    contexto.moveTo(0, centro);
+    const passo = largura / pontos;
+    const estilo = getComputedStyle(elementos.pagina);
+    contexto.fillStyle = estilo.getPropertyValue("--neutro-11").trim();
     let somaEsquerda = 0;
     let somaDireita = 0;
-    for (let indice = 0; indice <= pontos; indice += 1) {
-      const amostra = dados?.[Math.min(Math.floor((indice / pontos) * Math.min(dados.length * 0.35, 180)), (dados?.length ?? 1) - 1)] ?? 18;
+    for (let indice = 0; indice < pontos; indice += 1) {
+      const amostra = dados?.[Math.min(Math.floor((indice / pontos) * Math.min(dados.length * 0.35, 180)), (dados?.length ?? 1) - 1)] ?? 0;
       const energia = amostra / 255;
-      const onda = Math.sin((indice * 0.7) + (agora * 0.002)) * 3;
-      const y = centro - (energia * altura * 0.31) - onda;
-      const x = (indice / pontos) * largura;
-      contexto.lineTo(x, y);
+      const alturaBarra = Math.max(2, energia * altura);
+      contexto.fillRect(indice * passo, altura - alturaBarra, Math.max(1, passo / 2), alturaBarra);
       if (indice < pontos / 2) somaEsquerda += energia;
       else somaDireita += energia;
     }
-    contexto.strokeStyle = `rgba(${estilo}, .82)`;
-    contexto.lineWidth = 1.4;
-    contexto.shadowColor = `rgba(${estilo}, .5)`;
-    contexto.shadowBlur = 12;
-    contexto.stroke();
     const mediaEsquerda = Math.min((somaEsquerda / (pontos / 2)) * 180, 100);
     const mediaDireita = Math.min((somaDireita / (pontos / 2)) * 180, 100);
     elementos.nivelEsquerdo.style.width = `${mediaEsquerda}%`;

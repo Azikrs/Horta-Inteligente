@@ -1058,6 +1058,7 @@
     estado.dadosHorta = dadosRecebidos;
     atualizarDadosAmbiente("fonte", dadosRecebidos.origem);
     atualizarDadosAmbiente("fase", dadosRecebidos.fase);
+    if (elementos.modoAmbiente) elementos.modoAmbiente.dataset.tom = dadosRecebidos.tomFase ?? "";
     atualizarDadosAmbiente("nivel", dadosRecebidos.nivel);
     atualizarDadosAmbiente("bomba", dadosRecebidos.bomba);
     atualizarDadosAmbiente("lcd", dadosRecebidos.lcd);
@@ -1894,6 +1895,8 @@
       atualizarInformacoesSistema();
     });
     documento.addEventListener("estadomusicaatualizado", (evento) => {
+      const resumoMusica = elementos.modoAmbiente?.querySelector(".musica-modo-ambiente");
+      if (resumoMusica) resumoMusica.hidden = !evento.detail?.tocando;
       atualizarDadosAmbiente("musica", evento.detail?.titulo ?? "Estação em repouso");
       atualizarDadosAmbiente("artista", evento.detail?.artista ?? "Nenhuma música tocando");
     });

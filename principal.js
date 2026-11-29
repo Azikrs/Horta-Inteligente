@@ -12,6 +12,10 @@
     "sem-telemetria": "Sem telemetria V5", incompativel: "Protocolo anterior detectado",
     "acesso-porta": "Porta ocupada ou acesso negado", erro: "Erro de comunicação",
   };
+  const tonsFase = {
+    NORMAL: "normal", CONFIRMACAO: "atencao", REPOSICAO: "reposicao",
+    REARME: "atencao", AGUARDA_NIVEL: "atencao", PROTECAO: "falha", REARME_PROTECAO: "atencao",
+  };
   const elemento = id => document.getElementById(id);
   const aviso = elemento("aviso-sistema");
   const listaAtividades = elemento("lista-atividades");
@@ -49,8 +53,8 @@
     return [horas, Math.floor(s / 60) % 60, s % 60].map(n => String(n).padStart(2, "0")).join(":");
   }
 
-  function registrar(titulo, instante, tipo = "sistema") {
-    eventos.unshift({ titulo, instante, tipo });
+  function registrar(titulo, instante, tipo = "sistema", tom = "atencao") {
+    eventos.unshift({ titulo, instante, tipo, tom });
     if (eventos.length > 5) eventos.pop();
     atividadesMudaram = true;
   }
@@ -63,6 +67,7 @@
       const titulo = document.createElement("strong");
       const hora = document.createElement("time");
       item.dataset.tipo = evento.tipo;
+      item.dataset.tom = evento.tom;
       descricao.className = "texto-atividade";
       titulo.textContent = evento.titulo;
       descricao.append(titulo);
@@ -127,10 +132,14 @@
     texto("texto-fonte-rodape", origem);
     texto("tempo-relativo", ultimo ? `${horario.format(ultimo.recebidoEm)} · ${idadeTexto}` : "—");
     const carimbo = elemento("tempo-relativo").closest(".carimbo-atualizacao");
+    if (carimbo) carimbo.dataset.atual = String(atual);
     carimbo?.classList.toggle("leitura-recebida", atual && idade < 300
       && document.documentElement.dataset.indicadorNovaLeituraAtivo !== "false"
       && document.documentElement.dataset.animacoesAtivas !== "false");
-    texto("fase-automacao", info.fase);
+    const observacao = visto && !atual ? "Último estado observado às " + horario.format(visto.recebidoEm) : "";
+    texto("fase-automacao", observacao ? fase.titulo : info.fase);
+    texto("observacao-automacao", observacao);
+    elemento("observacao-automacao").hidden = !observacao;
     texto("nivel-agua", info.nivel);
     texto("bomba-comando", info.bomba);
     texto("lcd-arduino", info.lcd);
@@ -157,7 +166,7 @@
     }
 
     document.dispatchEvent(new CustomEvent("dadoshortaatualizados", { detail: {
-      ...info, atual, origem, conexao: rotulo,
+      ...info, atual, origem, conexao: rotulo, tomFase: atual ? tonsFase[visto.fase] : "",
       ultimaAtualizacao: ultimo?.ultimaAtualizacao, totalLeituras,
     } }));
   }
@@ -190,11 +199,11 @@
       registrar("Possível reinício do Arduino", recebidoEm);
     } else if (continua) {
       if (anterior.fase !== dados.fase) {
-        registrar(fases[dados.fase].titulo, recebidoEm, dados.estado === "ERRO" ? "atencao" : "sistema");
+        registrar(fases[dados.fase].titulo, recebidoEm, dados.estado === "ERRO" ? "atencao" : "sistema", tonsFase[dados.fase]);
         if (!pausado) texto("anuncio-atividade", fases[dados.fase].titulo);
       }
       if (anterior.lcd !== dados.lcd) {
-        registrar(dados.lcd === "OK" ? "LCD disponível" : "LCD indisponível", recebidoEm);
+        registrar(dados.lcd === "OK" ? "LCD disponível" : "LCD indisponível", recebidoEm, "sistema", dados.lcd === "OK" ? "normal" : "falha");
       }
       if (anterior.bombaLigada !== dados.bombaLigada) {
         emitir("atuador", { alvo: "bomba", ligado: dados.bombaLigada });
@@ -222,7 +231,7 @@
       ultimoDiagnostico = dados.mensagem;
     }
     if (anterior) {
-      registrar(titulosConexao[dados.estado], Date.now(), "atencao");
+      registrar(titulosConexao[dados.estado], Date.now(), "atencao", dados.estado === "erro" ? "falha" : "atencao");
       emitir("conexao", { estado: dados.estado });
     }
     agendarRenderizacao();
