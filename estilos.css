@@ -9178,12 +9178,7 @@ body[data-modo-experiencia="apresentacao"] .valor-ciclo-iluminacao p strong {
 .pagina-dashboard .cartao-metricas-v5 { grid-column: 1 / -1; min-height: 0; }
 .pagina-dashboard .cartao-fluxo { grid-column: 1 / -1; min-height: 0; }
 
-.fase-automacao {
-  margin: 16px 0 8px;
-  font-size: clamp(1.1rem, 2.3vw, 1.7rem);
-  font-weight: 700;
-  overflow-wrap: anywhere;
-}
+.fase-automacao { overflow-wrap: anywhere; }
 #contagem-automacao { margin: 0 0 12px; font-variant-numeric: tabular-nums; }
 .metricas-v5 { grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: 16px; }
 .metricas-v5 dd { font-size: clamp(1rem, 2vw, 1.4rem); font-variant-numeric: tabular-nums; }
@@ -9410,4 +9405,202 @@ html[data-textos-aumentados="true"] .metricas-v5 dd { font-size: 2.25rem; }
 @media (max-width: 620px) {
   .metricas-painel-detalhes { grid-template-columns: 1fr; }
   .metricas-v5 dd { font-size: 1.5rem; }
+}
+
+/* P1-B: composição do painel e navegação compartilhada. */
+.cabecalho-aplicacao .cabecalho-conteudo {
+  width: min(1440px, calc(100% - 64px));
+  min-height: 64px;
+  gap: 16px;
+}
+
+.cabecalho-aplicacao .marca-simbolo { width: 32px; height: 32px; }
+.cabecalho-aplicacao .acoes-cabecalho { gap: 8px; }
+.cabecalho-aplicacao .navegacao-principal { padding: 0; gap: 4px; }
+@media (min-width: 961px) {
+  .cabecalho-aplicacao .navegacao-principal { border: 0; background: transparent; }
+  .cabecalho-aplicacao .navegacao-principal button { min-height: 40px; min-width: 0; padding: 8px 12px; }
+}
+.cabecalho-aplicacao .acoes-cabecalho :is(.selo-fonte, .estado-cabecalho) {
+  min-height: 0;
+  padding: 4px 8px;
+  border: 0;
+  background: transparent;
+}
+.cabecalho-aplicacao .selo-fonte-icone { display: none; }
+.cabecalho-aplicacao .acoes-cabecalho .botao-controle {
+  min-height: 36px;
+  padding: 6px 8px;
+  border-color: transparent;
+  background: transparent;
+  color: var(--produto-texto-2);
+}
+.cabecalho-aplicacao .acoes-cabecalho .botao-controle:hover,
+.cabecalho-aplicacao .acoes-cabecalho .botao-controle[aria-pressed="true"]:hover { background: var(--neutro-3); }
+.cabecalho-aplicacao .estado-cabecalho .ponto-estado { box-shadow: none; }
+.cabecalho-aplicacao .estado-cabecalho:not([data-estado="conectado"]) .ponto-estado { background: var(--neutro-11); }
+.cabecalho-aplicacao .selo-fonte strong, .cabecalho-aplicacao .estado-cabecalho strong { overflow-wrap: anywhere; }
+
+.conteudo-principal:has(.pagina-dashboard:not([hidden])) {
+  width: min(1440px, calc(100% - 64px));
+  padding: 24px 0 32px;
+}
+
+.pagina-dashboard .abertura-painel {
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+  margin-bottom: 24px;
+}
+.pagina-dashboard .abertura-painel :is(h2, p) { margin: 0; }
+.pagina-dashboard .abertura-painel p:empty { display: none; }
+.pagina-dashboard .aviso-sistema { margin: 0 0 24px; padding: 12px 16px; }
+.pagina-dashboard .aviso-sistema svg { stroke: currentColor; }
+.pagina-dashboard .grade-painel { gap: 24px; }
+.pagina-dashboard .grade-painel > .cartao { min-width: 0; min-height: 0; padding: 24px; }
+
+.pagina-dashboard .corpo-automacao { margin-top: 12px; }
+.pagina-dashboard .cartao-automacao .fase-automacao {
+  margin: 0 0 8px;
+  font-size: 2em;
+  line-height: 1.2857;
+  font-weight: 600;
+}
+#contagem-automacao {
+  display: grid;
+  justify-items: start;
+  margin: 0 0 12px;
+}
+#valor-contagem-automacao, .pagina-dashboard .metricas-v5 dd {
+  font-size: 2.857em;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+  font-weight: 500;
+}
+#rotulo-contagem-automacao, .pagina-dashboard .nota-metricas { color: var(--produto-texto-2); }
+
+.titulo-arduino { display: flex; align-items: center; gap: 8px; }
+.titulo-arduino svg { width: 20px; flex: none; color: var(--produto-texto-2); }
+.pagina-dashboard :is(.cartao-arduino, .cartao-automacao) .dados-conexao { gap: 0; margin-top: 8px; }
+.pagina-dashboard :is(.cartao-arduino, .cartao-automacao) .dados-conexao > div {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: baseline;
+  gap: 8px;
+  padding: 8px 0;
+  border: 0;
+  border-top: 1px solid var(--produto-borda);
+}
+.pagina-dashboard .cartao-arduino .dados-conexao > div { padding-block: 4px; }
+.pagina-dashboard :is(.cartao-arduino, .cartao-automacao) .dados-conexao dd {
+  margin: 0;
+  text-align: right;
+}
+.pagina-dashboard .dados-conexao dt { font-size: 0.929em; }
+.estado-comunicacao-arduino i {
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  margin-inline-end: 8px;
+  border-radius: 50%;
+  background: var(--neutro-11);
+  vertical-align: middle;
+}
+.cartao-arduino[data-conexao="conectado"] .estado-comunicacao-arduino i { background: var(--grass-11); }
+.pagina-dashboard .dados-conexao .carimbo-atualizacao {
+  display: inline-flex;
+  width: auto;
+  min-width: 0;
+  justify-content: flex-end;
+  gap: 4px;
+  padding: 0;
+  background: none;
+  border: 0;
+}
+.pagina-dashboard .carimbo-atualizacao .icone-atividade {
+  display: inline-flex;
+  flex: none;
+  width: 12px;
+  height: 14px;
+  padding: 0;
+  color: var(--produto-texto-2);
+  background: transparent;
+  border: 0;
+}
+.pagina-dashboard .carimbo-atualizacao.leitura-recebida .icone-atividade { color: var(--grass-11); }
+.pagina-dashboard .cartao-arduino .botao-explorar-cartao {
+  width: fit-content;
+  min-height: 36px;
+  margin-top: 8px;
+  padding: 4px 8px;
+  border-color: var(--produto-borda);
+  color: var(--produto-texto-1);
+  font-size: 1em;
+}
+
+.pagina-dashboard .nota-metricas { margin: 0; font-size: 0.929em; }
+.pagina-dashboard .metricas-v5 { gap: 0; margin-top: 12px; }
+.pagina-dashboard .metricas-v5 > div { padding: 0 16px; border: 0; }
+.pagina-dashboard .metricas-v5 > div + div { border-inline-start: 1px solid var(--produto-borda); }
+.pagina-dashboard .metricas-v5 > div:first-child { padding-inline-start: 0; }
+.pagina-dashboard .cartao-metricas-v5 .cabecalho-cartao { flex-wrap: wrap; gap: 4px 16px; }
+
+.pagina-dashboard .abas-cartao button { min-height: 36px; font-size: 0.929em; font-weight: 500; }
+.pagina-dashboard .painel-aba--atividades { margin-top: 8px; }
+.pagina-dashboard .lista-atividades { max-height: none; padding: 0; gap: 0; }
+.pagina-dashboard .lista-atividades li:not(.atividade-vazia) {
+  min-height: 40px;
+  padding: 8px 0;
+  border-color: var(--produto-borda);
+  grid-template-columns: auto 6px minmax(0, 1fr);
+  gap: 12px;
+}
+.pagina-dashboard .lista-atividades li::before { grid-column: 2; grid-row: 1; box-shadow: none; }
+.pagina-dashboard .lista-atividades time { grid-column: 1; grid-row: 1; font-size: 0.929em; padding: 0; }
+.pagina-dashboard .lista-atividades strong { font-size: 1em; font-weight: 500; overflow-wrap: anywhere; white-space: normal; }
+.pagina-dashboard .atividade-vazia { min-height: 0; padding: 8px 0 0; place-items: start; font-size: 1em; text-align: start; }
+
+.painel-detalhes .cabecalho-painel-detalhes { padding: 16px 24px; }
+.painel-detalhes .corpo-painel-detalhes { gap: 12px; padding: 16px 24px 24px; }
+.painel-detalhes .destaque-painel-detalhes { min-height: 0; padding: 16px; }
+.painel-detalhes .estado-painel-detalhes {
+  color: var(--produto-texto-2);
+  font-size: 0.929em;
+  font-weight: 500;
+  letter-spacing: normal;
+  text-transform: none;
+}
+.painel-aplicacao:has(.cartao-arduino[data-conexao="conectado"]) .estado-painel-detalhes::before { background: var(--grass-11); }
+.painel-detalhes .estado-painel-detalhes::before { box-shadow: none; }
+.painel-detalhes .destaque-painel-detalhes p { margin: 8px 0 0; overflow-wrap: anywhere; }
+.painel-detalhes .leitura-recente-detalhes { padding: 16px; }
+.painel-detalhes #diagnostico-v5 { margin: 8px 0 0; }
+
+html[data-modo-cor="claro"] body.painel-visivel:has(.pagina-dashboard:not([hidden])) { background: var(--sage-3); }
+html[data-modo-cor="claro"] .pagina-dashboard .grade-painel > .cartao { background: var(--sage-2); }
+
+@media (min-width: 1121px) {
+  .pagina-dashboard .corpo-automacao {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: start;
+    gap: 24px;
+  }
+  .pagina-dashboard .cartao-automacao .dados-conexao { margin-top: 0; }
+}
+
+@media (max-width: 960px) {
+  .cabecalho-aplicacao .cabecalho-conteudo { flex-wrap: wrap; width: calc(100% - 32px); gap: 8px; }
+  .cabecalho-aplicacao .acoes-cabecalho { flex-wrap: wrap; }
+  .cabecalho-aplicacao .estado-cabecalho { display: inline-flex; }
+  .conteudo-principal:has(.pagina-dashboard:not([hidden])) { width: calc(100% - 32px); }
+}
+@media (max-width: 620px) {
+  .cabecalho-aplicacao .acoes-cabecalho { width: 100%; padding-bottom: 8px; }
+  .cabecalho-aplicacao .acoes-cabecalho .botao-controle { min-width: 44px; min-height: 44px; }
+  .pagina-dashboard .grade-painel { gap: 16px; }
+  .pagina-dashboard .grade-painel > .cartao { padding: 16px; }
+  .pagina-dashboard .metricas-v5 > div { padding: 8px 0; }
+  .pagina-dashboard .metricas-v5 > div + div { border-inline-start: 0; border-top: 1px solid var(--produto-borda); }
+  .painel-detalhes :is(.cabecalho-painel-detalhes, .corpo-painel-detalhes) { padding-inline: 16px; }
 }

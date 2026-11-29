@@ -251,7 +251,7 @@
           <div class="estado-cabecalho" id="estado-cabecalho">
             <span class="ponto-estado" aria-hidden="true"></span>
             <span>
-              <small>Sistema</small>
+              <small>Comunicação</small>
               <strong id="texto-estado-cabecalho">Inicializando</strong>
             </span>
           </div>
@@ -287,36 +287,10 @@
 
     <main class="limite-conteudo conteudo-principal" id="conteudo-principal">
       <section class="pagina-aplicacao pagina-dashboard" id="pagina-dashboard" data-pagina="dashboard">
-      <section class="abertura-painel" aria-labelledby="titulo-painel">
-        <div>
-          <p class="sobretitulo"><span></span> Monitoramento da horta</p>
-          <h2 id="titulo-painel">Monitoramento da reposição de água</h2>
-          <p class="descricao-painel" id="resumo-painel">
-            Aguardando a primeira telemetria V5.
-          </p>
-        </div>
-
-        <div class="informacoes-abertura">
-          <div class="estado-geral-compacto" id="estado-geral-compacto">
-            <i aria-hidden="true"></i>
-            <span>
-              <small>Estado geral</small>
-              <strong id="texto-estado-geral-compacto">Inicializando</strong>
-            </span>
-          </div>
-          <div class="carimbo-atualizacao">
-            <span class="icone-atividade" aria-hidden="true">
-              <i></i>
-              <i></i>
-              <i></i>
-            </span>
-            <span>
-              <small>Última atualização</small>
-              <strong id="tempo-relativo">Aguardando dados</strong>
-            </span>
-          </div>
-        </div>
-      </section>
+      <header class="abertura-painel">
+        <h2 id="titulo-painel">Automação da horta</h2>
+        <p class="descricao-painel" id="resumo-painel">Sem dados atuais.</p>
+      </header>
 
       <div
         class="aviso-sistema"
@@ -332,88 +306,70 @@
       <section class="grade-painel" aria-label="Indicadores da horta">
         <article class="cartao cartao-automacao">
           <header class="cabecalho-cartao">
-            <div><p class="rotulo-cartao">Reposição de água</p><h3>Automação</h3></div>
+            <h3>Automação</h3>
           </header>
-          <p class="fase-automacao" id="fase-automacao" role="status">Aguardando Arduino</p>
-          <p id="contagem-automacao" hidden></p>
-          <dl class="dados-conexao" aria-label="Telemetria da automação">
-            <div><dt>Nível da água</dt><dd id="nivel-agua">—</dd></div>
-            <div><dt>Bomba (comando)</dt><dd id="bomba-comando">—</dd></div>
-            <div><dt>LCD</dt><dd id="lcd-arduino">—</dd></div>
-          </dl>
-        </article>
-
-        <article class="cartao cartao-arduino" id="cartao-arduino" data-conexao="conectando">
-          <header class="cabecalho-cartao">
-            <div>
-              <p class="rotulo-cartao">Dispositivo</p>
-              <h3>Status do Arduino</h3>
+          <div class="corpo-automacao">
+            <div class="estado-automacao">
+              <p class="fase-automacao" id="fase-automacao" role="status">Aguardando Arduino</p>
+              <p id="contagem-automacao" hidden>
+                <strong id="valor-contagem-automacao"></strong>
+                <span id="rotulo-contagem-automacao"></span>
+              </p>
             </div>
-            <div class="acoes-cartao">
-              <span class="etiqueta-conexao" id="etiqueta-conexao">
-                <i aria-hidden="true"></i>
-                <span id="estado-arduino" role="status" aria-atomic="true">Conectando</span>
-              </span>
-              <button
-                class="botao-explorar-cartao botao-explorar-cartao--compacto"
-                type="button"
-                data-abrir-detalhes="arduino"
-                aria-haspopup="dialog"
-                aria-controls="painel-detalhes"
-                aria-label="Explorar detalhes da comunicação com o Arduino"
-                title="Explorar comunicação com o Arduino"
-              >
-                <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6" /></svg>
-              </button>
-            </div>
-          </header>
-
-          <div class="corpo-arduino">
-            <div class="placa-arduino" aria-hidden="true">
-              <span class="porta-usb"></span>
-              <span class="microcontrolador"></span>
-              <span class="pino pino--um"></span>
-              <span class="pino pino--dois"></span>
-              <span class="pino pino--tres"></span>
-              <span class="led-placa"></span>
-              <svg viewBox="0 0 120 72">
-                <path d="M18 19h23v13h20M61 32h20v18h22M28 53h22V41h13" />
-                <circle cx="18" cy="19" r="2" />
-                <circle cx="103" cy="50" r="2" />
-                <circle cx="28" cy="53" r="2" />
-              </svg>
-            </div>
-
-            <dl class="dados-conexao">
-              <div>
-                <dt>Porta em uso ou em busca</dt>
-                <dd id="porta-arduino">--</dd>
-              </div>
-              <div>
-                <dt>Idade da última leitura</dt>
-                <dd id="transmissao-arduino">Aguardando</dd>
-              </div>
+            <dl class="dados-conexao" aria-label="Telemetria da automação">
+              <div><dt>Nível da água</dt><dd id="nivel-agua">—</dd></div>
+              <div><dt>Bomba (comando)</dt><dd id="bomba-comando">—</dd></div>
+              <div><dt>LCD</dt><dd id="lcd-arduino">—</dd></div>
             </dl>
           </div>
         </article>
 
+        <article class="cartao cartao-arduino" id="cartao-arduino" data-conexao="conectando">
+          <header class="cabecalho-cartao">
+            <div class="titulo-arduino">
+              <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="7" r="1" /> <circle cx="4" cy="20" r="1" /> <path d="M4.7 19.3 19 5" /> <path d="m21 3-3 1 2 2Z" /> <path d="M9.26 7.68 5 12l2 5" /> <path d="m10 14 5 2 3.5-3.5" /> <path d="m18 12 1-1 1 1-1 1Z" /></svg>
+              <h3>Arduino</h3>
+            </div>
+          </header>
+          <dl class="dados-conexao">
+            <div>
+              <dt>Comunicação</dt>
+              <dd class="estado-comunicacao-arduino"><i aria-hidden="true"></i><span id="estado-arduino" role="status">Aguardando Arduino</span></dd>
+            </div>
+            <div>
+              <dt>Porta serial</dt>
+              <dd id="porta-arduino">—</dd>
+            </div>
+            <div>
+              <dt>Última telemetria válida</dt>
+              <dd class="carimbo-atualizacao">
+                <span class="icone-atividade" aria-hidden="true"><i></i><i></i><i></i></span>
+                <span id="tempo-relativo">—</span>
+              </dd>
+            </div>
+          </dl>
+          <button class="botao-explorar-cartao" type="button" data-abrir-detalhes="arduino"
+            aria-haspopup="dialog" aria-controls="painel-detalhes">
+            Diagnóstico
+            <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6" /></svg>
+          </button>
+        </article>
+
         <article class="cartao cartao-atualizacao cartao-metricas-v5">
           <header class="cabecalho-cartao">
-            <div><p class="rotulo-cartao">Sessão da placa</p><h3>Indicadores do Arduino</h3></div>
+            <h3>Sessão do Arduino</h3>
+            <p class="nota-metricas">Os contadores recomeçam quando o Arduino reinicia.</p>
           </header>
           <dl class="dados-conexao metricas-v5">
-            <div><dt>Acionamentos desde o boot</dt><dd id="acionamentos-v5">—</dd></div>
-            <div><dt>Arduino em operação</dt><dd id="uptime-v5">—</dd></div>
+            <div><dt>Acionamentos nesta sessão</dt><dd id="acionamentos-v5">—</dd></div>
+            <div><dt>Tempo de operação</dt><dd id="uptime-v5">—</dd></div>
             <div><dt>Desde o último acionamento</dt><dd id="ultimo-acionamento-v5">—</dd></div>
           </dl>
         </article>
 
         <article class="cartao cartao-fluxo">
           <header class="cabecalho-cartao">
-            <div>
-              <p class="rotulo-cartao">Monitoramento vivo</p>
-              <h3>Atividade do sistema</h3>
-            </div>
+            <h3>Atividade recente</h3>
             <div class="abas-cartao" role="tablist" aria-label="Visualização da atividade">
               <button
                 id="aba-atividades"
@@ -698,7 +654,6 @@
       <div class="conteudo-painel-detalhes">
         <header class="cabecalho-painel-detalhes">
           <div>
-            <p class="rotulo-cartao" id="rotulo-painel-detalhes">Leitura aprofundada</p>
             <h2 id="titulo-painel-detalhes">Diagnóstico do Arduino</h2>
           </div>
           <button
@@ -713,7 +668,6 @@
 
         <div class="corpo-painel-detalhes">
           <section class="destaque-painel-detalhes">
-            <div class="sinal-painel-detalhes" aria-hidden="true"><i></i><i></i><i></i></div>
             <span class="estado-painel-detalhes" id="estado-painel-detalhes">Monitorando</span>
             <p class="valor-painel-detalhes">
               <strong id="valor-painel-detalhes">--</strong>

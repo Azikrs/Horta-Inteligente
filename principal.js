@@ -98,7 +98,7 @@
     const rotulo = pausado ? `Visualização pausada · ${estadoConexao}` : estadoConexao;
     const fase = visto && fases[visto.fase];
     const contagem = atual && visto.restanteS != null && (visto.restanteS === 0 || idade < visto.restanteS * 1000)
-      ? `${fase.contagem} · ${visto.restanteS} s` : "";
+      ? `${visto.restanteS} s` : "";
     const idadeTexto = idade == null ? "Aguardando dados" : `${Math.floor(idade / 1000)} s atrás`;
     const avisoTransporte = pausado
       ? "Visualização pausada. O Arduino funciona de forma autônoma enquanto alimentado."
@@ -115,19 +115,17 @@
     const estadoVisual = atual ? "conectado"
       : pausado ? "pausado" : estadoTransporte === "erro" ? "erro" : "desconectado";
     elemento("estado-cabecalho").dataset.estado = estadoVisual;
-    elemento("estado-geral-compacto").dataset.estado = estadoVisual;
     elemento("cartao-arduino").dataset.conexao = estadoTransporte === "conectado" ? "conectado" : estadoVisual;
     elemento("fase-automacao").dataset.fase = atual ? visto.fase : "";
     elemento("fase-automacao").dataset.protecao = String(atual && visto.estado === "ERRO");
     texto("texto-estado-cabecalho", rotulo);
-    texto("texto-estado-geral-compacto", rotulo);
     texto("estado-arduino", estadoConexao);
-    texto("nome-fonte-dados", origem);
+    texto("nome-fonte-dados", demonstracao ? origem : "Arduino Serial");
     texto("sigla-fonte-dados", demonstracao ? "SIM" : "USB");
     texto("nome-fonte-fluxo", origem);
     texto("estado-fluxo", estadoConexao);
     texto("texto-fonte-rodape", origem);
-    texto("tempo-relativo", idadeTexto);
+    texto("tempo-relativo", ultimo ? `${horario.format(ultimo.recebidoEm)} · ${idadeTexto}` : "—");
     const carimbo = elemento("tempo-relativo").closest(".carimbo-atualizacao");
     carimbo?.classList.toggle("leitura-recebida", atual && idade < 300
       && document.documentElement.dataset.indicadorNovaLeituraAtivo !== "false"
@@ -136,16 +134,14 @@
     texto("nivel-agua", info.nivel);
     texto("bomba-comando", info.bomba);
     texto("lcd-arduino", info.lcd);
-    texto("contagem-automacao", contagem);
+    texto("valor-contagem-automacao", contagem);
+    texto("rotulo-contagem-automacao", contagem ? fase.contagem : "");
     elemento("contagem-automacao").hidden = !contagem;
     texto("acionamentos-v5", visto ? numero.format(visto.acionamentos) : "—");
     texto("uptime-v5", duracao(visto?.tempoLigadoS));
     texto("ultimo-acionamento-v5", duracao(visto?.desdeUltimoS));
     texto("porta-arduino", conexao.porta ?? portaConfirmada ?? "Busca automática");
-    texto("transmissao-arduino", idadeTexto);
-    texto("resumo-painel", visto
-      ? atual ? "Monitoramento da automação pelo firmware V5." : "Os valores exibidos são da última observação indicada abaixo."
-      : demonstracao ? "Aguardando telemetria da demonstração." : "Aguardando a primeira telemetria V5.");
+    texto("resumo-painel", atual ? "" : "Sem dados atuais.");
     aviso.hidden = !avisoTransporte;
     texto("texto-aviso-sistema", avisoTransporte ?? "");
     renderizarAtividade();

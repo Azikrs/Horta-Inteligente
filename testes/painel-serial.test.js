@@ -124,7 +124,8 @@ test("registra cada transição antes do quadro, inclusive durante pausa", () =>
   assert.deepEqual(p.atividade(), []);
   p.no("botao-pausar").click();
   assert.deepEqual(p.atividade(), ["Rearme", "Repondo água", "Confirmando nível baixo"]);
-  assert.match(p.no("contagem-automacao").textContent, /rearme.*5 s/);
+  assert.equal(p.no("valor-contagem-automacao").textContent, "5 s");
+  assert.equal(p.no("rotulo-contagem-automacao").textContent, "Tempo até o rearme");
   p.ler("REARME");
   p.quadro();
   assert.equal(p.atividade().length, 3);
