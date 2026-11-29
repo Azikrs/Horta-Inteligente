@@ -1,7 +1,7 @@
 /*
  * Controla somente a experiência de abertura. Este arquivo não conhece os
  * cartões do painel nem cria dados: ele reage aos estados informados pela fonte
- * e libera a interface depois que `principal.js` confirma uma leitura válida.
+ * sem condicionar o acesso à interface à presença de hardware.
  */
 (function prepararInicializacao(escopoAplicacao) {
   "use strict";
@@ -29,8 +29,8 @@
   ).matches;
 
   const tempos = prefereMovimentoReduzido
-    ? { introducao: 50, sincronizacao: 20, conectado: 120, transicao: 50 }
-    : { introducao: 900, sincronizacao: 650, conectado: 950, transicao: 1450 };
+    ? { introducao: 50, transicao: 50 }
+    : { introducao: 900, transicao: 1450 };
 
   const estadosVisuais = {
     iniciando: {
@@ -61,7 +61,7 @@
       etapa: 4,
       rotulo: "Conexão confirmada",
       titulo: "SISTEMA ONLINE",
-      descricao: "Leitura completa recebida. Abrindo o painel da horta...",
+      descricao: "Telemetria recebida. Abrindo o painel da horta...",
       comunicacao: "CONECTADA",
       dados: "RECEBIDOS",
     },
@@ -77,10 +77,8 @@
 
   let estadoAtual = "iniciando";
   let modoFonte = "arduino";
-  let introducaoConcluida = false;
   let comunicacaoIniciada = false;
   let primeiraLeituraConfirmada = false;
-  let sequenciaConexaoIniciada = false;
   let inicializacaoFalhou = false;
   let painelLiberado = false;
   const temporizadores = new Set();
@@ -190,25 +188,6 @@
     }, tempos.transicao);
   }
 
-  function executarSequenciaConexao() {
-    if (
-      sequenciaConexaoIniciada
-      || !introducaoConcluida
-      || !primeiraLeituraConfirmada
-      || painelLiberado
-    ) {
-      return;
-    }
-
-    sequenciaConexaoIniciada = true;
-    definirEstadoVisual("sincronizando");
-
-    agendar(() => {
-      definirEstadoVisual("conectado");
-      agendar(revelarPainel, tempos.conectado);
-    }, tempos.sincronizacao);
-  }
-
   function interpretarEstadoDaFonte(estadoRecebido) {
     if (typeof estadoRecebido === "string") return estadoRecebido.toLowerCase();
     if (!estadoRecebido || typeof estadoRecebido !== "object") return "aguardando";
@@ -238,7 +217,7 @@
 
     comunicacaoIniciada = estadosComComunicacao.has(estado);
 
-    if (!introducaoConcluida) return;
+    if (estadoAtual === "iniciando") return;
     if (["erro", "desconectado"].includes(estado)) {
       definirEstadoVisual("aguardando", estadoRecebido?.mensagem || "Confira a conexão do Arduino.");
       return;
@@ -246,23 +225,15 @@
     definirEstadoVisual(comunicacaoIniciada ? "sincronizando" : "aguardando");
   }
 
-  /**
-   * Esta é a única entrada que autoriza a abertura. `principal.js` chama esta
-   * função somente depois de validar e desenhar a primeira leitura recebida.
-   */
   function confirmarPrimeiraLeitura() {
     if (primeiraLeituraConfirmada || inicializacaoFalhou || painelLiberado) return;
     primeiraLeituraConfirmada = true;
-    comunicacaoIniciada = true;
-    executarSequenciaConexao();
+    definirEstadoVisual("conectado");
   }
 
   function informarFalha(mensagem) {
     if (painelLiberado || estadoAtual === "conectado") return;
     inicializacaoFalhou = true;
-    sequenciaConexaoIniciada = false;
-    temporizadores.forEach((identificador) => escopoAplicacao.clearTimeout(identificador));
-    temporizadores.clear();
     definirEstadoVisual("erro", mensagem);
   }
 
@@ -287,16 +258,12 @@
   hortaInteligente.inicializacao = controlador;
   escopoAplicacao.HortaInteligente = hortaInteligente;
 
-  // A introdução possui um tempo mínimo apenas para ser legível. Ao terminar,
-  // ela continua aguardando indefinidamente se nenhuma leitura válida chegar.
+  // Mantém a abertura visual e a janela para a música opcional. A busca
+  // serial continua no painel, inclusive quando o Arduino ainda não chegou.
   agendar(() => {
-    introducaoConcluida = true;
-
-    if (primeiraLeituraConfirmada) {
-      executarSequenciaConexao();
-      return;
+    if (!primeiraLeituraConfirmada && !inicializacaoFalhou) {
+      definirEstadoVisual(comunicacaoIniciada ? "sincronizando" : "aguardando");
     }
-
-    definirEstadoVisual(comunicacaoIniciada ? "sincronizando" : "aguardando");
+    revelarPainel();
   }, tempos.introducao);
 })(window);

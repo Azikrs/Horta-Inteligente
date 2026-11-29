@@ -4,7 +4,8 @@ const assert = require("node:assert/strict");
 const { EventEmitter } = require("node:events");
 const { setTimeout: esperar } = require("node:timers/promises");
 const { criarServicoSerial } = require("../serial-arduino");
-const mensagem = Buffer.from("UMIDADE = 40%; BRUTO = 416; BOMBA = 1; LEITURAS = 108\r\n");
+const { linhaV5 } = require("./fixture-v5");
+const mensagem = Buffer.from(linhaV5() + "\r\n");
 const usb = (path, extras = {}) => ({ path, vendorId: "1234", ...extras });
 
 async function aguardar(condicao) {
@@ -149,4 +150,45 @@ test("encerrar durante abertura fecha a porta assim que o sistema a libera", asy
   assert.equal(teste.portas[0].isOpen, false);
   await esperar(30);
   assert.equal(teste.portas.length, 1);
+});
+
+test("porta manual ocupada volta a fornecer leituras após a liberação", async t => {
+  let aberturas = 0;
+  const teste = preparar(t, {
+    caminhoPorta: "COM20",
+    listar: async () => assert.fail("Sem enumeração em porta manual"),
+    aoAbrir: (porta, concluir) => {
+      if (++aberturas === 1) return concluir(Object.assign(new Error("acesso negado"), { code: "EACCES" }));
+      concluir();
+      porta.enviar();
+    },
+  });
+  teste.servico.iniciar();
+  await aguardar(() => teste.leituras().length === 1);
+  assert.equal(aberturas, 2);
+  const negado = teste.eventos.find(e => e.dados.estado === "acesso-porta");
+  assert.match(negado.dados.mensagem, /Monitor Serial/);
+  assert.equal(teste.portas.filter(p => p.isOpen).length, 1);
+});
+
+test("desconexão durante abertura aguarda o callback antes de tentar outra COM", async t => {
+  let lista = [usb("COM8")];
+  let concluirAntiga;
+  const teste = preparar(t, {
+    listar: async () => lista,
+    aoAbrir: (porta, concluir) => {
+      if (porta.path === "COM8") concluirAntiga = concluir;
+      else { concluir(); porta.enviar(); }
+    },
+  });
+  teste.servico.iniciar();
+  await aguardar(() => concluirAntiga);
+  lista = [usb("COM9")];
+  teste.portas[0].emit("close");
+  await esperar(30);
+  assert.equal(teste.portas.length, 1);
+  concluirAntiga();
+  await aguardar(() => teste.leituras().length === 1);
+  assert.equal(teste.portas[0].isOpen, false);
+  assert.equal(teste.leituras()[0].dados.estadoArduino.porta, "COM9");
 });

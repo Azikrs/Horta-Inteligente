@@ -9,7 +9,7 @@
     />
     <meta
       name="description"
-      content="Painel de monitoramento da Horta Inteligente: umidade do solo, irrigação, ciclo da Grow Light e conexão com o Arduino."
+      content="Painel de monitoramento de reposição de água da Horta Inteligente."
     />
     <meta name="theme-color" content="#07110f" />
     <title>Horta Inteligente | Painel de monitoramento</title>
@@ -285,7 +285,7 @@
             id="botao-pausar"
             type="button"
             aria-pressed="false"
-            aria-label="Pausar atualização dos dados"
+            aria-label="Pausar visualização"
           >
             <svg class="icone-pausar" viewBox="0 0 24 24" aria-hidden="true">
               <path d="M8 5v14M16 5v14" />
@@ -303,10 +303,10 @@
       <section class="pagina-aplicacao pagina-dashboard" id="pagina-dashboard" data-pagina="dashboard">
       <section class="abertura-painel" aria-labelledby="titulo-painel">
         <div>
-          <p class="sobretitulo"><span></span> Monitoramento ambiental</p>
-          <h2 id="titulo-painel">Cultivo sob controle, em cada leitura.</h2>
+          <p class="sobretitulo"><span></span> Monitoramento da horta</p>
+          <h2 id="titulo-painel">Monitoramento da reposição de água</h2>
           <p class="descricao-painel" id="resumo-painel">
-            Preparando os sensores e organizando a primeira leitura da horta.
+            Aguardando a primeira telemetria V5.
           </p>
         </div>
 
@@ -347,258 +347,17 @@
       </div>
 
       <section class="grade-painel" aria-label="Indicadores da horta">
-        <article class="cartao cartao-umidade">
-          <div class="ornamento-cartao" aria-hidden="true"></div>
-          <header class="cabecalho-cartao">
-            <div class="titulo-cartao">
-              <span class="icone-cartao icone-cartao--verde" aria-hidden="true">
-                <svg viewBox="0 0 24 24">
-                  <path d="M12 3S5.5 10.1 5.5 15.2a6.5 6.5 0 0 0 13 0C18.5 10.1 12 3 12 3Z" />
-                  <path d="M9 16.2a3 3 0 0 0 3 2.8" />
-                </svg>
-              </span>
-              <span>
-                <small>Sensor de umidade</small>
-                <h3>Umidade do solo</h3>
-              </span>
-            </div>
-            <div class="acoes-cartao">
-              <span class="etiqueta-condicao" id="etiqueta-umidade">
-                <i aria-hidden="true"></i>
-                <span id="texto-etiqueta-umidade">Analisando</span>
-              </span>
-              <button
-                class="botao-explorar-cartao"
-                type="button"
-                data-abrir-detalhes="umidade"
-                aria-haspopup="dialog"
-                aria-controls="painel-detalhes"
-                title="Explorar detalhes da umidade"
-              >
-                <span>Explorar</span>
-                <svg viewBox="0 0 24 24" aria-hidden="true">
-                  <path d="m9 6 6 6-6 6" />
-                </svg>
-              </button>
-            </div>
-          </header>
-
-          <div class="conteudo-umidade">
-            <div
-              class="medidor-circular"
-              id="medidor-umidade"
-              role="progressbar"
-              aria-label="Umidade do solo"
-              aria-valuemin="0"
-              aria-valuemax="100"
-              aria-valuenow="0"
-              style="--valor-medidor: 0"
-            >
-              <div class="circulo-medidor" data-estado-solo="analisando">
-                <span class="nivel-vivo-umidade" aria-hidden="true">
-                  <i></i><i></i><i></i>
-                </span>
-                <svg class="raizes-medidor" viewBox="0 0 100 72" aria-hidden="true">
-                  <path d="M50 2v24M50 19 31 35M50 27l18 15M31 35 17 57M31 35l3 27M68 42l-2 20M68 42l17 14" />
-                  <circle cx="14" cy="57" r="2" />
-                  <circle cx="34" cy="62" r="2" />
-                  <circle cx="66" cy="62" r="2" />
-                  <circle cx="85" cy="56" r="2" />
-                </svg>
-                <svg class="folha-medidor" viewBox="0 0 28 28" aria-hidden="true">
-                  <path d="M23 4C12.2 4.2 5.7 8.6 5.2 16.1c-.3 4.4 3.1 7.6 7.5 7.3C20.1 22.8 24 15.7 23 4Z" />
-                  <path d="M5 24c3.4-6.6 7.8-10.3 13.8-13" />
-                </svg>
-                <span class="valor-medidor">
-                  <strong id="valor-umidade">--</strong><small>%</small>
-                </span>
-                <span class="legenda-medidor">nível atual</span>
-              </div>
-            </div>
-
-            <div class="leitura-umidade">
-              <p class="chamada-condicao" id="chamada-umidade">Aguardando a primeira leitura</p>
-              <p class="explicacao-condicao" id="explicacao-umidade">
-                Assim que os dados chegarem, você verá aqui uma interpretação das condições do solo.
-              </p>
-
-              <dl class="detalhes-umidade">
-                <div>
-                  <dt>Valor bruto do sensor</dt>
-                  <dd><strong id="valor-bruto-sensor">----</strong><span> / 1023</span></dd>
-                </div>
-                <div>
-                  <dt>Faixa de conforto</dt>
-                  <dd><strong id="faixa-conforto-umidade">45–72</strong><span>%</span></dd>
-                </div>
-              </dl>
-            </div>
-          </div>
-
-          <div class="escala-umidade">
-            <div class="rotulos-escala" aria-hidden="true">
-              <span>Seco</span>
-              <span>Ideal</span>
-              <span>Úmido</span>
-            </div>
-            <div class="trilho-umidade" aria-hidden="true">
-              <span class="faixa-seca"></span>
-              <span class="faixa-ideal"></span>
-              <span class="faixa-umida"></span>
-              <i class="marcador-umidade" id="marcador-umidade"></i>
-            </div>
-          </div>
-        </article>
-
         <article class="cartao cartao-automacao">
           <header class="cabecalho-cartao">
-            <div>
-              <p class="rotulo-cartao">Controle automático</p>
-              <h3>Atuadores</h3>
-            </div>
-            <div class="acoes-cartao">
-              <span class="selo-automatico">
-                <svg viewBox="0 0 24 24" aria-hidden="true">
-                  <path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.64 5.64l2.12 2.12M16.24 16.24l2.12 2.12M18.36 5.64l-2.12 2.12M7.76 16.24l-2.12 2.12" />
-                  <circle cx="12" cy="12" r="3.5" />
-                </svg>
-                Automático
-              </span>
-              <button
-                class="botao-explorar-cartao botao-explorar-cartao--compacto"
-                type="button"
-                data-abrir-detalhes="automacao"
-                aria-haspopup="dialog"
-                aria-controls="painel-detalhes"
-                aria-label="Explorar detalhes dos atuadores"
-                title="Explorar detalhes dos atuadores"
-              >
-                <svg viewBox="0 0 24 24" aria-hidden="true">
-                  <path d="m9 6 6 6-6 6" />
-                </svg>
-              </button>
-            </div>
+            <div><p class="rotulo-cartao">Reposição de água</p><h3>Automação</h3></div>
           </header>
-
-          <div class="lista-atuadores">
-            <section
-              class="atuador"
-              id="atuador-bomba"
-              data-estado="desligado"
-              role="group"
-              aria-labelledby="titulo-bomba estado-bomba"
-            >
-              <span class="visual-atuador visual-atuador--bomba" aria-hidden="true">
-                <svg viewBox="0 0 32 32">
-                  <path d="M7 12.5h13a5 5 0 0 1 5 5v7H7v-12Z" />
-                  <path d="M11 12.5V9a3 3 0 0 1 3-3h4M25 19h3v-5h-5" />
-                  <circle cx="13" cy="19" r="3.2" />
-                  <path class="gota-bomba" d="M27.8 24.5s-2.3 2.6-2.3 4.2a2.3 2.3 0 0 0 4.6 0c0-1.6-2.3-4.2-2.3-4.2Z" />
-                </svg>
-              </span>
-              <span class="fluxo-irrigacao" aria-hidden="true">
-                <i class="trilha-agua"></i>
-                <i class="particula-agua particula-agua--um"></i>
-                <i class="particula-agua particula-agua--dois"></i>
-                <i class="particula-agua particula-agua--tres"></i>
-              </span>
-              <span class="texto-atuador">
-                <small id="titulo-bomba">Bomba de irrigação</small>
-                <strong id="estado-bomba" role="status" aria-atomic="true">Aguardando</strong>
-                <span id="descricao-bomba">Verificando umidade do solo</span>
-              </span>
-              <span class="chave-estado" aria-hidden="true"><i></i></span>
-            </section>
-
-            <section
-              class="atuador"
-              id="atuador-iluminacao"
-              data-estado="desligado"
-              role="group"
-              aria-labelledby="titulo-iluminacao estado-iluminacao"
-            >
-              <span class="visual-atuador visual-atuador--luz" aria-hidden="true">
-                <svg viewBox="0 0 32 32">
-                  <path d="M22.2 20.8c2.3-1.8 3.8-4.6 3.8-7.8A10 10 0 0 0 6 13c0 3.2 1.5 6 3.8 7.8 1.2.9 1.7 1.8 1.7 3.2h9c0-1.4.5-2.3 1.7-3.2Z" />
-                  <path d="M12 27h8M13.5 30h5M16 4V1M5.4 8 3 6.5M26.6 8 29 6.5" />
-                </svg>
-              </span>
-              <span class="feixe-iluminacao" aria-hidden="true">
-                <i></i><i></i><i></i>
-              </span>
-              <span class="texto-atuador">
-                <small id="titulo-iluminacao">Grow Light</small>
-                <strong id="estado-iluminacao" role="status" aria-atomic="true">Aguardando</strong>
-                <span id="descricao-iluminacao">Aguardando o ciclo programado</span>
-              </span>
-              <span class="chave-estado" aria-hidden="true"><i></i></span>
-            </section>
-          </div>
-
-          <footer class="rodape-automacao">
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83" />
-            </svg>
-            <span>As decisões seguem os limites configurados na fonte de dados.</span>
-          </footer>
-        </article>
-
-        <article class="cartao cartao-luminosidade cartao-ciclo-iluminacao" id="cartao-ciclo-iluminacao">
-          <header class="cabecalho-cartao">
-            <div class="titulo-cartao">
-              <span class="icone-cartao icone-cartao--amarelo" aria-hidden="true">
-                <svg viewBox="0 0 24 24">
-                  <circle cx="12" cy="12" r="4" />
-                  <path d="M12 2v2M12 20v2M4.93 4.93l1.42 1.42M17.65 17.65l1.42 1.42M2 12h2M20 12h2M4.93 19.07l1.42-1.42M17.65 6.35l1.42-1.42" />
-                </svg>
-              </span>
-              <span>
-                <small>Programação diária</small>
-                <h3>Ciclo da Grow Light</h3>
-              </span>
-            </div>
-            <div class="acoes-cartao">
-              <span class="indicador-tendencia" id="estado-ciclo-iluminacao">Programado</span>
-              <button
-                class="botao-explorar-cartao botao-explorar-cartao--compacto"
-                type="button"
-                data-abrir-detalhes="iluminacao"
-                aria-haspopup="dialog"
-                aria-controls="painel-detalhes"
-                aria-label="Explorar detalhes do ciclo da Grow Light"
-                title="Explorar ciclo da Grow Light"
-              >
-                <svg viewBox="0 0 24 24" aria-hidden="true">
-                  <path d="m9 6 6 6-6 6" />
-                </svg>
-              </button>
-            </div>
-          </header>
-
-          <div class="valor-luminosidade valor-ciclo-iluminacao">
-            <span class="intervalo-ciclo-iluminacao">
-              <strong id="horario-inicio-iluminacao">08:00</strong>
-              <small aria-hidden="true">→</small>
-              <strong id="horario-fim-iluminacao">20:00</strong>
-            </span>
-            <p><small>PRÓXIMO PERÍODO</small><strong id="proxima-acao-iluminacao">Luz às 08:00</strong></p>
-          </div>
-
-          <div
-            class="barra-progresso"
-            id="barra-ciclo-iluminacao"
-            role="progressbar"
-            aria-label="Progresso do ciclo diário da Grow Light"
-            aria-valuemin="0"
-            aria-valuemax="100"
-            aria-valuenow="0"
-          >
-            <span id="preenchimento-ciclo-iluminacao"><i id="marcador-rtc-iluminacao"></i></span>
-          </div>
-          <div class="legenda-progresso">
-            <span id="legenda-inicio-iluminacao">08:00</span><span id="horario-rtc-iluminacao">Computador --:--:--</span><span id="legenda-fim-iluminacao">20:00</span>
-          </div>
-          <p class="leitura-contextual" id="leitura-ciclo-iluminacao">12 h de luz por dia, das 08:00 às 20:00. Programação visual pelo relógio do computador.</p>
+          <p class="fase-automacao" id="fase-automacao" role="status">Aguardando Arduino</p>
+          <p id="contagem-automacao" hidden></p>
+          <dl class="dados-conexao" aria-label="Telemetria da automação">
+            <div><dt>Nível da água</dt><dd id="nivel-agua">—</dd></div>
+            <div><dt>Bomba (comando)</dt><dd id="bomba-comando">—</dd></div>
+            <div><dt>LCD</dt><dd id="lcd-arduino">—</dd></div>
+          </dl>
         </article>
 
         <article class="cartao cartao-arduino" id="cartao-arduino" data-conexao="conectando">
@@ -646,128 +405,26 @@
 
             <dl class="dados-conexao">
               <div>
-                <dt>Porta</dt>
+                <dt>Porta em uso ou em busca</dt>
                 <dd id="porta-arduino">--</dd>
               </div>
               <div>
-                <dt>Transmissão</dt>
+                <dt>Idade da última leitura</dt>
                 <dd id="transmissao-arduino">Aguardando</dd>
               </div>
             </dl>
           </div>
         </article>
 
-        <article class="cartao cartao-atualizacao">
+        <article class="cartao cartao-atualizacao cartao-metricas-v5">
           <header class="cabecalho-cartao">
-            <div class="titulo-cartao">
-              <span class="icone-cartao icone-cartao--azul" aria-hidden="true">
-                <svg viewBox="0 0 24 24">
-                  <circle cx="12" cy="12" r="9" />
-                  <path d="M12 7v5l3 2" />
-                </svg>
-              </span>
-              <span>
-                <small>Sincronização</small>
-                <h3>Última atualização</h3>
-              </span>
-            </div>
+            <div><p class="rotulo-cartao">Sessão da placa</p><h3>Indicadores do Arduino</h3></div>
           </header>
-
-          <div class="horario-atualizacao">
-            <time id="horario-atualizacao">--:--:--</time>
-            <span id="data-atualizacao">Aguardando dados</span>
-          </div>
-
-          <div class="linha-leitura">
-            <span class="pulso-leitura" aria-hidden="true"></span>
-            <span>Leitura <strong id="numero-leitura">#----</strong></span>
-            <small id="intervalo-leitura">a cada 4 s</small>
-          </div>
-        </article>
-
-        <article class="cartao cartao-historico">
-          <header class="cabecalho-cartao">
-            <div>
-              <p class="rotulo-cartao">Últimas leituras</p>
-              <h3>Comportamento da umidade</h3>
-            </div>
-            <div class="legenda-grafico">
-              <span><i></i> Umidade</span>
-              <strong id="variacao-umidade">0,0%</strong>
-            </div>
-          </header>
-
-          <div class="grafico-historico">
-            <div class="eixo-grafico" aria-hidden="true">
-              <span>100%</span><span>50%</span><span>0%</span>
-            </div>
-            <svg
-              id="grafico-umidade"
-              viewBox="0 0 720 190"
-              preserveAspectRatio="none"
-              role="img"
-              aria-label="Histórico recente da umidade do solo"
-              aria-describedby="instrucoes-grafico"
-              tabindex="0"
-            >
-              <defs>
-                <linearGradient id="gradiente-historico" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stop-color="#6ee7a8" stop-opacity="0.3" />
-                  <stop offset="100%" stop-color="#6ee7a8" stop-opacity="0" />
-                </linearGradient>
-                <filter id="brilho-linha" x="-20%" y="-20%" width="140%" height="140%">
-                  <feGaussianBlur stdDeviation="3" result="desfoque" />
-                  <feMerge>
-                    <feMergeNode in="desfoque" />
-                    <feMergeNode in="SourceGraphic" />
-                  </feMerge>
-                </filter>
-              </defs>
-              <g class="linhas-grade-grafico" aria-hidden="true">
-                <path d="M0 20H720" />
-                <path d="M0 95H720" />
-                <path d="M0 170H720" />
-                <path d="M120 0V180M240 0V180M360 0V180M480 0V180M600 0V180" />
-              </g>
-              <path id="area-historico" class="area-historico" d="" />
-              <polyline id="linha-historico" class="linha-historico" points="" />
-              <circle id="ponto-historico" class="ponto-historico" cx="0" cy="0" r="5" />
-              <line
-                id="linha-cursor-historico"
-                class="linha-cursor-historico"
-                x1="0"
-                y1="0"
-                x2="0"
-                y2="180"
-                hidden
-              />
-              <circle
-                id="ponto-cursor-historico"
-                class="ponto-cursor-historico"
-                cx="0"
-                cy="0"
-                r="6"
-                hidden
-              />
-            </svg>
-            <div class="balao-grafico" id="balao-grafico" aria-hidden="true" hidden>
-              <small id="horario-balao-grafico">Agora</small>
-              <strong><span id="valor-balao-grafico">--</span>%</strong>
-            </div>
-            <div class="rotulos-tempo-grafico" aria-hidden="true">
-              <span>Leituras anteriores</span><span>Agora</span>
-            </div>
-            <p class="somente-leitor" id="instrucoes-grafico">
-              Explore as leituras com o ponteiro ou use as setas do teclado quando o gráfico estiver em foco.
-            </p>
-            <span
-              class="somente-leitor"
-              id="anuncio-grafico"
-              role="status"
-              aria-live="polite"
-              aria-atomic="true"
-            ></span>
-          </div>
+          <dl class="dados-conexao metricas-v5">
+            <div><dt>Acionamentos desde o boot</dt><dd id="acionamentos-v5">—</dd></div>
+            <div><dt>Arduino em operação</dt><dd id="uptime-v5">—</dd></div>
+            <div><dt>Desde o último acionamento</dt><dd id="ultimo-acionamento-v5">—</dd></div>
+          </dl>
         </article>
 
         <article class="cartao cartao-fluxo">
@@ -803,7 +460,7 @@
             tabindex="0"
           >
             <ol class="lista-atividades" id="lista-atividades">
-              <li class="atividade-vazia">A primeira leitura aparecerá aqui.</li>
+              <li class="atividade-vazia">Nenhuma transição observada nesta sessão.</li>
             </ol>
             <span
               class="somente-leitor"
@@ -822,11 +479,10 @@
             tabindex="0"
             hidden
           >
-            <span class="etiqueta-fluxo">Em execução</span>
+            <span class="etiqueta-fluxo" id="estado-fluxo">Aguardando Arduino</span>
             <div
               class="fluxo-dados"
               id="fluxo-dados"
-              aria-label="Simulador envia dados da horta para a interface"
             >
               <div class="no-fluxo no-fluxo--ativo">
                 <span aria-hidden="true">
@@ -858,7 +514,7 @@
             </div>
 
             <p class="nota-fluxo" id="nota-fonte-dados">
-              A fonte poderá ser trocada pelo Arduino Serial sem alterar os cartões do painel.
+              A interface acompanha a automação e recebe telemetria V5.
             </p>
           </div>
         </article>
@@ -1005,10 +661,10 @@
             </aside>
 
             <div class="resumo-horta-imersivo" aria-label="Estado atual da horta">
-              <span><small>Umidade</small><strong id="umidade-imersiva">--%</strong></span>
-              <span><small>Bomba</small><strong id="bomba-imersiva">--</strong></span>
-              <span><small>Iluminação</small><strong id="luz-imersiva">--</strong></span>
-              <span><small>Sistema</small><strong id="arduino-imersivo">--</strong></span>
+              <span><small>Origem</small><strong id="fonte-imersiva">—</strong></span>
+              <span><small>Automação</small><strong id="fase-imersiva">—</strong></span>
+              <span><small>Nível / bomba (comando)</small><strong id="atuadores-imersivo">—</strong></span>
+              <span><small>Comunicação</small><strong id="arduino-imersivo">—</strong></span>
             </div>
           </section>
 
@@ -1062,7 +718,7 @@
         <header class="cabecalho-painel-detalhes">
           <div>
             <p class="rotulo-cartao" id="rotulo-painel-detalhes">Leitura aprofundada</p>
-            <h2 id="titulo-painel-detalhes">Detalhes do sensor</h2>
+            <h2 id="titulo-painel-detalhes">Diagnóstico do Arduino</h2>
           </div>
           <button
             class="botao-fechar-detalhes"
@@ -1084,33 +740,27 @@
               <strong id="valor-painel-detalhes">--</strong>
               <small id="unidade-painel-detalhes"></small>
             </p>
-            <p id="descricao-painel-detalhes">Aguardando informações do cultivo.</p>
+            <p id="descricao-painel-detalhes">Aguardando telemetria V5.</p>
           </section>
 
           <dl class="metricas-painel-detalhes">
             <div>
-              <dt id="rotulo-metrica-um">Métrica</dt>
+              <dt id="rotulo-metrica-um">Porta selecionada / última confirmada</dt>
               <dd id="valor-metrica-um">--</dd>
             </div>
             <div>
-              <dt id="rotulo-metrica-dois">Métrica</dt>
+              <dt id="rotulo-metrica-dois">Última telemetria válida</dt>
               <dd id="valor-metrica-dois">--</dd>
             </div>
             <div>
-              <dt id="rotulo-metrica-tres">Métrica</dt>
+              <dt id="rotulo-metrica-tres">Fase / LCD</dt>
               <dd id="valor-metrica-tres">--</dd>
             </div>
           </dl>
 
           <section class="leitura-recente-detalhes" aria-labelledby="titulo-leitura-recente">
-            <header>
-              <div>
-                <p class="rotulo-cartao">Sinal recente</p>
-                <h3 id="titulo-leitura-recente">Comportamento das leituras</h3>
-              </div>
-              <span id="resumo-leitura-detalhes">Recebendo dados</span>
-            </header>
-            <div class="visual-leitura-detalhes" id="visual-leitura-detalhes" aria-hidden="true"></div>
+            <h3 id="titulo-leitura-recente">Último diagnóstico</h3>
+            <p id="diagnostico-v5">—</p>
           </section>
         </div>
       </div>
@@ -1126,7 +776,7 @@
       <div class="atmosfera-modo-ambiente" aria-hidden="true"><i></i><i></i><i></i></div>
       <header>
         <span class="assinatura-modo-ambiente"><i></i><strong data-dado-ambiente="nome-sistema" data-nome-sistema>HORTA INTELIGENTE</strong></span>
-        <span>SISTEMA EM PRESENÇA PASSIVA</span>
+        <span data-dado-ambiente="fonte">—</span>
       </header>
       <div class="centro-modo-ambiente">
         <p data-dado-ambiente="data">--</p>
@@ -1135,11 +785,12 @@
           <svg viewBox="0 0 128 128"><path d="M64 110V59M64 82C39 82 25 65 25 37c25 0 39 17 39 45ZM64 59c0-25 16-40 42-40 0 27-16 40-42 40Z" /></svg>
           <span></span>
         </div>
-        <p class="leitura-modo-ambiente"><small>UMIDADE DO SOLO</small><strong data-dado-ambiente="umidade">--%</strong></p>
+        <p class="leitura-modo-ambiente"><small>AUTOMAÇÃO</small><strong data-dado-ambiente="fase">—</strong></p>
         <div class="estados-modo-ambiente">
-          <span>BOMBA <strong data-dado-ambiente="bomba">--</strong></span>
-          <span>LUZ <strong data-dado-ambiente="iluminacao">--</strong></span>
-          <span>ARDUINO <strong data-dado-ambiente="arduino">--</strong></span>
+          <span>NÍVEL <strong data-dado-ambiente="nivel">—</strong></span>
+          <span>BOMBA (COMANDO) <strong data-dado-ambiente="bomba">—</strong></span>
+          <span>LCD <strong data-dado-ambiente="lcd">—</strong></span>
+          <span>COMUNICAÇÃO <strong data-dado-ambiente="arduino">—</strong></span>
         </div>
       </div>
       <footer>
@@ -1272,13 +923,10 @@
             </section>
 
             <section class="painel-configuracao" data-painel-configuracao="horta" hidden>
-              <header><p>06 / HORTA</p><h3>Preparada para a automação real.</h3><span>Valores organizados para a futura camada Serial.</span></header>
+              <header><p>06 / HORTA</p><h3>Monitoramento da reposição de água</h3><span>Arduino Uno com firmware V5.</span></header>
               <div class="aviso-integracao-horta"><span>MONITORAMENTO DO ARDUINO</span><p>Os ajustes abaixo são locais e não enviam comandos ao circuito. Os limites da bomba permanecem definidos no código do Arduino.</p></div>
               <article class="grupo-configuracoes">
                 <label class="item-configuracao item-configuracao--campo" data-termos="nome planta cultivo"><span><strong>Nome da planta</strong><small>Identificação do cultivo.</small></span><input type="text" maxlength="40" value="Cultivo principal" data-configuracao="horta.nomePlanta" /></label>
-                <div class="linha-campos-configuracao item-configuracao" data-termos="umidade limite mínimo máximo"><label><span>Umidade mínima (%)</span><input type="number" min="0" max="100" value="45" data-tipo-configuracao="numero" data-configuracao="horta.limiteUmidadeMinima" /></label><label><span>Umidade máxima (%)</span><input type="number" min="0" max="100" value="72" data-tipo-configuracao="numero" data-configuracao="horta.limiteUmidadeMaxima" /></label></div>
-                <div class="linha-campos-configuracao item-configuracao" data-termos="grow light iluminação horário ciclo"><label><span>Grow Light — início</span><input type="time" value="08:00" data-configuracao="horta.horarioIluminacaoInicio" /></label><label><span>Grow Light — fim</span><input type="time" value="20:00" data-configuracao="horta.horarioIluminacaoFim" /></label></div>
-                <label class="item-configuracao" data-termos="modo automático manual"><span><strong>Modo automático planejado</strong><small>Preferência para a futura Serial; ainda não envia comandos.</small></span><input class="interruptor" type="checkbox" checked data-configuracao="horta.modoAutomatico" /></label>
               </article>
             </section>
 
@@ -1295,7 +943,7 @@
             </section>
 
             <section class="painel-configuracao" data-painel-configuracao="sistema" hidden>
-              <header><p>08 / SISTEMA</p><h3>Diagnóstico local em uma visão.</h3><span>Informações úteis para montagem e futura comunicação Serial.</span></header>
+              <header><p>08 / SISTEMA</p><h3>Diagnóstico local em uma visão.</h3><span>Informações sobre a conexão serial e a sessão do aplicativo.</span></header>
               <div class="grade-informacoes-sistema">
                 <article class="item-configuracao" data-termos="versão software"><small>VERSÃO DO SOFTWARE</small><strong data-informacao-sistema="versao">--</strong></article>
                 <article class="item-configuracao" data-termos="fonte simulador arduino"><small>FONTE DE DADOS</small><strong data-informacao-sistema="fonte">Simulação</strong></article>
@@ -1336,13 +984,13 @@
     <div class="regiao-notificacoes" id="regiao-notificacoes" popover="manual" aria-live="polite" aria-atomic="true"></div>
 
     <script src="configuracoes.js"></script>
+    <script src="telemetria-v5.js"></script>
     <script src="simulador.js"></script>
     <script src="fonte-serial.js"></script>
     <script src="sons.js"></script>
     <script src="interface-sistema.js"></script>
     <script src="estacao.js"></script>
     <script src="inicializacao.js"></script>
-    <script src="ciclo-iluminacao.js"></script>
     <script src="principal.js"></script>
   </body>
 </html>

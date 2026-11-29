@@ -16,7 +16,7 @@ const arquivosObrigatorios = [
   "simulador.js",
   "serial-arduino.js",
   "fonte-serial.js",
-  "ciclo-iluminacao.js",
+  "telemetria-v5.js",
   "sons.js",
   "interface-sistema.js",
   "estacao.js",

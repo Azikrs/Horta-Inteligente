@@ -9034,3 +9034,38 @@ body[data-modo-experiencia="apresentacao"] .valor-ciclo-iluminacao p strong {
     color: HighlightText;
   }
 }
+
+/* Adaptação dos cartões e resumos ao contrato V5. */
+.pagina-dashboard .cartao-automacao { grid-column: 1 / span 8; min-height: 0; }
+.pagina-dashboard .cartao-arduino { grid-column: span 4; min-height: 0; }
+.pagina-dashboard .cartao-metricas-v5 { grid-column: 1 / -1; min-height: 0; }
+.pagina-dashboard .cartao-fluxo { grid-column: 1 / -1; min-height: 0; }
+
+.fase-automacao {
+  margin: 16px 0 8px;
+  font-size: clamp(1.1rem, 2.3vw, 1.7rem);
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+.fase-automacao[data-protecao="true"] { color: var(--cor-vermelho); }
+#contagem-automacao { margin: 0 0 12px; font-variant-numeric: tabular-nums; }
+.metricas-v5 { grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: 16px; }
+.metricas-v5 dd { font-size: clamp(1rem, 2vw, 1.4rem); font-variant-numeric: tabular-nums; }
+#diagnostico-v5 { overflow-wrap: anywhere; }
+#valor-painel-detalhes { font-size: clamp(1.15rem, 3vw, 1.8rem); }
+#fase-imersiva, #arduino-imersivo, #atuadores-imersivo { white-space: normal; overflow-wrap: anywhere; }
+body[data-origem-telemetria] .selo-fonte { display: inline-flex; }
+body[data-origem-telemetria] .modo-ambiente [data-dado-ambiente="fonte"] { display: inline; }
+.leitura-modo-ambiente [data-dado-ambiente="fase"] { font-size: clamp(1rem, 3vw, 1.65rem); }
+
+@media (max-width: 960px) {
+  .pagina-dashboard .cartao-automacao,
+  .pagina-dashboard .cartao-arduino { grid-column: 1 / -1; }
+}
+
+@media (max-width: 620px) {
+  .metricas-v5 { grid-template-columns: 1fr; }
+  body[data-origem-telemetria] .selo-fonte { min-width: 0; padding-inline: 8px; }
+  body[data-origem-telemetria] .selo-fonte small,
+  body[data-origem-telemetria] .selo-fonte-icone { display: none; }
+}

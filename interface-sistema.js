@@ -106,7 +106,6 @@
     indiceComandoAtivo: -1,
     leiturasSessao: 0,
     faixasSessao: 0,
-    ultimaLeituraContada: null,
     remocaoProgressoBiblioteca: null,
     remocaoAssinaturaConfiguracoes: null,
     configuracoesTemporarias: new Map(),
@@ -1057,22 +1056,12 @@
   function atualizarModoAmbiente(dadosRecebidos) {
     if (!dadosRecebidos || typeof dadosRecebidos !== "object") return;
     estado.dadosHorta = dadosRecebidos;
-    const umidade = Number(dadosRecebidos.umidadeSolo);
-    atualizarDadosAmbiente("umidade", Number.isFinite(umidade) ? `${Math.round(umidade)}%` : "--");
-    atualizarDadosAmbiente(
-      "bomba",
-      dadosRecebidos.bombaLigada === true ? "Ligada" : (dadosRecebidos.bombaLigada === false ? "Desligada" : "--"),
-    );
-    atualizarDadosAmbiente(
-      "iluminacao",
-      dadosRecebidos.iluminacaoLigada === true
-        ? "Ligada"
-        : (dadosRecebidos.iluminacaoLigada === false ? "Desligada" : "--"),
-    );
-    const conexao = dadosRecebidos.estadoArduino?.conexao
-      ?? dadosRecebidos.estadoArduino
-      ?? dadosRecebidos.conexaoArduino;
-    atualizarDadosAmbiente("arduino", conexao ? String(conexao) : "Aguardando");
+    atualizarDadosAmbiente("fonte", dadosRecebidos.origem);
+    atualizarDadosAmbiente("fase", dadosRecebidos.fase);
+    atualizarDadosAmbiente("nivel", dadosRecebidos.nivel);
+    atualizarDadosAmbiente("bomba", dadosRecebidos.bomba);
+    atualizarDadosAmbiente("lcd", dadosRecebidos.lcd);
+    atualizarDadosAmbiente("arduino", dadosRecebidos.conexao);
     atualizarInformacoesSistema();
   }
 
@@ -1544,8 +1533,8 @@
   function obterValorInformacaoSistema(chaveRecebida) {
     const chave = normalizarIdentificador(chaveRecebida);
     const dados = estado.dadosHorta ?? {};
-    const conexao = dados.estadoArduino?.conexao ?? dados.estadoArduino ?? "Aguardando";
-    const fonte = String(dados.fonteDados ?? "");
+    const conexao = dados.conexao ?? "Aguardando";
+    const fonte = dados.origem ?? "Local";
     const ultimaLeitura = dados.ultimaAtualizacao ? new Date(dados.ultimaAtualizacao) : null;
     switch (chave) {
       case "versao":
@@ -1558,7 +1547,7 @@
       case "modo-atual":
       case "fonte":
       case "fonte-dados":
-        return fonte.toLocaleLowerCase("pt-BR").includes("simul") ? "Simulação" : (fonte || "Local");
+        return fonte;
       case "estado-arduino":
       case "arduino":
         return String(conexao);
@@ -1897,11 +1886,7 @@
     documento.addEventListener("pointermove", registrarAtividadeUsuario, { passive: true });
     documento.addEventListener("dadoshortaatualizados", (evento) => {
       const dados = evento.detail?.dadosHorta ?? evento.detail;
-      const identificador = dados?.numeroLeitura ?? dados?.ultimaAtualizacao;
-      if (identificador == null || identificador !== estado.ultimaLeituraContada) {
-        estado.ultimaLeituraContada = identificador;
-        estado.leiturasSessao += 1;
-      }
+      estado.leiturasSessao = dados?.totalLeituras ?? 0;
       atualizarModoAmbiente(dados);
     });
     documento.addEventListener("faixatocada", () => {

@@ -1,35 +1,39 @@
 (function registrarFonteSerial(escopo) {
   "use strict";
   const ponte = escopo.ponteHorta?.serial;
-  // Abrir index.html no navegador continua oferecendo a demonstração local.
-  if (!ponte) return;
-  const horta = escopo.HortaInteligente ?? {};
+  const horta = escopo.HortaInteligente ??= {};
+  if (!ponte) {
+    if (/Electron\//.test(escopo.navigator.userAgent)) {
+      horta.criarFonteDados = () => ({ tipoFonte: "arduino", iniciar: (_ler, estado) => {
+        estado({ estado: "erro", mensagem: "A comunicação local do Electron está indisponível." });
+      } });
+    }
+    return;
+  }
+
   horta.criarFonteDados = () => {
     let removerOuvinte = null;
-    let pausado = false;
     let geracao = 0;
     return {
       tipoFonte: "arduino",
-      nomeFonte: "Arduino Serial",
-      iniciar(aoReceberDados, aoMudarEstado) {
+      iniciar(aoLer, aoMudarEstado, aoDiagnostico) {
         removerOuvinte?.();
         const atual = ++geracao;
-        pausado = false;
+        let recebeuEvento = false;
         removerOuvinte = ponte.aoEvento(({ tipo, dados }) => {
-          if (tipo === "leitura" && !pausado) aoReceberDados(dados);
+          if (atual !== geracao) return;
+          recebeuEvento = true;
+          if (tipo === "leitura") aoLer(dados);
           if (tipo === "estado") aoMudarEstado(dados);
+          if (tipo === "diagnostico") aoDiagnostico(dados);
         });
         ponte.iniciar().then((estado) => {
-          if (atual === geracao) aoMudarEstado(estado);
+          if (atual === geracao && !recebeuEvento) aoMudarEstado(estado);
         }).catch(() => {
           if (atual === geracao) aoMudarEstado({ estado: "erro", mensagem: "Não foi possível iniciar a leitura do Arduino." });
         });
       },
-      pausar() { pausado = true; },
-      retomar() { pausado = false; },
-      estaPausado() { return pausado; },
       parar() { geracao++; removerOuvinte?.(); removerOuvinte = null; },
     };
   };
-  escopo.HortaInteligente = horta;
 })(window);

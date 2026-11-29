@@ -23,7 +23,7 @@ Não é necessário instalar Python. A Arduino IDE é usada para enviar o códig
 npm.cmd test
 ```
 
-Esse comando confirma os arquivos essenciais, verifica a sintaxe dos JavaScripts e testa interpretação das mensagens, fragmentação, porta ocupada e reconexão, sem alterar configurações ou a biblioteca musical.
+Esse comando confirma os arquivos essenciais, verifica a sintaxe dos JavaScripts e testa interpretação dos pacotes V5, fragmentação, porta ocupada, reconexão e estados do painel, sem alterar configurações ou a biblioteca musical.
 
 ## Música local
 
@@ -31,61 +31,28 @@ Na Estação, você pode escolher qualquer pasta externa pelo próprio aplicativ
 
 No computador do SENAC, abra **Configurações → Estação → Alterar pasta** e selecione a pasta sincronizada pelo Drive. Se o caminho dessa pasta mudar entre computadores, basta escolhê-la novamente. As músicas e suas capas incorporadas permanecem fora do projeto e do GitHub.
 
-## Dados do Arduino
+## Arduino V5
 
-Execute `npm.cmd start` com o Arduino conectado. O aplicativo procura automaticamente nas portas seriais USB, em **9600 baud**, e confirma a placa somente ao receber uma mensagem válida da horta. Não depende de um número fixo como COM7. O firmware envia uma linha a cada **4 segundos**:
-
-```text
-UMIDADE = 40%; BRUTO = 416; BOMBA = 1; LEITURAS = 108
-```
-
-O aplicativo também aceita o formato textual da placa, com os campos em outra ordem:
+O painel abre mesmo com o Arduino desconectado. A busca USB usa **9600 baud** e só confirma o dispositivo depois de um pacote V5 válido. A referência é o `Horta_V5.ino` fornecido no pacote de entrega. O sketch histórico em `arduino/Horta_Codigo` acompanha a versão anterior do projeto.
 
 ```text
-BOMBA = DESLIGADA; UMIDADE = 99%; BRUTO = 1014; LEITURAS = 4
+NIVEL=NORMAL; BOMBA=DESLIGADA; ESTADO=AGUARDANDO; ACIONAMENTOS=0; TEMPO_LIGADO_S=4; DESDE_ULTIMO_S=NA; FASE=NORMAL; RESTANTE_S=NA; LCD=OK
 ```
 
-`BOMBA` aceita `0`/`1` ou `DESLIGADA`/`LIGADA`. Versões da placa que omitem esse campo também são aceitas, por exemplo `; UMIDADE = 90%; BRUTO = 929; LEITURAS = 2`. Nesse caso, o painel abre com os dados recebidos e mostra a bomba como **não informada**, sem deduzir seu estado pela umidade nem conservar um estado antigo. Umidade, valor bruto e contador continuam obrigatórios; campos repetidos ou inválidos são rejeitados. As mensagens do scanner I2C são ignoradas.
+O firmware envia telemetria a cada segundo e quando muda de estado, com terminadores LF ou CRLF. `FASE` informa a etapa da automação. `BOMBA` informa o comando ao relé. `ACIONAMENTOS` e `TEMPO_LIGADO_S` valem desde o boot. `DESDE_ULTIMO_S` conta desde o início do último acionamento. `NA` indica ausência de valor. A contagem é fornecida pela placa durante reposição (até o corte de segurança) e rearme. `ERRO LCD` e `ERRO I2C` são diagnósticos independentes.
 
-Maiúsculas e minúsculas são equivalentes. A grafia `Bomba = Desigada`, observada em outra versão instalada na placa, também é reconhecida como desligada.
+A aplicação observa os dados e mantém até cinco transições recentes em memória. Pausar suspende a apresentação da telemetria e conserva a coleta. Em ausência de dados, mostra a última observação com horário e retira a contagem. A demonstração do navegador percorre as fases, uma falha do LCD e uma desconexão com dados fictícios.
 
-O sketch em `arduino/Horta_Codigo/Horta_Codigo.ino` corrige a ausência do campo `BOMBA` entre 70% e 80% no código original. Mantém os pinos, os limites, o relé ativo em LOW e o intervalo de 4 segundos; passa a informar o estado da saída em toda leitura. Para aplicar essa correção na placa, feche o aplicativo, abra esse sketch na Arduino IDE, selecione Arduino Uno e a porta reconhecida pelo Windows e envie o código. Feche o Monitor Serial antes de iniciar o aplicativo novamente. Alterar o arquivo `.ino` no computador não atualiza automaticamente a placa.
+Feche o Monitor Serial e o Plotter Serial da Arduino IDE antes de abrir o aplicativo. A busca testa uma porta de cada vez, prioriza a última identificada e espera até **12 s** por telemetria válida. Após a conexão, passados **3 s** sem pacote válido, os dados vencem na tela e a porta permanece aberta para permitir retomada sem reiniciar o Uno. Após **12 s** sem pacote válido, o serviço volta a enumerar as portas, com intervalo de **3 s** entre rodadas. Uma mensagem legada reconhecível pode indicar firmware incompatível. Erros isolados do LCD não confirmam a placa.
 
-O painel mostra umidade, valor bruto, estado da saída da bomba, contador e histórico. A porcentagem é exibida exatamente como enviada pelo Arduino. Os ajustes locais não alteram os limites de acionamento definidos no firmware (liga abaixo de 70%, desliga acima de 80%).
-
-O cartão da Grow Light mostra a programação diária de **08:00 a 20:00**: 12 horas de luz e 12 horas de descanso. Quando o Arduino não envia RTC, o painel usa o horário local do computador e atualiza o ciclo a cada segundo, inclusive durante pausas ou interrupções na serial. Os horários podem ser ajustados em **Configurações → Horta**. Essa programação é apenas visual: não envia comandos à lâmpada. O estado físico da Grow Light continua como não informado até existir telemetria correspondente. Se a fonte enviar RTC e horários de iluminação, esses dados têm prioridade na exibição.
-
-Para fixar uma porta manualmente e desativar a busca automática, configure antes de iniciar (PowerShell):
+Para fixar uma porta antes de abrir o aplicativo no PowerShell:
 
 ```powershell
 $env:HORTA_PORTA_SERIAL = "COM8"
 npm.cmd start
 ```
 
-Para voltar à busca automática, execute `Remove-Item Env:HORTA_PORTA_SERIAL -ErrorAction SilentlyContinue` antes de iniciar.
-
-A busca prioriza a última placa identificada e dispositivos com identificação Arduino. Testa uma porta por vez, sem enviar comandos, e aguarda até 12 segundos por uma linha válida. Portas ocupadas são ignoradas nessa rodada; após percorrer a lista, tenta novamente depois de 3 segundos. Ao desconectar a placa, consulta as portas novamente para encontrar inclusive uma COM diferente. Portas internas e Bluetooth não participam da busca USB; dispositivos sem identificação USB podem ser selecionados manualmente.
-
-Se uma conexão parar de enviar leituras válidas por 12 segundos, o aplicativo sinaliza a interrupção e volta à busca. Não substitui leituras reais por simulação quando a conexão falha. Linhas inválidas ou incompletas são descartadas.
-
-`serial-arduino.js` recebe e valida as linhas no processo principal. `fonte-serial.js` entrega os dados ao painel pela ponte restrita do Electron. O contrato é:
-
-```text
-umidadeSolo
-valorBrutoSensor
-bombaLigada
-iluminacaoLigada
-horarioRtc
-horarioIluminacaoInicio
-horarioIluminacaoFim
-estadoArduino (conexão, porta e recebendoDados)
-ultimaAtualizacao
-numeroLeitura
-intervaloAtualizacao
-fonteDados
-```
-
-O painel não exige LDR. Os campos de bomba, iluminação e RTC permanecem nulos quando não enviados pela fonte.
+Para restaurar a busca automática em uma próxima execução, use `Remove-Item Env:HORTA_PORTA_SERIAL -ErrorAction SilentlyContinue`. O firmware V5 ainda precisa ser validado em bancada no SENAC.
 
 ## Arquivos principais
 
@@ -94,7 +61,7 @@ O painel não exige LDR. Os campos de bomba, iluminação e RTC permanecem nulos
 - `configuracoes-aplicativo.js` e `configuracoes.js`: validação, persistência e uso das preferências.
 - `biblioteca-musical.js` e `estacao.js`: índice local e player de música.
 - `serial-arduino.js` e `fonte-serial.js`: leitura serial do Arduino e entrega ao painel.
-- `ciclo-iluminacao.js`: cálculo da programação visual de iluminação.
+- `telemetria-v5.js`: contrato compartilhado das sete fases, dos campos e da validade dos dados.
 - `simulador.js`: demonstração ao abrir o HTML diretamente no navegador.
 - `principal.js`: contrato, validação e atualização do painel.
 - `interface-sistema.js`: navegação, temas, Configurações e overlays.

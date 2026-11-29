@@ -50,9 +50,9 @@
     visualizador: document.querySelector("#visualizador-estacao"),
     nivelEsquerdo: document.querySelector("#nivel-estereo-esquerdo"),
     nivelDireito: document.querySelector("#nivel-estereo-direito"),
-    umidadeImersiva: document.querySelector("#umidade-imersiva"),
-    bombaImersiva: document.querySelector("#bomba-imersiva"),
-    luzImersiva: document.querySelector("#luz-imersiva"),
+    fonteImersiva: document.querySelector("#fonte-imersiva"),
+    faseImersiva: document.querySelector("#fase-imersiva"),
+    atuadoresImersivo: document.querySelector("#atuadores-imersivo"),
     arduinoImersivo: document.querySelector("#arduino-imersivo"),
     telaInicializacao: document.querySelector("#tela-inicializacao"),
   };
@@ -1354,11 +1354,11 @@
     window.setTimeout(finalizarSaida, 270);
   }
 
-  function atualizarResumoHorta(dados = {}) {
-    elementos.umidadeImersiva.textContent = Number.isFinite(dados.umidadeSolo) ? `${Math.round(dados.umidadeSolo)}%` : "--%";
-    elementos.bombaImersiva.textContent = dados.bombaLigada == null ? "--" : dados.bombaLigada ? "ON" : "OFF";
-    elementos.luzImersiva.textContent = dados.iluminacaoLigada == null ? "--" : dados.iluminacaoLigada ? "ON" : "OFF";
-    elementos.arduinoImersivo.textContent = dados.estadoArduino?.conexao === "conectado" ? "ONLINE" : "OFFLINE";
+  function atualizarResumoHorta(dados) {
+    elementos.fonteImersiva.textContent = dados.origem;
+    elementos.faseImersiva.textContent = dados.fase;
+    elementos.atuadoresImersivo.textContent = `${dados.nivel} / ${dados.bomba}`;
+    elementos.arduinoImersivo.textContent = dados.conexao;
   }
 
   function obterAnalisador() {

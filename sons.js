@@ -41,8 +41,8 @@
    * Os ganhos abaixo multiplicam o volume escolhido pelo usuário; portanto,
    * 15% continua terminando em 15%, e 70% continua terminando em 70%.
    *
-   * Os tempos normais acompanham a coreografia de `inicializacao.js`:
-   * 650 ms de sincronização, 950 ms em Sistema Online e 1,45 s de saída.
+   * Os tempos da música são independentes da disponibilidade da serial.
+   * O acabamento acompanha a saída visual de inicializacao.js.
    */
   const configuracaoMusicaInicializacao = Object.freeze({
     frequenciaCorpo: 180,
@@ -1529,62 +1529,6 @@
     });
   }
 
-  function tocarLuzLigada() {
-    return executarEfeito(() => {
-      criarRuidoComEnvelope({
-        volume: 0.08,
-        duracao: 0.3,
-        frequenciaInicial: 1350,
-        frequenciaFinal: 4800,
-        ataque: 0.055,
-        barramento: nosAudio.atuadores,
-        panoramica: [-0.06, 0.09],
-        reverberacao: 0.13,
-      });
-      [
-        { base: 560, atraso: 0, volume: 0.072, lado: -0.06 },
-        { base: 910, atraso: 0.055, volume: 0.052, lado: 0.02 },
-        { base: 1450, atraso: 0.11, volume: 0.034, lado: 0.09 },
-      ].forEach((voz, indice) => {
-        if (prefereMovimentoReduzido.matches && indice === 2) return;
-        criarCristal({
-          base: voz.base,
-          baseFinal: voz.base * 1.08,
-          volume: voz.volume,
-          duracao: 0.29 - indice * 0.035,
-          atraso: voz.atraso,
-          barramento: nosAudio.atuadores,
-          panoramica: [voz.lado, voz.lado * 0.45],
-          reverberacao: 0.14,
-        });
-      });
-    });
-  }
-
-  function tocarLuzDesligada() {
-    return executarEfeito(() => {
-      criarCristal({
-        base: 1120,
-        baseFinal: 650,
-        volume: 0.064,
-        duracao: prefereMovimentoReduzido.matches ? 0.15 : 0.22,
-        barramento: nosAudio.atuadores,
-        panoramica: [0.07, 0],
-        reverberacao: 0.075,
-      });
-      criarRuidoComEnvelope({
-        volume: 0.047,
-        duracao: 0.18,
-        frequenciaInicial: 3900,
-        frequenciaFinal: 1200,
-        ataque: 0.012,
-        barramento: nosAudio.atuadores,
-        panoramica: [-0.045, 0],
-        reverberacao: 0.05,
-      });
-    });
-  }
-
   function tocarAlertaSuave() {
     const agora = Date.now();
     if (agora - ultimoAlertaEm < 1800) return false;
@@ -1676,9 +1620,6 @@
       if (detalhes.alvo === "bomba") {
         detalhes.ligado ? tocarBombaLigada() : tocarBombaDesligada();
       }
-      if (detalhes.alvo === "iluminacao") {
-        detalhes.ligado ? tocarLuzLigada() : tocarLuzDesligada();
-      }
       return;
     }
 
@@ -1689,7 +1630,6 @@
       return;
     }
 
-    if (detalhes.tipo === "alerta") tocarAlertaSuave();
   }
 
   async function aplicarAtivacaoEfetiva(ativo, tocarTeste = false) {
@@ -2368,8 +2308,6 @@
     tocarConexaoArduino,
     tocarBombaLigada,
     tocarBombaDesligada,
-    tocarLuzLigada,
-    tocarLuzDesligada,
     tocarAlertaSuave,
     testarEfeito,
     sincronizarConfiguracoesAudio,

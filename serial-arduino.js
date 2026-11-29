@@ -1,53 +1,45 @@
 "use strict";
 
 const { SerialPort } = require("serialport");
+const { validar, validadeMs } = require("./telemetria-v5");
 
-// A placa informa umidade, valor bruto, contador e, em algumas versões, bomba.
-// Estados de atuadores ausentes nunca são deduzidos a partir da umidade.
+const camposV5 = new Set([
+  "NIVEL", "BOMBA", "ESTADO", "ACIONAMENTOS", "TEMPO_LIGADO_S",
+  "DESDE_ULTIMO_S", "FASE", "RESTANTE_S", "LCD",
+]);
+
+function numero(texto) {
+  return /^\d+$/.test(texto) ? Number(texto) : NaN;
+}
+
 function interpretarLinhaArduino(linha, porta) {
-  // As versões da placa mudam a ordem dos campos e usam 0/1 ou
-  // LIGADA/DESLIGADA para a bomba. Os campos presentes não podem se repetir.
-  const formatos = {
-    UMIDADE: /^(\d+)%$/,
-    BRUTO: /^\d+$/,
-    // "Desigada" é a grafia enviada por uma versão instalada na placa.
-    BOMBA: /^(?:[01]|LIGADA|DESLIGADA|DESIGADA)$/,
-    LEITURAS: /^-?\d+$/,
-  };
   const campos = new Map();
-  const partes = linha.trim().split(";");
-  // O firmware legado deixa um delimitador inicial quando não imprime BOMBA.
-  if (partes[0].trim() === "") partes.shift();
-  if (partes.length !== 3 && partes.length !== 4) return null;
-  for (const parte of partes) {
-    const campo = /^\s*(UMIDADE|BRUTO|BOMBA|LEITURAS)\s*=\s*(\S+)\s*$/i.exec(parte);
+  for (const parte of linha.trim().split(";")) {
+    const campo = /^\s*([A-Z_]+)\s*=\s*(\S+)\s*$/i.exec(parte);
     if (!campo) return null;
     const nome = campo[1].toUpperCase();
-    const valor = campo[2].toUpperCase();
-    if (campos.has(nome) || !formatos[nome].test(valor)) return null;
-    campos.set(nome, valor);
+    if (!camposV5.has(nome) || campos.has(nome)) return null;
+    campos.set(nome, campo[2].toUpperCase());
   }
-  if (!["UMIDADE", "BRUTO", "LEITURAS"].every(nome => campos.has(nome))) return null;
-  const umidade = Number(campos.get("UMIDADE").slice(0, -1));
-  const bruto = Number(campos.get("BRUTO"));
+  if (campos.size !== camposV5.size) return null;
+  const opcional = nome => campos.get(nome) === "NA" ? null : numero(campos.get(nome));
   const bomba = campos.get("BOMBA");
-  const leitura = Number(campos.get("LEITURAS"));
-  if (umidade > 100 || bruto > 1023 || !Number.isSafeInteger(leitura)) return null;
-  return {
-    umidadeSolo: umidade,
-    valorBrutoSensor: bruto,
-    bombaLigada: bomba === undefined ? null : bomba === "1" || bomba === "LIGADA",
-    iluminacaoLigada: null,
-    horarioRtc: null,
-    horarioIluminacaoInicio: null,
-    horarioIluminacaoFim: null,
-    estadoArduino: { conexao: "conectado", porta, recebendoDados: true },
-    ultimaAtualizacao: new Date().toISOString(),
-    // int no AVR passa a ser negativo depois de 32767 leituras.
-    numeroLeitura: leitura,
-    intervaloAtualizacao: 4000,
-    fonteDados: "arduino-serial",
+  if (bomba !== "LIGADA" && bomba !== "DESLIGADA") return null;
+  const dados = {
+    nivel: campos.get("NIVEL"),
+    bombaLigada: bomba === "LIGADA",
+    estado: campos.get("ESTADO"),
+    acionamentos: numero(campos.get("ACIONAMENTOS")),
+    tempoLigadoS: numero(campos.get("TEMPO_LIGADO_S")),
+    desdeUltimoS: opcional("DESDE_ULTIMO_S"),
+    fase: campos.get("FASE"),
+    restanteS: opcional("RESTANTE_S"),
+    lcd: campos.get("LCD"),
   };
+  return validar(dados) ? {
+    ...dados, estadoArduino: { conexao: "conectado", porta },
+    ultimaAtualizacao: new Date().toISOString(), fonteDados: "arduino-serial",
+  } : null;
 }
 
 function selecionarPortasUsb(portas, ultimaPorta) {
@@ -63,7 +55,10 @@ function selecionarPortasUsb(portas, ultimaPorta) {
   )).sort((a, b) => prioridade(a) - prioridade(b) || a.path.localeCompare(b.path, undefined, { numeric: true }));
 }
 
-function criarServicoSerial({ publicar, caminhoPorta = process.env.HORTA_PORTA_SERIAL, ClassePorta = SerialPort, intervaloReconexao = 3000, tempoSemLeitura = 12000 }) {
+function criarServicoSerial({
+  publicar, caminhoPorta = process.env.HORTA_PORTA_SERIAL, ClassePorta = SerialPort,
+  intervaloReconexao = 3000, tempoSemLeitura = 12000, tempoDesatualizado = validadeMs,
+}) {
   const portaFixa = caminhoPorta?.trim() || null;
   let ativo = false;
   let tarefa = null;
@@ -75,7 +70,7 @@ function criarServicoSerial({ publicar, caminhoPorta = process.env.HORTA_PORTA_S
 
   function informar(estado, mensagem, porta = portaFixa ?? "Busca automática") {
     if (!ativo) return;
-    estadoAtual = { estado, porta, mensagem };
+    estadoAtual = { estado, porta, mensagem, portaConfirmada: ultimaPorta?.path ?? null };
     publicar({ tipo: "estado", dados: estadoAtual });
   }
 
@@ -89,78 +84,140 @@ function criarServicoSerial({ publicar, caminhoPorta = process.env.HORTA_PORTA_S
       let encerrando = false;
       let concluido = false;
       let confirmado = false;
+      let recebendo = false;
+      let legado = false;
       let limite = null;
+      let validade = null;
       let linha = "";
       let descartando = false;
+
+      function cancelarTemporizadores() {
+        clearTimeout(limite);
+        clearTimeout(validade);
+      }
 
       function concluir() {
         if (concluido) return;
         concluido = true;
-        clearTimeout(limite);
+        cancelarTemporizadores();
+        atual?.removeListener("data", receberBytes);
+        atual?.removeListener("error", erroDeLeitura);
+        atual?.removeListener("close", portaFechada);
         cancelarTentativa = null;
         resolver(confirmado);
       }
+
       function fechar() {
         if (concluido || encerrando) return;
         fechamentoSolicitado = true;
-        clearTimeout(limite);
-        // Uma abertura em andamento não pode ser fechada antes do callback.
-        if (aberturaPendente) return;
+        cancelarTemporizadores();
+        // A porta só pode ser fechada depois do callback de abertura.
+        if (aberturaPendente || atual?.closing) return;
         encerrando = true;
         if (atual?.isOpen) atual.close(concluir);
         else concluir();
       }
-      function armarLimite() {
-        clearTimeout(limite);
+
+      function armarLimites() {
+        cancelarTemporizadores();
+        if (recebendo && tempoDesatualizado < tempoSemLeitura) {
+          validade = setTimeout(() => {
+            recebendo = false;
+            informar("desatualizado", `Sem telemetria recente em ${caminho}. A porta continua aberta.`, caminho);
+          }, tempoDesatualizado);
+        }
         limite = setTimeout(() => {
-          informar("desconectado", `Nenhuma leitura válida em ${caminho}. ${portaFixa ? "Tentando reconectar." : "Continuando a busca automática."}`, caminho);
+          if (!legado) informar("sem-telemetria", `Nenhuma telemetria V5 válida em ${caminho}. Retomando a busca.`, caminho);
           fechar();
         }, tempoSemLeitura);
+      }
+
+      function processarLinha(texto) {
+        const diagnostico = texto.trim();
+        if (diagnostico === "ERRO LCD" || diagnostico === "ERRO I2C") {
+          publicar({ tipo: "diagnostico", dados: {
+            mensagem: diagnostico, porta: caminho, horario: new Date().toISOString(),
+          } });
+          return;
+        }
+
+        const dados = interpretarLinhaArduino(texto, caminho);
+        if (!dados) {
+          // Reconhece a assinatura anterior sem aceitá-la como telemetria V5.
+          if (!recebendo && !legado && /(?:^|;)\s*UMIDADE\s*=\s*\d+%\s*(?:;|$)/i.test(texto)
+            && /(?:^|;)\s*BRUTO\s*=\s*\d+\s*(?:;|$)/i.test(texto)
+            && /(?:^|;)\s*LEITURAS\s*=\s*-?\d+\s*(?:;|$)/i.test(texto)) {
+            legado = true;
+            recebendo = false;
+            informar("incompativel", `Protocolo anterior detectado em ${caminho}. O painel aguarda o firmware V5.`, caminho);
+          }
+          return;
+        }
+
+        legado = false;
+        if (!recebendo) {
+          confirmado = true;
+          recebendo = true;
+          ultimaPorta = candidata;
+          informar("conectado", `Telemetria V5 recebida em ${caminho}.`, caminho);
+        }
+        armarLimites();
+        publicar({ tipo: "leitura", dados });
+      }
+
+      function receberBytes(trecho) {
+        if (!ativo || concluido || fechamentoSolicitado) return;
+        for (const caractere of trecho.toString("latin1")) {
+          if (caractere === "\n") {
+            if (!descartando) processarLinha(linha);
+            linha = "";
+            descartando = false;
+          } else if (!descartando) {
+            linha += caractere;
+            if (linha.length > 256) {
+              linha = "";
+              descartando = true;
+            }
+          }
+        }
+      }
+
+      function erroDeLeitura() {
+        if (concluido || fechamentoSolicitado) return;
+        informar("erro", `Falha na leitura de ${caminho}. Confira o cabo USB.`, caminho);
+        fechar();
+      }
+
+      function portaFechada() {
+        if (!encerrando && !concluido) {
+          informar("desconectado", `Porta ${caminho} desconectada. Tentando reconectar.`, caminho);
+        }
+        if (aberturaPendente) fechar();
+        else concluir();
       }
 
       cancelarTentativa = fechar;
       try {
         atual = new ClassePorta({ path: caminho, baudRate: 9600, autoOpen: false });
-        atual.on("data", (trecho) => {
-          if (!ativo || concluido || encerrando) return;
-          for (const caractere of trecho.toString("ascii")) {
-            if (caractere === "\n") {
-              const dados = descartando ? null : interpretarLinhaArduino(linha, caminho);
-              linha = "";
-              descartando = false;
-              if (dados) {
-                if (!confirmado) {
-                  confirmado = true;
-                  ultimaPorta = candidata;
-                  informar("conectado", `Arduino da horta identificado em ${caminho}.`, caminho);
-                }
-                armarLimite();
-                publicar({ tipo: "leitura", dados });
-              }
-            } else if (!descartando) {
-              linha += caractere;
-              if (linha.length > 256) { linha = ""; descartando = true; }
-            }
-          }
-        });
-        atual.on("error", () => {
-          if (concluido) return;
-          informar("erro", `Não foi possível ler ${caminho}. Confira o cabo e feche o Monitor Serial da IDE.`, caminho);
-          fechar();
-        });
-        atual.on("close", () => {
-          if (!encerrando && !concluido) informar("desconectado", `Arduino desconectado de ${caminho}. Tentando reconectar.`, caminho);
-          concluir();
-        });
+        atual.on("data", receberBytes);
+        atual.on("error", erroDeLeitura);
+        atual.on("close", portaFechada);
         atual.open((erro) => {
           aberturaPendente = false;
+          if (concluido) return;
           if (erro) {
-            informar("erro", `Não foi possível abrir ${caminho}. Confira o cabo e feche o Monitor Serial da IDE.`, caminho);
+            const acesso = /^(?:EACCES|EBUSY|EPERM)$/i.test(erro.code)
+              || /access denied|acesso negado|resource busy|cannot lock|port is busy/i.test(erro.message);
+            const ausente = erro.code === "ENOENT" || /file not found|cannot find the file/i.test(erro.message);
+            informar(acesso ? "acesso-porta" : ausente ? "aguardando" : "erro", acesso
+              ? `Porta ${caminho} ocupada ou acesso negado. Feche o Monitor Serial e o Plotter Serial da IDE.`
+              : ausente ? `Porta ${caminho} não encontrada. Confira a conexão USB e a porta selecionada.`
+                : `Não foi possível abrir ${caminho}. Confira a conexão USB e a porta selecionada.`, caminho);
             concluir();
           } else if (!ativo || fechamentoSolicitado) fechar();
           else {
-            informar("sincronizando", `Porta ${caminho} aberta. Aguardando leitura do Arduino.`, caminho);
-            armarLimite();
+            informar("sincronizando", `Porta ${caminho} aberta. Aguardando telemetria V5.`, caminho);
+            armarLimites();
           }
         });
       } catch {
@@ -176,11 +233,10 @@ function criarServicoSerial({ publicar, caminhoPorta = process.env.HORTA_PORTA_S
       try {
         const candidatas = portaFixa ? [{ path: portaFixa }] : selecionarPortasUsb(await ClassePorta.list(), ultimaPorta);
         if (!ativo) return;
-        if (!candidatas.length) informar("aguardando", "Nenhum Arduino USB encontrado. Conecte a placa; a busca continuará automaticamente.");
+        if (!candidatas.length) informar("aguardando", "Nenhum Arduino USB encontrado. A busca continua automaticamente.");
         for (const candidata of candidatas) {
           if (!ativo) return;
-          // Depois de perder um dispositivo confirmado, atualiza a lista antes
-          // de tentar novamente: o Windows pode ter atribuído outra COM.
+          // Depois de perder um dispositivo confirmado, recalcule a lista de COMs.
           if (await monitorar(candidata)) break;
         }
       } catch {

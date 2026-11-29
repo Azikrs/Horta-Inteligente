@@ -1,167 +1,130 @@
 "use strict";
+
 const { test } = require("node:test");
 const assert = require("node:assert/strict");
 const { EventEmitter } = require("node:events");
 const { setTimeout: esperar } = require("node:timers/promises");
 const { interpretarLinhaArduino, criarServicoSerial } = require("../serial-arduino");
-const linha = "UMIDADE = 40%; BRUTO = 416; BOMBA = 1; LEITURAS = 108";
+const { fases, linhaV5 } = require("./fixture-v5");
+const interpretar = linha => interpretarLinhaArduino(linha, "COM3");
 
-test("interpreta o firmware real sem inventar iluminação ou RTC", () => {
-  const dados = interpretarLinhaArduino(`${linha}\r`, "COM7");
-  assert.equal(dados.umidadeSolo, 40);
-  assert.equal(dados.valorBrutoSensor, 416);
-  assert.equal(dados.bombaLigada, true);
-  assert.equal(dados.numeroLeitura, 108);
-  assert.equal(dados.estadoArduino.porta, "COM7");
-  for (const campo of ["iluminacaoLigada", "horarioRtc", "horarioIluminacaoInicio", "horarioIluminacaoFim"]) assert.equal(dados[campo], null);
-  assert.equal(interpretarLinhaArduino(linha.replace("BOMBA = 1", "BOMBA = 0"), "COM7").bombaLigada, false);
-  assert.equal(interpretarLinhaArduino(linha.replace("108", "-32768"), "COM7").numeroLeitura, -32768);
-});
-
-test("interpreta o formato textual observado no Arduino Uno em COM3", () => {
-  const recebida = "BOMBA = DESLIGADA; UMIDADE = 99%; BRUTO = 1014; LEITURAS = 4\r";
-  const dados = interpretarLinhaArduino(recebida, "COM3");
-  assert.equal(dados.bombaLigada, false);
-  assert.equal(dados.umidadeSolo, 99);
-  assert.equal(dados.valorBrutoSensor, 1014);
-  assert.equal(dados.numeroLeitura, 4);
-  assert.equal(dados.estadoArduino.porta, "COM3");
-  assert.equal(interpretarLinhaArduino(recebida.replace("DESLIGADA", "LIGADA"), "COM3").bombaLigada, true);
-  assert.equal(interpretarLinhaArduino("LEITURAS = 5; BOMBA = 0; BRUTO = 770; UMIDADE = 75%", "COM3").bombaLigada, false);
-});
-
-test("aceita a leitura da COM3 sem BOMBA sem inventar estado do relé", () => {
-  for (const umidade of [40, 75, 90]) {
-    for (const prefixo of ["", "; "]) {
-      const dados = interpretarLinhaArduino(`${prefixo}UMIDADE = ${umidade}%; BRUTO = 929; LEITURAS = 2\r`, "COM3");
-      assert.equal(dados.umidadeSolo, umidade);
-      assert.equal(dados.valorBrutoSensor, 929);
-      assert.equal(dados.numeroLeitura, 2);
-      assert.equal(dados.bombaLigada, null);
-      assert.equal(dados.estadoArduino.conexao, "conectado");
-    }
+test("interpreta as sete fases e seus campos conforme o V5", () => {
+  for (const [fase, [nivel, bomba, estado, restante]] of Object.entries(fases)) {
+    const dados = interpretar(linhaV5(fase));
+    assert.equal(dados.fase, fase);
+    assert.equal(dados.nivel, nivel);
+    assert.equal(dados.estado, estado);
+    assert.equal(dados.bombaLigada, bomba === "LIGADA");
+    assert.equal(dados.restanteS, restante === "NA" ? null : Number(restante));
+    assert.equal(dados.acionamentos, 12);
+    assert.equal(dados.tempoLigadoS, 108);
+    assert.equal(dados.desdeUltimoS, 5);
+    assert.equal(dados.lcd, "OK");
+    assert.equal(dados.estadoArduino.porta, "COM3");
+    assert.equal(dados.fonteDados, "arduino-serial");
   }
 });
 
-test("aceita a capitalização e a grafia Desigada observadas na placa", () => {
-  const recebida = "Bomba = Desigada; UMIDADE = 99%; BRUTO = 1018; LEITURAS = 1";
-  assert.equal(interpretarLinhaArduino(recebida, "COM3").bombaLigada, false);
-  assert.equal(interpretarLinhaArduino(recebida.replace("Desigada", "Desligada"), "COM3").bombaLigada, false);
-  assert.equal(interpretarLinhaArduino(recebida.replace("Desigada", "Ligada"), "COM3").bombaLigada, true);
-  assert.equal(interpretarLinhaArduino("umidade = 99%; bruto = 1018; leituras = 1", "COM3").umidadeSolo, 99);
-  assert.equal(interpretarLinhaArduino("Bomba = Ligada; BOMBA = Desigada; UMIDADE = 99%; LEITURAS = 1", "COM3"), null);
+test("aceita ordem diferente, espaços, CRLF e limites uint32, preservando NA e zero", () => {
+  const primeira = linhaV5("NORMAL", { ACIONAMENTOS: 0, TEMPO_LIGADO_S: 0, DESDE_ULTIMO_S: "NA" });
+  const dados = interpretar(primeira.split("; ").reverse().join(" ; ").replaceAll("=", " = ") + "\r\n");
+  assert.equal(dados.acionamentos, 0);
+  assert.equal(dados.desdeUltimoS, null);
+  assert.equal(dados.restanteS, null);
+  const emCurso = interpretar(linhaV5("REARME", {
+    TEMPO_LIGADO_S: 4294967295, DESDE_ULTIMO_S: 0, RESTANTE_S: 0, LCD: "INDISPONIVEL",
+  }));
+  assert.equal(emCurso.tempoLigadoS, 4294967295);
+  assert.equal(emCurso.restanteS, 0);
+  assert.equal(emCurso.desdeUltimoS, 0);
+  assert.equal(emCurso.lcd, "INDISPONIVEL");
 });
 
-test("ignora o scanner I2C e rejeita campos ausentes, repetidos ou inválidos", () => {
-  for (const invalida of [
-    "Procurando dispositivos I2C...", "Dispositivo encontrado: 0x27", "Busca finalizada!",
-    "; UMIDADE = 75%; LEITURAS = 5",
-    "BOMBA = LIGADA; UMIDADE = 75%; LEITURAS = 5",
-    "UMIDADE = 75%; BRUTO = 770; UMIDADE = 75%",
-    "UMIDADE = 175%; BRUTO = 770; LEITURAS = 5",
-    "UMIDADE = 75%; BRUTO = 1024; LEITURAS = 5",
-    "UMIDADE = 75%; BRUTO = 770; LEITURAS = 999999999999999999",
-    ";; UMIDADE = 75%; BRUTO = 770; LEITURAS = 5",
-    "; UMIDADE = 75%; BRUTO = 770; LEITURAS = 5;",
-    "BOMBA = ; UMIDADE = 75%; BRUTO = 770; LEITURAS = 5",
-    "BOMBA = DESLIGADA; UMIDADE = 75%; BRUTO = 770; BOMBA = LIGADA",
-    "BOMBA = DESCONHECIDA; UMIDADE = 75%; BRUTO = 770; LEITURAS = 5",
-  ]) assert.equal(interpretarLinhaArduino(invalida, "COM3"), null);
+test("rejeita campos ausentes, repetidos, desconhecidos e inconsistentes com o V5", () => {
+  const normal = linhaV5();
+  const invalidas = [
+    normal.replace("; LCD=OK", ""), normal.replace("LCD=OK", "FASE=NORMAL"),
+    normal.replace("LCD=OK", "OUTRO=OK"), normal.replace("BOMBA=DESLIGADA", "BOMBA=1"),
+    linhaV5("NORMAL", { NIVEL: "CHEIO" }), linhaV5("NORMAL", { ACIONAMENTOS: -1 }),
+    linhaV5("NORMAL", { TEMPO_LIGADO_S: 4294967296 }), linhaV5("NORMAL", { DESDE_ULTIMO_S: "NA" }),
+    linhaV5("CONFIRMACAO", { RESTANTE_S: 1 }), linhaV5("REPOSICAO", { BOMBA: "DESLIGADA" }),
+    linhaV5("REPOSICAO", { RESTANTE_S: 11 }), linhaV5("REARME_PROTECAO", { RESTANTE_S: 6 }),
+    linhaV5("REARME", { RESTANTE_S: "NA" }), linhaV5("PROTECAO", { ESTADO: "AGUARDANDO" }),
+    "ERRO LCD", "ERRO I2C", "Dispositivo I2C encontrado em 0x27",
+    "BOMBA = Desigada; UMIDADE = 99%; BRUTO = 1014; LEITURAS = 4",
+  ];
+  for (const linha of invalidas) assert.equal(interpretar(linha), null, linha);
 });
 
-test("descarta mensagens incompletas, corrompidas e fora da faixa", () => {
-  for (const invalida of ["", "UMIDBOMBA = 1; LEITURAS = 104", linha.slice(0, 28), linha.replace("40%", "140%"), linha.replace("416", "1024"), linha.replace("BOMBA = 1", "BOMBA = 2"), `${linha}; LIXO`, linha.replace("108", "999999999999999999999")]) {
-    assert.equal(interpretarLinhaArduino(invalida, "COM7"), null);
-  }
-});
-
-function prepararServico(opcoes = {}) {
-  const portas = [];
-  const eventos = [];
-  class PortaTeste extends EventEmitter {
-    constructor(configuracao) { super(); this.configuracao = configuracao; this.isOpen = false; portas.push(this); }
+function preparar(t, opcoes = {}) {
+  const portas = [], eventos = [];
+  class Porta extends EventEmitter {
+    constructor(config) { super(); this.config = config; this.isOpen = false; portas.push(this); }
     open(callback) { this.isOpen = true; callback(); }
     close(callback) { this.isOpen = false; this.emit("close"); callback?.(); }
+    recebe(texto) { this.emit("data", Buffer.from(texto)); }
   }
-  const servico = criarServicoSerial({ publicar: (evento) => eventos.push(evento), ClassePorta: PortaTeste, caminhoPorta: "COM_TESTE", intervaloReconexao: 10, ...opcoes });
-  return { portas, eventos, servico };
+  const servico = criarServicoSerial({
+    publicar: evento => eventos.push(evento), ClassePorta: Porta, caminhoPorta: "COM_TESTE",
+    intervaloReconexao: 10, ...opcoes,
+  });
+  t.after(() => servico.finalizar());
+  servico.iniciar();
+  return { portas, eventos, leituras: () => eventos.filter(e => e.tipo === "leitura") };
 }
 
-test("remonta fragmentos, separa rajadas e limita linhas sem delimitador", async () => {
-  const { portas, eventos, servico } = prepararServico();
-  servico.iniciar();
-  servico.iniciar();
+test("recompõe fragmentos, ignora ruído/diagnóstico e preserva fases com mesmo contador e uptime", t => {
+  const { portas, eventos, leituras } = preparar(t);
+  const porta = portas[0];
+  assert.equal(porta.config.baudRate, 9600);
+  porta.recebe("ERRO LCD\r\nERRO I2C\nScanner I2C\n");
+  assert.equal(leituras().length, 0);
+  assert.equal(eventos.some(e => e.dados.estado === "conectado"), false);
+  assert.deepEqual(eventos.filter(e => e.tipo === "diagnostico").map(e => e.dados.mensagem), ["ERRO LCD", "ERRO I2C"]);
+  const linha = linhaV5();
+  porta.recebe(linha.slice(0, 26));
+  assert.equal(leituras().length, 0);
+  porta.recebe(linha.slice(26) + "\r\n" + linhaV5("CONFIRMACAO") + "\n");
+  porta.recebe("x".repeat(1000) + linha + "\n" + linhaV5("REPOSICAO") + "\n");
+  assert.deepEqual(leituras().map(e => e.dados.fase), ["NORMAL", "CONFIRMACAO", "REPOSICAO"]);
+});
+
+test("sinaliza protocolo legado observado e se recupera na mesma porta quando chega o V5", t => {
+  const { portas, eventos, leituras } = preparar(t);
+  portas[0].recebe("; UMIDADE = 90%; BRUTO = 929; LEITURAS = 2\r\n");
+  assert.equal(eventos.at(-1).dados.estado, "incompativel");
+  assert.equal(leituras().length, 0);
+  portas[0].recebe(linhaV5() + "\n");
+  assert.equal(leituras().length, 1);
   assert.equal(portas.length, 1);
-  assert.equal(portas[0].configuracao.baudRate, 9600);
-  portas[0].emit("data", Buffer.from(linha.slice(0, 20)));
-  assert.equal(eventos.filter((e) => e.tipo === "leitura").length, 0);
-  portas[0].emit("data", Buffer.from(`${linha.slice(20)}\r\n${linha.replace("108", "109")}\n`));
-  portas[0].emit("data", Buffer.from(`${"x".repeat(1000)}${linha}\n${linha.replace("108", "110")}\n`));
-  assert.deepEqual(eventos.filter((e) => e.tipo === "leitura").map((e) => e.dados.numeroLeitura), [108, 109, 110]);
-  await servico.finalizar();
-  assert.equal(portas[0].isOpen, false);
 });
 
-test("sincroniza com mensagens textuais fragmentadas após o scanner I2C", async () => {
-  const { portas, eventos, servico } = prepararServico();
-  servico.iniciar();
-  try {
-    portas[0].emit("data", Buffer.from("Procurando dispositivos I2C...\r\nDispositivo encontrado: 0x27\r\nBusca finalizada!\r\n"));
-    assert.equal(eventos.filter(e => e.tipo === "leitura").length, 0);
-    const mensagem = "BOMBA = DESLIGADA; UMIDADE = 99%; BRUTO = 1014; LEITURAS = 4\r\n";
-    for (let i = 0; i < mensagem.length; i += 4) portas[0].emit("data", Buffer.from(mensagem.slice(i, i + 4)));
-    assert.equal(eventos.filter(e => e.tipo === "leitura").length, 1);
-    assert.equal(eventos.at(-1).dados.bombaLigada, false);
-    assert.ok(eventos.some(e => e.dados.estado === "conectado"));
-  } finally { await servico.finalizar(); }
+test("silêncio curto invalida a leitura sem fechar a porta, e o reinício recupera o fluxo", async t => {
+  const { portas, eventos, leituras } = preparar(t, { tempoDesatualizado: 22, tempoSemLeitura: 130 });
+  portas[0].recebe(linhaV5("REPOSICAO") + "\n");
+  await esperar(35);
+  assert.equal(eventos.at(-1).dados.estado, "desatualizado");
+  assert.equal(portas[0].isOpen, true);
+  portas[0].recebe(linhaV5("NORMAL", { ACIONAMENTOS: 0, TEMPO_LIGADO_S: 0, DESDE_ULTIMO_S: "NA" }) + "\n");
+  assert.equal(leituras().length, 2);
+  assert.equal(portas.length, 1);
 });
 
-test("conecta sem BOMBA e mantém a porta aberta enquanto essas leituras chegam", async () => {
-  const { portas, eventos, servico } = prepararServico({ tempoSemLeitura: 150 });
-  const mensagem = "; UMIDADE = 90%; BRUTO = 929; LEITURAS = 2\r\n";
-  servico.iniciar();
-  let envio;
-  try {
-    portas[0].emit("data", Buffer.from(mensagem.slice(0, 15)));
-    portas[0].emit("data", Buffer.from(mensagem.slice(15)));
-    assert.equal(eventos.at(-1).dados.bombaLigada, null);
-    assert.ok(eventos.some(e => e.dados.estado === "conectado"));
-    portas[0].emit("data", Buffer.from(`${linha}\n${mensagem}`));
-    assert.deepEqual(eventos.filter(e => e.tipo === "leitura").map(e => e.dados.bombaLigada), [null, true, null]);
-    envio = setInterval(() => portas[0].emit("data", Buffer.from(mensagem)), 20);
-    await esperar(350);
-    assert.equal(portas.length, 1);
-    assert.equal(portas[0].isOpen, true);
-    assert.equal(eventos.some(e => e.dados.estado === "desconectado"), false);
-    portas[0].emit("data", Buffer.from(`${linha.replace("BOMBA = 1", "BOMBA = 0")}\n`));
-    assert.equal(eventos.at(-1).dados.bombaLigada, false);
-  } finally { clearInterval(envio); await servico.finalizar(); }
-});
-
-test("reconecta após desconectar e cancela tentativas ao encerrar", async () => {
-  const { portas, eventos, servico } = prepararServico();
-  servico.iniciar();
-  portas[0].close();
-  await esperar(40);
-  assert.equal(portas.length, 2);
-  assert.ok(eventos.some((e) => e.dados.estado === "desconectado"));
-  portas[1].emit("data", Buffer.from(`${linha}\n`));
-  assert.equal(eventos.at(-1).tipo, "leitura");
-  await servico.finalizar();
-  await esperar(30);
-  assert.equal(portas.length, 2);
-});
-
-test("porta ocupada informa erro e tenta novamente sem gerar leituras", async () => {
-  let tentativas = 0;
-  class PortaOcupada extends EventEmitter {
-    open(callback) { tentativas++; callback(new Error("Access denied")); }
+test("troca de tentativa descarta fragmentos e remove listeners das portas antigas", async t => {
+  const { portas, leituras } = preparar(t);
+  const linha = linhaV5();
+  for (let i = 0; i < 3; i++) {
+    const antiga = portas[i];
+    const callbackAntigo = antiga.listeners("data")[0];
+    antiga.recebe(linha.slice(0, 30));
+    antiga.close();
+    await esperar(30);
+    assert.equal(portas.length, i + 2);
+    for (const nome of ["data", "error", "close"]) assert.equal(antiga.listenerCount(nome), 0);
+    callbackAntigo(Buffer.from(linha + "\n"));
+    portas[i + 1].recebe(linha.slice(30) + "\n");
+    assert.equal(leituras().length, i);
+    portas[i + 1].recebe(linha + "\n");
   }
-  const { eventos, servico } = prepararServico({ ClassePorta: PortaOcupada });
-  servico.iniciar();
-  await esperar(40);
-  await servico.finalizar();
-  assert.ok(tentativas >= 2);
-  assert.ok(eventos.some((e) => e.dados.estado === "erro" && e.dados.mensagem.includes("Monitor Serial")));
-  assert.equal(eventos.filter((e) => e.tipo === "leitura").length, 0);
+  assert.equal(leituras().length, 3);
 });
