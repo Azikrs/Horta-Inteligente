@@ -231,6 +231,10 @@
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/><path d="M8 5v4m8 1v4m-5 1v4"/></svg>
             <span>Configurações</span>
           </button>
+          <button id="experiencia-mais" class="botao-controle" type="button" popovertarget="experiencia-utilidades" aria-label="Mais opções">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></svg>
+            <span>Mais</span>
+          </button>
         </div>
       </div>
     </header>
@@ -837,6 +841,16 @@
       <button class="santuario-fechar" type="button" data-fechar-santuario aria-label="Fechar atividade">×</button>
       <div id="santuario-gaveta-conteudo"></div>
     </dialog>
+    <div id="experiencia-utilidades" popover aria-label="Mais opções" role="group">
+      <button type="button" data-exp-acao="diagnostico" aria-haspopup="dialog">Diagnóstico</button>
+      <button type="button" data-exp-acao="atividade" aria-haspopup="dialog">Atividade recente</button>
+      <button type="button" data-exp-acao="classico">Painel clássico</button>
+      <button type="button" data-exp-acao="contemplar">Contemplar</button>
+      <button type="button" data-exp-acao="som">Som da interface</button>
+      <button type="button" data-exp-acao="pausa">Pausar visualização</button>
+      <button type="button" data-exp-acao="configuracoes" aria-haspopup="dialog">Configurações</button>
+    </div>
+
     <section class="experiencia" id="experiencia" aria-labelledby="experiencia-titulo" hidden>
       <div class="experiencia-palco" id="experiencia-palco">
         <div class="experiencia-quadro" id="experiencia-quadro"></div>
@@ -847,7 +861,7 @@
         <p id="experiencia-descricao">Escolha um componente.</p>
         <p id="experiencia-fidelidade" hidden></p>
         <div class="experiencia-observacao" id="experiencia-observacao" hidden>
-          <strong id="experiencia-estado"></strong>
+          <strong id="experiencia-estado" role="status"></strong>
           <p id="experiencia-validade"></p>
         </div>
       </div>

@@ -7,23 +7,28 @@ const raiz = no("experiencia"), palco = no("experiencia-palco"), quadro = no("ex
 const pontos = no("experiencia-marcadores"), menu = no("experiencia-menu");
 const entrada = no("experiencia-entrar"), area = no("experiencia-area"), santuario = no("santuario");
 const cabecalho=document.querySelector(".painel-aplicacao > .cabecalho-aplicacao");
+const mais=no("experiencia-mais"), utilidades=no("experiencia-utilidades");
 const botoesMenu=[no("experiencia-vistas"),no("experiencia-detalhes")];
 const reduzido=matchMedia("(prefers-reduced-motion: reduce)");
 const arquivos=new Map();
-let estado=iniciarExperiencia(), dados={}, focoEntrada=entrada, imagem, vista, animacoes=[], camada, acionadorMenu;
+let estado=iniciarExperiencia(), dados={}, focoEntrada=entrada, imagem, vista, animacoes=[], camada, acionadorMenu, preCarga;
 let posicoes=[], leitura, sessao3D=null;
 
 function escrever(id,valor) { const alvo=no(id); if(alvo.textContent!==valor) alvo.textContent=valor; }
 function caminho(foto) { return foto.caminho ?? "recursos/experiencia/"+foto.arquivo; }
 function decodificar(foto) {
   const url=caminho(foto);
-  if(arquivos.has(url)) return arquivos.get(url);
+  if(arquivos.has(url)) {
+    const existente=arquivos.get(url);
+    arquivos.delete(url); arquivos.set(url,existente);
+    return existente;
+  }
   const img=new Image();
   img.src=url;
   img.alt="";
   const promessa=img.decode().then(()=>img).catch(erro=>{ arquivos.delete(url); throw erro; });
   arquivos.set(url,promessa);
-  while(arquivos.size>3) arquivos.delete(arquivos.keys().next().value);
+  while(arquivos.size>2) arquivos.delete(arquivos.keys().next().value);
   return promessa;
 }
 function movimento() {
@@ -31,7 +36,9 @@ function movimento() {
   return !reduzido.matches && p.movimentoReduzido!=="true" && p.animacoesAtivas!=="false";
 }
 function alinhar() {
-  raiz.style.setProperty("--exp-topo",Math.max(0,cabecalho.getBoundingClientRect().bottom)+"px");
+  const limite=Math.max(0,cabecalho.getBoundingClientRect().bottom)+"px";
+  raiz.style.setProperty("--exp-topo",limite);
+  utilidades.style.setProperty("--exp-topo",limite);
   posicionar();
 }
 const observar=new ResizeObserver(alinhar);
@@ -127,6 +134,9 @@ function posicionar() {
     ponto.hidden=!local;
     if(!local) continue;
     ponto.style.left=local[0]+"px"; ponto.style.top=local[1]+"px";
+    const dx=x-local[0], dy=y-local[1];
+    ponto.style.setProperty("--exp-conector",Math.hypot(dx,dy)+"px");
+    ponto.style.setProperty("--exp-angulo",Math.atan2(dy,dx)+"rad");
     posicoes.push({x:local[0],y:local[1],origem:{x,y},ponto});
   }
 }
@@ -155,6 +165,7 @@ function atualizarLeituras() {
 }
 function aplicar(img, novo, anterior) {
   const { atual }=estado;
+  cancelIdleCallback(preCarga);
   if(atual.tela==="santuario") {
     raiz.hidden=true; santuario.inert=false;
     raiz.removeAttribute("data-sem-hud");
@@ -187,7 +198,7 @@ function aplicar(img, novo, anterior) {
     no("experiencia-titulo").focus({preventScroll:true});
   }
   const proxima=recursoDaVista({...atual,vista:atual.vista+1});
-  if(proxima) requestIdleCallback(()=>decodificar(proxima).catch(()=>{}),{timeout:1200});
+  if(proxima) preCarga=requestIdleCallback(()=>decodificar(proxima).catch(()=>{}),{timeout:1200});
 }
 function cancelarAnimacao() {
   for(const item of animacoes) item.cancel();
@@ -275,6 +286,39 @@ function explorar() {
 }
 entrada.addEventListener("click",explorar);
 area.addEventListener("click",explorar);
+
+const atalho={
+  diagnostico:{ origem:no("santuario-diagnostico"), dialogo:no("painel-detalhes") },
+  atividade:{ origem:no("santuario-atividade"), dialogo:no("santuario-gaveta") },
+  configuracoes:{ origem:cabecalho.querySelector(".santuario-configuracoes"), dialogo:no("central-configuracoes") },
+  classico:{ origem:cabecalho.querySelector('[data-abrir-pagina="dashboard"]') },
+  contemplar:{ origem:no("santuario-contemplar") },
+  som:{ origem:no("botao-som-painel") },
+  pausa:{ origem:no("botao-pausar") },
+};
+utilidades.addEventListener("beforetoggle",evento=>{
+  if(evento.newState!=="open") return;
+  alinhar();
+  utilidades.querySelector('[data-exp-acao="som"]').textContent=atalho.som.origem.getAttribute("aria-pressed")==="true"
+    ? "Desativar som da interface" : "Ativar som da interface";
+  utilidades.querySelector('[data-exp-acao="pausa"]').textContent=atalho.pausa.origem.getAttribute("aria-pressed")==="true"
+    ? "Retomar visualização" : "Pausar visualização";
+  utilidades.querySelector('[data-exp-acao="contemplar"]').textContent=santuario.dataset.contemplando==="true"
+    ? "Voltar às leituras" : "Contemplar";
+});
+utilidades.addEventListener("click",evento=>{
+  const acao=evento.target.closest("[data-exp-acao]")?.dataset.expAcao;
+  if(!acao) return;
+  const { origem, dialogo }=atalho[acao];
+  utilidades.hidePopover();
+  mais.focus({preventScroll:true});
+  if(acao==="classico" || acao==="contemplar") void mover({tipo:"sair"});
+  if(acao==="contemplar" && document.body.dataset.paginaAtiva!=="dashboard") no("nav-santuario").click();
+  if(acao==="contemplar" && santuario.dataset.contemplando==="true") no("santuario-voltar-hud").click();
+  else origem.click();
+  if(dialogo?.open) dialogo.addEventListener("close",()=>mais.focus({preventScroll:true}),{once:true});
+});
+no("santuario-voltar-hud").addEventListener("click",()=>mais.focus({preventScroll:true}));
 for(const alvo of [entrada,area]) {
   for(const evento of ["pointerenter","focus"]) alvo.addEventListener(evento,()=>{
     decodificar(recursoDaVista({tela:"bancada",vista:0})).catch(()=>{});
@@ -387,7 +431,8 @@ palco.addEventListener("wheel",evento=>{
 },{passive:false});
 document.addEventListener("click",evento=>{ if(!menu.hidden && !menu.parentElement.contains(evento.target)) fecharMenu(); });
 document.addEventListener("keydown",evento=>{
-  if ((!estado.destino && estado.atual.tela==="santuario") || document.querySelector("dialog[open]")) return;
+  if ((!estado.destino && estado.atual.tela==="santuario") || utilidades.matches(":popover-open") ||
+      document.querySelector("dialog[open]")) return;
   if(evento.key==="Escape") {
     evento.preventDefault();
     if(!menu.hidden) fecharMenu(true);

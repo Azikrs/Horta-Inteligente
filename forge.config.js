@@ -11,7 +11,7 @@ module.exports = {
     ignore: [
       /^[/\\]out(?:[/\\]|$)/,
       /^[/\\]\.git(?:[/\\]|$)/,
-      /^[/\\](?:Horta_Entrega_Final_v2|documentacao-visual)(?:[/\\]|$)/,
+      /^[/\\](?:Horta_Entrega_Final_v2|Botanical_Sanctuary_Codex|documentacao-visual|renderizacao-santuario)(?:[/\\]|$)/,
       // A biblioteca musical é externa e nunca acompanha o executável.
       /^[/\\]musicas(?:[/\\]|$)/i,
       /^[/\\]ferramentas(?:[/\\]|$)/,

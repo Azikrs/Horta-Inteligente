@@ -204,6 +204,10 @@ for (secao,nome),(vertices,faces) in escopo["batches"].items():
     cena.collection.objects.link(objeto)
     objeto.parent=grupo(secao)
     objeto.data.materials.append(preparar_material(nome))
+    if args.pecas and secao=="bomba" and nome in {"aluminio","silver"}:
+        for pol in malha.polygons:
+            if abs(pol.normal.z)<.18:
+                pol.use_smooth=True
     if nome.startswith(("leaf","moss")) or nome in {"root","tube","wire","leafvein"}:
         for pol in malha.polygons:
             pol.use_smooth=True
