@@ -82,7 +82,7 @@
 
   const estado = {
     iniciado: false,
-    paginaAtiva: "dashboard",
+    paginaAtiva: "santuario",
     categoriaConfiguracoesAtiva: "experiencia",
     origemCentralConfiguracoes: null,
     origemPaletaComandos: null,
@@ -110,8 +110,10 @@
     remocaoAssinaturaConfiguracoes: null,
     configuracoesTemporarias: new Map(),
     temporizadoresNotificacoes: new WeakMap(),
-    navegacaoEmAndamento: false,
-    navegacaoPendente: null,
+    movimentoPagina: null,
+    fusaoCenario: null,
+    pedidoNavegacao: 0,
+    rolagemPaginas: new Map(),
     temporizadorTema: null,
     assinaturaTema: null,
     origemConfirmacaoRedefinir: null,
@@ -211,96 +213,125 @@
     });
   }
 
-  function atualizarBotoesNavegacao(nomePagina) {
+
+  function atualizarBotoesNavegacao(nomePagina = estado.paginaAtiva) {
     elementos.botoesPagina.forEach((botao) => {
-      const botaoEstaAtivo = normalizarIdentificador(botao.dataset.abrirPagina) === nomePagina;
-      if (botaoEstaAtivo) botao.setAttribute("aria-current", "page");
-      else botao.removeAttribute("aria-current");
-      botao.setAttribute("aria-pressed", String(botaoEstaAtivo));
+      if (!estado.modoAmbienteAtivo && botao.dataset.abrirPagina === nomePagina) {
+        botao.setAttribute("aria-current", "page");
+      } else {
+        botao.removeAttribute("aria-current");
+      }
     });
+    const ambiente = documento.querySelector("#nav-santuario-ambiente");
+    if (estado.modoAmbienteAtivo) ambiente?.setAttribute("aria-current", "page");
+    else ambiente?.removeAttribute("aria-current");
   }
 
-  /**
-   * Troca páginas em duas fases: a área atual conclui sua saída e só então a
-   * próxima entra. Cliques rápidos são serializados para nunca deixar duas
-   * páginas parcialmente visíveis ou com estados ARIA conflitantes.
-   */
-  async function executarNavegacao(nomeNormalizado, paginaAlvo, opcoes) {
-    const paginaAnteriorNome = estado.paginaAtiva;
-    const paginaAnterior = elementos.paginas.find((pagina) => !pagina.hidden);
-    const deveAnimar = paginaAnterior
-      && paginaAnterior !== paginaAlvo
+  function animarPagina(pagina, quadros, duracao) {
+    estado.movimentoPagina = pagina.animate(quadros, {
+      duration: duracao,
+      easing: "cubic-bezier(.2,.72,.25,1)",
+      fill: "both",
+    });
+    return estado.movimentoPagina;
+  }
+
+  function prepararCenarioEstacao() {
+    const imagem = documento.querySelector("[data-cenario-estacao]");
+    if (imagem && !imagem.hasAttribute("src")) {
+      imagem.src = "recursos/apresentacao/estacao.webp";
+      void imagem.decode().catch(() => {});
+    }
+    return imagem;
+  }
+
+  function fundirCenarios(origem, destino) {
+    if (!origem?.complete || !origem.naturalWidth) return;
+    const saida = origem.cloneNode(false);
+    saida.className = "cenario-transicao";
+    saida.removeAttribute("data-cenario-estacao");
+    saida.setAttribute("aria-hidden", "true");
+    destino.prepend(saida);
+    const fusao = saida.animate([{ opacity: 1 }, { opacity: 0 }], {
+      duration: 240, easing: "ease-out", fill: "both",
+    });
+    estado.fusaoCenario = fusao;
+    void fusao.finished.then(() => {
+      saida.remove();
+      if (estado.fusaoCenario === fusao) estado.fusaoCenario = null;
+    }, () => saida.remove());
+  }
+
+  async function executarNavegacao(nomePagina, paginaAlvo, opcoes, pedido) {
+    const nomeAnterior = estado.paginaAtiva;
+    const anterior = elementos.paginas.find((pagina) => !pagina.hidden);
+    const animar = anterior && anterior !== paginaAlvo
       && corpoDocumento.classList.contains("painel-visivel")
+      && !consultaMovimentoReduzido.matches
+      && raizDocumento.dataset.movimentoReduzido !== "true"
       && raizDocumento.dataset.animacoesAtivas !== "false";
 
-    estado.navegacaoEmAndamento = true;
-    atualizarBotoesNavegacao(nomeNormalizado);
-
-    if (deveAnimar) {
-      paginaAnterior.classList.add("pagina-saindo");
-      paginaAnterior.toggleAttribute("inert", true);
-      await aguardarMovimento(paginaAnterior);
-      paginaAnterior.classList.remove("pagina-saindo");
+    const fotoAnterior = anterior?.querySelector(".santuario-cena img, .estacao-cena img");
+    const fotoAlvo = nomePagina === "estacao" ? prepararCenarioEstacao() : paginaAlvo.querySelector(".santuario-cena img");
+    const fusao = animar && fotoAnterior?.naturalWidth && fotoAlvo?.naturalWidth;
+    const conteudoCenico = ".santuario-hud, .cabecalho-estacao, .conteudo-estacao, .estado-vazio-estacao";
+    if (animar && !fusao) {
+      const quadros = [{ opacity: 1 }, { opacity: 0, transform: "translateY(-4px)" }];
+      const saida = animarPagina(anterior, quadros, 120);
+      await saida.finished.catch(() => {});
+      if (pedido !== estado.pedidoNavegacao) return;
+      saida.cancel();
     }
 
+    if (anterior && anterior !== paginaAlvo) estado.rolagemPaginas.set(nomeAnterior, escopoAplicacao.scrollY);
     elementos.paginas.forEach((pagina) => {
-      const paginaEstaAtiva = pagina === paginaAlvo;
-      pagina.hidden = !paginaEstaAtiva;
-      pagina.toggleAttribute("inert", !paginaEstaAtiva);
-      pagina.setAttribute("aria-hidden", String(!paginaEstaAtiva));
+      const ativa = pagina === paginaAlvo;
+      pagina.hidden = !ativa;
+      pagina.toggleAttribute("inert", !ativa);
+      pagina.setAttribute("aria-hidden", String(!ativa));
     });
-    estado.paginaAtiva = nomeNormalizado;
-    corpoDocumento.dataset.paginaAtiva = nomeNormalizado;
+    estado.paginaAtiva = nomePagina;
+    corpoDocumento.dataset.paginaAtiva = nomePagina;
+    atualizarBotoesNavegacao();
 
-    if (deveAnimar) {
-      paginaAlvo.classList.add("pagina-entrando");
-      await aguardarMovimento(paginaAlvo, DURACAO_SAIDA_ESTRUTURAL + 100);
-      paginaAlvo.classList.remove("pagina-entrando");
-    }
-
-    if (opcoes.rolar !== false && corpoDocumento.classList.contains("painel-visivel")) {
-      escopoAplicacao.scrollTo({ top: 0, behavior: "auto" });
+    if (opcoes.rolar !== false) {
+      escopoAplicacao.scrollTo({ top: estado.rolagemPaginas.get(nomePagina) ?? 0, behavior: "instant" });
     }
     if (opcoes.focar === true) {
-      const destinoFoco = paginaAlvo.querySelector("[data-foco-pagina], h2, h1");
-      if (destinoFoco) {
-        if (!destinoFoco.hasAttribute("tabindex")) destinoFoco.setAttribute("tabindex", "-1");
-        focarComSeguranca(destinoFoco);
+      const destino = paginaAlvo.querySelector("[data-foco-pagina], h2, h1");
+      if (destino) {
+        if (!destino.hasAttribute("tabindex")) destino.setAttribute("tabindex", "-1");
+        focarComSeguranca(destino);
       }
     }
-
-    if (paginaAnteriorNome !== nomeNormalizado && opcoes.emitir !== false) {
-      emitirEvento("mudancapaginaaplicacao", {
-        pagina: nomeNormalizado,
-        paginaAnterior: paginaAnteriorNome,
-      });
-      emitirEvento("eventohorta", { tipo: "pagina", acao: "navegou", alvo: nomeNormalizado });
+    if (nomeAnterior !== nomePagina && opcoes.emitir !== false) {
+      emitirEvento("mudancapaginaaplicacao", { pagina: nomePagina, paginaAnterior: nomeAnterior });
+      emitirEvento("eventohorta", { tipo: "pagina", acao: "navegou", alvo: nomePagina });
     }
-
-    estado.navegacaoEmAndamento = false;
-    const pendente = estado.navegacaoPendente;
-    estado.navegacaoPendente = null;
-    if (pendente && pendente.nome !== estado.paginaAtiva) {
-      navegar(pendente.nome, pendente.opcoes);
+    if (fusao) fundirCenarios(fotoAnterior, paginaAlvo);
+    if (animar) {
+      const entrada = animarPagina(fusao ? (paginaAlvo.querySelector(conteudoCenico) ?? paginaAlvo) : paginaAlvo, [
+        { opacity: 0, transform: "translateY(4px)" }, { opacity: 1, transform: "none" },
+      ], 200);
+      void entrada.finished.then(() => entrada.cancel(), () => {});
     }
   }
 
-  /** Alterna apenas as regiões de conteúdo; a coleta dos sensores não é pausada. */
   function navegar(nomePagina, opcoes = {}) {
-    const nomeNormalizado = normalizarIdentificador(nomePagina, "dashboard");
-    const paginaAlvo = elementos.paginas.find(
-      (pagina) => normalizarIdentificador(pagina.dataset.pagina) === nomeNormalizado,
-    );
-    if (!paginaAlvo) return false;
-    if (estado.navegacaoEmAndamento) {
-      estado.navegacaoPendente = { nome: nomeNormalizado, opcoes };
+    const nome = normalizarIdentificador(nomePagina, "santuario");
+    const alvo = elementos.paginas.find((pagina) => pagina.dataset.pagina === nome);
+    if (!alvo) return false;
+    if (estado.modoAmbienteAtivo) sairModoAmbiente({ restaurarFoco: false });
+    const pedido = ++estado.pedidoNavegacao;
+    estado.movimentoPagina?.cancel();
+    estado.fusaoCenario?.cancel();
+    estado.fusaoCenario = null;
+    estado.movimentoPagina = null;
+    if (nome === estado.paginaAtiva && !alvo.hidden) {
+      atualizarBotoesNavegacao();
       return true;
     }
-    if (nomeNormalizado === estado.paginaAtiva && !paginaAlvo.hidden) {
-      atualizarBotoesNavegacao(nomeNormalizado);
-      return true;
-    }
-    void executarNavegacao(nomeNormalizado, paginaAlvo, opcoes);
+    void executarNavegacao(nome, alvo, opcoes, pedido);
     return true;
   }
 
@@ -401,7 +432,6 @@
   function abrirConfiguracoes(categoria = null, origem = null) {
     const dialogo = elementos.centralConfiguracoes;
     if (!dialogo) return false;
-    if (estado.modoAmbienteAtivo) sairModoAmbiente({ restaurarFoco: false });
 
     estado.origemCentralConfiguracoes = origem instanceof HTMLElement
       ? origem
@@ -995,7 +1025,9 @@
     elementos.modoAmbiente.removeAttribute("inert");
     elementos.modoAmbiente.setAttribute("aria-hidden", "false");
     corpoDocumento.classList.add("modo-ambiente-ativo");
-    atualizarModoAmbiente(estado.dadosHorta);
+    documento.querySelector("#conteudo-principal").inert = true;
+    atualizarBotoesNavegacao();
+    focarComSeguranca(documento.querySelector("#voltar-ambiente"));
     atualizarRelogioAmbiente();
     escopoAplicacao.clearInterval(estado.relogioModoAmbiente);
     estado.relogioModoAmbiente = escopoAplicacao.setInterval(atualizarRelogioAmbiente, 1000);
@@ -1009,6 +1041,10 @@
     estado.modoAmbienteAtivo = false;
     elementos.modoAmbiente?.classList.remove("esta-visivel");
     corpoDocumento.classList.remove("modo-ambiente-ativo");
+    documento.querySelector("#conteudo-principal").inert = false;
+    atualizarBotoesNavegacao();
+    elementos.modoAmbiente.setAttribute("inert", "");
+    elementos.modoAmbiente.setAttribute("aria-hidden", "true");
     escopoAplicacao.clearInterval(estado.relogioModoAmbiente);
     estado.relogioModoAmbiente = null;
 
@@ -1029,10 +1065,7 @@
   }
 
   function registrarAtividadeUsuario(evento) {
-    if (estado.modoAmbienteAtivo) {
-      sairModoAmbiente();
-      return;
-    }
+    if (estado.modoAmbienteAtivo) return;
     if (evento.type === "pointermove") {
       const agora = Date.now();
       if (agora - estado.ultimaAtividadePonteiro < 5000) return;
@@ -1053,16 +1086,9 @@
     });
   }
 
-  function atualizarModoAmbiente(dadosRecebidos) {
+  function atualizarTelemetriaSistema(dadosRecebidos) {
     if (!dadosRecebidos || typeof dadosRecebidos !== "object") return;
     estado.dadosHorta = dadosRecebidos;
-    atualizarDadosAmbiente("fonte", dadosRecebidos.origem);
-    atualizarDadosAmbiente("fase", dadosRecebidos.fase);
-    if (elementos.modoAmbiente) elementos.modoAmbiente.dataset.tom = dadosRecebidos.tomFase ?? "";
-    atualizarDadosAmbiente("nivel", dadosRecebidos.nivel);
-    atualizarDadosAmbiente("bomba", dadosRecebidos.bomba);
-    atualizarDadosAmbiente("lcd", dadosRecebidos.lcd);
-    atualizarDadosAmbiente("arduino", dadosRecebidos.conexao);
     atualizarInformacoesSistema();
   }
 
@@ -1567,7 +1593,7 @@
         return descreverTempoExecucao();
       case "pagina":
       case "pagina-atual":
-        return estado.paginaAtiva === "estacao" ? "Estação" : "Painel";
+        return ({ estacao: "Estação", santuario: "Santuário", dashboard: "Painel" })[estado.paginaAtiva];
       case "tema":
         return ({
           cultivo: "Cultivo",
@@ -1777,15 +1803,7 @@
   }
 
   function tratarTecladoGlobal(evento) {
-    const ambienteEstavaAtivo = estado.modoAmbienteAtivo;
     registrarAtividadeUsuario(evento);
-    // Como em um protetor de tela, a primeira tecla apenas devolve a interface;
-    // ela não deve também executar um atalho que o usuário não estava vendo.
-    if (ambienteEstavaAtivo) {
-      evento.preventDefault();
-      evento.stopImmediatePropagation();
-      return;
-    }
     if (evento.key.toLocaleLowerCase("pt-BR") === "k" && evento.ctrlKey && !evento.altKey) {
       evento.preventDefault();
       if (elementos.paletaComandos?.open) fecharPaletaComandos();
@@ -1875,6 +1893,17 @@
 
   function configurarEventosGlobais() {
     documento.addEventListener("click", tratarCliqueDocumento);
+    const estacao = elementos.botoesPagina.find(botao => botao.dataset.abrirPagina === "estacao");
+    for (const evento of ["pointerenter", "focus"]) {
+      estacao?.addEventListener(evento, prepararCenarioEstacao, { once: true });
+    }
+    documento.querySelector("#nav-santuario-ambiente")?.addEventListener("click", () => {
+      ++estado.pedidoNavegacao;
+      estado.movimentoPagina?.cancel();
+      estado.fusaoCenario?.cancel();
+      entrarModoAmbiente();
+    });
+    documento.querySelector("#voltar-ambiente")?.addEventListener("click", () => sairModoAmbiente());
     documento.addEventListener("input", tratarEntradaDocumento);
     documento.addEventListener("change", tratarEntradaDocumento);
     documento.addEventListener("keydown", tratarTecladoGlobal, true);
@@ -1888,17 +1917,11 @@
     documento.addEventListener("dadoshortaatualizados", (evento) => {
       const dados = evento.detail?.dadosHorta ?? evento.detail;
       estado.leiturasSessao = dados?.totalLeituras ?? 0;
-      atualizarModoAmbiente(dados);
+      atualizarTelemetriaSistema(dados);
     });
     documento.addEventListener("faixatocada", () => {
       estado.faixasSessao += 1;
       atualizarInformacoesSistema();
-    });
-    documento.addEventListener("estadomusicaatualizado", (evento) => {
-      const resumoMusica = elementos.modoAmbiente?.querySelector(".musica-modo-ambiente");
-      if (resumoMusica) resumoMusica.hidden = !evento.detail?.tocando;
-      atualizarDadosAmbiente("musica", evento.detail?.titulo ?? "Estação em repouso");
-      atualizarDadosAmbiente("artista", evento.detail?.artista ?? "Nenhuma música tocando");
     });
     documento.addEventListener("configuracoesprontas", conectarConfiguracoes);
     documento.addEventListener("visibilitychange", () => {
@@ -1933,7 +1956,7 @@
 
     const paginaInicial = corpoDocumento.dataset.paginaAtiva
       ?? elementos.paginas.find((pagina) => !pagina.hidden)?.dataset.pagina
-      ?? "dashboard";
+      ?? "santuario";
     navegar(paginaInicial, { emitir: false, focar: false, rolar: false });
     ativarCategoriaConfiguracoes(estado.categoriaConfiguracoesAtiva);
     conectarConfiguracoes();
@@ -1955,7 +1978,6 @@
     atualizarResumoBiblioteca,
     entrarModoAmbiente,
     sairModoAmbiente,
-    atualizarModoAmbiente,
     fecharDialogoComTransicao,
   });
   escopoAplicacao.HortaInteligente = hortaInteligente;

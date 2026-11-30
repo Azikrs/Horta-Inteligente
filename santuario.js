@@ -3,7 +3,6 @@
 
   const obter = id => document.getElementById(id);
   const painel = obter("santuario");
-  const secoes = window.HortaInteligente.interfaceSistema;
   const cena = painel.querySelector(".santuario-cena");
   const imagem = cena.querySelector("img");
   const aplicarCenario = () => document.documentElement.style.setProperty("--san-cena", `url("${imagem.src}")`);
@@ -19,20 +18,8 @@
   const marcadores = obter("santuario-marcadores");
   const contexto = obter("santuario-contexto");
   const lista = obter("santuario-lista");
-  const gaveta = obter("santuario-gaveta");
   const gavetaMusica = obter("san-gaveta-musica");
   const estacao = obter("pagina-estacao");
-  const atividade = document.querySelector(".cartao-fluxo");
-  const origemAtividade = atividade.parentElement;
-  const nav = obter("nav-santuario");
-  const navClassico = document.querySelector('.navegacao-principal [data-abrir-pagina="dashboard"]');
-  const doca = nav.closest("nav");
-  const navAmbiente = obter("nav-santuario-ambiente");
-  const indicadorDoca = document.createElement("span");
-  indicadorDoca.className = "san-dock-selecao";
-  indicadorDoca.setAttribute("aria-hidden", "true");
-  indicadorDoca.hidden = true;
-  doca.prepend(indicadorDoca);
   let origemContexto;
   let visiveis = true;
   let restaurarGavetaMusica;
@@ -94,7 +81,6 @@
     if (chave) lista.querySelector('[aria-pressed="true"]')?.focus();
   }
 
-  obter("santuario-componentes").addEventListener("click", evento => abrirContexto(evento.currentTarget));
   obter("santuario-inspecionar-3d").addEventListener("click", evento => {
     const id = evento.currentTarget.dataset.componente;
     const retorno = origemContexto;
@@ -117,25 +103,10 @@
   });
   contexto.addEventListener("close", () => {
     if (origemContexto?.checkVisibility()) origemContexto.focus();
-    else obter("santuario-componentes").focus();
+    else obter("experiencia-entrar").focus();
   });
 
-  obter("santuario-atividade").addEventListener("click", () => {
-    obter("santuario-gaveta-conteudo").append(atividade);
-    gaveta.showModal();
-  });
-  gaveta.addEventListener("close", () => {
-    origemAtividade.append(atividade);
-    obter("santuario-atividade").focus();
-  });
-  for (const dialogo of [contexto, gaveta]) {
-    dialogo.querySelector("[data-fechar-santuario]").addEventListener("click", () => dialogo.close());
-    dialogo.addEventListener("keydown", evento => {
-      if (evento.key !== "Escape") return;
-      evento.preventDefault();
-      dialogo.close();
-    });
-  }
+  contexto.querySelector("[data-fechar-santuario]").addEventListener("click", () => contexto.close());
 
   function abrirGavetaMusica(seletor, titulo, origem) {
     if (gavetaMusica.open) return;
@@ -240,7 +211,7 @@
     painel.dataset.contemplando = String(sim);
     obter("santuario-contemplar").setAttribute("aria-pressed", String(sim));
     obter("santuario-voltar-hud").hidden = !sim;
-    (sim ? obter("santuario-voltar-hud") : obter("santuario-contemplar")).focus();
+    (sim ? obter("santuario-voltar-hud") : obter("experiencia-mais")).focus({ preventScroll: true });
   }
   obter("santuario-contemplar").addEventListener("click", () => contemplar(true));
   obter("santuario-voltar-hud").addEventListener("click", () => contemplar(false));
@@ -249,77 +220,9 @@
       && !document.querySelector("dialog[open]") && !document.body.classList.contains("modo-ambiente-ativo")) contemplar(false);
   });
 
-  function marcarNavegacao() {
-    const imerso = document.body.dataset.painelSantuario === "true";
-    const ambiente = imerso && document.body.classList.contains("modo-ambiente-ativo");
-    const estacao = document.body.dataset.paginaAtiva === "estacao";
-    const botaoEstacao = doca.querySelector('[data-abrir-pagina="estacao"]');
-    if (imerso && !estacao && !ambiente) {
-      nav.setAttribute("aria-current", "page");
-      navClassico.removeAttribute("aria-current");
-      navClassico.setAttribute("aria-pressed", "false");
-    } else {
-      nav.removeAttribute("aria-current");
-    }
-    if (ambiente) {
-      navAmbiente.setAttribute("aria-current", "page");
-      botaoEstacao.removeAttribute("aria-current");
-    } else {
-      navAmbiente.removeAttribute("aria-current");
-      if (estacao) botaoEstacao.setAttribute("aria-current", "page");
-    }
-    const ativo = ambiente ? navAmbiente : estacao ? botaoEstacao : nav;
-    indicadorDoca.hidden = !imerso || !ativo.offsetWidth;
-    indicadorDoca.style.setProperty("--san-dock-largura", ativo.offsetWidth + "px");
-    indicadorDoca.style.setProperty("--san-dock-x", ativo.offsetLeft + "px");
-  }
-  nav.addEventListener("click", () => {
-    document.body.dataset.painelSantuario = "true";
-    secoes.navegar("dashboard");
-    marcarNavegacao();
-    requestAnimationFrame(() => obter("santuario-titulo").focus({ preventScroll: true }));
-  });
-  navClassico.addEventListener("click", () => {
-    document.body.dataset.painelSantuario = "false";
-    marcarNavegacao();
-  });
-  navAmbiente.addEventListener("click", () => secoes.entrarModoAmbiente());
-  document.addEventListener("mudancapaginaaplicacao", marcarNavegacao);
-  document.addEventListener("mudancamodoambiente", marcarNavegacao);
-  new ResizeObserver(marcarNavegacao).observe(doca);
-  marcarNavegacao();
-
-  function escrever(id, conteudo) {
-    const alvo = obter(id);
-    if (alvo.textContent !== conteudo) alvo.textContent = conteudo;
-  }
-
   document.addEventListener("dadoshortaatualizados", ({ detail }) => {
-    const { santuario: dados, nivel, bomba, lcd } = detail;
-    if (!dados) return;
-    const { contagem, fase } = dados;
-    const avisoAmbiente = obter("san-aviso-ambiente");
-    const alerta = !detail.atual ? "Sem dados atuais" : fase === "REARME_PROTECAO" ? "Proteção ainda ativa" : "";
-    avisoAmbiente.hidden = !alerta;
-    escrever("san-aviso-ambiente", alerta);
-    escrever("santuario-estado", dados.titulo);
-    escrever("santuario-kicker", detail.atual ? "Estado atual" : "Sem dados atuais");
-    escrever("santuario-observacao", dados.observacao || (fase === "PROTECAO" ? "Aguardando nível normal contínuo." : !detail.atual ? dados.aviso : ""));
-    escrever("santuario-contagem", contagem ? `${contagem.rotulo}: ${contagem.segundos} s` : "");
-    escrever("santuario-segundos", contagem ? `${contagem.segundos}s` : "");
-    obter("santuario-segundos").hidden = !contagem;
-    obter("santuario-demonstracao").hidden = document.body.dataset.origemTelemetria !== "simulador";
-    escrever("santuario-nivel", nivel);
-    escrever("santuario-bomba", bomba);
-    escrever("santuario-lcd", lcd);
-    escrever("santuario-acionamentos", dados.acionamentos);
-    escrever("santuario-uptime", dados.uptime);
-    escrever("santuario-ultimo", dados.ultimo);
-    obter("santuario-metricas-estado").hidden = detail.atual || !dados.observacao;
-    painel.dataset.tom = detail.tomFase || "";
-    painel.dataset.fase = fase;
-    painel.dataset.sanContagem = String(Boolean(contagem));
-    painel.style.setProperty("--san-fracao", contagem ? contagem.segundos / contagem.limite : 0);
+    const fase = detail.atual ? detail.santuario?.fase : "";
+    painel.dataset.fase = fase ?? "";
     for (const { marcador } of etiquetas) {
       const chave = marcador.dataset.componente;
       const destaque = (chave === "aquario" && ["CONFIRMACAO", "AGUARDA_NIVEL"].includes(fase))

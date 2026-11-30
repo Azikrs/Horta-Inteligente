@@ -33,7 +33,6 @@ body[data-painel-santuario="true"] .painel-aplicacao > .cabecalho-aplicacao .bot
 body[data-painel-santuario="true"] .painel-aplicacao > .cabecalho-aplicacao .botao-controle:hover { background: var(--san-relevo); }
 body[data-painel-santuario="true"] .cabecalho-aplicacao .navegacao-principal [data-abrir-configuracoes],
 body[data-painel-santuario="true"] .nav-painel-padrao { display: none; }
-body[data-painel-santuario="true"] :is(.santuario-configuracoes,.nav-painel-classico,#nav-santuario-ambiente) { display: inline-flex; }
 body[data-painel-santuario="true"] .cabecalho-aplicacao .navegacao-principal {
   position: fixed;
   inset: auto auto var(--san-dock-baixo) 50%;
@@ -165,7 +164,6 @@ body[data-painel-santuario="true"] :is(.central-configuracoes,.paleta-comandos,.
   body[data-painel-santuario="true"].modo-ambiente-ativo .cabecalho-aplicacao { position: fixed; }
   body[data-painel-santuario="true"] .cabecalho-aplicacao .cabecalho-conteudo { padding-block: 8px; }
   body[data-painel-santuario="true"] .cabecalho-aplicacao .navegacao-principal button { padding-inline: 7px; }
-  body[data-painel-santuario="true"][data-pagina-ativa="estacao"] #nav-santuario-ambiente { display: inline-flex; }
 }
 @media (max-width:400px) {
   body[data-painel-santuario="true"] .cabecalho-aplicacao .navegacao-principal button { padding-inline: 4px; gap: 3px; }

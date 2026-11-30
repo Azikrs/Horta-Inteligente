@@ -316,7 +316,6 @@
     emitir("detalhes", { acao: "abriu", alvo: "arduino" });
   }
   document.querySelector("[data-abrir-detalhes=arduino]").addEventListener("click", abrirDiagnostico);
-  elemento("santuario-diagnostico").addEventListener("click", abrirDiagnostico);
   elemento("san3d-diagnostico").addEventListener("click", abrirDiagnostico);
   elemento("botao-fechar-detalhes").addEventListener("click", fecharDetalhes);
   detalhes.addEventListener("click", evento => {

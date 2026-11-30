@@ -351,39 +351,22 @@ document.addEventListener("keydown",evento=>{
   }
 },true);
 document.addEventListener("dadoshortaatualizados",evento=>{ dados=evento.detail; atualizarLeituras(); });
-document.addEventListener("mudancapaginaaplicacao",evento=>{ if(evento.detail.pagina!=="dashboard") void mover({tipo:"sair"}); });
+document.addEventListener("mudancapaginaaplicacao",evento=>{ if(evento.detail.pagina!=="santuario") void mover({tipo:"sair"}); });
 document.addEventListener("mudancamodoambiente",evento=>{ if(evento.detail.ativo) void mover({tipo:"sair"}); });
 window.HortaInteligente.experiencia=Object.freeze({ estado:()=>estado, modo:()=>"imagens" });
 
-const atalho={
-  diagnostico:{ origem:no("santuario-diagnostico"), dialogo:no("painel-detalhes") },
-  atividade:{ origem:no("santuario-atividade"), dialogo:no("santuario-gaveta") },
-  configuracoes:{ origem:cabecalho.querySelector(".santuario-configuracoes"), dialogo:no("central-configuracoes") },
-  classico:{ origem:cabecalho.querySelector('[data-abrir-pagina="dashboard"]') },
-  contemplar:{ origem:no("santuario-contemplar") },
-  som:{ origem:no("botao-som-painel") },
-  pausa:{ origem:no("botao-pausar") },
-};
-utilidades.addEventListener("beforetoggle",evento=>{
-  if(evento.newState!=="open") return;
+const opcaoContemplar = utilidades.querySelector('[data-exp-acao="contemplar"]');
+utilidades.addEventListener("beforetoggle", evento => {
+  if (evento.newState !== "open") return;
   alinhar();
-  utilidades.querySelector('[data-exp-acao="som"]').textContent=atalho.som.origem.getAttribute("aria-pressed")==="true"
-    ? "Desativar som da interface" : "Ativar som da interface";
-  utilidades.querySelector('[data-exp-acao="pausa"]').textContent=atalho.pausa.origem.getAttribute("aria-pressed")==="true"
-    ? "Retomar visualização" : "Pausar visualização";
-  utilidades.querySelector('[data-exp-acao="contemplar"]').textContent=santuario.dataset.contemplando==="true"
-    ? "Voltar às leituras" : "Contemplar";
+  opcaoContemplar.hidden = document.body.dataset.paginaAtiva !== "santuario" || !raiz.hidden;
+  opcaoContemplar.querySelector("span").textContent = santuario.dataset.contemplando === "true"
+    ? "Voltar à montagem" : "Contemplar";
 });
-utilidades.addEventListener("click",evento=>{
-  const acao=evento.target.closest("[data-exp-acao]")?.dataset.expAcao;
-  if(!acao) return;
-  const { origem, dialogo }=atalho[acao];
+utilidades.addEventListener("click", evento => {
+  const acao = evento.target.closest("[data-exp-acao]")?.dataset.expAcao;
+  if (!acao) return;
   utilidades.hidePopover();
-  mais.focus({preventScroll:true});
-  if(acao==="classico" || acao==="contemplar") void mover({tipo:"sair"});
-  if(acao==="contemplar" && document.body.dataset.paginaAtiva!=="dashboard") no("nav-santuario").click();
-  if(acao==="contemplar" && santuario.dataset.contemplando==="true") no("santuario-voltar-hud").click();
-  else origem.click();
-  if(dialogo?.open) dialogo.addEventListener("close",()=>mais.focus({preventScroll:true}),{once:true});
+  if (acao === "configuracoes") window.HortaInteligente.interfaceSistema.abrirConfiguracoes(null, mais);
+  else no(santuario.dataset.contemplando === "true" ? "santuario-voltar-hud" : "santuario-contemplar").click();
 });
-no("santuario-voltar-hud").addEventListener("click",()=>mais.focus({preventScroll:true}));

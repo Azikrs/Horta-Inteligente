@@ -12,12 +12,9 @@ body {
   --san-ease: cubic-bezier(.2,.72,.25,1);
 }
 #santuario[hidden], .santuario [hidden], .santuario-dialogo[hidden] { display: none; }
-body:not([data-painel-santuario="true"]) #santuario,
-#nav-santuario-ambiente, .santuario-configuracoes, .nav-painel-classico { display: none; }
+body:not([data-painel-santuario="true"]) #santuario { display: none; }
 body[data-painel-santuario="true"]:not([data-pagina-ativa="estacao"]) :is(.nav-painel-padrao, .navegacao-principal [data-abrir-configuracoes]) { display: none; }
-body[data-painel-santuario="true"]:not([data-pagina-ativa="estacao"]) :is(.nav-painel-classico, #nav-santuario-ambiente, .santuario-configuracoes) { display: inline-flex; }
 
-body[data-painel-santuario="true"]:not([data-pagina-ativa="estacao"]) .pagina-dashboard > :is(.abertura-painel, #aviso-sistema, .grade-painel) { display: none; }
 body[data-painel-santuario="true"]:not([data-pagina-ativa="estacao"]) .conteudo-principal {
   width: 100%;
   max-width: none;
@@ -70,11 +67,6 @@ body[data-painel-santuario="true"]:not([data-pagina-ativa="estacao"]) .navegacao
   color: var(--san-marfim);
   white-space: nowrap;
 }
-body[data-painel-santuario="true"]:not([data-pagina-ativa="estacao"]) .navegacao-principal button:hover,
-body[data-painel-santuario="true"]:not([data-pagina-ativa="estacao"]) #nav-santuario[aria-current="page"] { background: #304438; }
-body[data-painel-santuario="true"]:not([data-pagina-ativa="estacao"]) [data-abrir-pagina="dashboard"] { background: transparent; }
-body[data-painel-santuario="true"]:not([data-pagina-ativa="estacao"]) [data-abrir-pagina="dashboard"]::after { display: none; }
-.navegacao-principal :is(#nav-santuario, #nav-santuario-ambiente) svg { fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
 body[data-painel-santuario="true"]:not([data-pagina-ativa="estacao"]) .painel-aplicacao .mini-player {
   bottom: 154px;
   width: min(520px, calc(100vw - 40px));
@@ -429,7 +421,6 @@ body[data-painel-santuario="true"][data-pagina-ativa="estacao"] .cabecalho-aplic
 body[data-painel-santuario="true"][data-pagina-ativa="estacao"] .cabecalho-aplicacao :is(.selo-fonte small,.estado-cabecalho small) { color:var(--san-secundario); }
 body[data-painel-santuario="true"][data-pagina-ativa="estacao"] .navegacao-principal button { color:var(--san-marfim); background:#14241e; }
 body[data-painel-santuario="true"][data-pagina-ativa="estacao"] .navegacao-principal button[aria-current="page"] { background:#304438; }
-body[data-painel-santuario="true"][data-pagina-ativa="estacao"] #nav-santuario-ambiente { display:inline-flex; }
 
 body[data-painel-santuario="true"] .modo-ambiente {
   --produto-texto-1:var(--san-marfim);
@@ -467,7 +458,6 @@ body[data-painel-santuario="true"] .modo-ambiente[data-tom="falha"] { --tom-esta
       linear-gradient(180deg,#0a170fe0,transparent 33%),
       var(--san-cena, url("recursos/santuario.jpg")) center / cover no-repeat #0d1b14;
   }
-  body[data-painel-santuario="true"][data-pagina-ativa="estacao"] #nav-santuario-ambiente { display:none; }
 }
 @media (prefers-reduced-motion:reduce) {
   body[data-painel-santuario="true"] .tela-inicializacao::before { animation:none; opacity:0; }

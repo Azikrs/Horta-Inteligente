@@ -25,9 +25,10 @@
     <link rel="stylesheet" href="santuario-3d/visual.css" />
     <link rel="stylesheet" href="santuario-3d/studio/visual.css" />
     <link rel="stylesheet" href="santuario-3d/experiencia/visual.css" />
+    <link rel="stylesheet" href="equilibrio.css" />
   </head>
 
-  <body class="inicializacao-ativa" data-painel-santuario="true">
+  <body class="inicializacao-ativa" data-painel-santuario="true" data-pagina-ativa="santuario">
     <section
       class="tela-inicializacao"
       id="tela-inicializacao"
@@ -160,37 +161,15 @@
           </div>
           <div>
             <h1>Horta Inteligente</h1>
-            <p>Projeto Integrador<span aria-hidden="true">•</span> Estação de cultivo</p>
-          </div>
+              </div>
         </div>
-
-        <nav class="navegacao-principal" aria-label="Áreas do software">
-          <button id="nav-santuario" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22v-9m0 3C6 16 3 12 3 6c5 0 9 4 9 10Zm0-3c0-5 3-9 9-9 0 6-4 9-9 9Z"/></svg><span>Santuário</span></button>
-          <button type="button" data-abrir-pagina="estacao">
-            <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="18" r="4" /> <path d="M12 18V2l7 4" /></svg>
-            <span>Estação</span>
-          </button>
-          <button id="nav-santuario-ambiente" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg><span>Ambiente</span></button>
-          <button type="button" data-abrir-pagina="dashboard" aria-current="page">
-            <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="7" height="9" x="3" y="3" rx="1" /> <rect width="7" height="5" x="14" y="3" rx="1" /> <rect width="7" height="9" x="14" y="12" rx="1" /> <rect width="7" height="5" x="3" y="16" rx="1" /></svg>
-            <span class="nav-painel-padrao">Painel</span><span class="nav-painel-classico">Painel clássico</span>
-          </button>
-          <button type="button" data-abrir-configuracoes aria-haspopup="dialog">
-            <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z" /> <circle cx="12" cy="12" r="3" /></svg>
-            <span>Configurações</span>
-          </button>
-        </nav>
 
         <div class="acoes-cabecalho">
           <div class="selo-fonte" id="selo-fonte-dados" title="Fonte usada pelo painel">
             <span class="selo-fonte-icone" id="sigla-fonte-dados" aria-hidden="true">SIM</span>
             <span>
               <small>Fonte de dados</small>
-              <strong id="nome-fonte-dados">Simulador ativo</strong>
-              <select id="seletor-fonte-dados" aria-label="Fonte de dados" hidden>
-                <option value="arduino">Arduino Serial</option>
-                <option value="simulador">Demonstração</option>
-              </select>
+              <strong id="nome-fonte-dados">Arduino Serial</strong>
             </span>
           </div>
 
@@ -202,20 +181,36 @@
             </span>
           </div>
 
-          <button
-            class="botao-controle botao-controle--som"
-            id="botao-som-painel"
-            data-controle-som
-            type="button"
-            aria-pressed="true"
-            aria-label="Som da interface ligado"
-            title="Desativar som da interface"
-          >
-            <svg class="icone-som-painel" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z" /> <path d="M16 9a5 5 0 0 1 0 6" /> <path d="M19.364 18.364a9 9 0 0 0 0-12.728" /></svg>
-            <svg class="icone-som-painel-desligado" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z" /> <line x1="22" x2="16" y1="9" y2="15" /> <line x1="16" x2="22" y1="9" y2="15" /></svg>
-            <span data-texto-som>Som ligado</span>
+          <button id="experiencia-mais" class="botao-controle" type="button" popovertarget="experiencia-utilidades" aria-label="Mais opções">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></svg>
+            <span>Mais</span>
           </button>
+        </div>
+      </div>
+    </header>
 
+    <nav class="dock-principal" aria-label="Áreas do software">
+      <button id="nav-santuario" type="button" data-abrir-pagina="santuario" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22v-9m0 3C6 16 3 12 3 6c5 0 9 4 9 10Zm0-3c0-5 3-9 9-9 0 6-4 9-9 9Z"/></svg><span>Santuário</span></button>
+      <button type="button" data-abrir-pagina="estacao">
+        <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="18" r="4" /> <path d="M12 18V2l7 4" /></svg>
+        <span>Estação</span>
+      </button>
+      <button type="button" data-abrir-pagina="dashboard">
+        <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="7" height="9" x="3" y="3" rx="1" /> <rect width="7" height="5" x="14" y="3" rx="1" /> <rect width="7" height="9" x="14" y="12" rx="1" /> <rect width="7" height="5" x="3" y="16" rx="1" /></svg>
+        <span>Painel</span>
+      </button>
+      <button id="nav-santuario-ambiente" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg><span>Ambiente</span></button>
+    </nav>
+
+    <main class="limite-conteudo conteudo-principal" id="conteudo-principal">
+      <section class="pagina-aplicacao pagina-dashboard" id="pagina-dashboard" data-pagina="dashboard" hidden inert>
+      <header class="abertura-painel">
+        <h2 id="titulo-painel">Painel</h2>
+        <div class="painel-controles">
+              <select id="seletor-fonte-dados" aria-label="Fonte de dados">
+                <option value="arduino">Arduino Serial</option>
+                <option value="simulador">Demonstração</option>
+              </select>
           <button
             class="botao-controle"
             id="botao-pausar"
@@ -227,22 +222,7 @@
             <svg class="icone-retomar" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="6 3 20 12 6 21 6 3" /></svg>
             <span id="texto-botao-pausar">Pausar</span>
           </button>
-          <button type="button" class="botao-controle santuario-configuracoes" data-abrir-configuracoes aria-haspopup="dialog" aria-label="Configurações" title="Configurações">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/><path d="M8 5v4m8 1v4m-5 1v4"/></svg>
-            <span>Configurações</span>
-          </button>
-          <button id="experiencia-mais" class="botao-controle" type="button" popovertarget="experiencia-utilidades" aria-label="Mais opções">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></svg>
-            <span>Mais</span>
-          </button>
         </div>
-      </div>
-    </header>
-
-    <main class="limite-conteudo conteudo-principal" id="conteudo-principal">
-      <section class="pagina-aplicacao pagina-dashboard" id="pagina-dashboard" data-pagina="dashboard">
-      <header class="abertura-painel">
-        <h2 id="titulo-painel">Automação da horta</h2>
         <p class="descricao-painel" id="resumo-painel">Sem dados atuais.</p>
       </header>
 
@@ -280,6 +260,101 @@
               </dl>
             </div>
 
+          </div>
+        </article>
+
+        <article class="cartao cartao-arduino" id="cartao-arduino" data-conexao="conectando">
+          <header class="cabecalho-cartao">
+            <div class="titulo-arduino">
+              <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="7" r="1" /> <circle cx="4" cy="20" r="1" /> <path d="M4.7 19.3 19 5" /> <path d="m21 3-3 1 2 2Z" /> <path d="M9.26 7.68 5 12l2 5" /> <path d="m10 14 5 2 3.5-3.5" /> <path d="m18 12 1-1 1 1-1 1Z" /></svg>
+              <h3>Arduino</h3>
+            </div>
+          </header>
+          <dl class="dados-conexao">
+            <div>
+              <dt>Comunicação</dt>
+              <dd class="estado-comunicacao-arduino"><i aria-hidden="true"></i><span id="estado-arduino" role="status">Aguardando Arduino</span></dd>
+            </div>
+            <div>
+              <dt>Porta serial</dt>
+              <dd id="porta-arduino">—</dd>
+            </div>
+            <div>
+              <dt>Última telemetria válida</dt>
+              <dd class="carimbo-atualizacao">
+                <span class="icone-atividade" aria-hidden="true"><i></i><i></i><i></i></span>
+                <span id="tempo-relativo">—</span>
+              </dd>
+            </div>
+          </dl>
+          <button class="botao-explorar-cartao" type="button" data-abrir-detalhes="arduino"
+            aria-haspopup="dialog" aria-controls="painel-detalhes">
+            Diagnóstico
+            <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6" /></svg>
+          </button>
+        </article>
+
+        <article class="cartao cartao-atualizacao cartao-metricas-v5">
+          <header class="cabecalho-cartao">
+            <h3 id="titulo-metricas-v5">Sessão do Arduino</h3>
+            <p class="nota-metricas">Os contadores recomeçam quando o Arduino reinicia.</p>
+          </header>
+          <dl class="dados-conexao metricas-v5">
+            <div><dt>Acionamentos nesta sessão</dt><dd id="acionamentos-v5">—</dd></div>
+            <div><dt>Tempo de operação</dt><dd id="uptime-v5">—</dd></div>
+            <div><dt>Desde o último acionamento</dt><dd id="ultimo-acionamento-v5">—</dd></div>
+          </dl>
+        </article>
+
+        <article class="cartao cartao-fluxo">
+          <header class="cabecalho-cartao">
+            <h3>Atividade recente</h3>
+            <div class="abas-cartao" role="tablist" aria-label="Visualização da atividade">
+              <button
+                id="aba-atividades"
+                type="button"
+                role="tab"
+                aria-selected="true"
+                aria-controls="painel-atividades"
+              >Atividade</button>
+              <button
+                id="aba-fluxo"
+                type="button"
+                role="tab"
+                aria-selected="false"
+                aria-controls="painel-fluxo"
+                tabindex="-1"
+              >Fluxo</button>
+            </div>
+          </header>
+
+          <div
+            class="painel-aba painel-aba--atividades"
+            id="painel-atividades"
+            role="tabpanel"
+            aria-labelledby="aba-atividades"
+            tabindex="0"
+          >
+            <ol class="lista-atividades" id="lista-atividades">
+              <li class="atividade-vazia">Nenhuma transição observada nesta sessão.</li>
+            </ol>
+            <span
+              class="somente-leitor"
+              id="anuncio-atividade"
+              role="status"
+              aria-live="polite"
+              aria-atomic="true"
+            ></span>
+          </div>
+
+          <div
+            class="painel-aba painel-aba--fluxo"
+            id="painel-fluxo"
+            role="tabpanel"
+            aria-labelledby="aba-fluxo"
+            tabindex="0"
+            hidden
+          >
             <figure class="instrumento-automacao" id="instrumento-automacao" data-fase="" data-nivel="">
               <svg viewBox="0 22 590 228" aria-hidden="true">
                 <defs>
@@ -389,101 +464,6 @@
               </svg>
               <figcaption>Diagrama de sinal · comando elétrico da bomba</figcaption>
             </figure>
-          </div>
-        </article>
-
-        <article class="cartao cartao-arduino" id="cartao-arduino" data-conexao="conectando">
-          <header class="cabecalho-cartao">
-            <div class="titulo-arduino">
-              <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="7" r="1" /> <circle cx="4" cy="20" r="1" /> <path d="M4.7 19.3 19 5" /> <path d="m21 3-3 1 2 2Z" /> <path d="M9.26 7.68 5 12l2 5" /> <path d="m10 14 5 2 3.5-3.5" /> <path d="m18 12 1-1 1 1-1 1Z" /></svg>
-              <h3>Arduino</h3>
-            </div>
-          </header>
-          <dl class="dados-conexao">
-            <div>
-              <dt>Comunicação</dt>
-              <dd class="estado-comunicacao-arduino"><i aria-hidden="true"></i><span id="estado-arduino" role="status">Aguardando Arduino</span></dd>
-            </div>
-            <div>
-              <dt>Porta serial</dt>
-              <dd id="porta-arduino">—</dd>
-            </div>
-            <div>
-              <dt>Última telemetria válida</dt>
-              <dd class="carimbo-atualizacao">
-                <span class="icone-atividade" aria-hidden="true"><i></i><i></i><i></i></span>
-                <span id="tempo-relativo">—</span>
-              </dd>
-            </div>
-          </dl>
-          <button class="botao-explorar-cartao" type="button" data-abrir-detalhes="arduino"
-            aria-haspopup="dialog" aria-controls="painel-detalhes">
-            Diagnóstico
-            <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6" /></svg>
-          </button>
-        </article>
-
-        <article class="cartao cartao-atualizacao cartao-metricas-v5">
-          <header class="cabecalho-cartao">
-            <h3 id="titulo-metricas-v5">Sessão do Arduino</h3>
-            <p class="nota-metricas">Os contadores recomeçam quando o Arduino reinicia.</p>
-          </header>
-          <dl class="dados-conexao metricas-v5">
-            <div><dt>Acionamentos nesta sessão</dt><dd id="acionamentos-v5">—</dd></div>
-            <div><dt>Tempo de operação</dt><dd id="uptime-v5">—</dd></div>
-            <div><dt>Desde o último acionamento</dt><dd id="ultimo-acionamento-v5">—</dd></div>
-          </dl>
-        </article>
-
-        <article class="cartao cartao-fluxo">
-          <header class="cabecalho-cartao">
-            <h3>Atividade recente</h3>
-            <div class="abas-cartao" role="tablist" aria-label="Visualização da atividade">
-              <button
-                id="aba-atividades"
-                type="button"
-                role="tab"
-                aria-selected="true"
-                aria-controls="painel-atividades"
-              >Atividade</button>
-              <button
-                id="aba-fluxo"
-                type="button"
-                role="tab"
-                aria-selected="false"
-                aria-controls="painel-fluxo"
-                tabindex="-1"
-              >Fluxo</button>
-            </div>
-          </header>
-
-          <div
-            class="painel-aba painel-aba--atividades"
-            id="painel-atividades"
-            role="tabpanel"
-            aria-labelledby="aba-atividades"
-            tabindex="0"
-          >
-            <ol class="lista-atividades" id="lista-atividades">
-              <li class="atividade-vazia">Nenhuma transição observada nesta sessão.</li>
-            </ol>
-            <span
-              class="somente-leitor"
-              id="anuncio-atividade"
-              role="status"
-              aria-live="polite"
-              aria-atomic="true"
-            ></span>
-          </div>
-
-          <div
-            class="painel-aba painel-aba--fluxo"
-            id="painel-fluxo"
-            role="tabpanel"
-            aria-labelledby="aba-fluxo"
-            tabindex="0"
-            hidden
-          >
             <span class="etiqueta-fluxo" id="estado-fluxo">Aguardando Arduino</span>
             <div
               class="fluxo-dados"
@@ -525,7 +505,9 @@
         </article>
       </section>
 
-        <section id="santuario" class="santuario" aria-labelledby="santuario-titulo">
+      </section>
+
+      <section id="santuario" class="pagina-aplicacao santuario" data-pagina="santuario" aria-labelledby="santuario-titulo">
           <div class="santuario-cena" aria-hidden="true">
             <img src="recursos/apresentacao/santuario.webp" alt="" width="1600" height="1000" draggable="false">
             <div class="santuario-luz"></div>
@@ -533,72 +515,18 @@
             <div class="san-folhagem" aria-hidden="true"></div>
           </div>
           <div class="santuario-marcadores" id="santuario-marcadores" aria-label="Componentes no cenário"></div>
-          <button id="experiencia-area" type="button" tabindex="-1" aria-label="Explorar a bancada"></button>
+          <button id="experiencia-area" type="button" tabindex="-1" aria-label="Explorar a bancada" hidden></button>
           <div class="santuario-hud">
             <header class="santuario-intro">
-              <h2 id="santuario-titulo" tabindex="-1">Automação<br>da horta</h2>
-              <p>Nível, reposição e comunicação do sistema.</p>
+              <h2 id="santuario-titulo" tabindex="-1">Santuário</h2>
             </header>
-            <section class="santuario-leituras" aria-label="Telemetria da horta">
-              <div class="santuario-estado">
-                <div class="santuario-selo" aria-hidden="true">
-                  <svg viewBox="0 0 84 84" class="santuario-arco">
-                    <circle cx="42" cy="42" r="39" class="santuario-trilha"/>
-                    <circle cx="42" cy="42" r="39" pathLength="1" class="santuario-anel"/>
-                  </svg>
-                  <svg viewBox="0 0 24 24" class="santuario-folha">
-                    <path d="M12 22v-9m0 3C6 16 3 12 3 6c5 0 9 4 9 10Zm0-3c0-5 3-9 9-9 0 6-4 9-9 9Z"/>
-                  </svg>
-                  <svg viewBox="0 0 24 24" class="santuario-folha santuario-icone-atencao">
-                    <path d="M12 2c4 6 7 9 7 13a7 7 0 1 1-14 0c0-4 3-7 7-13Z"/><path d="M12 12v3m0 3h.01"/>
-                  </svg>
-                  <svg viewBox="0 0 24 24" class="santuario-folha santuario-icone-protecao">
-                    <path d="M12 22s7-3 7-10V5l-7-3-7 3v7c0 7 7 10 7 10Z"/><path d="M12 8v5m0 3h.01"/>
-                  </svg>
-                  <svg viewBox="0 0 24 24" class="santuario-folha santuario-icone-inativa">
-                    <path d="M4 12h16" stroke-dasharray="2 3"/>
-                  </svg>
-                  <span id="santuario-segundos" hidden></span>
-                </div>
-                <div>
-                  <p class="santuario-kicker" id="santuario-kicker">Sem dados atuais</p>
-                  <p id="santuario-estado" role="status">Aguardando Arduino</p>
-                  <p id="santuario-observacao"></p>
-                  <p id="santuario-contagem" role="timer"></p>
-                </div>
-              </div>
-              <dl class="santuario-dados">
-                <div><dt><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2c4 6 7 9 7 13a7 7 0 1 1-14 0c0-4 3-7 7-13Z"/></svg>Nível da água</dt><dd id="santuario-nivel">—</dd></div>
-                <div><dt><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h11v12H4zM15 11h5V5h-3M2 15h2m15 1h2"/><circle cx="9.5" cy="13" r="2.5"/></svg>Bomba · comando</dt><dd id="santuario-bomba">—</dd></div>
-                <div><dt><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="13" rx="2"/><path d="M7 10h10m-10 4h6"/></svg>LCD</dt><dd id="santuario-lcd">—</dd></div>
-              </dl>
-              <div class="santuario-acoes">
-                <button id="santuario-diagnostico" type="button" aria-haspopup="dialog" aria-controls="painel-detalhes">Diagnóstico <span aria-hidden="true">↗</span></button>
-                <button id="santuario-contemplar" type="button" aria-pressed="false">Contemplar</button>
-                <button id="experiencia-entrar" type="button">Explorar montagem <span aria-hidden="true">↗</span></button>
-              </div>
-            </section>
+            <div class="santuario-acoes">
+              <button id="experiencia-entrar" type="button">Explorar montagem <span aria-hidden="true">↗</span></button>
+              <button id="santuario-contemplar" type="button" aria-pressed="false" hidden>Contemplar</button>
+            </div>
             <p id="san3d-aviso" role="status"></p>
-            <button id="santuario-voltar-hud" class="santuario-voltar" type="button" hidden>Voltar às leituras</button>
+            <button id="santuario-voltar-hud" class="santuario-voltar" type="button" hidden>Voltar à montagem</button>
           </div>
-          <footer class="santuario-rodape">
-            <div>
-              <p id="santuario-metricas-estado" hidden>Última sessão observada</p>
-              <dl class="santuario-sessao" aria-label="Sessão do Arduino">
-                <div><dt>Acionamentos</dt><dd id="santuario-acionamentos">—</dd></div>
-                <div><dt>Tempo de operação</dt><dd id="santuario-uptime">—</dd></div>
-                <div><dt>Desde o acionamento</dt><dd id="santuario-ultimo">—</dd></div>
-              </dl>
-            </div>
-            <div class="santuario-ferramentas">
-              <details id="santuario-demonstracao" hidden>
-                <summary>Demonstração</summary>
-                <p>O simulador percorre automaticamente as sete fases V5 e uma perda de comunicação.</p>
-              </details>
-              <button id="santuario-atividade" type="button" aria-haspopup="dialog" aria-controls="santuario-gaveta">Atividade recente <span aria-hidden="true">↗</span></button>
-              <button id="santuario-componentes" type="button" aria-haspopup="dialog" aria-controls="santuario-contexto">Componentes</button>
-            </div>
-          </footer>
           <form class="san3d" id="san3d-controles" aria-label="Exploração do Santuário" hidden>
             <div class="san3d-ficha">
               <header class="san3d-ficha-topo">
@@ -651,7 +579,6 @@
               </label>
             </div>
           </form>
-        </section>
       </section>
 
       <section
@@ -663,10 +590,11 @@
         inert
         aria-labelledby="titulo-estacao"
       >
+        <div class="estacao-cena" aria-hidden="true"><img data-cenario-estacao alt="" width="1600" height="976" draggable="false" /></div>
         <header class="cabecalho-estacao">
           <h2 id="titulo-estacao">Estação</h2>
           <div class="acoes-estacao">
-            <button class="botao-secundario-estacao" id="botao-biblioteca-estacao" type="button">
+            <button class="botao-secundario-estacao" id="botao-biblioteca-estacao" type="button" aria-haspopup="dialog" aria-controls="san-gaveta-musica">
               <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 14 1.5-2.9A2 2 0 0 1 9.24 10H20a2 2 0 0 1 1.94 2.5l-1.54 6a2 2 0 0 1-1.95 1.5H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3.9a2 2 0 0 1 1.69.9l.81 1.2a2 2 0 0 0 1.67.9H18a2 2 0 0 1 2 2v2" /></svg>
               Biblioteca
             </button>
@@ -681,8 +609,7 @@
         <section class="estado-vazio-estacao" id="estado-vazio-estacao" aria-labelledby="titulo-estado-vazio">
           <h3 id="titulo-estado-vazio">Biblioteca vazia</h3>
           <p id="descricao-estado-vazio">
-            Escolha uma pasta com suas músicas. A Estação lê os arquivos no próprio computador,
-            funciona offline e não altera nenhum original.
+            Escolha uma pasta de músicas deste computador.
           </p>
           <button class="botao-principal-estacao" id="botao-escolher-pasta-vazio" type="button">
             Escolher pasta de músicas
@@ -780,12 +707,6 @@
               <p class="fila-vazia-estacao" id="fila-vazia-estacao">A fila acompanha a ordem da biblioteca.</p>
             </aside>
 
-            <div class="resumo-horta-imersivo" aria-label="Estado atual da horta">
-              <span><small>Origem</small><strong id="fonte-imersiva">—</strong></span>
-              <span><small>Automação</small><strong id="fase-imersiva">—</strong></span>
-              <span><small>Nível / bomba (comando)</small><strong id="atuadores-imersivo">—</strong></span>
-              <span><small>Comunicação</small><strong id="arduino-imersivo">—</strong></span>
-            </div>
           </section>
 
           <section class="biblioteca-estacao" aria-labelledby="titulo-biblioteca-estacao">
@@ -837,18 +758,9 @@
       <div id="san-conteudo-gaveta-musica"></div>
     </dialog>
 
-    <dialog class="santuario-dialogo" id="santuario-gaveta" aria-label="Atividade e fluxo">
-      <button class="santuario-fechar" type="button" data-fechar-santuario aria-label="Fechar atividade">×</button>
-      <div id="santuario-gaveta-conteudo"></div>
-    </dialog>
     <div id="experiencia-utilidades" popover aria-label="Mais opções" role="group">
-      <button type="button" data-exp-acao="diagnostico" aria-haspopup="dialog">Diagnóstico</button>
-      <button type="button" data-exp-acao="atividade" aria-haspopup="dialog">Atividade recente</button>
-      <button type="button" data-exp-acao="classico">Painel clássico</button>
-      <button type="button" data-exp-acao="contemplar">Contemplar</button>
-      <button type="button" data-exp-acao="som">Som da interface</button>
-      <button type="button" data-exp-acao="pausa">Pausar visualização</button>
-      <button type="button" data-exp-acao="configuracoes" aria-haspopup="dialog">Configurações</button>
+      <button type="button" data-exp-acao="configuracoes" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16M8 5v4m8 1v4m-5 1v4"/></svg>Configurações</button>
+      <button type="button" data-exp-acao="contemplar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg><span>Contemplar</span></button>
     </div>
 
     <section class="experiencia" id="experiencia" aria-labelledby="experiencia-titulo" tabindex="-1" hidden>
@@ -1011,126 +923,53 @@
 
     <section class="modo-ambiente" id="modo-ambiente" hidden inert aria-label="Modo ambiente da Horta Inteligente">
       <div class="san-folhagem" aria-hidden="true"></div>
-      <header>
-        <span class="assinatura-modo-ambiente"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M32 51V30M32 38C21 38 15 31 15 20c11 0 17 7 17 18ZM32 30c0-11 7-17 18-17 0 11-7 17-18 17Z"/></svg><strong data-dado-ambiente="nome-sistema" data-nome-sistema>Horta Inteligente</strong></span>
-        <div class="comunicacao-ambiente"><span data-dado-ambiente="fonte">—</span><strong data-dado-ambiente="arduino">—</strong></div>
-      </header>
       <div class="centro-modo-ambiente">
         <p class="san-rotulo-ambiente">Modo Ambiente</p>
         <time data-dado-ambiente="hora">--:--</time>
         <p class="data-modo-ambiente" data-dado-ambiente="data">--</p>
-        <p class="leitura-modo-ambiente"><small>Automação</small><strong data-dado-ambiente="fase">—</strong></p>
-        <p id="san-aviso-ambiente" hidden></p>
-        <div class="estados-modo-ambiente">
-          <span>Nível <strong data-dado-ambiente="nivel">—</strong></span>
-          <span>Bomba (comando) <strong data-dado-ambiente="bomba">—</strong></span>
-          <span>LCD <strong data-dado-ambiente="lcd">—</strong></span>
-        </div>
       </div>
       <footer>
-        <div class="musica-modo-ambiente" hidden><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="18" r="4" /><path d="M12 18V2l7 4" /></svg><p><strong data-dado-ambiente="musica">Estação em repouso</strong><small data-dado-ambiente="artista">Nenhuma música tocando</small></p></div>
-        <p>Mova o mouse ou pressione uma tecla para retornar</p>
+        <button class="botao-controle" id="voltar-ambiente" type="button">Voltar</button>
       </footer>
     </section>
 
     <dialog class="central-configuracoes" id="central-configuracoes" aria-labelledby="titulo-central-configuracoes">
       <div class="estrutura-configuracoes">
         <header class="cabecalho-configuracoes">
-          <div class="marca-configuracoes">
-            <span aria-hidden="true"><svg viewBox="0 0 64 64"><path d="M32 51V30M32 38C21 38 15 31 15 20c11 0 17 7 17 18ZM32 30c0-11 7-17 18-17 0 11-7 17-18 17Z" /></svg></span>
-            <div><small>CENTRAL DO SISTEMA</small><h2 id="titulo-central-configuracoes">Configurações</h2></div>
-          </div>
-          <label class="busca-configuracoes" for="busca-configuracoes">
-            <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8" /> <path d="m21 21-4.3-4.3" /></svg>
-            <input id="busca-configuracoes" type="search" placeholder="Buscar configurações..." autocomplete="off" />
-            <kbd>Ctrl K</kbd>
-          </label>
+          <h2 id="titulo-central-configuracoes">Configurações</h2>
           <button class="botao-fechar-configuracoes" type="button" data-fechar-configuracoes aria-label="Fechar configurações">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" /></svg>
           </button>
         </header>
-
         <div class="corpo-configuracoes">
-          <nav class="categorias-configuracoes" aria-label="Categorias de configurações">
-            <button type="button" data-categoria-configuracao="experiencia" aria-current="page"><span>01</span> Experiência</button>
-            <button type="button" data-categoria-configuracao="aparencia"><span>02</span> Aparência</button>
-            <button type="button" data-categoria-configuracao="audio"><span>03</span> Áudio</button>
-            <button type="button" data-categoria-configuracao="estacao"><span>04</span> Estação</button>
-            <button type="button" data-categoria-configuracao="interface"><span>05</span> Interface</button>
-            <button type="button" data-categoria-configuracao="horta"><span>06</span> Horta</button>
-            <button type="button" data-categoria-configuracao="acessibilidade"><span>07</span> Acessibilidade</button>
-            <button type="button" data-categoria-configuracao="sistema"><span>08</span> Sistema</button>
-          </nav>
-
-          <div class="paineis-configuracoes" id="paineis-configuracoes">
-            <section class="painel-configuracao" data-painel-configuracao="experiencia">
-              <header><p>01 / EXPERIÊNCIA</p><h3>Como o sistema deve estar presente?</h3><span>Perfis coordenam visual, movimento e prioridade sem alterar os dados.</span></header>
-              <div class="grade-perfis-sistema item-configuracao" data-termos="perfil padrão apresentação noturno foco música">
-                <button type="button" data-perfil-sistema="padrao" aria-pressed="true"><i class="previa-perfil--padrao"></i><strong>Padrão</strong><small>Equilíbrio completo</small></button>
-                <button type="button" data-perfil-sistema="apresentacao"><i class="previa-perfil--apresentacao"></i><strong>Apresentação</strong><small>Leitura à distância</small></button>
-                <button type="button" data-perfil-sistema="noturno"><i class="previa-perfil--noturno"></i><strong>Noturno</strong><small>Presença discreta</small></button>
-                <button type="button" data-perfil-sistema="foco"><i class="previa-perfil--foco"></i><strong>Foco</strong><small>Somente o essencial</small></button>
-                <button type="button" data-perfil-sistema="musica"><i class="previa-perfil--musica"></i><strong>Música</strong><small>Estação em destaque</small></button>
-              </div>
-              <article class="grupo-configuracoes">
-                <div class="titulo-grupo-configuracoes"><div><small>IDENTIDADE</small><h4>Nome do ecossistema</h4></div><span>Aplicado em tempo real</span></div>
-                <label class="item-configuracao item-configuracao--campo" data-termos="nome sistema horta identidade"><span><strong>Nome do sistema</strong><small>Aparece discretamente nas áreas de presença.</small></span><input type="text" maxlength="32" value="HORTA INTELIGENTE" data-configuracao="geral.nomeSistema" /></label>
-              </article>
+          <div class="categorias-configuracoes" role="tablist" aria-label="Categorias de configurações">
+            <button id="aba-ajustes-gerais" type="button" role="tab" data-categoria-configuracao="experiencia" aria-controls="ajustes-gerais">Geral</button>
+            <button id="aba-ajustes-audio" type="button" role="tab" data-categoria-configuracao="audio" aria-controls="ajustes-audio">Música e som</button>
+            <button id="aba-ajustes-acesso" type="button" role="tab" data-categoria-configuracao="acessibilidade" aria-controls="ajustes-acesso">Acessibilidade</button>
+          </div>
+          <div class="paineis-configuracoes">
+            <section class="painel-configuracao" id="ajustes-gerais" role="tabpanel" aria-labelledby="aba-ajustes-gerais" data-painel-configuracao="experiencia">
+              <label class="item-configuracao" data-termos="tema sistema cultivo escuro claro"><span><strong>Tema</strong></span><select data-configuracao="aparencia.modoCor"><option value="sistema">Sistema</option><option value="cultivo">Cultivo</option><option value="escuro">Escuro</option><option value="claro">Claro</option></select></label>
+              <label class="item-configuracao" data-termos="modo ambiente screensaver"><span><strong>Abrir Ambiente após inatividade</strong></span><select data-tipo-configuracao="numero" data-configuracao="interface.modoAmbienteMinutos"><option value="0">Nunca</option><option value="2">2 minutos</option><option value="5">5 minutos</option><option value="10">10 minutos</option><option value="20">20 minutos</option></select></label>
             </section>
-
-            <section class="painel-configuracao" data-painel-configuracao="aparencia" hidden>
-              <header><p>02 / APARÊNCIA</p><h3>A mesma identidade, em outra atmosfera.</h3><span>Tema, acento e contraste respondem imediatamente.</span></header>
-              <article class="grupo-configuracoes">
-                <label class="item-configuracao" data-termos="tema sistema cultivo escuro claro"><span><strong>Tema</strong><small>Define a estrutura visual; a cor principal permanece independente.</small></span><select data-configuracao="aparencia.modoCor"><option value="sistema">Sistema</option><option value="cultivo">Cultivo</option><option value="escuro">Escuro</option><option value="claro">Claro</option></select></label>
-                <label class="item-configuracao" data-termos="cor principal destaque verde azul violeta âmbar ciano rosa"><span><strong>Cor principal</strong><small>Personaliza interações sem alterar as cores de estado.</small></span><select data-configuracao="aparencia.corDestaque"><option value="cultivo">Verde Cultivo</option><option value="ciano">Ciano Circuito</option><option value="azul">Azul Precisão</option><option value="roxo">Violeta Tecnologia</option><option value="ambar">Âmbar Solar</option><option value="rosa">Rosa Botânico</option><option value="personalizada">Personalizada</option></select></label>
-                <label class="item-configuracao item-configuracao--cor" data-termos="cor principal personalizada preview"><span><strong>Cor personalizada</strong><small>O sistema deriva contraste, hover, glow e superfícies automaticamente.</small></span><span class="controle-cor-personalizada"><i id="amostra-cor-personalizada" aria-hidden="true"></i><input type="color" value="#65d99a" data-configuracao="aparencia.corPersonalizada" aria-label="Escolher cor principal personalizada" /></span></label>
-                <label class="item-configuracao" data-termos="intensidade visual sutil vibrante brilho"><span><strong>Intensidade visual</strong><small>Glow, blur e elementos decorativos.</small></span><select data-configuracao="aparencia.intensidadeVisual"><option value="sutil">Sutil</option><option value="normal">Normal</option><option value="vibrante">Vibrante</option></select></label>
-              </article>
-              <article class="grupo-configuracoes">
-                <div class="titulo-grupo-configuracoes"><div><small>CICLO</small><h4>Dia e noite</h4></div></div>
-                <label class="item-configuracao" data-termos="tema automático horário dia noite"><span><strong>Conforto noturno automático</strong><small>Escurece a atmosfera no horário definido, sem trocar sua cor principal.</small></span><input class="interruptor" type="checkbox" data-configuracao="aparencia.temaAutomatico.ativo" /></label>
-                <div class="linha-campos-configuracao item-configuracao" data-termos="início fim modo noturno"><label><span>Início noturno</span><input type="time" value="20:00" data-configuracao="aparencia.temaAutomatico.inicio" /></label><label><span>Fim noturno</span><input type="time" value="07:00" data-configuracao="aparencia.temaAutomatico.fim" /></label></div>
-              </article>
-            </section>
-
-            <section class="painel-configuracao" data-painel-configuracao="audio" hidden>
-              <header><p>03 / ÁUDIO</p><h3>Uma paisagem sonora sob controle.</h3><span>Efeitos, ambiente e música têm volumes independentes.</span></header>
-              <div class="perfis-audio item-configuracao" data-termos="perfil silencioso discreto imersivo"><button type="button" data-perfil-audio="silencioso">Silencioso</button><button type="button" data-perfil-audio="discreto">Discreto</button><button type="button" data-perfil-audio="imersivo">Imersivo</button><button type="button" data-perfil-audio="personalizado">Personalizado</button></div>
-              <article class="grupo-configuracoes">
-                <label class="item-configuracao item-configuracao--mestre" data-termos="som geral mute"><span><strong>Som geral</strong><small>Atalho mestre; preserva as escolhas individuais.</small></span><input class="interruptor" type="checkbox" checked data-configuracao="audio.somGeralAtivo" /></label>
-                <label class="item-configuracao" data-termos="efeitos sonoros sfx"><span><strong>Efeitos sonoros</strong><small>Respostas de interface e automação.</small></span><input class="interruptor" type="checkbox" checked data-configuracao="audio.efeitos.ativo" /></label>
-                <label class="item-configuracao item-configuracao--volume" data-termos="volume efeitos"><span><strong>Volume dos efeitos</strong><small>Feedback de interface.</small></span><div><input type="range" min="0" max="100" value="72" data-tipo-configuracao="percentual" data-configuracao="audio.efeitos.volume" /><output>72%</output></div></label>
-                <label class="item-configuracao" data-termos="som ambiente respiração"><span><strong>Som ambiente</strong><small>Atmosfera tecnológica da abertura.</small></span><input class="interruptor" type="checkbox" checked data-configuracao="audio.ambiente.ativo" /></label>
-                <label class="item-configuracao item-configuracao--volume" data-termos="volume ambiente"><span><strong>Volume ambiente</strong><small>Pulso suave do sistema.</small></span><div><input type="range" min="0" max="100" value="18" data-tipo-configuracao="percentual" data-configuracao="audio.ambiente.volume" /><output>18%</output></div></label>
-                <label class="item-configuracao" data-termos="música estação"><span><strong>Música</strong><small>Biblioteca local da Estação.</small></span><input class="interruptor" type="checkbox" checked data-configuracao="audio.musica.ativo" /></label>
-                <label class="item-configuracao item-configuracao--volume" data-termos="volume música"><span><strong>Volume da música</strong><small>Sincronizado com o player.</small></span><div><input type="range" min="0" max="100" value="62" data-tipo-configuracao="percentual" data-configuracao="audio.musica.volume" /><output>62%</output></div></label>
-                <button class="botao-acao-configuracao item-configuracao" type="button" data-acao-configuracao="testar-sfx" data-termos="testar som sfx">Testar efeito sonoro <span>↗</span></button>
-              </article>
-            </section>
-
-            <section class="painel-configuracao" data-painel-configuracao="estacao" hidden>
-              <header><p>04 / ESTAÇÃO</p><h3>Sua biblioteca mora no computador.</h3><span>A Estação só lê os originais e mantém um índice local.</span></header>
-              <article class="cartao-pasta-configuracoes item-configuracao" data-termos="biblioteca pasta música alterar reescanear">
+            <section class="painel-configuracao" id="ajustes-audio" role="tabpanel" aria-labelledby="aba-ajustes-audio" data-painel-configuracao="audio" hidden>
+              <label class="item-configuracao item-configuracao--mestre" data-termos="som geral mute"><span><strong>Som do aplicativo</strong></span><input class="interruptor" type="checkbox" checked data-configuracao="audio.somGeralAtivo" /></label>
+              <label class="item-configuracao item-configuracao--volume" data-termos="volume efeitos"><span><strong>Volume dos efeitos</strong></span><div><input type="range" min="0" max="100" value="72" data-tipo-configuracao="percentual" data-configuracao="audio.efeitos.volume" /><output>72%</output></div></label>
+              <label class="item-configuracao" data-termos="iniciar música autoplay inicialização abertura"><span><strong>Iniciar com música</strong></span><input class="interruptor" type="checkbox" data-configuracao="estacao.autoplayInicializacao" /></label>
+              <details class="ajustes-musica-detalhes">
+                <summary>Biblioteca e músicas de abertura</summary>
+                <article class="cartao-pasta-configuracoes item-configuracao" data-termos="biblioteca pasta música alterar reescanear">
                 <span class="icone-pasta-configuracoes" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 7h6l2 2h10v10H3zM3 7V5h7l2 2" /></svg></span>
-                <div><small>PASTA ATUAL</small><strong id="caminho-biblioteca">Nenhuma pasta selecionada</strong><p><span id="quantidade-musicas-configuracao">0 músicas</span><i></i><span id="data-biblioteca">Ainda não indexada</span></p></div>
+                <div><small>Biblioteca local</small><strong id="caminho-biblioteca">Nenhuma pasta selecionada</strong><p><span id="quantidade-musicas-configuracao">0 músicas</span><i></i><span id="data-biblioteca">Ainda não indexada</span></p></div>
                 <div><button type="button" id="botao-alterar-pasta">Alterar pasta</button><button type="button" id="botao-reescanear-biblioteca">Reescanear</button></div>
               </article>
-              <article class="grupo-configuracoes">
-                <label class="item-configuracao" data-termos="iniciar música autoplay inicialização abertura"><span><strong>Iniciar com música</strong><small>Reproduz uma faixa selecionada enquanto o sistema aguarda a horta.</small></span><input class="interruptor" type="checkbox" data-configuracao="estacao.autoplayInicializacao" /></label>
-                <label class="item-configuracao" data-termos="aleatório shuffle"><span><strong>Reprodução aleatória</strong><small>Embaralha a próxima sequência.</small></span><input class="interruptor" type="checkbox" data-configuracao="estacao.aleatorio" /></label>
-                <label class="item-configuracao" data-termos="repetição música biblioteca"><span><strong>Repetição padrão</strong><small>Comportamento ao final.</small></span><select data-configuracao="estacao.repeticao"><option value="desativada">Desativada</option><option value="biblioteca">Biblioteca</option><option value="faixa">Uma música</option></select></label>
-                <label class="item-configuracao" data-termos="retomar sessão"><span><strong>Retomar sessão anterior</strong><small>Restaura música, fila e modos sem autoplay.</small></span><input class="interruptor" type="checkbox" checked data-configuracao="estacao.retomarSessao" /></label>
-                <label class="item-configuracao" data-termos="retomar posição"><span><strong>Retomar posição anterior</strong><small>Continua do ponto salvo ao pressionar play.</small></span><input class="interruptor" type="checkbox" checked data-configuracao="estacao.retomarPosicao" /></label>
-                <label class="item-configuracao" data-termos="mini player"><span><strong>Mostrar mini-player</strong><small>Controles disponíveis fora da Estação.</small></span><input class="interruptor" type="checkbox" checked data-configuracao="estacao.mostrarMiniPlayer" /></label>
-                <label class="item-configuracao" data-termos="visualizador áudio"><span><strong>Mostrar visualizador</strong><small>Reage ao áudio quando visível.</small></span><input class="interruptor" type="checkbox" checked data-configuracao="estacao.mostrarVisualizador" /></label>
-              </article>
-              <article class="grupo-configuracoes grupo-musicas-abertura" aria-labelledby="titulo-musicas-abertura">
+                <article class="grupo-configuracoes grupo-musicas-abertura" aria-labelledby="titulo-musicas-abertura">
                 <div class="titulo-grupo-configuracoes">
-                  <div><small>INICIALIZAÇÃO</small><h4 id="titulo-musicas-abertura">Músicas de abertura</h4></div>
+                  <div><h4 id="titulo-musicas-abertura">Músicas de abertura</h4></div>
                   <span id="resumo-musicas-abertura" role="status" aria-live="polite" aria-atomic="true">Nenhuma selecionada</span>
                 </div>
                 <div class="acoes-musicas-abertura">
-                  <p>Uma delas será escolhida aleatoriamente a cada abertura.</p>
+                  <p>O aplicativo sorteia uma faixa selecionada a cada abertura.</p>
                   <div>
                     <button type="button" data-acao-musicas-inicializacao="selecionar-todas" aria-controls="lista-musicas-abertura">Selecionar todas</button>
                     <button type="button" data-acao-musicas-inicializacao="limpar" aria-controls="lista-musicas-abertura">Limpar seleção</button>
@@ -1140,60 +979,26 @@
                   <p class="estado-musicas-abertura">Carregando biblioteca...</p>
                 </div>
               </article>
+              </details>
+              <details class="ajustes-musica-detalhes">
+                <summary>Preferências de reprodução</summary>
+                <label class="item-configuracao" data-termos="som ambiente respiração"><span><strong>Som da abertura</strong></span><input class="interruptor" type="checkbox" checked data-configuracao="audio.ambiente.ativo" /></label>
+              <label class="item-configuracao" data-termos="música estação"><span><strong>Música da Estação</strong></span><input class="interruptor" type="checkbox" checked data-configuracao="audio.musica.ativo" /></label>
+              <label class="item-configuracao" data-termos="retomar sessão"><span><strong>Restaurar faixa e fila ao abrir</strong></span><input class="interruptor" type="checkbox" checked data-configuracao="estacao.retomarSessao" /></label>
+              <label class="item-configuracao" data-termos="mini player"><span><strong>Mostrar mini-player</strong></span><input class="interruptor" type="checkbox" checked data-configuracao="estacao.mostrarMiniPlayer" /></label>
+              </details>
             </section>
-
-            <section class="painel-configuracao" data-painel-configuracao="interface" hidden>
-              <header><p>05 / INTERFACE</p><h3>Movimento com propósito.</h3><span>Ajuste a presença visual sem remover informação.</span></header>
-              <article class="grupo-configuracoes">
-                <label class="item-configuracao" data-termos="animações movimento"><span><strong>Animações</strong><small>Transições de áreas e estados.</small></span><input class="interruptor" type="checkbox" checked data-configuracao="interface.animacoesAtivas" /></label>
-                <label class="item-configuracao" data-termos="intensidade animações"><span><strong>Intensidade das animações</strong><small>Amplitude do movimento.</small></span><select data-configuracao="interface.intensidadeAnimacoes"><option value="reduzida">Reduzida</option><option value="normal">Normal</option><option value="alta">Alta</option></select></label>
-                <label class="item-configuracao" data-termos="efeitos fundo"><span><strong>Efeitos de fundo</strong><small>Grades, halos e camadas ambientais.</small></span><input class="interruptor" type="checkbox" checked data-configuracao="interface.efeitosFundoAtivos" /></label>
-                <label class="item-configuracao" data-termos="microinterações"><span><strong>Microinterações</strong><small>Respostas sutis a ações.</small></span><input class="interruptor" type="checkbox" checked data-configuracao="interface.microinteracoesAtivas" /></label>
-                <label class="item-configuracao" data-termos="visualizador música áudio"><span><strong>Visualizador de música</strong><small>Permite reações de frequência na Estação.</small></span><input class="interruptor" type="checkbox" checked data-configuracao="interface.visualizadorMusicaAtivo" /></label>
-                <label class="item-configuracao" data-termos="nova leitura sensor"><span><strong>Indicador de nova leitura</strong><small>Sinaliza cada pacote recebido.</small></span><input class="interruptor" type="checkbox" checked data-configuracao="interface.indicadorNovaLeituraAtivo" /></label>
-                <label class="item-configuracao" data-termos="modo ambiente screensaver"><span><strong>Modo ambiente após</strong><small>Tela passiva com cultivo e música.</small></span><select data-tipo-configuracao="numero" data-configuracao="interface.modoAmbienteMinutos"><option value="0">Nunca</option><option value="2">2 minutos</option><option value="5">5 minutos</option><option value="10">10 minutos</option><option value="20">20 minutos</option></select></label>
-              </article>
-              <div class="acoes-modos-configuracoes item-configuracao" data-termos="modo foco apresentação"><button type="button" data-acao-configuracao="alternar-foco"><span>FOCO</span><strong>Somente dados essenciais</strong></button><button type="button" data-acao-configuracao="alternar-apresentacao"><span>APRESENTAÇÃO</span><strong>Leitura à distância</strong></button></div>
+            <section class="painel-configuracao" id="ajustes-acesso" role="tabpanel" aria-labelledby="aba-ajustes-acesso" data-painel-configuracao="acessibilidade" hidden>
+              <label class="item-configuracao" data-termos="reduzir movimentos"><span><strong>Reduzir movimentos</strong></span><input class="interruptor" type="checkbox" data-configuracao="acessibilidade.reduzirMovimentos" /></label>
+              <label class="item-configuracao" data-termos="aumentar textos fonte"><span><strong>Aumentar textos</strong></span><input class="interruptor" type="checkbox" data-configuracao="acessibilidade.aumentarTextos" /></label>
+              <label class="item-configuracao" data-termos="alto contraste"><span><strong>Alto contraste</strong></span><input class="interruptor" type="checkbox" data-configuracao="acessibilidade.altoContraste" /></label>
+              <label class="item-configuracao" data-termos="transparência blur"><span><strong>Desativar efeitos translúcidos</strong></span><input class="interruptor" type="checkbox" data-configuracao="acessibilidade.desativarTransparencias" /></label>
+              <label class="item-configuracao" data-termos="visualizador música"><span><strong>Ocultar visualizador de música</strong></span><input class="interruptor" type="checkbox" data-configuracao="acessibilidade.semVisualizador" /></label>
+              <label class="item-configuracao item-configuracao--perigo" data-termos="silenciar todos sons"><span><strong>Silenciar todos os sons</strong></span><input class="interruptor" type="checkbox" data-configuracao="acessibilidade.silenciarTudo" /></label>
+              <p class="ajustes-atalho"><kbd>Ctrl</kbd> <kbd>K</kbd> abre a paleta de comandos. <kbd>Esc</kbd> volta ou fecha o diálogo ativo.</p>
             </section>
-
-            <section class="painel-configuracao" data-painel-configuracao="horta" hidden>
-              <header><p>06 / HORTA</p><h3>Monitoramento da reposição de água</h3><span>Arduino Uno com firmware V5.</span></header>
-              <div class="aviso-integracao-horta"><span>MONITORAMENTO DO ARDUINO</span><p>Os ajustes abaixo são locais e não enviam comandos ao circuito. Os limites da bomba permanecem definidos no código do Arduino.</p></div>
-              <article class="grupo-configuracoes">
-                <label class="item-configuracao item-configuracao--campo" data-termos="nome planta cultivo"><span><strong>Nome da planta</strong><small>Identificação do cultivo.</small></span><input type="text" maxlength="40" value="Cultivo principal" data-configuracao="horta.nomePlanta" /></label>
-              </article>
-            </section>
-
-            <section class="painel-configuracao" data-painel-configuracao="acessibilidade" hidden>
-              <header><p>07 / ACESSIBILIDADE</p><h3>Conforto também é parte do sistema.</h3><span>Preferências do sistema operacional continuam respeitadas.</span></header>
-              <article class="grupo-configuracoes">
-                <label class="item-configuracao" data-termos="reduzir movimentos"><span><strong>Reduzir movimentos</strong><small>Minimiza transições contínuas.</small></span><input class="interruptor" type="checkbox" data-configuracao="acessibilidade.reduzirMovimentos" /></label>
-                <label class="item-configuracao" data-termos="alto contraste"><span><strong>Alto contraste</strong><small>Reforça textos e indicadores.</small></span><input class="interruptor" type="checkbox" data-configuracao="acessibilidade.altoContraste" /></label>
-                <label class="item-configuracao" data-termos="aumentar textos fonte"><span><strong>Aumentar textos</strong><small>Amplia a tipografia sem zoom.</small></span><input class="interruptor" type="checkbox" data-configuracao="acessibilidade.aumentarTextos" /></label>
-                <label class="item-configuracao" data-termos="transparência blur"><span><strong>Desativar efeitos translúcidos</strong><small>Usa superfícies sólidas.</small></span><input class="interruptor" type="checkbox" data-configuracao="acessibilidade.desativarTransparencias" /></label>
-                <label class="item-configuracao" data-termos="visualizador música"><span><strong>Desativar visualizador</strong><small>Remove reações visuais ao áudio.</small></span><input class="interruptor" type="checkbox" data-configuracao="acessibilidade.semVisualizador" /></label>
-                <label class="item-configuracao item-configuracao--perigo" data-termos="silenciar todos sons"><span><strong>Silenciar todos os sons</strong><small>Prioridade sobre música e efeitos.</small></span><input class="interruptor" type="checkbox" data-configuracao="acessibilidade.silenciarTudo" /></label>
-              </article>
-            </section>
-
-            <section class="painel-configuracao" data-painel-configuracao="sistema" hidden>
-              <header><p>08 / SISTEMA</p><h3>Diagnóstico local em uma visão.</h3><span>Informações sobre a conexão serial e a sessão do aplicativo.</span></header>
-              <div class="grade-informacoes-sistema">
-                <article class="item-configuracao" data-termos="versão software"><small>VERSÃO DO SOFTWARE</small><strong data-informacao-sistema="versao">--</strong></article>
-                <article class="item-configuracao" data-termos="fonte simulador arduino"><small>FONTE DE DADOS</small><strong data-informacao-sistema="fonte">Simulação</strong></article>
-                <article class="item-configuracao" data-termos="arduino estado"><small>ESTADO DO ARDUINO</small><strong data-informacao-sistema="arduino">Aguardando</strong></article>
-                <article class="item-configuracao" data-termos="biblioteca músicas"><small>BIBLIOTECA MUSICAL</small><strong data-informacao-sistema="biblioteca">0 faixas</strong></article>
-                <article class="item-configuracao" data-termos="última leitura"><small>ÚLTIMA LEITURA</small><strong data-informacao-sistema="ultima-leitura">--</strong></article>
-                <article class="item-configuracao" data-termos="tempo execução"><small>TEMPO DE EXECUÇÃO</small><strong data-informacao-sistema="tempo-execucao">00:00:00</strong></article>
-              </div>
-              <button class="botao-acao-configuracao item-configuracao" type="button" data-acao-sistema="abrir-pasta-dados" data-termos="abrir pasta dados">Abrir pasta de dados do aplicativo <span>↗</span></button>
-              <div class="resumo-sessao-configuracoes"><p><small>SESSÃO CASEMOD</small><strong>Presença local e offline</strong></p><span><b data-informacao-sistema="leituras-sessao">0</b> leituras</span><span><b data-informacao-sistema="faixas-sessao">0</b> faixas ouvidas</span></div>
-            </section>
-
-            <div class="nenhuma-configuracao" id="nenhuma-configuracao" hidden><span>⌁</span><h3>Nenhuma configuração encontrada.</h3><p>Tente tema, som, música, horta ou animação.</p></div>
           </div>
         </div>
-
         <footer class="rodape-configuracoes"><span><i></i> Preferências salvas automaticamente neste computador</span><div><button class="botao-redefinir-ajustes" type="button" data-redefinir-ajustes>Redefinir ajustes</button><button type="button" data-fechar-configuracoes>Concluir</button></div></footer>
       </div>
     </dialog>
@@ -1204,7 +1009,7 @@
       </div>
       <p>RESTAURAR IDENTIDADE OFICIAL</p>
       <h2 id="titulo-confirmacao-redefinir">Redefinir todas as preferências?</h2>
-      <span>Temas, cor principal, movimento e áudio voltarão ao padrão. Suas músicas, favoritos, histórico e parâmetros do circuito serão preservados.</span>
+      <span>As preferências voltarão ao padrão. Sua biblioteca, fila e favoritos serão preservados.</span>
       <div><button type="button" data-cancelar-redefinicao>Cancelar</button><button type="button" data-confirmar-redefinicao>Redefinir</button></div>
     </dialog>
 

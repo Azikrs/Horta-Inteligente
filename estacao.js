@@ -49,10 +49,6 @@
     visualizador: document.querySelector("#visualizador-estacao"),
     nivelEsquerdo: document.querySelector("#nivel-estereo-esquerdo"),
     nivelDireito: document.querySelector("#nivel-estereo-direito"),
-    fonteImersiva: document.querySelector("#fonte-imersiva"),
-    faseImersiva: document.querySelector("#fase-imersiva"),
-    atuadoresImersivo: document.querySelector("#atuadores-imersivo"),
-    arduinoImersivo: document.querySelector("#arduino-imersivo"),
     telaInicializacao: document.querySelector("#tela-inicializacao"),
   };
 
@@ -1352,13 +1348,6 @@
     window.setTimeout(finalizarSaida, 270);
   }
 
-  function atualizarResumoHorta(dados) {
-    elementos.fonteImersiva.textContent = dados.origem;
-    elementos.faseImersiva.textContent = dados.fase;
-    elementos.atuadoresImersivo.textContent = `${dados.nivel} / ${dados.bomba}`;
-    elementos.arduinoImersivo.textContent = dados.conexao;
-  }
-
   function obterAnalisador() {
     if (estado.analisador) return estado.analisador;
     estado.analisador = raiz.sons?.obterAnalisadorMusica?.() ?? raiz.sons?.obterDadosVisualizador?.()?.analisador ?? null;
@@ -1640,7 +1629,6 @@
       else pausar(false);
     });
 
-    document.addEventListener("dadoshortaatualizados", (evento) => atualizarResumoHorta(evento.detail));
     document.addEventListener("mudancapaginaaplicacao", (evento) => {
       estado.paginaVisivel = evento.detail?.pagina === "estacao";
       if (!estado.paginaVisivel && estado.imersivo) alternarImersivo(false, { imediato: true });
