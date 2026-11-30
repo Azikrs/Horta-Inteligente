@@ -56,15 +56,29 @@ for marcador, grupo in secoes:
 # A ligação alta pertence à mangueira. O bocal curto permanece com a bomba.
 codigo = codigo.replace(";line([(px+.07,ey+.55", '\ngrupo="mangueira"\nline([(px+.07,ey+.55')
 codigo = codigo.replace("\nfor k in range(6):\n for yy", '\ngrupo="estufa"\nfor k in range(6):\n for yy')
+codigo = codigo.replace("box((ex,ey+.09,ez),(1.38,.095,.88),'pcb')",
+    "box((ex,ey+.122,ez),(1.38,.029,.88),'pcb')")
+codigo = codigo.replace("(.29,.20,.33),'silver'", "(.285,.176,.318),'silver'")
 codigo += """
 grupo="arduino"
 # Chanfro visual, contorno útil da placa, conectores e impressão genérica.
 mat('silkscreen',(.79,.82,.67),.73)
+mat('maskdark',(.016,.056,.037),.52)
+mat('chipmark',(.24,.26,.23),.58)
 for dx,dz in [(-.46,.38),(-.42,-.42),(.46,-.42)]:
  line([(ex+dx,ey+.141,ez+dz),(ex+dx+.16,ey+.141,ez+dz)],.004,'silkscreen',4)
 for j in range(10):
  x=ex-.38+j*.081
  line([(x,ey+.141,ez-.416),(x,ey+.141,ez-.388)],.0035,'silkscreen',4)
+for dx,dz in [(-.58,-.34),(-.58,.34),(.58,-.34),(.58,.34)]:
+ rod((ex+dx,ey+.038,ez+dz),(ex+dx,ey+.108,ez+dz),.037,'brass',12)
+ rod((ex+dx,ey+.138,ez+dz),(ex+dx,ey+.142,ez+dz),.056,'gold',18)
+for j in range(6):
+ x=ex-.10+j*.054
+ line([(x,ey+.243,ez-.046),(x+.025,ey+.243,ez-.046)],.0022,'chipmark',4)
+for j in range(8):
+ x=ex-.28+j*.083
+ line([(x,ey+.139,ez+.27),(x,ey+.139,ez+.23),(x+.028,ey+.139,ez+.194)],.0032,'maskdark',4)
 # Entrada de alimentação distinguível da USB.
 rod((ex-.63,ey+.207,ez-.292),(ex-.69,ey+.207,ez-.292),.083,'darkcap',18)
 rod((ex-.692,ey+.207,ez-.292),(ex-.699,ey+.207,ez-.292),.056,'port',18)
@@ -123,12 +137,23 @@ def obter_material(nome):
 for (grupo,nome),(vertices,faces) in escopo["batches"].items():
     if not faces or args.prova and grupo not in {"bancada","aquario","arduino","jiboia"}:
         continue
+    if grupo == "jardim" and nome == "leafvein":
+        continue
     malha = bpy.data.meshes.new(f"{grupo}_{nome}")
     # O exportador glTF converte Z-up para Y-up ao gravar. Resultado = (x,y,z)
     # na base do pacote, permitindo reutilizar as posições da câmera e âncoras.
     malha.from_pydata([(x,-z,y) for x,y,z in vertices],[],faces)
     malha.validate()
     malha.update()
+    if nome.startswith("wood") or nome in {"floor","stone","stone2","riverbed"}:
+        uv = malha.uv_layers.new(name="Material")
+        for poligono in malha.polygons:
+            face_frontal = abs(poligono.normal.y) > abs(poligono.normal.z)
+            for indice in poligono.loop_indices:
+                co = malha.vertices[malha.loops[indice].vertex_index].co
+                u = co.x * (.24 if nome.startswith("wood") else .8)
+                v = (co.z if face_frontal else co.y) * (1.4 if nome.startswith("wood") else .8)
+                uv.data[indice].uv = u,v
     objeto = bpy.data.objects.new(f"{grupo}_{nome}", malha)
     colecao.objects.link(objeto)
     objeto.parent = obter_grupo(grupo)
@@ -136,6 +161,9 @@ for (grupo,nome),(vertices,faces) in escopo["batches"].items():
     if nome.startswith(("leaf","moss")) or nome in {"tube","wire","edge"}:
         for p in malha.polygons:
             p.use_smooth = True
+    if grupo=="jardim" and len(faces)>3000:
+        decimar=objeto.modifiers.new("Orçamento visual do plano distante","DECIMATE")
+        decimar.ratio=.13
     # Bevel nas peças focais apenas. A vegetação e a estrutura permanecem
     # agrupadas por material para limitar as chamadas de desenho.
     if grupo in {"bancada","arduino","rele","bomba","lcd"} and nome in {
