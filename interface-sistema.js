@@ -238,6 +238,7 @@
 
   function prepararCenarioEstacao() {
     const imagem = documento.querySelector("[data-cenario-estacao]");
+    if (obterEspacoHorta().cenarios) return obterEspacoHorta().cenarios.prepararEstacao();
     if (imagem && !imagem.hasAttribute("src")) {
       imagem.src = "recursos/apresentacao/estacao.webp";
       void imagem.decode().catch(() => {});

@@ -1,3 +1,5 @@
+import { escreverMatrizLCD } from "./matriz-lcd.js";
+
 const fixas = {
   CONFIRMACAO:["Nivel agua baixo","Confirmando..."],
   AGUARDA_NIVEL:["Aguardando nivel","Nivel agua baixo"],
@@ -41,7 +43,12 @@ export function criarVisor(superficie) {
   visor.setAttribute("role","img");
   visor.hidden=true;
   const linhas=[document.createElement("span"),document.createElement("span")];
-  visor.append(...linhas);
+  const pixels=document.createElement("canvas");
+  pixels.width=192;
+  pixels.height=44;
+  pixels.setAttribute("aria-hidden","true");
+  let anterior="";
+  visor.append(pixels,...linhas);
   superficie.append(visor);
 
   return (foto, cantos, texto, cobrir=false)=>{
@@ -60,6 +67,12 @@ export function criarVisor(superficie) {
     visor.style.transform=`matrix3d(${matriz.join(",")})`;
     for(let i=0;i<linhas.length;i++) {
       if(linhas[i].textContent!==texto[i]) linhas[i].textContent=texto[i];
+    }
+    const assinatura=texto.join("|");
+    if(assinatura!==anterior) {
+      const contexto=pixels.getContext("2d");
+      if(contexto) escreverMatrizLCD(contexto,texto);
+      anterior=assinatura;
     }
     const descricao=`LCD reconstruído pela telemetria: ${texto.filter(Boolean).join(" · ")}`;
     if(visor.getAttribute("aria-label")!==descricao) visor.setAttribute("aria-label",descricao);

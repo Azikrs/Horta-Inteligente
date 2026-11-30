@@ -2,7 +2,8 @@ import { iniciarExperiencia, mudarExperiencia } from "./estado.js";
 import { capitulos, capituloVizinho } from "./capitulos.js";
 import { alvoDaFoto, leituraVisivel, listaDeVistas, pecas, recursoDaVista } from "./conteudo.js";
 import { criarVisor, linhasDoVisor } from "./lcd.js";
-import { visorEstufa } from "./visor-estufa.js";
+import { visorEstufa, visorEstacao } from "./visor-estufa.js";
+import { caminhoDaEstufa, periodoDaEstufa } from "./cenarios.js";
 
 const no=id=>document.getElementById(id);
 const raiz=no("experiencia"), palco=no("experiencia-palco"), quadro=no("experiencia-quadro");
@@ -13,7 +14,43 @@ const mais=no("experiencia-mais"), utilidades=no("experiencia-utilidades");
 const vistas=no("experiencia-vistas"), componentes=no("experiencia-componentes");
 const anterior=no("experiencia-anterior"), proxima=no("experiencia-proxima");
 const cenaEstufa=santuario.querySelector(".santuario-cena"), fotoEstufa=cenaEstufa.querySelector("img");
+const cenaEstacao=document.querySelector(".estacao-cena");
+const fotoEstacao=cenaEstacao.querySelector("img");
 const atualizarVisorEstufa=criarVisor(cenaEstufa), atualizarVisorPalco=criarVisor(palco);
+const atualizarVisorEstacao=criarVisor(cenaEstacao);
+const ativos = new WeakMap();
+const caminhoDaCamera = new WeakMap([[fotoEstufa,"santuario"],[fotoEstacao,"estacao"]]);
+
+function prepararFoto(foto, camera) {
+  const caminho=caminhoDaEstufa(camera,periodoDaEstufa());
+  if (foto.getAttribute("src")===caminho || ativos.get(foto)===caminho) return foto;
+  const reserva=new Image();
+  ativos.set(foto,caminho);
+  reserva.src=caminho;
+  if (!foto.hasAttribute("src")) foto.src=caminhoDaEstufa(camera,"dia");
+  void reserva.decode().then(()=>{
+    if(ativos.get(foto)===caminho) foto.src=caminho;
+  },()=>{}).finally(()=>{
+    if(ativos.get(foto)===caminho) ativos.delete(foto);
+  });
+  return foto;
+}
+function sincronizarCenario() {
+  if (document.hidden) return;
+  if (document.body.classList.contains("modo-ambiente-ativo")) prepararFoto(fotoEstufa,"santuario");
+  else if(document.body.dataset.paginaAtiva==="estacao") prepararFoto(fotoEstacao,"estacao");
+  else if(document.body.dataset.paginaAtiva==="santuario") prepararFoto(fotoEstufa,"santuario");
+}
+function fotoCalibrada(foto) {
+  const camera=caminhoDaCamera.get(foto);
+  return ["dia","entardecer","noite"].some(periodo=>foto.getAttribute("src")===caminhoDaEstufa(camera,periodo));
+}
+window.HortaInteligente.cenarios=Object.freeze({prepararEstacao:()=>prepararFoto(fotoEstacao,"estacao")});
+window.addEventListener("focus",sincronizarCenario);
+document.addEventListener("visibilitychange",sincronizarCenario);
+const relogioCenario=window.setInterval(sincronizarCenario,60000);
+window.addEventListener("pagehide",()=>clearInterval(relogioCenario),{once:true});
+sincronizarCenario();
 const reduzido=matchMedia("(prefers-reduced-motion: reduce)");
 const arquivos=new Map();
 let estado=iniciarExperiencia(), dados={}, imagem, vista, preCarga, camada, animacao, acionadorMenu, sobrePeca;
@@ -50,17 +87,24 @@ function alinhar() {
   raiz.style.setProperty("--exp-topo",limite);
   utilidades.style.setProperty("--exp-topo",limite);
   posicionar();
+  atualizarVisores();
 }
 const observar=new ResizeObserver(alinhar);
 observar.observe(cabecalho);
 observar.observe(palco);
 observar.observe(cenaEstufa);
+observar.observe(cenaEstacao);
 fotoEstufa.addEventListener("load",atualizarVisores);
+fotoEstacao.addEventListener("load",atualizarVisores);
 
 function atualizarVisores() {
   const texto=linhasDoVisor(dados);
-  const estufaAtual=raiz.hidden && fotoEstufa.src.endsWith("/recursos/apresentacao/santuario.webp");
+  const ambiente=document.body.classList.contains("modo-ambiente-ativo");
+  const rota=document.body.dataset.paginaAtiva;
+  const estufaAtual=raiz.hidden && rota==="santuario" && !ambiente && fotoCalibrada(fotoEstufa);
+  const estacaoAtual=rota==="estacao" && !ambiente && fotoCalibrada(fotoEstacao);
   atualizarVisorEstufa(fotoEstufa,visorEstufa,estufaAtual ? texto : null,true);
+  atualizarVisorEstacao(fotoEstacao,visorEstacao,estacaoAtual ? texto : null,true);
   atualizarVisorPalco(imagem,vista?.visor,raiz.hidden ? null : texto);
   const bomba=pontos.querySelector('[data-peca="bomba"]');
   if(bomba) {
@@ -352,8 +396,8 @@ document.addEventListener("keydown",evento=>{
   }
 },true);
 document.addEventListener("dadoshortaatualizados",evento=>{ dados=evento.detail; atualizarLeituras(); });
-document.addEventListener("mudancapaginaaplicacao",evento=>{ if(evento.detail.pagina!=="santuario") void mover({tipo:"sair"}); });
-document.addEventListener("mudancamodoambiente",evento=>{ if(evento.detail.ativo) void mover({tipo:"sair"}); });
+document.addEventListener("mudancapaginaaplicacao",evento=>{ sincronizarCenario(); atualizarVisores(); if(evento.detail.pagina!=="santuario") void mover({tipo:"sair"}); });
+document.addEventListener("mudancamodoambiente",evento=>{ sincronizarCenario(); atualizarVisores(); if(evento.detail.ativo) void mover({tipo:"sair"}); });
 window.HortaInteligente.experiencia=Object.freeze({ estado:()=>estado, modo:()=>"imagens" });
 
 const opcaoContemplar = utilidades.querySelector('[data-exp-acao="contemplar"]');

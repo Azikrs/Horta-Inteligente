@@ -15,3 +15,11 @@ Base local `aa4fb3a` da branch `horta-equilibrio`. Branch de trabalho `horta-liv
 - `living-edition.css`, `index.html` e `interface-sistema.js` aplicam a moldura, as superfícies sólidas de leitura, a família sans e a fusão curta sem filtros animados.
 - `npm.cmd test` passou com 43 testes. A [prova do Electron](documentacao-visual/22-living-edition/fundacao.jsonl) cobriu as sete fases, reconexão, pause, reprodução contínua, temas, cancelamento de navegação e teclado. Inspeção visual em 1366 × 768, 1440 × 900 e 400 × 810.
 - Próxima ação: corrigir o encaixe da mangueira e o chicote no Blender, exportar as duas câmeras e integrar o visor da Estação.
+
+## Lote 2 · Cenografia diurna e LCD
+
+- `hardware.py` liga o chicote amarelo ao suporte e reposiciona a união da mangueira com a luva sobre o bocal. A prova isolada do aquário mostra a saída pelo suporte. A bancada mostra a continuação até a eletrônica.
+- `paisagem.py`, `renderizar.py` e `manifestos.py` geram as vistas e as projeções calibradas. A Estação usa lente de 48 mm e profundidade de campo do Cycles. Os primeiros ensaios revelaram discos de luz refletidos sobre a planta. A versão exportada elimina o reflexo especular das luzes auxiliares e mantém a iluminação difusa e as bordas do vidro.
+- `lcd.js`, `matriz-lcd.js`, `visor-estufa.js` e `interface.js` usam as mesmas linhas V5, bitmap de duas linhas e quatro pontos por câmera. A [prova do Electron](documentacao-visual/22-living-edition/cenografia.jsonl) exibiu 06 s na Estação e 07 s no Santuário e na inspeção, com a tela oculta quando indisponível. A bancada e seis capítulos adicionais também foram percorridos.
+- `npm.cmd test` passou com 46 testes. Os novos casos cobrem os limites horários, as duas projeções e as 16 colunas do visor.
+- O render final do entardecer e da noite ainda estava em execução neste checkpoint. Enquanto a variante solicitada não está disponível, usa-se o diurno. A etapa seguinte valida as três luzes e finaliza a experiência das duas áreas.

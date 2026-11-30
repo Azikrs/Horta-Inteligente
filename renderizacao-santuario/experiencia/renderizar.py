@@ -20,11 +20,13 @@ parser.add_argument("--pecas", action="store_true")
 parser.add_argument("--somente", nargs="+", metavar="PEÇA")
 parser.add_argument("--apenas-hero", action="store_true")
 parser.add_argument("--estufa", action="store_true")
+parser.add_argument("--living", nargs="+", choices=["dia", "entardecer", "noite"])
 args = parser.parse_args(sys.argv[sys.argv.index("--") + 1:])
 args.saida.mkdir(parents=True, exist_ok=True)
 sys.path.insert(0,str(Path(__file__).resolve().parent))
 sys.dont_write_bytecode=True
 from hardware import montar, ajustar_uno
+from paisagem import camera_estacao, iluminar, preparar_jardim
 
 bpy.ops.wm.read_factory_settings(use_empty=True)
 cena = bpy.context.scene
@@ -316,6 +318,24 @@ def limites(id):
 
 
 bpy.context.preferences.filepaths.save_version=0
+if args.estufa and args.living:
+    preparar_jardim()
+    quadros = {}
+    for periodo in args.living:
+        iluminar(cena, periodo)
+        cam.data.dof.use_dof=False
+        camera(*vistas[1])
+        quadros["santuario"]=quad_visor()
+        fotografar("santuario" if periodo=="dia" else f"santuario-{periodo}")
+        camera_estacao(cam)
+        quadros["estacao"]=quad_visor()
+        fotografar("estacao" if periodo=="dia" else f"estacao-{periodo}")
+    (args.saida/"cameras.json").write_text(json.dumps(quadros,indent=2),encoding="utf-8")
+    cam.data.dof.use_dof=False
+    camera(*vistas[1])
+    iluminar(cena,"dia")
+    bpy.ops.wm.save_as_mainfile(filepath=str((args.saida/"living.blend").resolve()),compress=True)
+    sys.exit(0)
 if args.estufa:
     camera(*vistas[1])
     (args.saida/"visor.json").write_text(json.dumps(quad_visor()),encoding="utf-8")
@@ -340,7 +360,7 @@ if not args.pecas:
 
 
 def enquadrar_peca(nome):
-    conjuntos={"aquario":{"aquario","jiboia","boia","suporte_boia"},"reservatorio":{"reservatorio","bomba"}}
+    conjuntos={"aquario":{"aquario","jiboia","boia","suporte_boia","guia_boia"},"reservatorio":{"reservatorio","bomba"}}
     manter=conjuntos.get(nome,{nome})
     orientacao=Matrix.Rotation(math.radians(-66),4,"Y") if nome=="boia" else Matrix.Identity(4)
     bases={id:poses[id] if nome in conjuntos else orientacao for id in manter}

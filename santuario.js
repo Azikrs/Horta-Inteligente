@@ -11,6 +11,7 @@
     aplicarCenario();
   }
   imagem.addEventListener("error", recuperarCenario, { once: true });
+  imagem.addEventListener("load", aplicarCenario);
   if (imagem.complete && !imagem.naturalWidth) recuperarCenario();
   else aplicarCenario();
   const agua = cena.querySelector(".santuario-agua");

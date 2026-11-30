@@ -247,8 +247,9 @@ def montar(grupo):
         disco(suporte,"Parafuso de ajuste",(.13,y,2.86),(.116,y,2.86),.027,aco)
 
     # Um tubo contínuo: a união dos dois trechos coincide dentro da passagem.
-    curva(q,"Mangueira dentro do reservatório",[(.102,-.413,.279),(.153,-.385,.315),(.232,-.282,.405),
+    curva(q,"Mangueira dentro do reservatório",[(.102,-.402,.279),(.102,-.437,.279),(.156,-.474,.298),(.229,-.386,.362),
         (.253,-.11,.67),(.22,-.01,1.288),(.22,-.01,1.404)],.039,tubo)
+    disco(q,"Luva sobre o bocal",(.102,-.407,.279),(.102,-.441,.279),.047,tubo,bisel=.003)
     curva(grupo("mangueira"),"Mangueira até o aquário",[(3.91,.43,3.044),(3.91,.43,3.06),
         (3.90,.434,3.24),(3.67,.458,3.53),(2.62,.52,3.72),(1.06,.53,3.83),
         (-.22,.45,3.86),(-.65,.23,3.79),(-.70,.14,3.49)],.039,tubo)
@@ -258,11 +259,14 @@ def montar(grupo):
     ligacoes=grupo("ligacoes")
     curva(ligacoes,"Cabo da bomba rumo ao controle",[(3.46,.69,3.058),(3.447,.70,3.26),(3.24,.82,3.21),
         (2.98,.91,2.68),(2.96,.90,1.79),(2.80,.45,1.711),(2.72,-.47,1.79)],.017,cabo)
+    guia=grupo("guia_boia")
     for i,x in enumerate((-.022,.022)):
         desvio=i*.025
-        curva(ligacoes,"Continuação do fio da boia",[(-.12+(x+.11)*.69,-.55+.29*.69,2.20+.97*.69),
-            (.015+desvio,-.08,2.94),(.11+desvio,-.28,3.14),(.17+desvio,-.72,3.44),
-            (.46+desvio,-1.02,3.66),(.62+desvio,-1.09,3.44),(.75+desvio,-1.18,2.28),
+        curva(guia,"Chicote da boia no suporte",[(-.12+(x+.11)*.69,-.55+.29*.69,2.20+.97*.69),
+            (.015+desvio,-.21,2.94),(.11+desvio,-.30,3.14),(.17+desvio,-.47,3.44),
+            (.29+desvio,-.54,3.67),(.51+desvio,-.63,3.63),(.56+desvio,-.65,3.53)],.009,amarelo)
+        curva(ligacoes,"Continuação do fio da boia",[(.56+desvio,-.65,3.53),
+            (.66+desvio,-.89,3.34),(.75+desvio,-1.10,2.28),
             (.86+desvio,-1.13,1.76),(1.26+desvio,-.86,1.79),(1.45+desvio,-.84,1.94)],.009,amarelo)
 def ajustar_uno(objetos):
     usados=set()

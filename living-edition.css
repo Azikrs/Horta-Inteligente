@@ -165,3 +165,13 @@ html[data-alto-contraste="true"] body[data-edicao="living"] :is(button, select, 
 @media (max-width: 680px) {
   body[data-edicao="living"] { --equilibrio-topo: 72px; }
 }
+
+.experiencia-visor {
+  display: block;
+  padding: 0;
+  overflow: hidden;
+  background: linear-gradient(160deg, #90bdd8, #689dbf);
+  box-shadow: inset 0 0 4px #345c82;
+}
+.experiencia-visor canvas { display: block; width: 100%; height: 100%; }
+.experiencia-visor span, .experiencia-visor[hidden] { display: none; }
