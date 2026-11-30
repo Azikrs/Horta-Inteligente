@@ -21,6 +21,7 @@ const esquemaConfiguracoes = {
       volume: { tipo: "numero", padrao: 1, minimo: 0, maximo: 1 },
     },
     musica: {
+      ambientacao: { tipo: "booleano", padrao: false },
       ativo: { tipo: "booleano", padrao: true },
       volume: { tipo: "numero", padrao: 0.72, minimo: 0, maximo: 1 },
     },

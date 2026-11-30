@@ -1,4 +1,4 @@
-﻿"use strict";
+"use strict";
 
 const { test } = require("node:test");
 const assert = require("node:assert/strict");
@@ -47,4 +47,31 @@ test("o bitmap descarta qualquer caractere além das 16 colunas", async () => {
   const pixels = desenhar(tamanho);
   assert.ok(pixels.length>0 && pixels.every(([x,y])=>x>=0 && x<192 && y>=0 && y<44));
   assert.deepEqual(desenhar(tamanho+"ABC"),pixels);
+});
+
+test("a acústica segue a Estação e volta ao bypass em outras áreas", () => {
+  const { proporcaoDaSala } = require("../ambiente-musical");
+  assert.equal(proporcaoDaSala({ ativa:true,pagina:"estacao" }),.14);
+  assert.equal(proporcaoDaSala({ ativa:true,pagina:"estacao",imersivo:true }),.19);
+  for (const pagina of ["santuario","dashboard","ambiente"]) {
+    assert.equal(proporcaoDaSala({ ativa:true,pagina }),0);
+  }
+  assert.equal(proporcaoDaSala({ ativa:false,pagina:"estacao" }),0);
+  assert.equal(proporcaoDaSala({ ativa:true,pagina:"estacao",ambiente:true }),0);
+});
+
+test("falha do convolver preserva o caminho seco em ganho unitário", () => {
+  const { criarMistura } = require("../ambiente-musical");
+  const saida = {};
+  const conexoes = [];
+  const seco = { gain: {value:1}, connect: no => conexoes.push(no) };
+  const entrada = { connect: no => conexoes.push(no) };
+  const mistura = criarMistura({
+    createGain: () => seco,
+    createConvolver: () => { throw Error("sem convolver"); },
+  }, entrada, saida);
+  assert.equal(mistura.ajustar(.14),0);
+  assert.deepEqual(mistura.obterEstado(),{ proporcao:0,indisponivel:true });
+  assert.deepEqual(conexoes,[saida,seco]);
+  assert.equal(seco.gain.value,1);
 });

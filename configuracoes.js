@@ -42,6 +42,7 @@
         volume: 1,
       },
       musica: {
+        ambientacao: false,
         ativo: true,
         volume: 0.72,
       },
@@ -341,6 +342,7 @@
           volume: normalizarNumero(ambiente.volume, padrao.audio.ambiente.volume, 0, 1),
         },
         musica: {
+          ambientacao: normalizarBooleano(musica.ambientacao, padrao.audio.musica.ambientacao),
           ativo: normalizarBooleano(musica.ativo, padrao.audio.musica.ativo),
           volume: normalizarNumero(musica.volume, padrao.audio.musica.volume, 0, 1),
         },

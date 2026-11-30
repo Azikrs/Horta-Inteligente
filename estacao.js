@@ -1346,6 +1346,7 @@
     const token = ++estado.tokenModoImersivo;
     estado.imersivo = destino;
     elementos.imersivo.setAttribute("aria-pressed", String(destino));
+    document.dispatchEvent(new Event("mudancaimersivoestacao"));
     elementos.imersivo.lastChild.textContent = destino ? " Sair do imersivo" : " Modo imersivo";
     alterarConfiguracao("estacao.modoImersivo", destino);
 

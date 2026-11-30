@@ -159,6 +159,18 @@
     return escopoAplicacao.HortaInteligente?.configuracoes || null;
   }
 
+  function atualizarAmbientacaoMusical() {
+    const mistura = nosAudio.salaMusical;
+    if (!mistura) return;
+    const sala = escopoAplicacao.HortaInteligente.ambienteMusical;
+    mistura.ajustar(sala.proporcaoDaSala({
+      ativa: obterConfiguracoesCentrais()?.obter("audio.musica.ambientacao", false),
+      pagina: document.body.dataset.paginaAtiva,
+      imersivo: document.querySelector("#botao-modo-imersivo")?.getAttribute("aria-pressed") === "true",
+      ambiente: document.body.classList.contains("modo-ambiente-ativo"),
+    }));
+  }
+
   function ambienteDeveFicarSilencioso() {
     return Boolean(
       musicaEmReproducao
@@ -777,7 +789,18 @@
       nosAudio.reverberadorAmbiente.connect(nosAudio.retornoReverberacaoAmbiente);
       nosAudio.retornoReverberacaoAmbiente.connect(nosAudio.ambiente);
       nosAudio.compressor.connect(nosAudio.mestre);
-      nosAudio.analisadorMusica.connect(nosAudio.corpoMusicaInicializacao);
+      const sala = escopoAplicacao.HortaInteligente?.ambienteMusical;
+      if (sala) {
+        try {
+          nosAudio.salaMusical = sala.criarMistura(
+            contextoAudio, nosAudio.analisadorMusica, nosAudio.corpoMusicaInicializacao,
+          );
+        } catch {
+          // A saída direta continua disponível se o novo ramo falhar.
+        }
+      }
+      if (!nosAudio.salaMusical) nosAudio.analisadorMusica.connect(nosAudio.corpoMusicaInicializacao);
+      atualizarAmbientacaoMusical();
       nosAudio.corpoMusicaInicializacao.connect(nosAudio.filtroMusicaInicializacao);
       nosAudio.filtroMusicaInicializacao.connect(nosAudio.presencaMusicaInicializacao);
       nosAudio.presencaMusicaInicializacao.connect(nosAudio.ganhoMusicaInicializacao);
@@ -1742,6 +1765,7 @@
       Math.max(80, Number(audio.ducking?.retornoMs) || estadoAudioUsuario.retornoDuckingMs),
     );
     estadoAudioUsuario.silencioAcessibilidade = Boolean(silenciarAcessibilidade);
+    atualizarAmbientacaoMusical();
 
     const somEfetivamenteAtivo = estadoAudioUsuario.somGeralAtivo
       && !estadoAudioUsuario.silencioAcessibilidade;
@@ -2117,6 +2141,7 @@
         ),
       },
       elementoMusicaConectado: Boolean(elementoMusicaPrincipal),
+      ambientacaoMusical: nosAudio.salaMusical?.obterEstado() ?? { proporcao: 0, indisponivel: true },
       fontesAtivas: fontesAtivas.size,
       nivelSaida: obterNivelSaida(),
       ultimoErro,
@@ -2262,6 +2287,9 @@
       encerrarAmbienteDaIntroducao,
     );
     document.addEventListener("eventohorta", aoEventoDaHorta);
+    document.addEventListener("mudancapaginaaplicacao", atualizarAmbientacaoMusical);
+    document.addEventListener("mudancaimersivoestacao", atualizarAmbientacaoMusical);
+    document.addEventListener("mudancamodoambiente", atualizarAmbientacaoMusical);
     document.addEventListener("visibilitychange", aoMudarVisibilidade);
     // O foco apenas solicita uma reconciliação; ele nunca é requisito para som.
     escopoAplicacao.addEventListener("focus", aoMudarVisibilidade);

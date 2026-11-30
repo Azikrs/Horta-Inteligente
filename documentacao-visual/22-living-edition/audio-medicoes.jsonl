@@ -1,0 +1,2 @@
+﻿{"reproducaoContinua":true,"ciclos":10,"passou":8.257813,"parede":8.216,"fontesCriadasDuranteUso":0,"som":0}
+{"a":{"pico":0.32596006989479065,"rms":0.04584786473691732,"rmsMono":0.04572440288768895,"cauda":0},"b":{"pico":0.2829688489437103,"rms":0.03913869305955436,"rmsMono":0.03900715284793211,"cauda":0.00042645842768251896},"variacaoDb":-1.3742558960572238,"monoDb":-0.02924134551082911,"teste":"OfflineAudioContext estéreo e mono"}

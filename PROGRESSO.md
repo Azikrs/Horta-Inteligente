@@ -35,3 +35,10 @@ Base local `aa4fb3a` da branch `horta-equilibrio`. Branch de trabalho `horta-liv
 - `estacao.js` reaproveita o player. A cor da capa é calculada no carregamento e armazenada por faixa, com cache limitado. A troca visual mantém uma única camada de saída temporária e respeita movimento reduzido.
 - 46 testes passaram. A prova Electron offline importou WAVs próprios para exercitar capa, biblioteca, favoritos, fila, modo imersivo, miniplayer, troca rápida e reprodução contínua. Incluiu 1920 × 1080. A inspeção das capturas levou ao ajuste de contraste da área do imersivo.
 - Próxima ação: protótipo de acústica da Estação e validação de bypass, nível e linha do tempo.
+
+## Lote 4 · Áudio
+
+- `ambiente-musical.js` guarda um caminho seco permanente e cria a convolução quando a preferência é ativada. A resposta ao impulso estéreo de 720 ms é sintética, local e determinística. O ganho transita em 460 ms. Usa o analisador, o elemento de mídia e a saída já existentes.
+- Música e som oferece **Acústica da estufa**, desligada por padrão. A proporção é 14% na Estação e 19% no imersivo. Nas outras áreas ou com bypass, o ramo seco fica em ganho unitário.
+- `npm.cmd test` passou com 48 testes. O Electron conferiu play/pause, seek, anterior/próxima, embaralhamento, repetição, volume, mute, miniplayer e dez idas e voltas com a mesma faixa. A posição avançou 8,26 s em 8,22 s de relógio, sem criação de uma segunda fonte durante o percurso.
+- A prova A/B usou som próprio. O pico ficou abaixo de −9 dBFS e a diferença de nível RMS foi de −1,37 dB. O downmix mono da variante B ficou a −0,03 dB do próprio RMS estéreo. As amostras e os dados de medição estão em `documentacao-visual/22-living-edition`. A escuta em fones e caixas do SENAC continua pendente.
