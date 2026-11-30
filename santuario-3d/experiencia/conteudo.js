@@ -1,11 +1,12 @@
 import { componentes } from "../registro.js";
 import { vistasBancada } from "./bancada.js";
+import { vistasPecas } from "./pecas-vistas.js";
 
 export const ordem = Object.freeze(["arduino","boia","rele","bomba","lcd","aquario","jiboia","reservatorio","mangueira"]);
 const atributos = {
   arduino:{ funcao:"Lê a boia e executa a lógica de reposição V5.", fidelidade:"Uno R3 DIP · Modelo de referência",
     relacoes:["boia","rele","lcd"], referencia:"CAD oficial A000066 Rev3e, Arduino S.r.l.", licenca:"CC BY-SA 4.0",
-    glb:"../studio/uno-asset.js", detalhes:{
+    detalhes:{
       usb:["USB tipo B","Faz a comunicação com o computador.",1],
       pinos:["Pinos e microcontrolador","Os pinos recebem entradas e comandam saídas conforme o firmware.",2],
     }},
@@ -37,19 +38,13 @@ const atributos = {
     curva:["Trajeto da reposição","As conexões mostradas pertencem à montagem ilustrativa.",1],
   }},
 };
-const vistasArduino = [
-  { nome:"Três quartos", caminho:"recursos/inspection/tres-quartos.jpg", pontos:{ usb:[.26,.51], pinos:[.66,.47] } },
-  { nome:"Conectores", caminho:"recursos/inspection/conectores.jpg", pontos:{ usb:[.60,.64] } },
-  { nome:"Detalhe dos pinos", caminho:"recursos/inspection/pinos.jpg", pontos:{ pinos:[.59,.43] } },
-];
-
 export const pecas = new Map(componentes.map(peca => [peca.id,Object.freeze({
   ...peca,
   fidelidade:"Modelo ilustrativo",
   referencia:"Protótipo da Horta Inteligente",
   licenca:"Geometria da Horta Inteligente",
   ...atributos[peca.id],
-  vistas:peca.id==="arduino" ? vistasArduino : vistasBancada,
+  vistas:vistasPecas[peca.id],
 })]));
 
 export function recursoDaVista(atual) {
@@ -61,7 +56,7 @@ export function recursoDaVista(atual) {
 export function leituraVisivel(dados = {}, peca) {
   const s = dados.santuario ?? {};
   const atual = dados.atual===true;
-  const campos = { nivel:"Nível", bomba:"Bomba · comando", lcd:"LCD" };
+  const campos = { nivel:"Nível", bomba:"Bomba · comando", lcd:"LCD", conexao:"Comunicação" };
   const pertinente = peca?.campos.filter(c => campos[c]).map(c => `${campos[c]}: ${dados[c] ?? "—"}`).join(" · ");
   return {
     estado: s.titulo ?? "Aguardando Arduino",

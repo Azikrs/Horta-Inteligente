@@ -65,7 +65,11 @@ function opcoes(origem,tipo) {
     if(!modoOrbitando && atual.tela==="peca" && atual.id==="arduino" && orbita) menu.append(botao("Experimentar órbita 3D",orbita));
     if(modoOrbitando) menu.append(botao("Voltar às imagens",()=>sairDaOrbita()));
   } else if(atual.tela==="bancada") {
-    for(const id of ordem) menu.append(botao(pecas.get(id).titulo,()=>mover({tipo:"inspecionar",id}),id===atual.selecionado));
+    for(const id of ordem) {
+      const item=botao(pecas.get(id).titulo,()=>mover({tipo:"inspecionar",id}),id===atual.selecionado);
+      item.dataset.peca=id;
+      menu.append(item);
+    }
   } else {
     const peca=pecas.get(atual.id);
     for(const [id,[nome,,i]] of Object.entries(peca.detalhes)) {
@@ -134,7 +138,10 @@ function mostrarMarcadores() {
 }
 function atualizarLeituras() {
   if(raiz.hidden) return;
-  leitura=leituraVisivel(dados,pecas.get(estado.atual.id));
+  const peca=pecas.get(estado.atual.id), santuario=dados.santuario;
+  leitura=leituraVisivel(dados,peca);
+  no("experiencia-observacao").hidden=!(peca || santuario?.observacao ||
+    (dados.atual && santuario?.fase && santuario.fase!=="NORMAL"));
   raiz.dataset.tom=leitura.tom;
   escrever("experiencia-estado",leitura.estado);
   escrever("experiencia-validade",[leitura.observacao,leitura.contagem].filter(Boolean).join(" · "));
@@ -164,7 +171,6 @@ function aplicar(img, novo, anterior) {
   escrever("experiencia-descricao",peca?.detalhes[atual.detalhe]?.[1] ?? peca?.funcao ?? "Escolha um componente.");
   escrever("experiencia-fidelidade",peca?.fidelidade ?? "");
   no("experiencia-fidelidade").hidden=!peca;
-  no("experiencia-observacao").hidden=!peca;
   atualizarLeituras();
   mostrarMarcadores();
   if(anterior.tela==="peca" && atual.tela==="bancada") {
@@ -200,11 +206,18 @@ async function transitar(novo, img, anterior) {
   animacoes=[camada.animate(
     novo.tela==="santuario"?[{opacity:0},{opacity:1,offset:.42},{opacity:1}]:[{opacity:0},{opacity:1,offset:.58},{opacity:1}],
     {duration:duracao,easing:"ease",fill:"both"})];
-  if(foto) animacoes.push(foto.animate([
-    {opacity:0,transform:novo.tela==="peca"?"scale(.85)":"none"},
-    {opacity:0,offset:chegaDaEstufa?.37:.25},
+  if(foto) {
+    const ancora=posicoes.find(item=>item.ponto.dataset.peca===novo.id)?.origem;
+    const limite=valor=>Math.min(164,Math.max(-164,valor));
+    const x=ancora ? limite((ancora.x-palco.clientWidth*.62)*.45) : 0;
+    const y=ancora ? limite((ancora.y-palco.clientHeight*.52)*.45) : 0;
+    const inicio=novo.tela==="peca" ? `translate(${x}px, ${y}px) scale(.86)` : "none";
+    animacoes.push(foto.animate([
+    {opacity:0,transform:inicio},
+    {opacity:0,transform:inicio,offset:chegaDaEstufa?.37:.25},
     {opacity:1,transform:"none"},
-  ],{duration:duracao,easing:"cubic-bezier(.2,.7,.24,1)",fill:"both"}));
+    ],{duration:duracao,easing:"cubic-bezier(.2,.7,.24,1)",fill:"both"}));
+  }
   await Promise.allSettled(animacoes.map(a=>a.finished));
 }
 async function mover(evento) {
