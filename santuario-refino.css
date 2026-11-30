@@ -1,0 +1,172 @@
+
+/* Shell editorial comum às superfícies imersivas. O Painel clássico mantém os temas. */
+body[data-painel-santuario="true"] {
+  --san-relevo: #20382d;
+  --san-linha-fina: #abc0ae43;
+  --san-superficie: #13251e;
+  --san-dock-baixo: max(91px, env(safe-area-inset-bottom));
+  --san-header: 72px;
+}
+
+body[data-painel-santuario="true"] .painel-aplicacao > .cabecalho-aplicacao {
+  position: absolute;
+  z-index: 76;
+  inset: 0 0 auto;
+  color: var(--san-marfim);
+  background: linear-gradient(#0c1c15fa,#10221ad6 74%,#10221a05);
+  border: 0;
+  overflow: visible;
+}
+body[data-painel-santuario="true"] .cabecalho-aplicacao .cabecalho-conteudo {
+  width: auto;
+  min-height: var(--san-header);
+  margin-inline: var(--san-margem);
+  border-bottom: 1px solid var(--san-linha-fina);
+}
+body[data-painel-santuario="true"] .painel-aplicacao > .cabecalho-aplicacao :is(h1,strong,.marca p,button) { color: var(--san-marfim); font-weight: 550; }
+body[data-painel-santuario="true"] .painel-aplicacao > .cabecalho-aplicacao :is(small,.marca p) { color: var(--san-secundario); }
+body[data-painel-santuario="true"] .painel-aplicacao > .cabecalho-aplicacao .botao-controle {
+  background: #162b22ed;
+  border: 1px solid var(--san-linha-fina);
+  border-radius: 7px;
+}
+body[data-painel-santuario="true"] .painel-aplicacao > .cabecalho-aplicacao .botao-controle:hover { background: var(--san-relevo); }
+body[data-painel-santuario="true"] .cabecalho-aplicacao .navegacao-principal [data-abrir-configuracoes],
+body[data-painel-santuario="true"] .nav-painel-padrao { display: none; }
+body[data-painel-santuario="true"] :is(.santuario-configuracoes,.nav-painel-classico,#nav-santuario-ambiente) { display: inline-flex; }
+body[data-painel-santuario="true"] .cabecalho-aplicacao .navegacao-principal {
+  position: fixed;
+  inset: auto auto var(--san-dock-baixo) 50%;
+  transform: translateX(-50%);
+  isolation: isolate;
+  width: max-content;
+  max-width: calc(100% - 20px);
+  min-width: 0;
+  min-height: 54px;
+  display: flex;
+  gap: 3px;
+  padding: 5px;
+  border: 1px solid #a0b8a158;
+  border-radius: 10px;
+  background: #12251ded;
+  box-shadow: 0 14px 31px #07130d45;
+}
+body[data-painel-santuario="true"] .cabecalho-aplicacao .navegacao-principal button {
+  border: 1px solid transparent;
+  color: var(--san-marfim);
+  background: transparent;
+  min-width: 0;
+  min-height: 42px;
+  padding: 6px 12px;
+  white-space: nowrap;
+  font-weight: 550;
+}
+body[data-painel-santuario="true"] .cabecalho-aplicacao .navegacao-principal button[aria-current] { background: transparent; color: #e4efcd; }
+body[data-painel-santuario="true"] .cabecalho-aplicacao .navegacao-principal button:hover { background: #d5e8ce13; border-color: var(--san-linha-fina); }
+body[data-painel-santuario="true"] .cabecalho-aplicacao .navegacao-principal button::after { display: none; }
+body[data-painel-santuario="true"] :is(.navegacao-principal,.acoes-cabecalho) button:focus-visible { outline: 2px solid var(--san-normal); outline-offset: 2px; }
+
+.san-dock-selecao { display: none; }
+body[data-painel-santuario="true"] .san-dock-selecao:not([hidden]) {
+  display: block;
+  position: absolute;
+  z-index: -1;
+  top: 5px;
+  bottom: 5px;
+  left: 0;
+  width: var(--san-dock-largura);
+  transform: translateX(var(--san-dock-x));
+  border: 1px solid #b9d3af44;
+  border-radius: 6px;
+  background: #3b5343;
+  pointer-events: none;
+  transition: transform 205ms var(--san-ease),width 205ms var(--san-ease);
+}
+body[data-painel-santuario="true"][data-pagina-ativa="estacao"],
+body[data-painel-santuario="true"].modo-ambiente-ativo { --san-dock-baixo: max(22px, env(safe-area-inset-bottom)); }
+body[data-painel-santuario="true"].modo-ambiente-ativo .cabecalho-aplicacao { z-index: 1602; pointer-events: none; }
+body[data-painel-santuario="true"].modo-ambiente-ativo .painel-aplicacao .navegacao-principal { pointer-events: none; }
+body[data-painel-santuario="true"].modo-ambiente-ativo .modo-ambiente > header { visibility: hidden; }
+
+.santuario .santuario-marcador {
+  min-height: 32px;
+  gap: 8px;
+  padding: 4px 10px;
+  border-color: #c5d7bd62;
+  border-radius: 4px 9px 9px 4px;
+  background: #172b22ef;
+  box-shadow: 0 3px 12px #071a1266;
+  font-size: .87em;
+  font-weight: 510;
+  letter-spacing: .005em;
+}
+.santuario .santuario-marcador::before { width: 6px; height: 6px; background: none; border: 1px solid currentColor; }
+.santuario .santuario-marcador:is([data-destaque="true"],[data-selecionado="true"])::before { background: currentColor; }
+.santuario .santuario-marcador::after { background: color-mix(in srgb,var(--san-marfim),transparent 26%); }
+
+.santuario-sessao > div { padding-inline: 19px; }
+.santuario-sessao dt { font-size: .88em; }
+.santuario-sessao dd { font-weight: 500; }
+
+body[data-painel-santuario="true"] :is(.painel-detalhes,.central-configuracoes,.paleta-comandos,.santuario-dialogo) {
+  --produto-texto-1: var(--san-marfim);
+  --produto-texto-2: var(--san-secundario);
+  --produto-borda: var(--san-linha-fina);
+  --produto-superficie-1: var(--san-superficie);
+  --produto-superficie-solida: var(--san-superficie);
+  --produto-superficie-2: #1b3026;
+  --produto-superficie-elevada: #1d3529;
+  --cor-texto: var(--san-marfim);
+  --cor-texto-suave: var(--san-marfim);
+  --cor-texto-fraco: var(--san-secundario);
+  border-color: #b1c8af62;
+  background: var(--san-superficie);
+  color: var(--san-marfim);
+}
+body[data-painel-santuario="true"] :is(.painel-detalhes,.central-configuracoes,.paleta-comandos) :is(header,footer,.estrutura-configuracoes,.corpo-configuracoes,.categorias-configuracoes,.paineis-configuracoes) {
+  color: inherit;
+  background: var(--san-superficie);
+}
+body[data-painel-santuario="true"] :is(.painel-detalhes,.central-configuracoes,.paleta-comandos,.santuario-dialogo) h2 {
+  font: 400 1.85rem/1.14 Georgia,serif;
+  letter-spacing: -.032em;
+}
+body[data-painel-santuario="true"] .painel-detalhes .metricas-painel-detalhes { grid-template-columns: 1fr; gap: 0; }
+body[data-painel-santuario="true"] .painel-detalhes :is(.metricas-painel-detalhes>div,.destaque-painel-detalhes,.leitura-recente-detalhes) {
+  background: transparent;
+  border: 0;
+  border-top: 1px solid var(--san-linha-fina);
+  border-radius: 0;
+  padding: 12px 0;
+  box-shadow: none;
+}
+body[data-painel-santuario="true"] .painel-detalhes .metricas-painel-detalhes > div {
+  display: grid;
+  grid-template-columns: minmax(0,1fr) minmax(0,1fr);
+  gap: 12px;
+  align-items: baseline;
+}
+body[data-painel-santuario="true"] .painel-detalhes .metricas-painel-detalhes dd { margin:0; white-space:normal; text-align:end; }
+body[data-painel-santuario="true"] :is(.central-configuracoes,.paleta-comandos,.painel-detalhes,.santuario-dialogo)::backdrop {
+  background: #0a1711a1;
+  backdrop-filter: none;
+}
+#santuario-titulo:focus:not(:focus-visible), #titulo-estacao:focus:not(:focus-visible) { outline: none; }
+
+@media (max-width:900px) {
+  body[data-painel-santuario="true"] { --san-dock-baixo: max(12px, env(safe-area-inset-bottom)); }
+  body[data-painel-santuario="true"] .painel-aplicacao > .cabecalho-aplicacao { position: relative; background: #10221a; }
+  body[data-painel-santuario="true"].modo-ambiente-ativo .cabecalho-aplicacao { position: fixed; }
+  body[data-painel-santuario="true"] .cabecalho-aplicacao .cabecalho-conteudo { padding-block: 8px; }
+  body[data-painel-santuario="true"] .cabecalho-aplicacao .navegacao-principal button { padding-inline: 7px; }
+  body[data-painel-santuario="true"][data-pagina-ativa="estacao"] #nav-santuario-ambiente { display: inline-flex; }
+}
+@media (max-width:400px) {
+  body[data-painel-santuario="true"] .cabecalho-aplicacao .navegacao-principal button { padding-inline: 4px; gap: 3px; }
+  body[data-painel-santuario="true"] .cabecalho-aplicacao .navegacao-principal svg { width: 13px; }
+}
+@media (prefers-reduced-motion:reduce) {
+  .san-dock-selecao { transition: none !important; }
+}
+html[data-movimento-reduzido="true"] .san-dock-selecao,
+html[data-animacoes-ativas="false"] .san-dock-selecao { transition: none !important; }

@@ -21,6 +21,13 @@
   const origemAtividade = atividade.parentElement;
   const nav = obter("nav-santuario");
   const navClassico = document.querySelector('.navegacao-principal [data-abrir-pagina="dashboard"]');
+  const doca = nav.closest("nav");
+  const navAmbiente = obter("nav-santuario-ambiente");
+  const indicadorDoca = document.createElement("span");
+  indicadorDoca.className = "san-dock-selecao";
+  indicadorDoca.setAttribute("aria-hidden", "true");
+  indicadorDoca.hidden = true;
+  doca.prepend(indicadorDoca);
   let origemContexto;
   let visiveis = true;
 
@@ -47,6 +54,9 @@
     obter("santuario-contexto-descricao").textContent = componente?.[6] ?? "";
     for (const botao of lista.querySelectorAll("button")) {
       botao.setAttribute("aria-pressed", String(botao.dataset.componente === chave));
+    }
+    for (const { marcador } of etiquetas) {
+      marcador.dataset.selecionado = String(marcador.dataset.componente === chave);
     }
   }
 
@@ -148,14 +158,28 @@
   });
 
   function marcarNavegacao() {
-    const ativa = document.body.dataset.painelSantuario === "true" && document.body.dataset.paginaAtiva !== "estacao";
-    if (ativa) {
+    const imerso = document.body.dataset.painelSantuario === "true";
+    const ambiente = imerso && document.body.classList.contains("modo-ambiente-ativo");
+    const estacao = document.body.dataset.paginaAtiva === "estacao";
+    const botaoEstacao = doca.querySelector('[data-abrir-pagina="estacao"]');
+    if (imerso && !estacao && !ambiente) {
       nav.setAttribute("aria-current", "page");
       navClassico.removeAttribute("aria-current");
       navClassico.setAttribute("aria-pressed", "false");
     } else {
       nav.removeAttribute("aria-current");
     }
+    if (ambiente) {
+      navAmbiente.setAttribute("aria-current", "page");
+      botaoEstacao.removeAttribute("aria-current");
+    } else {
+      navAmbiente.removeAttribute("aria-current");
+      if (estacao) botaoEstacao.setAttribute("aria-current", "page");
+    }
+    const ativo = ambiente ? navAmbiente : estacao ? botaoEstacao : nav;
+    indicadorDoca.hidden = !imerso || !ativo.offsetWidth;
+    indicadorDoca.style.setProperty("--san-dock-largura", ativo.offsetWidth + "px");
+    indicadorDoca.style.setProperty("--san-dock-x", ativo.offsetLeft + "px");
   }
   nav.addEventListener("click", () => {
     document.body.dataset.painelSantuario = "true";
@@ -167,8 +191,10 @@
     document.body.dataset.painelSantuario = "false";
     marcarNavegacao();
   });
-  obter("nav-santuario-ambiente").addEventListener("click", () => secoes.entrarModoAmbiente());
+  navAmbiente.addEventListener("click", () => secoes.entrarModoAmbiente());
   document.addEventListener("mudancapaginaaplicacao", marcarNavegacao);
+  document.addEventListener("mudancamodoambiente", marcarNavegacao);
+  new ResizeObserver(marcarNavegacao).observe(doca);
   marcarNavegacao();
 
   function escrever(id, conteudo) {
