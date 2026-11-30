@@ -27,11 +27,14 @@
 .santuario[data-san3d="ativo"] { min-height:100dvh; }
 .santuario[data-san3d="ativo"] .santuario-cena { height:100%; }
 .santuario[data-san3d="ativo"] .san3d-canvas[data-pronto="true"]:not([hidden]) { opacity:1; transition:opacity 260ms var(--san-ease); }
+@starting-style {
+  .santuario[data-san3d="ativo"] .san3d-canvas[data-pronto="true"]:not([hidden]) { opacity:0; }
+}
 .santuario[data-san3d="ativo"] .santuario-cena::after {
   pointer-events:none;
   background:linear-gradient(90deg,#0b1a13db, #0a1a1488 19%,transparent 51%),linear-gradient(0deg,#091911bd,transparent 23%);
 }
-.santuario[data-san3d="ativo"] :is(.santuario-hud,.santuario-marcadores,.santuario-rodape,.santuario-luz,.santuario-agua) { display:none; }
+.santuario[data-san3d="ativo"] :is(.santuario-hud,.santuario-marcadores,.santuario-rodape,.santuario-luz,.santuario-agua,.san-folhagem) { display:none; }
 .san3d { position:absolute; inset:0; pointer-events:none; --san3d-cor:var(--san-normal); }
 .san3d[data-tom="atencao"] { --san3d-cor:var(--san-atencao); }
 .san3d[data-tom="reposicao"] { --san3d-cor:var(--san-agua); }

@@ -13,6 +13,7 @@
   }, { once: true });
   renderRefinado.src = "recursos/santuario-cycles.jpg";
   const agua = cena.querySelector(".santuario-agua");
+  const ambiente = obter("modo-ambiente");
   const marcadores = obter("santuario-marcadores");
   const contexto = obter("santuario-contexto");
   const lista = obter("santuario-lista");
@@ -204,6 +205,25 @@
     agua.style.setProperty("--san-optica-origem", (esquerda - xEm(43.1)) + "px " + (topo - yEm(49.3)) + "px");
   }
   new ResizeObserver(posicionarComponentes).observe(imagem);
+
+  function posicionarFolhagem(palco) {
+    const folha = palco.querySelector(".san-folhagem");
+    const { clientWidth: w, clientHeight: h } = palco;
+    if (!w || !h) return;
+    const escala = Math.max(w / 1600, h / 1000);
+    const recorte = { x: 783, y: 273, w: 164, h: 94 };
+    folha.style.left = (w - 1600*escala)/2 + recorte.x*escala + "px";
+    folha.style.top = (h - 1000*escala)/2 + recorte.y*escala + "px";
+    folha.style.width = recorte.w*escala + "px";
+    folha.style.height = recorte.h*escala + "px";
+    folha.style.setProperty("--san-folhas-tamanho", 1600*escala + "px " + 1000*escala + "px");
+    folha.style.setProperty("--san-folhas-origem", -recorte.x*escala + "px " + -recorte.y*escala + "px");
+  }
+  const redimensionarFolhas = new ResizeObserver(itens => {
+    for (const item of itens) posicionarFolhagem(item.target);
+  });
+  redimensionarFolhas.observe(cena);
+  redimensionarFolhas.observe(ambiente);
 
   function contemplar(sim) {
     painel.dataset.contemplando = String(sim);

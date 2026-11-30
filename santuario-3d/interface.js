@@ -52,10 +52,10 @@ function atualizarEstado() {
   texto("san3d-estado",dados.estado);
   texto("san3d-pacote",dados.atual ? dados.conexao : dados.observacao);
   const componente = porId.get(selecionado);
-  const lista = componente?.campos.filter(chave => chave !== "origem") ?? ["nivel","bomba","lcd"];
+  const lista = componente?.campos.filter(chave => chave !== "origem" && chave !== "conexao") ?? ["nivel","bomba","lcd"];
   const leituras = lista.map(chave => campos[chave] + ": " + dados[chave]).join(" · ");
   const historico = !dados.atual && ["nivel","bomba","lcd"].some(chave => dados[chave] !== "—");
-  texto("san3d-leituras",historico ? "Última observação · " + leituras : leituras);
+  texto("san3d-leituras",historico && leituras ? "Última observação · " + leituras : leituras);
   controles.dataset.tom = dados.tom;
   const mostrador = no("san3d-temporizador");
   no("san3d-rotulo-temporizador").hidden = !dados.contagem;

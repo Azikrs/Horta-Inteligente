@@ -380,6 +380,31 @@ body[data-painel-santuario="true"][data-pagina-ativa="dashboard"] .painel-aplica
   45% { transform: translate(-6px,2px) skewX(.56deg); opacity: .77; }
   76% { transform: translate(-3px,4px) skewX(.16deg); opacity: .51; }
 }
+.san-folhagem { display:none; position:absolute; pointer-events:none; }
+.santuario[data-contemplando="true"] .san-folhagem,
+body[data-painel-santuario="true"] .modo-ambiente.esta-visivel .san-folhagem {
+  display:block;
+  clip-path:polygon(7% 10%,36% 26%,51% 9%,79% 3%,95% 23%,64% 69%,48% 89%,25% 77%);
+  mask-image:radial-gradient(ellipse 58% 51%,#000 30%,transparent 92%);
+}
+.san-folhagem::before {
+  content:"";
+  position:absolute;
+  inset:0;
+  background:var(--san-cena,url("recursos/santuario.jpg")) var(--san-folhas-origem) / var(--san-folhas-tamanho) no-repeat;
+  transform-origin:63% 85%;
+  animation:san-brisa-folha 6.8s ease-in-out infinite alternate;
+}
+@keyframes san-brisa-folha {
+  from { transform:none; }
+  62% { transform:rotate(.83deg) translateX(1.4px); }
+  to { transform:rotate(-.35deg) translateX(-.6px); }
+}
+html.pagina-oculta .san-folhagem::before,
+body.modo-ambiente-ativo .santuario .san-folhagem::before { animation-play-state:paused; }
+html:is([data-movimento-reduzido="true"],[data-animacoes-ativas="false"]) .san-folhagem { display:none !important; }
+@media(prefers-reduced-motion:reduce) { .san-folhagem { display:none !important; } }
+
 html.pagina-oculta .santuario .santuario-agua::before,
 body.modo-ambiente-ativo .santuario .santuario-luz {
   animation-play-state: paused;

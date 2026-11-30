@@ -117,7 +117,9 @@ function criarSombra(cena) {
 
 async function decodificar() {
   const { glbCompactado } = await import("./modelo.js");
-  const bytes = Uint8Array.from(atob(glbCompactado), caractere => caractere.charCodeAt(0));
+  const bytes = typeof Uint8Array.fromBase64 === "function"
+    ? Uint8Array.fromBase64(glbCompactado)
+    : Uint8Array.from(atob(glbCompactado), caractere => caractere.charCodeAt(0));
   const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream("gzip"));
   const buffer = await new Response(stream).arrayBuffer();
   const gltf = await new GLTFLoader().parseAsync(buffer, "");
@@ -169,6 +171,7 @@ export async function criarCena({ canvas, perfil = "leve", aoSelecionar, aoProje
 
   const grupos = new Map(componentes.map(item => [item.id, modelo.getObjectByName(item.grupo)]).filter(([,grupo]) => grupo));
   const malhas = [];
+  const alvos = [];
   const materiais = new Map();
   const flutuador = modelo.getObjectByName("boia_ceramic");
   const visor = modelo.getObjectByName("lcd_lens");
@@ -177,8 +180,13 @@ export async function criarCena({ canvas, perfil = "leve", aoSelecionar, aoProje
     let alvo = obj.parent;
     while (alvo && !grupos.has(alvo.name)) alvo = alvo.parent;
     obj.userData.componente = alvo?.name ?? null;
-    obj.geometry.computeBoundingBox();
     malhas.push(obj);
+    // O jardim fica fora do volume navegável. A bancada e a estrutura
+    // continuam bloqueando cliques quando estão à frente das peças.
+    if (alvo || (!obj.userData.transparente && obj.parent.name !== "jardim")) {
+      obj.geometry.computeBoundingBox();
+      alvos.push(obj);
+    }
     if (alvo && obj.material?.emissive && !obj.userData.transparente) {
       obj.material = obj.material.clone();
       const lista = materiais.get(alvo.name) ?? [];
@@ -257,7 +265,7 @@ export async function criarCena({ canvas, perfil = "leve", aoSelecionar, aoProje
         direção.copy(vetor(item.ancora)).sub(camera.position);
         cast.set(camera.position,direção.clone().normalize());
         cast.far = Math.max(.01,direção.length() - .14);
-        oculto = cast.intersectObjects(malhas,false).some(({object}) =>
+        oculto = cast.intersectObjects(alvos,false).some(({object}) =>
           !object.userData.transparente && object.userData.componente !== item.id);
         cast.far = Infinity;
       }
@@ -326,7 +334,7 @@ export async function criarCena({ canvas, perfil = "leve", aoSelecionar, aoProje
     ponto.set((x-caixa.left)/caixa.width*2-1, 1-(y-caixa.top)/caixa.height*2);
     camera.updateMatrixWorld();
     cast.setFromCamera(ponto,camera);
-    return selecionarIntersecao(cast.intersectObjects(malhas,false).map(({object}) => ({
+    return selecionarIntersecao(cast.intersectObjects(alvos,false).map(({object}) => ({
       id:object.userData.componente, transparente:object.userData.transparente,
     })));
   }
