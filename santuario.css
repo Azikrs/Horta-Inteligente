@@ -325,7 +325,7 @@ html:is([data-movimento-reduzido="true"],[data-animacoes-ativas="false"]) .santu
 
 /* A mesma fotografia permanece na abertura, na Estação e na pausa Ambiente. */
 body[data-painel-santuario="true"] .tela-inicializacao {
-  background: #0d1b14 url("recursos/santuario.jpg") center / cover no-repeat;
+  background: #0d1b14 var(--san-cena, url("recursos/santuario.jpg")) center / cover no-repeat;
 }
 body[data-painel-santuario="true"] .luz-abertura {
   background:
@@ -375,7 +375,7 @@ body.inicializacao-saindo[data-painel-santuario="true"] #santuario :is(.santuari
 body[data-painel-santuario="true"][data-pagina-ativa="estacao"]:not(.estacao-imersiva) .painel-aplicacao {
   background:
     linear-gradient(90deg,#0d1b14f7 0%,#0e1d15e0 23%,#12261a93 52%,transparent 77%) center / cover fixed,
-    url("recursos/santuario.jpg") center / cover fixed #0e1b14;
+    var(--san-cena, url("recursos/santuario.jpg")) center / cover fixed #0e1b14;
 }
 body[data-painel-santuario="true"][data-pagina-ativa="estacao"]:not(.estacao-imersiva) .cabecalho-aplicacao {
   color:var(--san-marfim);
@@ -419,7 +419,7 @@ body[data-painel-santuario="true"][data-pagina-ativa="estacao"] .pagina-estacao 
 body[data-painel-santuario="true"][data-pagina-ativa="estacao"] .pagina-estacao[data-imersiva="true"] {
   background:
     linear-gradient(90deg,#0d1b14f5,#0d1b14bf 48%,#0d1b1433),
-    url("recursos/santuario.jpg") center / cover fixed #0e1b14;
+    var(--san-cena, url("recursos/santuario.jpg")) center / cover fixed #0e1b14;
 }
 body[data-painel-santuario="true"][data-pagina-ativa="estacao"] .pagina-estacao[data-imersiva="true"] .cabecalho-estacao {
   background:#112119f3;
@@ -437,7 +437,7 @@ body[data-painel-santuario="true"] .modo-ambiente {
   background:
     linear-gradient(90deg,#09180edb 0%,#0b19117a 37%,transparent 62%),
     linear-gradient(0deg,#0a170fe0,transparent 44%),
-    url("recursos/santuario.jpg") center / cover no-repeat #0d1b14;
+    var(--san-cena, url("recursos/santuario.jpg")) center / cover no-repeat #0d1b14;
 }
 body[data-painel-santuario="true"] .modo-ambiente .centro-modo-ambiente {
   align-content:end;
@@ -465,7 +465,7 @@ body[data-painel-santuario="true"] .modo-ambiente[data-tom="falha"] { --tom-esta
     background:
       linear-gradient(0deg,#09180efb 0%,#09180eda 41%,transparent 71%),
       linear-gradient(180deg,#0a170fe0,transparent 33%),
-      url("recursos/santuario.jpg") center / cover no-repeat #0d1b14;
+      var(--san-cena, url("recursos/santuario.jpg")) center / cover no-repeat #0d1b14;
   }
   body[data-painel-santuario="true"][data-pagina-ativa="estacao"] #nav-santuario-ambiente { display:none; }
 }

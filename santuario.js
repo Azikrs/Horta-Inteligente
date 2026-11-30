@@ -6,6 +6,12 @@
   const secoes = window.HortaInteligente.interfaceSistema;
   const cena = painel.querySelector(".santuario-cena");
   const imagem = cena.querySelector("img");
+  const renderRefinado = new Image();
+  renderRefinado.addEventListener("load", () => {
+    imagem.src = renderRefinado.src;
+    document.documentElement.style.setProperty("--san-cena", 'url("recursos/santuario-cycles.jpg")');
+  }, { once: true });
+  renderRefinado.src = "recursos/santuario-cycles.jpg";
   const agua = cena.querySelector(".santuario-agua");
   const marcadores = obter("santuario-marcadores");
   const contexto = obter("santuario-contexto");
