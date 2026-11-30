@@ -62,11 +62,47 @@ export const vistasPecas = Object.freeze({
   "lcd": [
     {
       "nome": "Três quartos",
-      "arquivo": "lcd-0.webp"
+      "arquivo": "lcd-0.webp",
+      "visor": [
+        [
+          0.4642,
+          0.4085
+        ],
+        [
+          0.7815,
+          0.4686
+        ],
+        [
+          0.7771,
+          0.6239
+        ],
+        [
+          0.4685,
+          0.544
+        ]
+      ]
     },
     {
-      "nome": "Backpack I2C",
-      "arquivo": "lcd-1.webp"
+      "nome": "Visor em perspectiva",
+      "arquivo": "lcd-1.webp",
+      "visor": [
+        [
+          0.4685,
+          0.4045
+        ],
+        [
+          0.7442,
+          0.4905
+        ],
+        [
+          0.7401,
+          0.6339
+        ],
+        [
+          0.4728,
+          0.528
+        ]
+      ]
     }
   ]
 });

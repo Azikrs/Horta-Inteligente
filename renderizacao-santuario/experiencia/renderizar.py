@@ -259,9 +259,9 @@ cam.data.clip_start=.03
 cam.data.clip_end=275
 
 ancoras = {
-    "aquario":(-1.53,2.43,.76),"jiboia":(-.71,3.84,.14),"boia":(-1.58,1.85,1.31),
-    "arduino":(1.39,1.98,.63),"rele":(2.35,1.93,.80),"bomba":(3.33,1.92,1.13),
-    "mangueira":(2.72,3.42,-.20),"lcd":(1.70,2.05,-.255),"reservatorio":(3.67,2.70,-.30),
+    "aquario":(-1.53,2.43,.76),"jiboia":(-.71,3.84,.14),"boia":(-.12,2.44,.66),
+    "arduino":(1.39,1.98,.63),"rele":(2.38,1.93,.68),"bomba":(3.67,1.93,.08),
+    "mangueira":(2.72,3.71,-.52),"lcd":(2.27,2.36,-.27),"reservatorio":(3.69,2.71,.12),
 }
 vistas = [
     ((5.5,4.83,10.25),(.72,2.03,-.12),36,-.194,-.036),
@@ -294,6 +294,16 @@ def descendentes(raiz):
     return [obj for obj in raiz.children_recursive if obj.type in {"MESH","CURVE"}]
 
 
+def quad_visor():
+    matriz=grupos["lcd"].matrix_world
+    centro=matriz @ Vector((0,-.112,.40))
+    normal=matriz.to_3x3() @ Vector((0,-1,0))
+    if normal.normalized().dot((cam.location-centro).normalized())<.22:
+        return None
+    return [projecao(matriz @ Vector((x,-.112,z))) for x,z in
+            [(-.498,.535),(.498,.535),(.498,.265),(-.498,.265)]]
+
+
 def limites(id):
     coordenadas=[projecao(obj.matrix_world @ Vector(canto))
                  for obj in descendentes(grupos[id])
@@ -308,6 +318,7 @@ def limites(id):
 bpy.context.preferences.filepaths.save_version=0
 if args.estufa:
     camera(*vistas[1])
+    (args.saida/"visor.json").write_text(json.dumps(quad_visor()),encoding="utf-8")
     fotografar("santuario")
     bpy.ops.wm.save_as_mainfile(filepath=str((args.saida/"estufa.blend").resolve()),compress=True)
     sys.exit(0)
@@ -316,7 +327,8 @@ mapa=[]
 for i,vista in enumerate(vistas):
     camera(*vista)
     mapa.append({"pontos":{nome:projecao(ponto(p)) for nome,p in ancoras.items()},
-                "areas":{nome:limites(nome) for nome in ancoras if nome!="mangueira"}})
+                "areas":{nome:limites(nome) for nome in ancoras if nome!="mangueira"},
+                "visor":quad_visor()})
     if not args.pecas:
         fotografar(f"bancada-{i}")
     if args.apenas_hero:
@@ -328,11 +340,13 @@ if not args.pecas:
 
 
 def enquadrar_peca(nome):
-    manter = {"jiboia","aquario"} if nome=="aquario" else {nome}
+    conjuntos={"aquario":{"aquario","jiboia","boia","suporte_boia"},"reservatorio":{"reservatorio","bomba"}}
+    manter=conjuntos.get(nome,{nome})
     orientacao=Matrix.Rotation(math.radians(-66),4,"Y") if nome=="boia" else Matrix.Identity(4)
+    bases={id:poses[id] if nome in conjuntos else orientacao for id in manter}
     for id,raiz in grupos.items():
         if id in manter:
-            raiz.matrix_world=orientacao
+            raiz.matrix_world=bases[id]
         for obj in descendentes(raiz):
             obj.hide_render=id not in manter or (nome=="arduino" and obj.name.startswith("arduino_wooddark"))
     bpy.context.view_layer.update()
@@ -344,9 +358,9 @@ def enquadrar_peca(nome):
     centro.z=minimo.z
     largura,profundidade,altura=maximo-minimo
     fator=4.65/max(largura,profundidade,altura*1.25)
-    matriz=Matrix.Scale(fator,4) @ Matrix.Translation(-centro) @ orientacao
+    matriz=Matrix.Scale(fator,4) @ Matrix.Translation(-centro)
     for id in manter:
-        grupos[id].matrix_world=matriz
+        grupos[id].matrix_world=matriz @ bases[id]
     bpy.context.view_layer.update()
     return manter,altura*fator
 
@@ -367,18 +381,25 @@ if args.pecas:
             ("Outra vista",(-4.7,3.8+altura*.16,8.35),36,-.203,-.009),
         ]
         if nome=="lcd":
-            fotos[1]=("Backpack I2C",(4.5,3.9,-8.4),36,-.20,0)
+            fotos[1]=("Visor em perspectiva",(5.5,4.8,8.6),36,-.195,0)
         elif nome=="arduino":
             fotos[1]=("Vista superior",(2.4,9.4,5.1),38,-.20,-.016)
         elif nome=="aquario":
             fotos[1]=("Ângulo das raízes",(-5.1,3.8,9.2),36,-.20,0)
+        elif nome=="bomba":
+            # O bocal e o cabo aparecem juntos no primeiro enquadramento.
+            frente,verso=fotos
+            fotos=[(frente[0],*verso[1:]),(verso[0],*frente[1:])]
         if nome in {"boia","bomba","rele","reservatorio"}:
             alvo=(0,altura*.43,0)
         pacote[nome]=[]
         for i,(label,pos,fov,sx,sy) in enumerate(fotos):
             camera(pos,alvo,fov,sx,sy)
             foto=f"{nome}-{i}"
-            pacote[nome].append({"nome":label,"arquivo":foto+".webp"})
+            dados_foto={"nome":label,"arquivo":foto+".webp"}
+            if nome=="lcd":
+                dados_foto["visor"]=quad_visor()
+            pacote[nome].append(dados_foto)
             fotografar(foto)
         for id in manter:
             grupos[id].matrix_world=poses[id]

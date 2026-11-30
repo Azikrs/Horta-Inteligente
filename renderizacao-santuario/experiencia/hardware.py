@@ -5,7 +5,7 @@ import bpy
 from mathutils import Vector
 
 
-def material(nome, cor, aspereza=.4, metal=0, transmissao=0, ior=1.46, emissao=0, transparência=0):
+def material(nome, cor, aspereza=.4, metal=0, transmissao=0, ior=1.46):
     mat=bpy.data.materials.new(nome)
     mat.use_nodes=True
     bs=mat.node_tree.nodes.get("Principled BSDF")
@@ -14,15 +14,30 @@ def material(nome, cor, aspereza=.4, metal=0, transmissao=0, ior=1.46, emissao=0
     bs.inputs["Metallic"].default_value=metal
     bs.inputs["Transmission Weight"].default_value=transmissao
     bs.inputs["IOR"].default_value=ior
-    bs.inputs["Emission Color"].default_value=(*cor,1)
-    bs.inputs["Emission Strength"].default_value=emissao
-    if transparência:
-        nodes,links=mat.node_tree.nodes,mat.node_tree.links
-        mistura=nodes.new("ShaderNodeMixShader")
-        mistura.inputs[0].default_value=transparência
-        links.new(bs.outputs[0],mistura.inputs[1])
-        links.new(nodes.new("ShaderNodeBsdfTransparent").outputs[0],mistura.inputs[2])
-        links.new(mistura.outputs[0],nodes.get("Material Output").inputs[0])
+    return mat
+
+
+def camada_lucida(nome, cor, ior, aspereza):
+    """Uma trajetória transparente por superfície, com reflexo nas bordas."""
+    mat=bpy.data.materials.new(nome)
+    mat.use_nodes=True
+    nodes,links=mat.node_tree.nodes,mat.node_tree.links
+    nodes.remove(nodes.get("Principled BSDF"))
+    transparencia=nodes.new("ShaderNodeBsdfTransparent")
+    transparencia.inputs["Color"].default_value=(*cor,1)
+    reflexo=nodes.new("ShaderNodeBsdfGlossy")
+    reflexo.inputs["Roughness"].default_value=aspereza
+    fresnel=nodes.new("ShaderNodeFresnel")
+    fresnel.inputs["IOR"].default_value=ior
+    reflexos=nodes.new("ShaderNodeMath")
+    reflexos.operation="MULTIPLY"
+    reflexos.inputs[1].default_value=.25
+    mistura=nodes.new("ShaderNodeMixShader")
+    links.new(fresnel.outputs[0],reflexos.inputs[0])
+    links.new(reflexos.outputs[0],mistura.inputs[0])
+    links.new(transparencia.outputs[0],mistura.inputs[1])
+    links.new(reflexo.outputs[0],mistura.inputs[2])
+    links.new(mistura.outputs[0],nodes.get("Material Output").inputs[0])
     return mat
 
 
@@ -45,6 +60,17 @@ def caixa(raiz, nome, centro, dimensoes, mat, bisel=.006):
     for v in obj.data.vertices:
         v.co=tuple(v.co[i]*dimensoes[i] for i in range(3))
     return acabamento(obj,nome,raiz,mat,bisel)
+
+
+def furo(obj, centro, raio, profundidade, eixo=(0,0,0)):
+    bpy.ops.mesh.primitive_cylinder_add(vertices=32,radius=raio,depth=profundidade,location=centro,rotation=eixo)
+    corte=bpy.context.object
+    bpy.context.view_layer.objects.active=obj
+    mod=obj.modifiers.new("Passagem","BOOLEAN")
+    mod.operation="DIFFERENCE"
+    mod.object=corte
+    bpy.ops.object.modifier_apply(modifier=mod.name)
+    bpy.data.objects.remove(corte,do_unlink=True)
 
 
 def disco(raiz, nome, a, b, raio, mat, lados=48, raio_final=None, bisel=.004):
@@ -117,10 +143,10 @@ def montar(grupo):
     borne=material("Invólucro dos bornes",(.022,.135,.26),.42)
     placa=material("Máscara de solda verde",(.018,.19,.096),.38)
     placa_azul=material("Máscara de solda azul escuro",(.022,.07,.144),.39)
-    vidro=material("Plástico transparente do pote",(.96,.976,.981),.095,transmissao=1,transparência=.48)
-    tampa=material("Tampa translúcida",(.75,.79,.77),.22,transmissao=.70)
-    agua=material("Água ilustrativa",(.97,.99,1),.065,transmissao=1,ior=1.333,transparência=.15)
-    visor=material("Área azul do LCD",(.055,.40,.66),.30,emissao=.64)
+    vidro=camada_lucida("Plástico transparente do pote",(.986,.991,.995),1.42,.055)
+    tampa=material("Tampa cinza translúcida",(.19,.215,.235),.34,transmissao=.27)
+    agua=camada_lucida("Água ilustrativa",(.89,.949,.982),1.333,.048)
+    visor=material("Vidro azul do LCD sem backlight",(.019,.055,.113),.25)
     encapsulado=material("Lente indicadora apagada",(.23,.034,.018),.24,transmissao=.35)
     tubo=material("Mangueira flexível translúcida",(.58,.65,.63),.33,transmissao=.38)
 
@@ -132,7 +158,7 @@ def montar(grupo):
     disco(b,"Bocal lateral curto",(.225,-.258,.257),(.225,-.443,.257),.063,branco,raio_final=.052)
     disco(b,"Abertura do bocal",(.225,-.442,.257),(.225,-.444,.257),.037,plastico,bisel=0)
     disco(b,"Saída do cabo",(-.34,0,.278),(-.403,0,.278),.064,branco)
-    curva(b,"Cabo de alimentação",[(-.39,0,.278),(-.62,.04,.124),(-.72,.24,.034),(-.85,.40,.025)],.024,cabo)
+    curva(b,"Cabo de alimentação",[(-.39,0,.278),(-.48,.04,.248),(-.56,.16,.224),(-.60,.26,.28)],.023,cabo)
     disco(b,"Entrada frontal",(.333,0,.253),(.339,0,.253),.091,branco)
     disco(b,"Abertura da entrada",(.339,0,.253),(.342,0,.253),.048,plastico,bisel=0)
 
@@ -146,7 +172,7 @@ def montar(grupo):
     rosca=[(.092*math.cos(t),.092*math.sin(t),.654+.131*i/95) for i in range(96) for t in [i*math.tau*5/95]]
     curva(f,"Rosca moldada",rosca,.009,branco_frio)
     for x in (-.022,.022):
-        curva(f,"Fio amarelo",[(x,0,.791),(x,.065,.91),(x+.10,.29,.91),(x+.16,.51,.71),(x+.23,.59,.42)],.012,amarelo)
+        curva(f,"Fio amarelo",[(x,0,.791),(x,.035,.91),(x+.028,.16,.98),(x+.11,.29,.97)],.012,amarelo)
 
     r=grupo("rele")
     caixa(r,"Placa fina do módulo",(0,0,.050),(.78,.53,.026),placa_azul)
@@ -169,17 +195,10 @@ def montar(grupo):
     pcb=caixa(l,"PCB verde de 16 × 2",(0,0,.398),(1.32,.045,.715),placa,0)
     for x in (-.608,.608):
         for z in (.106,.69):
-            bpy.ops.mesh.primitive_cylinder_add(vertices=32,radius=.028,depth=.17,location=(x,0,z),rotation=(math.pi/2,0,0))
-            corte=bpy.context.object
-            bpy.context.view_layer.objects.active=pcb
-            mod=pcb.modifiers.new("Furo de fixação","BOOLEAN")
-            mod.operation="DIFFERENCE"
-            mod.object=corte
-            bpy.ops.object.modifier_apply(modifier=mod.name)
-            bpy.data.objects.remove(corte,do_unlink=True)
+            furo(pcb,(x,0,z),.028,.17,(math.pi/2,0,0))
     caixa(l,"Módulo traseiro",(0,.024,.399),(1.13,.036,.50),aco)
     caixa(l,"Moldura preta",(0,-.055,.401),(1.18,.090,.47),plastico,.023)
-    caixa(l,"Janela azul sem leitura",(0,-.102,.40),(1.034,.017,.298),visor,.011)
+    caixa(l,"Janela do LCD",(0,-.102,.40),(1.034,.017,.298),visor,.011)
     caixa(l,"Backpack I2C",(.15,.079,.35),(.655,.038,.304),placa_azul,.006)
     caixa(l,"Controlador do backpack",(.15,.114,.357),(.232,.041,.114),plastico)
     caixa(l,"Ajuste de contraste",(.347,.119,.408),(.121,.057,.127),borne)
@@ -187,6 +206,7 @@ def montar(grupo):
     for i in range(16):
         x=-.495+i*.050
         disco(l,"Solda do módulo",(x,.022,.683),(x,.039,.683),.015,estanho,lados=16)
+        disco(l,"Ilha do conector",(x,-.029,.683),(x,-.024,.683),.013,estanho,lados=12)
     for z in (.255,.31,.365,.42):
         disco(l,"Pino I2C",(-.177,.106,z),(-.177,.195,z),.012,latão,lados=8)
 
@@ -194,23 +214,56 @@ def montar(grupo):
     moldado(q,"Parede do pote",[(1.02,1.04,.11,.021),(1.07,1.08,.121,.05),(1.19,1.20,.142,1.22),
         (1.184,1.194,.136,1.255),(1.135,1.145,.120,1.255),(1.016,1.03,.091,.071)],vidro)
     moldado(q,"Água ilustrativa",[(.979,.99,.08,.077),(1.063,1.075,.103,.73),(1.067,1.079,.107,.743)],agua)
-    moldado(q,"Vedação escura",[(1.17,1.18,.139,1.218),(1.212,1.226,.153,1.258),(1.213,1.226,.153,1.302),
+    borda=perfil_retangular(1.067,1.079,.107,.743)
+    reflexo_agua=material("Menisco junto à parede",(.38,.53,.64),.14,transmissao=.73,ior=1.333)
+    curva(q,"Menisco da água",[*borda,borda[0]],.006,reflexo_agua)
+    vedacao_pote=moldado(q,"Vedação escura",[(1.17,1.18,.139,1.218),(1.212,1.226,.153,1.258),(1.213,1.226,.153,1.302),
         (1.174,1.185,.139,1.312)],plastico)
-    moldado(q,"Tampa translúcida",[(1.206,1.216,.150,1.298),(1.248,1.26,.163,1.329),(1.248,1.26,.163,1.367),
+    tampa_pote=moldado(q,"Tampa cinza",[(1.206,1.216,.150,1.298),(1.248,1.26,.163,1.329),(1.248,1.26,.163,1.367),
         (1.216,1.229,.160,1.39)],tampa)
     caixa(q,"Aba da tampa",(.24,-.638,1.343),(.34,.13,.041),tampa,.014)
+    for x,y,raio in ((.22,-.01,.056),(-.23,.25,.033)):
+        for camada in (tampa_pote,vedacao_pote):
+            furo(camada,(x,y,1.31),raio,.31)
+    passagem=disco(q,"Passagem da mangueira",(.22,-.01,1.383),(.22,-.01,1.405),.071,plastico,bisel=.003)
+    furo(passagem,(.22,-.01,1.395),.050,.1)
 
-    montagem={"bomba":(3.34,-.94,1.656),"boia":(-1.25,-1.31,1.826),"rele":(2.35,-.77,1.656),
+    montagem={"bomba":(3.63,.33,1.75),"boia":(-.12,-.55,2.20),"rele":(2.38,-.55,1.656),
         "lcd":(1.70,.36,1.656),"reservatorio":(3.69,.44,1.656),"mangueira":(0,0,0)}
     for id,origem in montagem.items(): grupo(id).location=origem
-    # Exposição sobre o tampo até a fixação definitiva da boia ser conferida.
-    f.rotation_euler=(0,math.pi/2,math.pi)
+    b.scale=(.72,)*3
+    f.scale=(.69,)*3
     l.rotation_euler.x=-.055
-    # Uma única linha ilustrativa sai pelo bocal. A posição definitiva da bomba
-    # e a passagem pela tampa dependem da montagem física.
-    curva(grupo("mangueira"),"Linha flexível da reposição",[(3.565,-1.368,1.913),(3.71,-1.62,1.95),
-        (4.09,-1.45,2.11),(4.19,-.47,2.70),(3.30,.10,3.29),(1.91,.42,3.63),
-        (.62,.52,3.75),(-.31,.46,3.76),(-.73,.20,3.72),(-.79,-.12,3.46)],.041,tubo)
+
+    # Gancho sobre o vidro e prateleira regulável do suporte fornecido em SCAD.
+    # A prateleira cruza a rosca, na altura ilustrada dentro da faixa do suporte.
+    suporte=grupo("suporte_boia")
+    caixa(suporte,"Gancho sobre o vidro",(.30,-.55,3.607),(.31,.32,.065),plastico,.010)
+    caixa(suporte,"Aba externa do gancho",(.397,-.55,3.492),(.055,.32,.25),plastico)
+    caixa(suporte,"Trilho do suporte",(.167,-.55,3.113),(.061,.32,.959),plastico)
+    prateleira=caixa(suporte,"Prateleira de fixação da boia",(.04,-.55,2.662),(.375,.32,.056),plastico,0)
+    furo(prateleira,(-.12,-.55,2.662),.070,.18)
+    for y in (-.648,-.452):
+        disco(suporte,"Parafuso de ajuste",(.13,y,2.86),(.116,y,2.86),.027,aco)
+
+    # Um tubo contínuo: a união dos dois trechos coincide dentro da passagem.
+    curva(q,"Mangueira dentro do reservatório",[(.102,-.413,.279),(.153,-.385,.315),(.232,-.282,.405),
+        (.253,-.11,.67),(.22,-.01,1.288),(.22,-.01,1.404)],.039,tubo)
+    curva(grupo("mangueira"),"Mangueira até o aquário",[(3.91,.43,3.044),(3.91,.43,3.06),
+        (3.90,.434,3.24),(3.67,.458,3.53),(2.62,.52,3.72),(1.06,.53,3.83),
+        (-.22,.45,3.86),(-.65,.23,3.79),(-.70,.14,3.49)],.039,tubo)
+    curva(q,"Cabo interno da bomba",[(-.492,.077,.296),(-.377,.159,.34),(-.297,.243,.51),
+        (-.238,.251,.87),(-.23,.25,1.402)],.016,cabo)
+
+    ligacoes=grupo("ligacoes")
+    curva(ligacoes,"Cabo da bomba rumo ao controle",[(3.46,.69,3.058),(3.447,.70,3.26),(3.24,.82,3.21),
+        (2.98,.91,2.68),(2.96,.90,1.79),(2.80,.45,1.711),(2.72,-.47,1.79)],.017,cabo)
+    for i,x in enumerate((-.022,.022)):
+        desvio=i*.025
+        curva(ligacoes,"Continuação do fio da boia",[(-.12+(x+.11)*.69,-.55+.29*.69,2.20+.97*.69),
+            (.015+desvio,-.08,2.94),(.11+desvio,-.28,3.14),(.17+desvio,-.72,3.44),
+            (.46+desvio,-1.02,3.66),(.62+desvio,-1.09,3.44),(.75+desvio,-1.18,2.28),
+            (.86+desvio,-1.13,1.76),(1.26+desvio,-.86,1.79),(1.45+desvio,-.84,1.94)],.009,amarelo)
 def ajustar_uno(objetos):
     usados=set()
     for obj in objetos:

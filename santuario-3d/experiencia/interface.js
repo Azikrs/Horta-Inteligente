@@ -1,6 +1,8 @@
 import { iniciarExperiencia, mudarExperiencia } from "./estado.js";
 import { capitulos, capituloVizinho } from "./capitulos.js";
 import { alvoDaFoto, leituraVisivel, listaDeVistas, pecas, recursoDaVista } from "./conteudo.js";
+import { criarVisor, linhasDoVisor } from "./lcd.js";
+import { visorEstufa } from "./visor-estufa.js";
 
 const no=id=>document.getElementById(id);
 const raiz=no("experiencia"), palco=no("experiencia-palco"), quadro=no("experiencia-quadro");
@@ -10,6 +12,8 @@ const cabecalho=document.querySelector(".painel-aplicacao > .cabecalho-aplicacao
 const mais=no("experiencia-mais"), utilidades=no("experiencia-utilidades");
 const vistas=no("experiencia-vistas"), componentes=no("experiencia-componentes");
 const anterior=no("experiencia-anterior"), proxima=no("experiencia-proxima");
+const cenaEstufa=santuario.querySelector(".santuario-cena"), fotoEstufa=cenaEstufa.querySelector("img");
+const atualizarVisorEstufa=criarVisor(cenaEstufa), atualizarVisorPalco=criarVisor(palco);
 const reduzido=matchMedia("(prefers-reduced-motion: reduce)");
 const arquivos=new Map();
 let estado=iniciarExperiencia(), dados={}, imagem, vista, preCarga, camada, animacao, acionadorMenu, sobrePeca;
@@ -49,6 +53,25 @@ function alinhar() {
 const observar=new ResizeObserver(alinhar);
 observar.observe(cabecalho);
 observar.observe(palco);
+observar.observe(cenaEstufa);
+fotoEstufa.addEventListener("load",atualizarVisores);
+
+function atualizarVisores() {
+  const texto=linhasDoVisor(dados);
+  const estufaAtual=raiz.hidden && fotoEstufa.src.endsWith("/recursos/apresentacao/santuario.webp");
+  atualizarVisorEstufa(fotoEstufa,visorEstufa,estufaAtual ? texto : null,true);
+  atualizarVisorPalco(imagem,vista?.visor,raiz.hidden ? null : texto);
+  const bomba=pontos.querySelector('[data-peca="bomba"]');
+  if(bomba) {
+    const comando=dados.atual===true && dados.bomba==="Ligada";
+    const nome=comando ? "Bomba · comando ligado" : "Bomba";
+    bomba.toggleAttribute("data-comando",comando);
+    if(bomba.getAttribute("aria-label")!==nome) {
+      bomba.setAttribute("aria-label",nome);
+      bomba.firstElementChild.textContent=nome;
+    }
+  }
+}
 
 function fecharMenu(focar=false) {
   menu.hidden=true;
@@ -97,6 +120,7 @@ function hud(visivel) {
   no(visivel?"experiencia-voltar":"experiencia-mostrar").focus({preventScroll:true});
 }
 function posicionar() {
+  atualizarVisores();
   if(!imagem || raiz.hidden || estado.atual.tela!=="bancada") return;
   const foto=imagem.getBoundingClientRect(), base=palco.getBoundingClientRect(), usados=[];
   for(const b of pontos.children) {
@@ -139,6 +163,7 @@ function mostrarMarcadores() {
 }
 
 function atualizarLeituras() {
+  atualizarVisores();
   if(raiz.hidden) return;
   const peca=pecas.get(estado.atual.id), san=dados.santuario;
   const leitura=leituraVisivel(dados,peca);
@@ -162,6 +187,7 @@ function aplicar(img, novaVista, origem) {
     quadro.replaceChildren();
     pontos.replaceChildren();
     arquivos.clear();
+    atualizarVisores();
     if(entrada.checkVisibility()) entrada.focus({preventScroll:true});
     return;
   }
@@ -177,6 +203,7 @@ function aplicar(img, novaVista, origem) {
   raiz.style.setProperty("--exp-zoom",atual.zoom);
   escrever("experiencia-titulo",peca?.titulo ?? "Montagem");
   escrever("experiencia-descricao",peca?.funcao ?? "Selecione uma peça para conhecer sua função.");
+  no("experiencia-nota-lcd").hidden=peca?.id!=="lcd";
   componentes.hidden=Boolean(peca);
   anterior.hidden=proxima.hidden=!peca;
   anterior.disabled=!capituloVizinho(atual.id,-1);
