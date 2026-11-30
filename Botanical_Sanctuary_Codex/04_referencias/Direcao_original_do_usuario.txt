@@ -1,0 +1,927 @@
+# HORTA INTELIGENTE — BOTANICAL SANCTUARY
+## Direção artística, experiência imersiva e desenvolvimento de uma interface 3D cinematográfica
+
+### 1. Contextualização e objetivo
+
+Quero evoluir significativamente a proposta experimental de ambiente tridimensional que você desenvolveu anteriormente para a Horta Inteligente.
+
+O resultado experimental me surpreendeu positivamente e demonstrou que é possível criar algo muito mais ambicioso visualmente do que uma dashboard convencional.
+
+Entretanto, quero redirecionar as prioridades do desenvolvimento.
+
+Em vez de investir demasiadamente em movimentação de câmera, exploração do ambiente e interações tridimensionais, quero concentrar os esforços na qualidade artística, na ambientação, na composição visual, na iluminação, nos materiais e na integração entre cenário e interface.
+
+**Quero um software funcional com a direção artística de um jogo de alto orçamento, não necessariamente um jogo.**
+
+Imagine uma experiência que combine:
+
+- Uma dashboard de monitoramento.
+- Um ambiente tridimensional cinematográfico.
+- Um diorama botânico vivo.
+- Uma HUD sofisticada de RPG.
+- Uma experiência audiovisual contemplativa.
+- Uma representação visual do funcionamento real da horta.
+
+O conceito pode ser denominado **Botanical Sanctuary — Cinematic Living Diorama Dashboard**.
+
+O nome é conceitual e não precisa substituir o nome oficial do software.
+
+---
+
+### 2. Sua liberdade criativa
+
+Quero que você assuma os seguintes papéis durante o desenvolvimento:
+
+- Art Director.
+- Environment Artist.
+- 3D Technical Artist.
+- Game UI/UX Designer.
+- Lighting Artist.
+- Creative Developer.
+- Motion Designer.
+
+Não quero que simplesmente pegue a interface experimental existente e acrescente mais elementos decorativos.
+
+Você possui liberdade para repensar completamente a composição visual, o cenário, a HUD, o enquadramento e a identidade dessa experiência.
+
+Reaproveite os recursos técnicos existentes quando forem úteis, mas não se sinta obrigado a preservar a composição artística anterior.
+
+A imagem conceitual enviada representa a ambição visual do projeto, e não uma interface que precisa ser reproduzida pixel por pixel.
+
+Quero que você interprete essa imagem, compreenda por que ela é visualmente interessante e desenvolva uma identidade própria que possa, inclusive, superar a proposta original.
+
+---
+
+### 3. Referências artísticas obrigatórias
+
+Antes de desenvolver a nova versão, analise as referências abaixo.
+
+Não utilize essas referências apenas como inspiração superficial. Identifique quais decisões artísticas tornam cada experiência visualmente interessante e como elas podem ser reinterpretadas dentro do nosso projeto.
+
+#### 3.1. Hogwarts Legacy — Referência artística principal
+
+Referências:
+
+- https://www.harrypotter.com/news/deep-dive-into-hogwarts-legacy-final-trailer
+- https://noahmonnereau.artstation.com/projects/qe2onz
+- https://niara.artstation.com/projects/P6oq4n
+- https://www.youtube.com/watch?v=i9vfF0N8J7s
+
+Estude principalmente:
+
+- Estufas de Herbologia.
+- Vegetação e arquitetura orgânica.
+- Ambientes naturais sofisticados.
+- Iluminação volumétrica.
+- Contraste entre regiões iluminadas e sombreadas.
+- Composição cinematográfica.
+- Materiais envelhecidos.
+- Integração entre elementos naturais e artificiais.
+- Sensação de profundidade.
+- Riqueza ambiental.
+
+Quero aquela sensação de descobrir um ambiente especial, cuidadosamente construído, com personalidade e atmosfera.
+
+Não quero copiar literalmente Hogwarts, utilizar seus símbolos, personagens ou reproduzir sua propriedade intelectual.
+
+Quero absorver sua linguagem artística e reinterpretá-la dentro do universo da Horta Inteligente.
+
+#### 3.2. Tiny Glade — Composição tridimensional e diorama
+
+https://store.steampowered.com/app/2198150/
+
+Analise:
+
+- Qualidade das sombras.
+- Iluminação natural.
+- Vegetação.
+- Composição de pequenos ambientes.
+- Detalhamento orgânico.
+- Imperfeições naturais.
+- Harmonia entre os materiais.
+- Sensação de um pequeno mundo vivo.
+
+Tiny Glade demonstra como um ambiente relativamente pequeno pode possuir uma identidade visual extremamente marcante.
+
+Não precisamos criar um mundo gigantesco.
+
+Prefiro um cenário compacto, extremamente bem trabalhado, do que um ambiente enorme, vazio ou visualmente inconsistente.
+
+#### 3.3. Aqueous Eden — Terrário cinematográfico
+
+https://muhammadawaisazhar.artstation.com/projects/K31q0B
+
+Esta é uma das referências mais importantes para o ambiente.
+
+Observe:
+
+- Representação da água.
+- Vegetação em diferentes escalas.
+- Musgo.
+- Pedras.
+- Umidade.
+- Névoa discreta.
+- Iluminação volumétrica.
+- Materiais naturais.
+- Composição de um pequeno ecossistema.
+- Sensação de tranquilidade.
+
+Não exijo que você reproduza as tecnologias utilizadas no Unreal Engine.
+
+Quero que utilize essa referência como um padrão de direção artística e encontre soluções equivalentes dentro das possibilidades técnicas do nosso software.
+
+#### 3.4. Spirit City: Lofi Sessions — Conceito de experiência
+
+https://store.steampowered.com/app/2113850/Spirit_City_Lofi_Sessions/
+
+Esta referência é conceitualmente fundamental.
+
+Spirit City combina um ambiente virtual contemplativo com funcionalidades reais de produtividade.
+
+Analise como:
+
+- O cenário possui importância visual própria.
+- O ambiente continua vivo mesmo sem interação.
+- As funcionalidades coexistem com a ambientação.
+- A interface não destrói a imersão.
+- As animações contribuem para uma sensação de conforto.
+- O áudio complementa o ambiente.
+
+Quero aplicar esse princípio ao monitoramento da Horta Inteligente.
+
+O usuário não deve precisar interagir constantemente com o cenário para aproveitar a experiência.
+
+A experiência precisa ser interessante mesmo quando deixada aberta em um monitor durante vários minutos.
+
+#### 3.5. Digital Garden by Alicia — Vegetação 3D no navegador
+
+https://digitalgarden.si/
+
+Analise:
+
+- Vegetação tridimensional.
+- Movimentação natural das plantas.
+- Iluminação.
+- Distribuição de elementos.
+- Sensibilidade artística.
+- Profundidade.
+- Renderização em tempo real utilizando tecnologias web.
+
+Utilize como referência de viabilidade técnica e qualidade ambiental.
+
+#### 3.6. After Rain — Referência técnica de diorama natural
+
+Demonstração:
+
+https://hilimor.github.io/after-rain/
+
+Código-fonte:
+
+https://github.com/HiliMor/after-rain
+
+Analise a estrutura técnica do projeto, especialmente:
+
+- Construção de uma floresta em miniatura.
+- Organização da cena tridimensional.
+- Representação de água e umidade.
+- Iluminação ambiental.
+- Vegetação.
+- Materiais.
+- Animações naturais.
+- Otimização da renderização.
+
+Caso existam soluções úteis e compatíveis com nossa arquitetura, utilize-as como referência técnica, respeitando as licenças aplicáveis.
+
+Não faça uma cópia integral do projeto.
+
+---
+
+### 4. Referências de interface e HUD
+
+A interface precisa receber tanta atenção artística quanto o cenário tridimensional.
+
+Um dos problemas da proposta experimental anterior foi justamente a diferença entre a qualidade visual do ambiente e a simplicidade da interface.
+
+Quero eliminar essa diferença.
+
+#### 4.1. Hogwarts Legacy — UI Animation and Effects
+
+https://amirsalarsoley.artstation.com/projects/dy4AEX
+
+Estude:
+
+- Transições entre estados.
+- Bordas ornamentais.
+- Efeitos visuais da interface.
+- Hierarquia tipográfica.
+- Acabamento dos componentes.
+- Destaques luminosos.
+- Animações de seleção.
+- Indicadores.
+- Integração entre identidade visual e funcionalidades.
+
+Quero uma HUD com personalidade, acabamento e direção artística comparáveis às interfaces de RPGs modernos.
+
+#### 4.2. Frostpunk — Integração entre mundo e informação
+
+https://store.steampowered.com/app/323190/Frostpunk/
+
+Não utilize sua estética industrial como referência principal.
+
+Observe especificamente:
+
+- Integração entre informações operacionais e cenário.
+- Representação visual de sistemas complexos.
+- Indicadores associados a objetos.
+- Hierarquia de informações.
+- Comunicação de estados críticos.
+- Organização da HUD ao redor do ambiente tridimensional.
+
+#### 4.3. Game UI Database
+
+https://www.gameuidatabase.com/
+
+Utilize essa biblioteca para estudar interfaces reais de jogos.
+
+Pesquise especialmente:
+
+- RPG HUD.
+- Fantasy UI.
+- Status indicators.
+- World-space UI.
+- Inventory interfaces.
+- Environmental interfaces.
+- Ornamental UI.
+- Minimal HUD.
+- Circular progress indicators.
+- System notifications.
+
+Priorize referências concretas de jogos publicados, evitando depender exclusivamente de conceitos genéricos produzidos por IA.
+
+---
+
+### 5. Direção artística geral
+
+Quero desenvolver um ambiente que transmita a sensação de um santuário botânico tecnológico.
+
+Imagine um pequeno ecossistema em que natureza e eletrônica coexistem harmoniosamente.
+
+A tecnologia não deve parecer deslocada do ambiente. Os componentes eletrônicos devem fazer parte da composição artística.
+
+Palavras-chave:
+
+- Organic fantasy.
+- Cinematic realism.
+- Botanical sanctuary.
+- Environmental storytelling.
+- Living diorama.
+- Atmospheric environment.
+- Natural materials.
+- Elegant fantasy HUD.
+- Subtle motion.
+- Immersive visualization.
+- Biophilic design.
+- Diegetic UI.
+- Premium game interface.
+
+A identidade visual deve transmitir:
+
+- Tranquilidade.
+- Sofisticação.
+- Vida.
+- Harmonia.
+- Profundidade.
+- Tecnologia.
+- Mistério sutil.
+- Encantamento.
+- Cuidado artesanal.
+
+Evite transformar o cenário em uma floresta genérica com componentes eletrônicos jogados aleatoriamente.
+
+Cada elemento deve possuir uma posição, uma função visual e uma relação com o restante da composição.
+
+---
+
+### 6. Construção do cenário tridimensional
+
+Quero uma cena com profundidade real e uma composição cuidadosamente planejada.
+
+#### Primeiro plano — Foreground
+
+Possíveis elementos:
+
+- Folhas parcialmente visíveis nas extremidades.
+- Vegetação próxima à câmera.
+- Musgo.
+- Pedras.
+- Elementos naturais enquadrando a composição.
+
+O primeiro plano deve ajudar a criar profundidade e sensação de imersão, sem esconder informações importantes.
+
+#### Plano principal — Midground
+
+Deve concentrar os componentes que representam a horta:
+
+- Aquário.
+- Planta.
+- Arduino.
+- Bomba de água.
+- Chave bóia.
+- Mangueira.
+- LCD.
+- Relé, quando pertinente.
+- Reservatório externo, caso corresponda à montagem real.
+
+Esses elementos precisam formar uma composição visual coerente, e não parecer modelos independentes colocados sobre uma plataforma vazia.
+
+Preserve a identidade dos componentes eletrônicos reais.
+
+A representação artística pode ser estilizada, mas não deve descaracterizar o funcionamento físico do projeto.
+
+#### Plano de fundo — Background
+
+Possíveis elementos:
+
+- Vegetação em diferentes profundidades.
+- Estruturas naturais ou arquitetônicas.
+- Uma estufa parcialmente visível.
+- Iluminação solar atravessando folhas.
+- Rochas.
+- Silhuetas.
+- Névoa muito discreta.
+- Elementos desfocados.
+
+O plano de fundo deve complementar a cena, criando atmosfera e escala, sem competir com o assunto principal.
+
+---
+
+### 7. Iluminação cinematográfica
+
+A iluminação é uma das maiores prioridades desta nova versão.
+
+Quero que seja tratada como parte fundamental da direção artística, e não apenas como um recurso necessário para enxergar os objetos.
+
+Explore, conforme a viabilidade técnica:
+
+- Iluminação direcional suave.
+- Luz natural atravessando a vegetação.
+- Sombras de contato.
+- Ambient occlusion.
+- Iluminação indireta simulada.
+- Reflexos.
+- Luz de preenchimento.
+- Rim lighting.
+- Volumetric lighting.
+- God rays discretos.
+- Bloom controlado.
+- Color grading.
+- Tone mapping.
+- Profundidade atmosférica.
+
+A iluminação precisa criar contraste, direcionar o olhar e separar os diferentes planos do cenário.
+
+Utilize regiões de sombra estrategicamente.
+
+Não ilumine todos os objetos com a mesma intensidade.
+
+A proposta inicial pode trabalhar com luz natural dourada, verdes profundos e pontos de iluminação artificial delicados.
+
+Entretanto, tenha liberdade para encontrar uma combinação visual superior.
+
+Evite excesso de neon, bloom exagerado e iluminação artificialmente saturada.
+
+---
+
+### 8. Materiais, geometria e detalhes
+
+Quero maior atenção à qualidade individual dos objetos.
+
+Explore materiais como:
+
+- Vidro.
+- Água.
+- Madeira.
+- Pedra.
+- Musgo.
+- Folhas.
+- Metal escovado.
+- Metal envelhecido.
+- Plástico fosco.
+- Placas eletrônicas.
+- Borracha.
+- Cobre.
+
+Sempre que possível, utilize:
+
+- Materiais PBR.
+- Roughness coerente.
+- Normal maps.
+- Texturas com variações naturais.
+- Imperfeições discretas.
+- Geometrias com bordas suavizadas.
+- Sombras de contato.
+- Variação de escala.
+- Reflexos adequados a cada material.
+
+A vegetação merece atenção especial.
+
+Evite utilizar dezenas de plantas idênticas, com a mesma orientação, tamanho e tonalidade.
+
+Busque naturalidade através de pequenas variações.
+
+O aquário deve possuir uma representação visual convincente do vidro e da água, com transparência, reflexos e ondulações adequadas, dentro das limitações de desempenho.
+
+---
+
+### 9. Câmera e composição
+
+Aqui está uma das principais mudanças em relação à proposta anterior.
+
+**Não quero que a movimentação de câmera seja o destaque da experiência.**
+
+Quero uma composição semelhante a uma cena cinematográfica ou a um menu principal de jogo extremamente bem produzido.
+
+Priorize:
+
+- Enquadramento cuidadosamente escolhido.
+- Perspectiva natural.
+- Composição equilibrada.
+- Profundidade.
+- Silhuetas.
+- Pontos focais.
+- Espaço reservado para a HUD.
+- Boa leitura dos componentes.
+
+A câmera deve permanecer predominantemente estática.
+
+São aceitáveis:
+
+- Parallax extremamente discreto.
+- Pequena movimentação cinematográfica opcional.
+- Transições suaves de enquadramento.
+- Aproximações pontuais quando realmente úteis.
+- Movimento ambiental que não prejudique a leitura.
+
+Não quero:
+
+- Câmera girando continuamente.
+- Movimentação exagerada seguindo o mouse.
+- Navegação obrigatória pelo cenário.
+- Controles complexos de exploração.
+- Zoom constante.
+- Sensação de demonstração técnica de Three.js.
+
+Quero que pareça um ambiente artístico finalizado, e não um playground de recursos tridimensionais.
+
+---
+
+### 10. Ambient Animation — Um cenário vivo
+
+O cenário deve possuir vida própria, mesmo quando o usuário não estiver interagindo.
+
+Possíveis animações:
+
+- Folhas balançando lentamente.
+- Ondulações suaves na água.
+- Pequenas partículas suspensas.
+- Variações discretas de iluminação.
+- Movimentação sutil de sombras.
+- Gotas de água.
+- Reflexos animados.
+- LEDs dos componentes.
+- Fluxo de água durante o reabastecimento.
+
+Todas as animações devem possuir uma finalidade estética ou funcional.
+
+Evite movimentação excessiva.
+
+A sensação desejada é de um ambiente natural vivo e contemplativo, e não de uma interface constantemente tentando chamar atenção.
+
+Idealmente, as animações ambientais devem funcionar em ciclos suaves, sem reinícios visualmente perceptíveis.
+
+A interatividade mais importante deve ser a relação entre o ambiente virtual e o funcionamento real da horta.
+
+---
+
+### 11. HUD — Interface de RPG sofisticada
+
+Não quero uma dashboard tradicional com cards retangulares, bordas arredondadas e um cenário 3D colocado atrás.
+
+Quero uma interface que pareça ter sido desenvolvida especificamente para esse universo visual.
+
+Explore:
+
+- Formas orgânicas.
+- Ornamentação delicada.
+- Bordas metálicas finas.
+- Linhas decorativas.
+- Superfícies translúcidas.
+- Gradientes naturais.
+- Iconografia consistente.
+- Tipografia elegante.
+- Indicadores circulares.
+- Microanimações.
+- Elementos assimétricos cuidadosamente compostos.
+- Informações contextuais próximas aos objetos.
+
+A HUD pode combinar elementos de interface de RPG com a clareza de um software profissional de monitoramento.
+
+Considere duas camadas:
+
+**Screen-space UI**
+
+Informações gerais, navegação, status, histórico e controles.
+
+**World-space UI**
+
+Informações contextualizadas junto aos componentes tridimensionais, como a bomba, Arduino, LCD e aquário.
+
+Essas duas camadas devem coexistir de maneira harmoniosa.
+
+A interface deve parecer parte do ambiente, sem sacrificar legibilidade ou acessibilidade.
+
+Não é necessário reproduzir a organização exata da imagem conceitual.
+
+Você pode desenvolver um sistema de composição totalmente novo.
+
+---
+
+### 12. Identidade visual
+
+Uma possível paleta inicial:
+
+- Verde floresta profundo: #102419
+- Verde musgo: #465B32
+- Verde sálvia: #8DAD79
+- Verde luminoso natural: #A6D86D
+- Dourado envelhecido: #BCA16A
+- Marfim: #E8E4CD
+- Âmbar: #D9A347
+- Preto esverdeado: #080F0B
+
+Essas cores são sugestões, não requisitos rígidos.
+
+Quero uma paleta cuidadosamente trabalhada, com contraste e coerência ambiental.
+
+Na tipografia, considere combinações como:
+
+- Cormorant Garamond.
+- Cinzel.
+- EB Garamond.
+- Manrope.
+- Inter.
+
+Utilize fontes serifadas elegantes em títulos e elementos de identidade, quando apropriado.
+
+Para dados técnicos, números e informações operacionais, priorize fontes de excelente legibilidade.
+
+Não transforme todos os textos em tipografia medieval.
+
+O resultado precisa continuar parecendo um software moderno.
+
+---
+
+### 13. Integração com o funcionamento real da horta
+
+O ambiente tridimensional deve reagir aos estados reais disponíveis no software.
+
+#### Estado normal
+
+- Ambiente tranquilo.
+- Água com movimentação ambiental discreta.
+- Indicadores estáveis.
+- Iluminação natural.
+- Ausência de alertas desnecessários.
+
+#### Confirmação de nível baixo
+
+- Destaque contextual no componente relacionado.
+- Indicador de confirmação.
+- Feedback visual discreto.
+- Contagem, caso essa informação esteja disponível.
+
+#### Reabastecimento
+
+- Representação visual da bomba em funcionamento.
+- Fluxo de água na mangueira.
+- Indicador de operação.
+- Contagem regressiva para o corte de segurança, quando disponível.
+- Pequenas alterações ambientais relacionadas ao abastecimento.
+
+#### Modo de proteção
+
+- Interrupção do fluxo representado.
+- Indicadores de atenção.
+- Utilização controlada de cores âmbar.
+- Informação clara sobre a situação.
+- Contagem regressiva, quando disponível.
+
+#### Desconexão do Arduino
+
+- Indicação inequívoca de perda de comunicação.
+- Diferenciação entre dados atuais, antigos e indisponíveis.
+- Manutenção do ambiente contemplativo.
+- Nenhuma falsa indicação de funcionamento real.
+
+Os efeitos visuais devem estar diretamente relacionados aos estados do sistema.
+
+Não quero inventar medições, sensores, porcentagens ou informações que o hardware não fornece.
+
+Uma chave bóia, por exemplo, informa um estado discreto e não necessariamente um nível percentual preciso de água.
+
+Da mesma forma, diferencie o comando enviado à bomba da confirmação física de que ela está funcionando, caso não exista um sensor capaz de verificar isso.
+
+Qualquer modo demonstrativo deve ser claramente identificado como simulação.
+
+Antes de implementar, confirme quais informações a versão atual do firmware realmente disponibiliza ao software.
+
+---
+
+### 14. Experiência sonora
+
+Caso seja viável dentro do projeto, quero que o áudio complemente a ambientação.
+
+Possíveis referências:
+
+- Spirit City.
+- Ambiências naturais de Hogwarts Legacy.
+- Menus contemplativos de jogos.
+- Sons ambientais de florestas e estufas.
+
+Explore:
+
+- Água corrente suave.
+- Vegetação.
+- Ambiência natural.
+- Sons discretos de seleção.
+- Feedback sonoro elegante.
+- Transições delicadas.
+- Sons relacionados ao acionamento do sistema.
+
+Evite:
+
+- Sons futuristas genéricos.
+- Bipes agressivos.
+- Efeitos sonoros excessivamente frequentes.
+- Sons que prejudiquem a apresentação.
+
+O áudio deve ser opcional, ajustável e facilmente desativado.
+
+---
+
+### 15. Recursos e referências técnicas
+
+Você pode pesquisar assets e técnicas em fontes como:
+
+**Poly Haven**
+
+https://polyhaven.com/
+
+HDRIs, texturas e modelos tridimensionais.
+
+**ambientCG**
+
+https://ambientcg.com/
+
+Materiais PBR e texturas.
+
+**Sketchfab**
+
+https://sketchfab.com/
+
+Referências de modelagem e modelos tridimensionais com licenças variadas.
+
+**Three.js Examples**
+
+https://threejs.org/examples/
+
+Referências de renderização, materiais, água, iluminação, sombras e pós-processamento.
+
+**Three.js Documentation**
+
+https://threejs.org/docs/
+
+Documentação técnica.
+
+**React Three Fiber**
+
+https://r3f.docs.pmnd.rs/
+
+Caso seja compatível com a arquitetura atual.
+
+**Drei**
+
+https://github.com/pmndrs/drei
+
+Possíveis recursos auxiliares para ambientes tridimensionais.
+
+Não quero impor nenhuma dessas tecnologias.
+
+Primeiro analise a arquitetura existente e determine quais soluções fazem sentido.
+
+Não migre o software para outro framework ou engine apenas por causa das referências artísticas.
+
+Você possui liberdade para utilizar assets externos, materiais, texturas, HDRIs e modelos tridimensionais, desde que sejam compatíveis com o projeto e possuam licenças adequadas.
+
+Documente a origem e a licença dos recursos utilizados.
+
+Prefiro assets cuidadosamente selecionados a objetos excessivamente simplificados criados apenas para evitar dependências.
+
+---
+
+### 16. Desempenho e viabilidade
+
+Embora a qualidade visual seja uma prioridade, o software precisa continuar funcional e estável durante a apresentação.
+
+Explore, quando necessário:
+
+- Instanced meshes.
+- Otimização de geometria.
+- Texturas compactadas.
+- Iluminação pré-calculada.
+- Sombras pré-calculadas ou simuladas.
+- Level of detail.
+- Limitação de efeitos volumétricos.
+- Controle de pixel ratio.
+- Carregamento otimizado de assets.
+- Otimização de draw calls.
+- Qualidade gráfica adaptável.
+
+Não implemente recursos caros computacionalmente apenas porque são tecnicamente impressionantes.
+
+Se uma iluminação pré-calculada apresentar melhor qualidade e desempenho do que uma iluminação totalmente dinâmica, prefira a primeira.
+
+Se uma textura bem construída produzir um resultado superior a uma geometria extremamente complexa, utilize essa abordagem.
+
+O objetivo é o resultado visual final, e não demonstrar a maior quantidade possível de tecnologias.
+
+Priorize uma experiência fluida no computador utilizado para a apresentação.
+
+---
+
+### 17. Antipadrões — O que não quero
+
+Evite explicitamente:
+
+- Estética futurista genérica de IA.
+- Interfaces com aparência de templates.
+- Excesso de glassmorphism convencional.
+- Cards genéricos.
+- Gradientes roxos e azuis sem relação com a identidade.
+- Neon exagerado.
+- Objetos tridimensionais excessivamente simplificados.
+- Vegetação artificial e repetitiva.
+- Plataformas flutuantes genéricas.
+- Cenários vazios.
+- Fundos escuros utilizados para esconder ausência de detalhes.
+- Ornamentação aleatória.
+- Partículas exageradas.
+- Efeitos visuais sem propósito.
+- Câmera excessivamente interativa.
+- Interfaces desproporcionais em relação ao cenário.
+- Textos ilegíveis.
+- Informações fictícias.
+- Dependências externas desnecessárias.
+- Alterações arriscadas no backend existente.
+
+Não quero que o resultado pareça uma dashboard convencional tentando imitar um jogo através de efeitos superficiais.
+
+Quero que pareça uma experiência projetada artisticamente desde sua concepção.
+
+---
+
+### 18. Ordem de prioridades
+
+Utilize a seguinte distribuição como orientação para os esforços de refinamento visual:
+
+- 40% — Qualidade artística e ambientação do cenário.
+- 30% — HUD, identidade visual e integração da interface.
+- 15% — Iluminação, materiais e pós-processamento.
+- 10% — Animações ambientais e representação dos estados.
+- 5% — Interatividade tridimensional adicional.
+
+Esses valores não representam requisitos matemáticos, mas deixam clara a mudança de prioridades.
+
+A estabilidade do software e a integridade dos dados reais continuam sendo requisitos obrigatórios, independentemente dessa distribuição.
+
+---
+
+### 19. Metodologia de desenvolvimento
+
+Antes de iniciar a implementação:
+
+1. Analise o projeto existente.
+2. Analise a versão experimental tridimensional.
+3. Estude a imagem conceitual enviada.
+4. Consulte as referências fornecidas.
+5. Identifique as limitações técnicas reais.
+6. Defina uma direção artística coerente.
+7. Planeje a composição da cena e da HUD.
+8. Determine quais elementos devem ser reaproveitados e quais devem ser reconstruídos.
+
+Durante o desenvolvimento:
+
+1. Estabeleça uma composição visual forte.
+2. Trabalhe a geometria e a ambientação.
+3. Refine os materiais e a iluminação.
+4. Desenvolva a HUD com identidade própria.
+5. Integre as informações reais do sistema.
+6. Adicione as animações ambientais.
+7. Trabalhe o acabamento visual e sonoro.
+8. Otimize o desempenho.
+9. Teste os diferentes estados operacionais.
+
+Utilize capturas de tela da aplicação durante o desenvolvimento para avaliar criticamente o resultado.
+
+Não avalie a qualidade apenas pela estrutura do código ou pela ausência de erros.
+
+Observe visualmente o que foi produzido.
+
+Compare com as referências.
+
+Identifique regiões vazias, contrastes inadequados, materiais artificiais, problemas de composição e elementos que enfraquecem a identidade artística.
+
+Refine quantas vezes forem necessárias dentro das condições disponíveis.
+
+---
+
+### 20. Critérios de qualidade
+
+Considere a experiência bem-sucedida quando:
+
+- Uma captura de tela estática já for visualmente impressionante.
+- O cenário possuir profundidade perceptível.
+- Os materiais apresentarem identidade e coerência.
+- A iluminação contribuir significativamente para a atmosfera.
+- A HUD possuir qualidade artística equivalente à do cenário.
+- As informações forem facilmente compreendidas.
+- O ambiente continuar interessante sem interação.
+- As animações forem naturais e discretas.
+- Os estados reais da horta forem representados corretamente.
+- O software permanecer estável e funcional.
+- O resultado possuir uma identidade própria.
+- A experiência não apresentar aparência genérica de conteúdo produzido por IA.
+
+Faça também o seguinte teste conceitual:
+
+**Se todas as animações fossem temporariamente desativadas, a composição ainda seria suficientemente bonita para funcionar como uma imagem promocional do software?**
+
+Se a resposta for negativa, provavelmente precisamos melhorar a direção artística antes de adicionar novas interações.
+
+---
+
+### 21. Preservação do projeto
+
+Preserve o que já funciona na Horta Inteligente.
+
+Não comprometa:
+
+- Comunicação com o Arduino.
+- Gerenciamento dos estados.
+- Backend.
+- Configurações.
+- Histórico.
+- Tratamento de erros.
+- Reconexão.
+- Funcionalidades existentes.
+- Estabilidade da versão utilizável.
+
+Sempre que possível, mantenha a nova experiência visual isolada da lógica operacional.
+
+Desenvolva de maneira reversível, permitindo recuperar a versão funcional anterior caso seja necessário.
+
+Não amplie desnecessariamente o escopo funcional do projeto.
+
+O foco desta etapa é a experiência artística e visual.
+
+---
+
+### 22. Instrução final
+
+Quero que você trate esse projeto como uma oportunidade de desenvolver algo autoral e extraordinário, e não apenas como mais uma interface administrativa.
+
+Você já demonstrou que consegue desenvolver um ambiente tridimensional convincente.
+
+Agora quero que concentre essa capacidade em direção artística, composição, iluminação, ambientação e qualidade da interface.
+
+Não tenha medo de abandonar decisões estéticas da versão experimental.
+
+Não se limite a reproduzir a imagem conceitual.
+
+Utilize as referências para desenvolver algo próprio.
+
+Quero olhar para o resultado e ter a impressão de estar diante do menu principal ou da interface de um jogo cuidadosamente produzido, enquanto continuo utilizando um software real de monitoramento da minha horta.
+
+A experiência deve ser predominantemente contemplativa, cinematográfica, sofisticada e funcional.
+
+Prefiro um único cenário excepcionalmente bem construído a diversas funcionalidades visualmente medianas.
+
+**Menos exploração. Mais ambientação.**
+
+**Menos demonstração tecnológica. Mais direção artística.**
+
+**Menos efeitos superficiais. Mais qualidade visual.**
+
+**Não quero apenas visualizar o funcionamento da horta. Quero transformar o funcionamento dela em uma experiência.**
+
+Analise, planeje, implemente, teste e refine. Não encerre o trabalho apenas apresentando uma proposta conceitual. Utilize sua autonomia criativa para materializar essa visão dentro do projeto existente.

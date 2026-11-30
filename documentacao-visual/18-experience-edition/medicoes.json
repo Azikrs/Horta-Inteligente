@@ -1,0 +1,232 @@
+{
+  "ambiente": {
+    "so": "Windows 11 Pro",
+    "processador": "Intel Core i5-11400F",
+    "ramGb": 16,
+    "gpu": "NVIDIA GeForce RTX 2060",
+    "electron": "43.4.1"
+  },
+  "baseSoftware": {
+    "ms": 2656,
+    "rss": 239208,
+    "portas": 0
+  },
+  "experienciaSoftware": {
+    "abertura": {
+      "inicioMs": 2686,
+      "processos": [
+        [
+          "Browser",
+          144236
+        ],
+        [
+          "GPU",
+          212268
+        ],
+        [
+          "Utility",
+          95348
+        ],
+        [
+          "Tab",
+          245744
+        ],
+        [
+          "Utility",
+          92476
+        ]
+      ],
+      "contextos": 0
+    },
+    "cadencia": {
+      "entradaMs": 796,
+      "p50": 6.1,
+      "p95": 12.1,
+      "amostras": 1534,
+      "rssDurante": [
+        [
+          "Browser",
+          145244
+        ],
+        [
+          "GPU",
+          199932
+        ],
+        [
+          "Utility",
+          95348
+        ],
+        [
+          "Tab",
+          283164
+        ],
+        [
+          "Utility",
+          92476
+        ]
+      ],
+      "picoAquisicao": [
+        [
+          "Browser",
+          145756
+        ],
+        [
+          "GPU",
+          156528
+        ],
+        [
+          "Utility",
+          95352
+        ],
+        [
+          "Tab",
+          377836
+        ],
+        [
+          "Utility",
+          92480
+        ]
+      ],
+      "webgl": 0
+    },
+    "ciclos": {
+      "ciclos": [
+        23,
+        12,
+        8,
+        6,
+        8,
+        6,
+        6,
+        9,
+        6,
+        8
+      ],
+      "rssFim": [
+        [
+          "Browser",
+          142400
+        ],
+        [
+          "GPU",
+          159504
+        ],
+        [
+          "Utility",
+          95352
+        ],
+        [
+          "Tab",
+          387100
+        ],
+        [
+          "Utility",
+          92480
+        ]
+      ]
+    },
+    "memoria": {
+      "picoTab": 414900,
+      "fim": [
+        [
+          "Browser",
+          145116
+        ],
+        [
+          "GPU",
+          158808
+        ],
+        [
+          "Utility",
+          95352
+        ],
+        [
+          "Tab",
+          417968
+        ],
+        [
+          "Utility",
+          92488
+        ]
+      ],
+      "perfil": "medicao",
+      "gpuStatus": {
+        "2d_canvas": "unavailable_software",
+        "direct_rendering_display_compositor": "disabled_off_ok",
+        "gpu_compositing": "disabled_software",
+        "multiple_raster_threads": "enabled_on",
+        "opengl": "disabled_off",
+        "rasterization": "disabled_software",
+        "raw_draw": "disabled_off_ok",
+        "skia_graphite": "disabled_off",
+        "trees_in_viz": "disabled_off",
+        "video_decode": "disabled_software",
+        "video_encode": "disabled_software",
+        "webgl": "disabled_off",
+        "webgpu": "unavailable_software",
+        "webnn": "unavailable_software"
+      }
+    }
+  },
+  "orbitaAcelerada": {
+    "interacao": {
+      "tipo": "hardware",
+      "base": 141028,
+      "pico": 344016,
+      "desenho": {
+        "frame": 23,
+        "calls": 38,
+        "triangles": 44174,
+        "points": 0,
+        "lines": 0,
+        "geometries": 49,
+        "textures": 12,
+        "dpr": 1,
+        "perfil": "leve",
+        "pose": {
+          "theta": -0.729984251318952,
+          "phi": 1.0399671902478167,
+          "distancia": 126.99934380495634
+        },
+        "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 2060 (0x00001F08) Direct3D11 vs_5_0 ps_5_0, D3D11)"
+      },
+      "amostras": 359,
+      "fps": 29.988889909866028,
+      "p95": 37.10000000009313,
+      "ocioso": 360
+    },
+    "ciclos": {
+      "tipo": "hardware",
+      "ciclos": 10,
+      "pico": 379648,
+      "memoriaFinal": 339924,
+      "estado": "11 contextos sequenciais, perda real recuperada"
+    }
+  },
+  "fallback": {
+    "semWebGL": {
+      "tipo": "sem-webgl",
+      "base": 225756,
+      "pico": 285960,
+      "contextos": 1,
+      "vista": 2,
+      "tempo": 5815,
+      "estado": "alternativa inline sem modal"
+    },
+    "swiftShader": {
+      "tipo": "software",
+      "base": 136856,
+      "pico": 145604,
+      "contextos": 1,
+      "vista": 2,
+      "tempo": 6355,
+      "estado": "alternativa inline sem modal"
+    }
+  },
+  "video": {
+    "duracao": 36.290554,
+    "largura": 1120,
+    "altura": 630,
+    "posicao": 6.318982
+  }
+}

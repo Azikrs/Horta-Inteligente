@@ -1,0 +1,231 @@
+{
+  "comparacaoSoftwareKiB": {
+    "base": {
+      "rotulo": "base",
+      "abertura": 2632,
+      "primeira": 790,
+      "quentes": [
+        287,
+        290.8999999994412,
+        291.29999999981374,
+        290.70000000018626,
+        294.5,
+        291,
+        286.40000000037253
+      ],
+      "p95TrocaMS": 294.5,
+      "ciclos": [
+        1653,
+        1659,
+        1673,
+        1655,
+        1647,
+        1659,
+        1674,
+        1650,
+        1645,
+        1659
+      ],
+      "inicial": {
+        "Browser 0": 111724,
+        "GPU 1": 162012,
+        "Utility 2": 54084,
+        "Tab 3": 218288,
+        "Utility 4": 81032
+      },
+      "picos": {
+        "Browser 0": 118612,
+        "GPU 1": 163976,
+        "Utility 2": 54104,
+        "Tab 3": 376084,
+        "Utility 4": 81044
+      },
+      "fim": {
+        "Browser 0": 113560,
+        "GPU 1": 124036,
+        "Utility 2": 54104,
+        "Tab 3": 375184,
+        "Utility 4": 81044
+      },
+      "totalPico": 752160,
+      "pedidosGL": 0,
+      "gpu": {
+        "2d_canvas": "unavailable_software",
+        "direct_rendering_display_compositor": "disabled_off_ok",
+        "gpu_compositing": "disabled_software",
+        "multiple_raster_threads": "enabled_on",
+        "opengl": "disabled_off",
+        "rasterization": "disabled_software",
+        "raw_draw": "disabled_off_ok",
+        "skia_graphite": "disabled_off",
+        "trees_in_viz": "disabled_off",
+        "video_decode": "disabled_software",
+        "video_encode": "disabled_software",
+        "webgl": "disabled_off",
+        "webgpu": "unavailable_software",
+        "webnn": "unavailable_software"
+      }
+    },
+    "refinement": {
+      "rotulo": "refinement",
+      "abertura": 2681,
+      "primeira": 313,
+      "quentes": [
+        206.69999999925494,
+        204.40000000037253,
+        200.90000000037253,
+        200.6000000005588,
+        205,
+        210.79999999981374,
+        202.90000000037253
+      ],
+      "p95TrocaMS": 210.79999999981374,
+      "ciclos": [
+        983,
+        948,
+        940,
+        950,
+        937,
+        952,
+        954,
+        965,
+        932,
+        968
+      ],
+      "inicial": {
+        "Browser 0": 111936,
+        "GPU 1": 162884,
+        "Utility 2": 54008,
+        "Tab 3": 216996,
+        "Utility 4": 80844
+      },
+      "picos": {
+        "Browser 0": 114840,
+        "GPU 1": 162884,
+        "Utility 2": 54220,
+        "Tab 3": 320092,
+        "Utility 4": 80860
+      },
+      "fim": {
+        "Browser 0": 113456,
+        "GPU 1": 121152,
+        "Utility 2": 54220,
+        "Tab 3": 320092,
+        "Utility 4": 80860
+      },
+      "totalPico": 700220,
+      "pedidosGL": 0,
+      "gpu": {
+        "2d_canvas": "unavailable_software",
+        "direct_rendering_display_compositor": "disabled_off_ok",
+        "gpu_compositing": "disabled_software",
+        "multiple_raster_threads": "enabled_on",
+        "opengl": "disabled_off",
+        "rasterization": "disabled_software",
+        "raw_draw": "disabled_off_ok",
+        "skia_graphite": "disabled_off",
+        "trees_in_viz": "disabled_off",
+        "video_decode": "disabled_software",
+        "video_encode": "disabled_software",
+        "webgl": "disabled_off",
+        "webgpu": "unavailable_software",
+        "webnn": "unavailable_software"
+      }
+    }
+  },
+  "regressaoComCapturas": {
+    "inicio": {
+      "inicioMs": 2656,
+      "processos": {
+        "Browser 0": 114616,
+        "GPU 1": 166796,
+        "Utility 2": 53948,
+        "Tab 3": 216396,
+        "Utility 4": 80864
+      },
+      "gpu": {
+        "2d_canvas": "unavailable_software",
+        "direct_rendering_display_compositor": "disabled_off_ok",
+        "gpu_compositing": "disabled_software",
+        "multiple_raster_threads": "enabled_on",
+        "opengl": "disabled_off",
+        "rasterization": "disabled_software",
+        "raw_draw": "disabled_off_ok",
+        "skia_graphite": "disabled_off",
+        "trees_in_viz": "disabled_off",
+        "video_decode": "disabled_software",
+        "video_encode": "disabled_software",
+        "webgl": "disabled_off",
+        "webgpu": "unavailable_software",
+        "webnn": "unavailable_software"
+      },
+      "portas": 0
+    },
+    "tempos": {
+      "primeiraMS": 255,
+      "trocasMS": [
+        203.09999999962747,
+        205.1000000005588,
+        205.5,
+        208.59999999962747,
+        206.70000000018626,
+        206.79999999981374,
+        204.79999999981374
+      ],
+      "p95TrocaMS": 206.8,
+      "frames": 1314,
+      "p95RAF": 6.2,
+      "webgl": 0
+    },
+    "ciclos": {
+      "ciclos": [
+        950,
+        969,
+        954,
+        952,
+        951,
+        951,
+        939,
+        949,
+        953,
+        935
+      ],
+      "picos": {
+        "Browser 0": 123004,
+        "GPU 1": 166796,
+        "Utility 2": 54144,
+        "Tab 3": 349504,
+        "Utility 4": 80876
+      },
+      "totalPico": 726664,
+      "webgl": 0
+    },
+    "movimentoReduzido": {
+      "entradaReduzidaMS": 28
+    },
+    "fim": {
+      "picos": {
+        "Browser 0": 124660,
+        "GPU 1": 166796,
+        "Utility 2": 54144,
+        "Tab 3": 400596,
+        "Utility 4": 80888
+      },
+      "totalPico": 775092,
+      "fim": {
+        "Browser 0": 123868,
+        "GPU 1": 115640,
+        "Utility 2": 54100,
+        "Tab 3": 400596,
+        "Utility 4": 80888
+      },
+      "webgl": 0
+    }
+  },
+  "video": {
+    "duracao": 34.425718,
+    "largura": 1200,
+    "altura": 675,
+    "posicao": 6.326549
+  }
+}

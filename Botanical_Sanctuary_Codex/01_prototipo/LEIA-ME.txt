@@ -1,0 +1,4 @@
+BOTANICAL SANCTUARY — protótipo independente
+Abra Botanical_Sanctuary.html em Chrome/Edge. Não requer internet; a cena está incorporada no HTML.
+A cena foi modelada proceduralmente em Python/VTK e pré-renderizada em resolução 1600 × 1000. grade.py aplica tratamento de luz e atmosfera. A interface HTML/CSS/JS é funcional; o cenário é uma imagem de render 3D fixa com efeitos leves 2D e rótulos interativos, não um motor 3D em tempo real. Nenhuma conexão com Arduino. Os estados são simulados; a água desenhada é ilustrativa e o comando da bomba não confirma vazão.
+Para reconstruir a cena: Python com vtk, numpy, Pillow e opencv-python; execute render_scene.py e grade.py. O código de construção da interface está no HTML. A imagem de fundo é original e gerada proceduralmente; nenhuma textura ou modelo externo foi usado. Este protótipo não substitui o software original.

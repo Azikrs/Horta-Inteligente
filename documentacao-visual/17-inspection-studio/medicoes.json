@@ -1,0 +1,320 @@
+[
+    {
+        "modo":  "hardware",
+        "gl":  "ANGLE (NVIDIA, NVIDIA GeForce RTX 2060 (0x00001F08) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "abertura":  1086,
+        "decorrido":  60007,
+        "quadros":  1800,
+        "fps":  29.9965004082857,
+        "frameP50":  30.6,
+        "frameP95":  36.5,
+        "cpuP50":  0.4,
+        "cpuP95":  1.1,
+        "antes":  [
+                      [
+                          "Browser",
+                          129328
+                      ],
+                      [
+                          "GPU",
+                          233820
+                      ],
+                      [
+                          "Utility",
+                          53988
+                      ],
+                      [
+                          "Tab",
+                          305288
+                      ],
+                      [
+                          "Utility",
+                          72348
+                      ]
+                  ],
+        "fim":  [
+                    [
+                        "Browser",
+                        111860
+                    ],
+                    [
+                        "GPU",
+                        192680
+                    ],
+                    [
+                        "Utility",
+                        54152
+                    ],
+                    [
+                        "Tab",
+                        255712
+                    ],
+                    [
+                        "Utility",
+                        72376
+                    ]
+                ],
+        "render":  {
+                       "frame":  1823,
+                       "calls":  38,
+                       "triangles":  44174,
+                       "points":  0,
+                       "lines":  0,
+                       "geometries":  49,
+                       "textures":  12,
+                       "dpr":  1,
+                       "perfil":  "leve",
+                       "pose":  {
+                                    "theta":  -1.8503561570982165,
+                                    "phi":  1.2196753445994184,
+                                    "distancia":  127.00000000000018
+                                }
+                   }
+    },
+    {
+        "ciclos":  [
+                       303,
+                       244,
+                       269,
+                       274,
+                       248,
+                       235,
+                       218,
+                       224,
+                       215,
+                       220
+                   ],
+        "rssAntes":  [
+                         [
+                             "Browser",
+                             111892
+                         ],
+                         [
+                             "GPU",
+                             173388
+                         ],
+                         [
+                             "Utility",
+                             54152
+                         ],
+                         [
+                             "Tab",
+                             238668
+                         ],
+                         [
+                             "Utility",
+                             72376
+                         ]
+                     ],
+        "rssDepois":  [
+                          [
+                              "Browser",
+                              112540
+                          ],
+                          [
+                              "GPU",
+                              346696
+                          ],
+                          [
+                              "Utility",
+                              54152
+                          ],
+                          [
+                              "Tab",
+                              276368
+                          ],
+                          [
+                              "Utility",
+                              72376
+                          ]
+                      ],
+        "rssOcioso":  [
+                          [
+                              "Browser",
+                              111200
+                          ],
+                          [
+                              "GPU",
+                              190064
+                          ],
+                          [
+                              "Utility",
+                              54180
+                          ],
+                          [
+                              "Tab",
+                              237952
+                          ],
+                          [
+                              "Utility",
+                              72376
+                          ]
+                      ],
+        "rssAposGC":  [
+                          [
+                              "Browser",
+                              111188
+                          ],
+                          [
+                              "GPU",
+                              189776
+                          ],
+                          [
+                              "Utility",
+                              54180
+                          ],
+                          [
+                              "Tab",
+                              235720
+                          ],
+                          [
+                              "Utility",
+                              72376
+                          ]
+                      ]
+    },
+    {
+        "modo":  "hardware",
+        "gl":  "ANGLE (NVIDIA, NVIDIA GeForce RTX 2060 (0x00001F08) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "abertura":  1147,
+        "decorrido":  60009,
+        "quadros":  3599,
+        "fps":  59.97433718275592,
+        "frameP50":  18.2,
+        "frameP95":  18.3,
+        "cpuP50":  0.4,
+        "cpuP95":  1,
+        "antes":  [
+                      [
+                          "Browser",
+                          132956
+                      ],
+                      [
+                          "GPU",
+                          269748
+                      ],
+                      [
+                          "Utility",
+                          53972
+                      ],
+                      [
+                          "Tab",
+                          338268
+                      ],
+                      [
+                          "Utility",
+                          72352
+                      ]
+                  ],
+        "fim":  [
+                    [
+                        "Browser",
+                        118396
+                    ],
+                    [
+                        "GPU",
+                        191212
+                    ],
+                    [
+                        "Utility",
+                        54048
+                    ],
+                    [
+                        "Tab",
+                        297024
+                    ],
+                    [
+                        "Utility",
+                        72376
+                    ]
+                ],
+        "render":  {
+                       "frame":  3647,
+                       "calls":  38,
+                       "triangles":  44174,
+                       "points":  0,
+                       "lines":  0,
+                       "geometries":  50,
+                       "textures":  12,
+                       "dpr":  1.5,
+                       "perfil":  "completo",
+                       "pose":  {
+                                    "theta":  -1.8551624874021568,
+                                    "phi":  1.2192365306346917,
+                                    "distancia":  127.00000000000018
+                                }
+                   }
+    },
+    {
+        "modo":  "software",
+        "gl":  "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+        "abertura":  3870,
+        "decorrido":  16758,
+        "quadros":  63,
+        "fps":  3.7593984962406015,
+        "frameP50":  272.8,
+        "frameP95":  303,
+        "cpuP50":  1.2,
+        "cpuP95":  8.9,
+        "antes":  [
+                      [
+                          "Browser",
+                          134704
+                      ],
+                      [
+                          "GPU",
+                          467552
+                      ],
+                      [
+                          "Utility",
+                          53908
+                      ],
+                      [
+                          "Tab",
+                          314976
+                      ],
+                      [
+                          "Utility",
+                          82164
+                      ]
+                  ],
+        "fim":  [
+                    [
+                        "Browser",
+                        135388
+                    ],
+                    [
+                        "GPU",
+                        425872
+                    ],
+                    [
+                        "Utility",
+                        54132
+                    ],
+                    [
+                        "Tab",
+                        305268
+                    ],
+                    [
+                        "Utility",
+                        82172
+                    ]
+                ],
+        "render":  {
+                       "frame":  86,
+                       "calls":  38,
+                       "triangles":  44174,
+                       "points":  0,
+                       "lines":  0,
+                       "geometries":  49,
+                       "textures":  12,
+                       "dpr":  0.75,
+                       "perfil":  "leve",
+                       "pose":  {
+                                    "theta":  -1.9011953124999998,
+                                    "phi":  1.1247239685058594,
+                                    "distancia":  127.00000000000003
+                                }
+                   }
+    }
+]
