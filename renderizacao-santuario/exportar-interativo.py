@@ -12,6 +12,7 @@ parser = argparse.ArgumentParser()
 parser.add_argument("geometria", type=Path)
 parser.add_argument("saida", type=Path)
 parser.add_argument("--prova", action="store_true")
+parser.add_argument("--blend", type=Path, help="Opcional: grava a cena editável para revisão no Blender.")
 args = parser.parse_args(sys.argv[sys.argv.index("--") + 1:])
 bpy.ops.wm.read_factory_settings(use_empty=True)
 
@@ -115,7 +116,7 @@ def obter_material(nome):
     mat.diffuse_color = (*cor,1)
     bs = mat.node_tree.nodes.get("Principled BSDF")
     pigmentos = {
-        "wood": (.24,.115,.048), "woodlight": (.30,.169,.065), "wooddark": (.12,.057,.026),
+        "wood": (.235,.145,.091), "woodlight": (.31,.211,.14), "wooddark": (.12,.075,.044),
         "floor": (.27,.246,.192), "stone": (.33,.30,.231), "stone2": (.208,.211,.154),
         "pcb": (.028,.19,.118), "lcd": (.042,.20,.195), "lens": (.024,.13,.127),
         "iron": (.128,.178,.151), "port": (.013,.021,.019), "tube": (.119,.165,.14),
@@ -145,7 +146,7 @@ for (grupo,nome),(vertices,faces) in escopo["batches"].items():
     malha.from_pydata([(x,-z,y) for x,y,z in vertices],[],faces)
     malha.validate()
     malha.update()
-    if nome.startswith("wood") or nome in {"floor","stone","stone2","riverbed"}:
+    if nome.startswith("wood") or nome in {"floor","stone","stone2","riverbed","water"}:
         uv = malha.uv_layers.new(name="Material")
         for poligono in malha.polygons:
             face_frontal = abs(poligono.normal.y) > abs(poligono.normal.z)
@@ -177,3 +178,7 @@ for (grupo,nome),(vertices,faces) in escopo["batches"].items():
 args.saida.parent.mkdir(parents=True, exist_ok=True)
 bpy.ops.export_scene.gltf(filepath=str(args.saida.resolve()), export_format="GLB", export_apply=True,
                          export_cameras=False, export_lights=False, export_image_format="NONE")
+if args.blend:
+    args.blend.parent.mkdir(parents=True, exist_ok=True)
+    bpy.context.preferences.filepaths.save_version = 0
+    bpy.ops.wm.save_as_mainfile(filepath=str(args.blend.resolve()), compress=True)

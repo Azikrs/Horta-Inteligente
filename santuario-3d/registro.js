@@ -22,7 +22,7 @@ export const componentes = Object.freeze([
   item("boia", "Boia de nível", "A boia indica nível baixo ou normal. Ela não mede a altura da água.",
     [.08,3.25,.60], [.08,2.96,.59], [1.62,3.92,3.75], 2.6, ["nivel"]),
   item("arduino", "Arduino Uno", "O Arduino lê a boia e executa a lógica de reposição de forma autônoma.",
-    [1.40,1.93,.54], [1.40,1.86,.54], [2.20,3.01,2.61], 1.70, ["origem","conexao"]),
+    [1.40,1.93,.54], [1.40,1.86,.54], [2.33,3.30,3.12], 1.55, ["origem","conexao"]),
   item("rele", "Relé", "O relé recebe o comando de acionamento. A telemetria não confirma o contato elétrico.",
     [2.56,2.00,.73], [2.53,1.90,.72], [3.52,2.89,2.85], 1.65, ["bomba"]),
   item("bomba", "Bomba", "A leitura informa o comando de reposição, sem medir vazão ou confirmar a operação física.",
@@ -41,9 +41,10 @@ export const perfis = Object.freeze({
   completo: Object.freeze({ titulo: "Completo", dpr: 1.5, intervalo: 1000 / 60, sombras: true }),
 });
 
-export function proximoComponente(id, sentido) {
-  const indice = componentes.findIndex(item => item.id === id);
+export function proximoComponente(id, sentido, disponiveis = componentes.map(item => item.id)) {
+  const lista = componentes.filter(item => disponiveis.includes(item.id));
+  const indice = lista.findIndex(item => item.id === id);
   return indice < 0
-    ? componentes[sentido < 0 ? componentes.length - 1 : 0]
-    : componentes[(indice + sentido + componentes.length) % componentes.length];
+    ? lista[sentido < 0 ? lista.length - 1 : 0]
+    : lista[(indice + sentido + lista.length) % lista.length];
 }

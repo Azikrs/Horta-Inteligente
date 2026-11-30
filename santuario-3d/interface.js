@@ -23,10 +23,11 @@ function texto(id, valor) { if (no(id).textContent !== valor) no(id).textContent
 function posicoes(medidas) {
   const caixas = [];
   const largura = painel.clientWidth;
-  const altura = painel.clientHeight;
+  const altura = canvas?.clientHeight ?? painel.clientHeight;
   const zonaFicha = no("san3d-controles").querySelector(".san3d-ficha").getBoundingClientRect();
   const margem = largura >= 900 ? zonaFicha.right + 12 : 10;
-  const yMin = largura >= 900 ? 97 : 155;
+  const yMin = largura >= 900 ? 97 : 30;
+  const yMax = altura - (largura >= 900 ? 105 : 48);
   const ordem = [...medidas].sort((a, b) => Number(b.id === selecionado) - Number(a.id === selecionado));
   for (const { id, x, y, oculto } of ordem) {
     const botão = marcadores.get(id);
@@ -35,7 +36,7 @@ function posicoes(medidas) {
     const l = Math.max(10, Math.min(largura - larguraRotulo - 12, x + 12));
     const t = y - 23;
     const ocupado = caixas.some(c => t < c.t + 32 && t + 30 > c.t && l < c.l + c.w && l + larguraRotulo > c.l);
-    botão.hidden = rotulos.hidden || oculto || ocupado || l < margem || t < yMin || t > altura - 105;
+    botão.hidden = oculto || ocupado || l < margem || t < yMin || t > yMax;
     if (botão.hidden) continue;
     caixas.push({ l, t, w: larguraRotulo });
     botão.style.left = l + "px";
@@ -53,15 +54,18 @@ function atualizarEstado() {
   const componente = porId.get(selecionado);
   const lista = componente?.campos.filter(chave => chave !== "origem") ?? ["nivel","bomba","lcd"];
   const leituras = lista.map(chave => campos[chave] + ": " + dados[chave]).join(" · ");
-  texto("san3d-leituras",leituras && (dados.atual ? leituras : "Última observação · " + leituras));
+  const historico = !dados.atual && ["nivel","bomba","lcd"].some(chave => dados[chave] !== "—");
+  texto("san3d-leituras",historico ? "Última observação · " + leituras : leituras);
   controles.dataset.tom = dados.tom;
   const mostrador = no("san3d-temporizador");
+  no("san3d-rotulo-temporizador").hidden = !dados.contagem;
   mostrador.hidden = !dados.contagem;
   if (dados.contagem) {
     const { segundos, limite, rotulo } = dados.contagem;
     mostrador.style.setProperty("--san3d-fracao",segundos / limite);
     mostrador.setAttribute("aria-label",rotulo + ": " + segundos + " segundos");
     texto("san3d-segundos",String(segundos));
+    texto("san3d-rotulo-temporizador",rotulo);
   }
   cena?.estado(dados);
 }
@@ -159,23 +163,21 @@ async function explorar(id) {
 entrar.setAttribute("aria-controls",controles.id);
 entrar.setAttribute("aria-expanded","false");
 entrar.addEventListener("click",() => { void explorar(); });
+document.addEventListener("inspecionarsantuario", evento => { void explorar(evento.detail); });
 controles.addEventListener("submit",evento => evento.preventDefault());
 no("san3d-sair").addEventListener("click",() => parar());
 no("san3d-geral").addEventListener("click",() => escolher(""));
 seletor.addEventListener("change",() => escolher(seletor.value));
 function navegar(sentido) {
-  const lista = seletor.options;
-  const indice = seletor.selectedIndex;
-  if (lista.length < 2) return;
-  const item = lista[indice === 0 ? (sentido === 1 ? 1 : lista.length - 1)
-    : 1 + (indice - 1 + sentido + lista.length - 1) % (lista.length - 1)];
-  escolher(item.value);
+  const item = proximoComponente(selecionado, sentido, cena.ids);
+  if (item) escolher(item.id);
 }
 no("san3d-anterior").addEventListener("click",() => navegar(-1));
 no("san3d-proximo").addEventListener("click",() => navegar(1));
 alternar.addEventListener("click",() => {
   rotulos.hidden = !rotulos.hidden;
   alternar.setAttribute("aria-pressed",String(!rotulos.hidden));
+  if (!rotulos.hidden) cena?.reprojetar();
 });
 perfil.addEventListener("change",() => {
   if (perfil.value === "estatico") parar("Visualização estática selecionada.");
@@ -215,6 +217,7 @@ window.addEventListener("pagehide",evento => { if (!evento.persisted) parar("",t
 window.HortaInteligente.exploracao = Object.freeze({
   estado: () => ({ ativa:!controles.hidden, selecionado, ids:cena?.ids ?? [], dados }),
   detalhes: () => cena?.detalhes(),
+  apontado: (x,y) => cena?.raycast(x,y),
   medir: () => cena?.medir(),
   medida: () => cena?.medida(),
 });

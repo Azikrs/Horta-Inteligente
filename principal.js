@@ -316,6 +316,7 @@
   }
   document.querySelector("[data-abrir-detalhes=arduino]").addEventListener("click", abrirDiagnostico);
   elemento("santuario-diagnostico").addEventListener("click", abrirDiagnostico);
+  elemento("san3d-diagnostico").addEventListener("click", abrirDiagnostico);
   elemento("botao-fechar-detalhes").addEventListener("click", fecharDetalhes);
   detalhes.addEventListener("click", evento => {
     if (evento.target === detalhes) fecharDetalhes();
@@ -333,17 +334,43 @@
   });
 
   let fonte;
-  try {
-    fonte = horta.criarFonteDados();
-    demonstracao = fonte.tipoFonte === "simulador";
-    horta.inicializacao?.configurarFonte(fonte);
-    conexao.mensagem = demonstracao ? "Aguardando dados da demonstração." : "Aguardando Arduino.";
-    fonte.iniciar(receberLeitura, informarEstado, informarDiagnostico);
-  } catch {
-    const mensagem = "Não foi possível iniciar a fonte de telemetria.";
-    horta.inicializacao?.informarFalha(mensagem);
-    informarEstado({ estado: "erro", mensagem });
+  const seletorFonte = elemento("seletor-fonte-dados");
+  const ponteSerial = Boolean(escopo.ponteHorta?.serial);
+
+  function iniciarFonte(criar, trocar = false) {
+    try {
+      if (trocar) {
+        fonte?.parar?.();
+        ultimo = observacaoPausada = portaConfirmada = ultimoDiagnostico = null;
+        haviaTelemetria = false;
+        totalLeituras = 0;
+        eventos.length = 0;
+        listaAtividades.replaceChildren();
+        atividadesMudaram = false;
+        ultimaRenderizacao = "";
+      }
+      fonte = criar();
+      demonstracao = fonte.tipoFonte === "simulador";
+      seletorFonte.value = demonstracao ? "simulador" : "arduino";
+      conexao = { estado: "aguardando", mensagem: demonstracao ? "Aguardando dados da demonstração." : "Aguardando Arduino." };
+      if (trocar) renderizar();
+      else horta.inicializacao?.configurarFonte(fonte);
+      fonte.iniciar(receberLeitura, informarEstado, informarDiagnostico);
+    } catch {
+      const mensagem = "Não foi possível iniciar a fonte de telemetria.";
+      horta.inicializacao?.informarFalha(mensagem);
+      informarEstado({ estado: "erro", mensagem });
+    }
   }
+
+  seletorFonte.hidden = !ponteSerial;
+  seletorFonte.addEventListener("change", () => {
+    const tipo = seletorFonte.value;
+    if (!ponteSerial || fonte?.tipoFonte === tipo) return;
+    if (tipo === "simulador") iniciarFonte(horta.criarFonteSimulada, true);
+    if (tipo === "arduino") iniciarFonte(horta.criarFonteDados, true);
+  });
+  iniciarFonte(horta.criarFonteDados);
   // Os consumidores de Configurações e Ambiente já estão inscritos no DOMContentLoaded.
   document.addEventListener("DOMContentLoaded", () => {
     ultimaRenderizacao = "";

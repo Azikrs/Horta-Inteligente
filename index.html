@@ -185,6 +185,10 @@
             <span>
               <small>Fonte de dados</small>
               <strong id="nome-fonte-dados">Simulador ativo</strong>
+              <select id="seletor-fonte-dados" aria-label="Fonte de dados" hidden>
+                <option value="arduino">Arduino Serial</option>
+                <option value="simulador">Demonstração</option>
+              </select>
             </span>
           </div>
 
@@ -567,11 +571,14 @@
             <button id="santuario-voltar-hud" class="santuario-voltar" type="button" hidden>Voltar às leituras</button>
           </div>
           <footer class="santuario-rodape">
+            <div>
+            <p id="santuario-metricas-estado" hidden>Última sessão observada</p>
             <dl class="santuario-sessao" aria-label="Sessão do Arduino">
               <div><dt>Acionamentos</dt><dd id="santuario-acionamentos">—</dd></div>
               <div><dt>Tempo de operação</dt><dd id="santuario-uptime">—</dd></div>
               <div><dt>Desde o acionamento</dt><dd id="santuario-ultimo">—</dd></div>
             </dl>
+            </div>
             <div class="santuario-ferramentas">
               <details id="santuario-demonstracao" hidden>
                 <summary>Demonstração</summary>
@@ -581,7 +588,7 @@
               <button id="santuario-componentes" type="button" aria-haspopup="dialog" aria-controls="santuario-contexto">Componentes</button>
             </div>
           </footer>
-<form class="san3d" id="san3d-controles" aria-label="Exploração do Santuário" hidden>
+          <form class="san3d" id="san3d-controles" aria-label="Exploração do Santuário" hidden>
             <div class="san3d-ficha">
               <header class="san3d-ficha-topo">
                 <span class="san3d-edicao">Santuário em 3D</span>
@@ -604,13 +611,17 @@
                   <strong id="san3d-estado" role="status">Aguardando telemetria</strong>
                   <p id="san3d-pacote"></p>
                   <p id="san3d-leituras"></p>
+                  <p id="san3d-rotulo-temporizador" hidden></p>
                 </div>
                 <div id="san3d-temporizador" hidden role="timer">
                   <svg viewBox="0 0 42 42" aria-hidden="true"><circle cx="21" cy="21" r="18"/></svg>
                   <span id="san3d-segundos"></span>
                 </div>
               </section>
-              <p class="san3d-nota">Montagem ilustrativa · telemetria V5</p>
+              <footer class="san3d-ficha-rodape">
+                <p class="san3d-nota">Montagem ilustrativa · V5</p>
+                <button type="button" id="san3d-diagnostico" aria-haspopup="dialog" aria-controls="painel-detalhes">Diagnóstico <span aria-hidden="true">↗</span></button>
+              </footer>
             </div>
             <div class="san3d-marcadores" id="san3d-marcadores"></div>
             <div class="san3d-instrumentos" aria-label="Controles da câmera">
@@ -824,6 +835,7 @@
       <button id="santuario-alternar-marcadores" type="button" aria-pressed="true">Marcadores na cena</button>
       <ul id="santuario-lista"></ul>
       <p id="santuario-contexto-descricao" aria-live="polite"></p>
+      <button id="santuario-inspecionar-3d" type="button" hidden>Inspecionar em 3D</button>
     </dialog>
 
     <dialog class="painel-detalhes" id="painel-detalhes" aria-labelledby="titulo-painel-detalhes">

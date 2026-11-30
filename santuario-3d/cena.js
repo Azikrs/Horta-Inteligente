@@ -2,7 +2,7 @@ import {
   ACESFilmicToneMapping, CanvasTexture, Color, DirectionalLight, Fog, GLTFLoader,
   HemisphereLight, MathUtils, MeshPhysicalMaterial, PerspectiveCamera, Raycaster,
   Scene, Spherical, SRGBColorSpace, Vector2, Vector3, WebGLRenderer, PCFShadowMap,
-  RepeatWrapping,
+  Mesh, MeshBasicMaterial, SphereGeometry, PlaneGeometry, RepeatWrapping,
 } from "./vendor.js";
 import { componentes, hero, perfis, porId } from "./registro.js";
 import { limitar, limitarOrbita, selecionarIntersecao, suavizar } from "./interacao.js";
@@ -24,11 +24,11 @@ function textura(produzir, largura = 256, altura = 256) {
 
 function materiaisLocais(cena, perfil) {
   const madeira = textura((ctx,w,h) => {
-    ctx.fillStyle = "#dfc5a0";
+    ctx.fillStyle = "#ccb69b";
     ctx.fillRect(0,0,w,h);
     for (let i = 0; i < 110; ++i) {
       const y = i * h / 110;
-      ctx.strokeStyle = i % 6 ? "rgba(66,36,17,.20)" : "rgba(78,45,21,.43)";
+      ctx.strokeStyle = i % 6 ? "rgba(66,49,34,.16)" : "rgba(78,56,34,.29)";
       ctx.beginPath();
       ctx.moveTo(0,y);
       ctx.bezierCurveTo(w*.21, y+Math.sin(i*1.32)*7, w*.72, y-3, w, y);
@@ -75,7 +75,44 @@ function materiaisLocais(cena, perfil) {
       if (["floor","stone","stone2","riverbed"].includes(original.name)) original.map = pedra;
     }
   });
-  return { agua, texturas: [madeira,pedra], descartados: [...configurados.keys()] };
+  const relevoAgua = textura((ctx,w,h) => {
+    const imagem = ctx.createImageData(w,h);
+    for (let y = 0; y < h; y++) {
+      for (let x = 0; x < w; x++) {
+        const u = 2*Math.PI*x/w, v = 2*Math.PI*y/h;
+        imagem.data.set([128+15*Math.cos(u*3+v*4),128+12*Math.sin(u-v*6),252,255],(y*w+x)*4);
+      }
+    }
+    ctx.putImageData(imagem,0,0);
+  },64,64);
+  relevoAgua.colorSpace = "";
+  for (const material of agua) {
+    material.normalMap = relevoAgua;
+    material.normalScale.set(.24,.24);
+  }
+  return { relevoAgua, texturas: [madeira,pedra,relevoAgua], descartados: [...configurados.keys()] };
+}
+
+function criarSombra(cena) {
+  const mapa = textura((ctx,w,h) => {
+    const sombra = ctx.createRadialGradient(w/2,h/2,0,w/2,h/2,w/2);
+    sombra.addColorStop(0,"rgba(12,22,16,.48)");
+    sombra.addColorStop(.62,"rgba(12,22,16,.32)");
+    sombra.addColorStop(1,"rgba(12,22,16,0)");
+    ctx.fillStyle = sombra;
+    ctx.fillRect(0,0,w,h);
+  });
+  const geo = new PlaneGeometry(1,1);
+  const mat = new MeshBasicMaterial({map:mapa,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-1});
+  const apoios = [[-.66,.11,2.8,2.16],[1.40,.54,1.55,.94],[2.53,.72,.91,.66],[3.62,-.29,1.49,1.19]];
+  for (const [x,z,w,h] of apoios) {
+    const apoio = new Mesh(geo,mat);
+    apoio.position.set(x,1.684,z);
+    apoio.rotation.x = -Math.PI/2;
+    apoio.scale.set(w,h,1);
+    cena.add(apoio);
+  }
+  return [mapa,geo,mat];
 }
 
 async function decodificar() {
@@ -106,8 +143,9 @@ export async function criarCena({ canvas, perfil = "leve", aoSelecionar, aoProje
   cena.background = ceu;
   cena.fog = new Fog(0xb7ba9b, 16, 33);
   cena.add(modelo);
-  const hemisferio = new HemisphereLight(0xede6cb,0x526057,2.25);
-  const sol = new DirectionalLight(0xffd5a1,2.55);
+  const sombra = criarSombra(cena);
+  const hemisferio = new HemisphereLight(0xe4eae3,0x39453c,1.72);
+  const sol = new DirectionalLight(0xffe7bb,2.3);
   sol.position.set(-4.7,8.4,2.7);
   sol.target.position.set(.55,1.3,-.1);
   sol.castShadow = true;
@@ -123,15 +161,23 @@ export async function criarCena({ canvas, perfil = "leve", aoSelecionar, aoProje
   renderer.outputColorSpace = SRGBColorSpace;
   renderer.shadowMap.type = PCFShadowMap;
   renderer.shadowMap.autoUpdate = false;
+  const sinal = new Mesh(new SphereGeometry(.024,10,8),new MeshBasicMaterial({color:0xade8ee}));
+  sinal.visible = false;
+  cena.add(sinal);
+  const partida = new Vector3(2.71,1.99,.86);
+  const chegada = new Vector3(3.27,1.99,.88);
 
   const grupos = new Map(componentes.map(item => [item.id, modelo.getObjectByName(item.grupo)]).filter(([,grupo]) => grupo));
   const malhas = [];
   const materiais = new Map();
+  const flutuador = modelo.getObjectByName("boia_ceramic");
+  const visor = modelo.getObjectByName("lcd_lens");
   modelo.traverse(obj => {
     if (!obj.isMesh) return;
     let alvo = obj.parent;
     while (alvo && !grupos.has(alvo.name)) alvo = alvo.parent;
     obj.userData.componente = alvo?.name ?? null;
+    obj.geometry.computeBoundingBox();
     malhas.push(obj);
     if (alvo && obj.material?.emissive && !obj.userData.transparente) {
       obj.material = obj.material.clone();
@@ -149,7 +195,7 @@ export async function criarCena({ canvas, perfil = "leve", aoSelecionar, aoProje
   const ndc = new Vector3();
   const direção = new Vector3();
   const deslocamento = new Vector3();
-  let quadro = 0, ultimoQuadro = 0, ultimaProjecao = 0;
+  let quadro = 0, ultimoQuadro = 0, ultimaProjecao = 0, ultimaConsulta = 0;
   let selecionado = null, hover = null, poseHero = true, transicao = null, movimento = true;
   let largura = 1, altura = 1, ativo = true, fechado = false, arraste = null, dados;
   const tempos = [];
@@ -165,16 +211,23 @@ export async function criarCena({ canvas, perfil = "leve", aoSelecionar, aoProje
         mat.emissiveIntensity = intensidade;
       }
     }
+    if (flutuador) flutuador.position.y = dados?.nivelBaixo ? -.11 : 0;
+    if (visor && dados?.visorDisponivel) {
+      visor.material.emissive.setHex(0x7cb4a1);
+      visor.material.emissiveIntensity = .085;
+    }
     pedirQuadro();
   }
 
   function ajustarProjecao() {
     if (poseHero) {
-      const fotoL = Math.max(largura, altura * hero.formato);
+      const compacto = largura <= 900;
+      const fotoL = compacto ? largura : Math.max(largura, altura * hero.formato);
       const fotoA = fotoL / hero.formato;
-      camera.setViewOffset(fotoL,fotoA,(fotoL - largura)/2 - .135*fotoL,(fotoA - altura)/2 - .03*fotoA,largura,altura);
+      const centroX = compacto ? .085 : .135;
+      camera.setViewOffset(fotoL,fotoA,(fotoL - largura)/2 - centroX*fotoL,(fotoA - altura)/2 - .03*fotoA,largura,altura);
     } else {
-      const margem = largura >= 960 ? .22 : 0;
+      const margem = largura >= 960 ? .15 : 0;
       camera.setViewOffset(largura,altura,-margem*largura,0,largura,altura);
     }
   }
@@ -188,6 +241,7 @@ export async function criarCena({ canvas, perfil = "leve", aoSelecionar, aoProje
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1,perfis[perfil].dpr));
     renderer.setSize(w,h,false);
     ajustarProjecao();
+    ultimaProjecao = 0;
     pedirQuadro();
   }
 
@@ -221,6 +275,7 @@ export async function criarCena({ canvas, perfil = "leve", aoSelecionar, aoProje
     }
     ultimoQuadro = agora;
     const inicio = performance.now();
+    const movendo = Boolean(transicao);
     if (transicao) {
       const t = limitar((agora - transicao.inicio)/780,0,1);
       camera.position.lerpVectors(transicao.de,transicao.para,suavizar(t));
@@ -229,14 +284,13 @@ export async function criarCena({ canvas, perfil = "leve", aoSelecionar, aoProje
     }
     camera.lookAt(alvo);
     camera.updateMatrixWorld();
-    if (movimento) {
-      for (const agua of recursos.agua) agua.roughness = .23 + Math.sin(agora / 1800) * .025;
-    }
+    sinal.visible = Boolean(movimento && dados?.reposicao);
+    if (sinal.visible) sinal.position.lerpVectors(partida,chegada,(agora % 1450)/1450);
+    if (movimento && perfil === "completo") recursos.relevoAgua.offset.set(agora*.000012,agora*.000007);
     renderer.render(cena,camera);
-    if (transicao || !ultimaProjecao) projetar(agora);
-    else if (arraste || agora - ultimaProjecao > 220) projetar(agora);
+    if (movendo || !ultimaProjecao) projetar(agora);
     if (inicioMedida) tempos.push({ ms: performance.now() - inicio, chamadas: renderer.info.render.calls, em: agora - inicioMedida });
-    if (transicao || movimento && perfil === "completo") pedirQuadro();
+    if (transicao || movimento && (perfil === "completo" || dados?.reposicao)) pedirQuadro();
   }
 
   function pedirQuadro() {
@@ -298,6 +352,8 @@ export async function criarCena({ canvas, perfil = "leve", aoSelecionar, aoProje
   },opcoes);
   canvas.addEventListener("pointermove",evento => {
     if (!arraste) {
+      if (evento.timeStamp - ultimaConsulta < 60) return;
+      ultimaConsulta = evento.timeStamp;
       const novo = raycast(evento.clientX,evento.clientY);
       if (novo !== hover) {
         hover = novo;
@@ -349,6 +405,7 @@ export async function criarCena({ canvas, perfil = "leve", aoSelecionar, aoProje
   return {
     ids: [...grupos.keys()],
     selecionar, raycast,
+    reprojetar() { ultimaProjecao = 0; pedirQuadro(); },
     perfil: ajustarPerfil,
     movimento(permitido) { movimento = permitido; if (!permitido && transicao) mover(transicao.para,transicao.alvoPara,poseHero); pedirQuadro(); },
     manter(ativa) { ativo = ativa; if (ativa) {redimensionar();pedirQuadro();} },
@@ -357,17 +414,18 @@ export async function criarCena({ canvas, perfil = "leve", aoSelecionar, aoProje
     orbitar(x,y) { ajustar(x,y); },
     medir() { tempos.length = 0; inicioMedida = performance.now(); },
     medida() { const amostras = tempos.slice(); inicioMedida = 0; return amostras; },
-    detalhes() { return { chamada:renderer.info.render.calls, triangulos:renderer.info.render.triangles, geometrias:renderer.info.memory.geometries, texturas:renderer.info.memory.textures }; },
+    detalhes() { return { chamada:renderer.info.render.calls, triangulos:renderer.info.render.triangles, geometrias:renderer.info.memory.geometries, texturas:renderer.info.memory.textures, sinal:sinal.visible }; },
     destruir() {
       fechado = true;
       eventos.abort();
       resize.disconnect();
       cancelAnimationFrame(quadro);
+      const liberar = new Set([...sombra,sinal.geometry,sinal.material,...recursos.texturas,...recursos.descartados]);
       for (const obj of malhas) {
-        obj.geometry.dispose();
-        obj.material.dispose();
+        liberar.add(obj.geometry);
+        liberar.add(obj.material);
       }
-      for (const recurso of [...recursos.texturas,...recursos.descartados]) recurso.dispose();
+      for (const recurso of liberar) recurso.dispose();
       sol.shadow.dispose();
       renderer.dispose();
       renderer.forceContextLoss();

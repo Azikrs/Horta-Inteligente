@@ -73,5 +73,6 @@
     return { tipoFonte: "simulador", iniciar, parar };
   }
 
+  horta.criarFonteSimulada = criarFonteDados;
   horta.criarFonteDados ??= criarFonteDados;
 })(window);

@@ -14,6 +14,8 @@ export function adaptarEstado(dados = {}) {
     tom: efeito[1] ?? (atual ? "normal" : ""),
     destaque: efeito[0] ?? null,
     reposicao: atual && santuario.fase === "REPOSICAO",
+    nivelBaixo: atual && dados.nivel === "Baixo",
+    visorDisponivel: atual && dados.lcd === "Disponível",
     contagem: atual ? santuario.contagem ?? null : null,
     estado: santuario.titulo || "Aguardando telemetria",
     origem: dados.origem || "—",
