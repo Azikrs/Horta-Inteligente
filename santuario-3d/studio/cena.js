@@ -11,6 +11,8 @@ const importarAmbiente = {
   leve: () => import("./small-asset.js"),
   completo: () => import("./wizja-asset.js"),
 };
+let placaDecodificada;
+const hdrDecodificados = new Map();
 
 async function bytes(importar) {
   const { default: dados } = await importar();
@@ -45,6 +47,26 @@ function carregarModelo(binario) {
     },
   }));
   return loader.parseAsync(binario,"");
+}
+
+function obterPlaca() {
+  // Só a descrição e os pixels na CPU são reutilizados. Cada visita usa
+  // um contexto independente e libera seus buffers ao voltar ao Santuário.
+  placaDecodificada ??= bytes(importarModelo).then(carregarModelo).then(gltf => gltf.scene).catch(erro => {
+    placaDecodificada=undefined;
+    throw erro;
+  });
+  return placaDecodificada;
+}
+
+function obterHDR(perfil) {
+  if (!hdrDecodificados.has(perfil)) {
+    hdrDecodificados.set(perfil,bytes(importarAmbiente[perfil]).then(dados => new HDRLoader().parse(dados)).catch(erro => {
+      hdrDecodificados.delete(perfil);
+      throw erro;
+    }));
+  }
+  return hdrDecodificados.get(perfil);
 }
 
 function gerarGrao() {
@@ -114,22 +136,19 @@ function piso(mapa) {
 
 function liberarModelo(modelo) {
   const superficies = new Set();
+  const geometrias = new Set();
   const texturas = new Set();
   modelo?.traverse(no => {
     if (!no.isMesh) return;
-    no.geometry.dispose();
+    geometrias.add(no.geometry);
     for (const mat of [no.material].flat()) superficies.add(mat);
   });
   for (const mat of superficies) {
     for (const valor of Object.values(mat)) if (valor?.isTexture) texturas.add(valor);
     mat.dispose();
   }
-  const imagens = new Set();
-  for (const textura of texturas) {
-    imagens.add(textura.image);
-    textura.dispose();
-  }
-  for (const imagem of imagens) imagem?.close?.();
+  for (const textura of texturas) textura.dispose();
+  for (const geometria of geometrias) geometria.dispose();
 }
 
 export async function criarEstudio({ canvas, sinal, aoPerder, aoSelecionar, aoProjetar, movimento = true }) {
@@ -141,6 +160,8 @@ export async function criarEstudio({ canvas, sinal, aoPerder, aoSelecionar, aoPr
   renderer.toneMapping = ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.02;
   const pmrem = new PMREMGenerator(renderer);
+  const infoGpu=gl.getExtension("WEBGL_debug_renderer_info");
+  const gpuSoftware=infoGpu && /swiftshader|llvmpipe/i.test(gl.getParameter(infoGpu.UNMASKED_RENDERER_WEBGL));
   const camera = new PerspectiveCamera(38,1,.5,2400);
   const texturaPiso = gerarGrao();
   const plano = piso(texturaPiso);
@@ -154,8 +175,8 @@ export async function criarEstudio({ canvas, sinal, aoPerder, aoSelecionar, aoPr
   const recursos = new AbortController();
   const listener = {signal:recursos.signal};
   const texturas = new Map();
-  const formato = { leve:{dpr:1,ambiente:.55}, completo:{dpr:1.5,ambiente:.43} };
-  let modelo, raf = 0, transicao, arraste, escala = 1, ultimoTempo = 0, proximoQuadro = 0;
+  const formato = { leve:{dpr:gpuSoftware ? .75 : 1,ambiente:.55}, completo:{dpr:gpuSoftware ? .75 : 1.5,ambiente:.43} };
+  let modelo, raf = 0, transicao, arraste, escala = 1, ultimoTempo = 0, proximoQuadro = 0, pedidoEm;
   let encerrado = false, limpo = false, largura = 1, altura = 1, lado = .12, perfil = "leve", qualidade = 0;
   let pose = {...tresQuartos}, alvo = new Vector3(0,4.0,0), selecionado;
   let estabilidade = 0, quedas = 0, medindo = false, amostras = [];
@@ -172,9 +193,14 @@ export async function criarEstudio({ canvas, sinal, aoPerder, aoSelecionar, aoPr
     if (limpo) return;
     limpo = true;
     liberarModelo(modelo);
+    cena.clear();
+    cena.environment=null;
     modelo = null;
     pmrem.dispose();
     for (const mapa of texturas.values()) mapa.dispose();
+    texturas.clear();
+    clicaveis.length=0;
+    materiais.clear();
     plano.geometry.dispose(); plano.material.dispose(); texturaPiso.dispose();
     renderer.dispose();
     if (!gl.isContextLost()) renderer.forceContextLoss();
@@ -182,9 +208,8 @@ export async function criarEstudio({ canvas, sinal, aoPerder, aoSelecionar, aoPr
 
   async function ambiente(novo) {
     if (!texturas.has(novo)) {
-      const dados = await bytes(importarAmbiente[novo]);
+      const hdr = await obterHDR(novo);
       if (encerrado) return null;
-      const hdr = new HDRLoader().parse(dados);
       const original = new DataTexture(hdr.data,hdr.width,hdr.height);
       original.type = hdr.type;
       original.mapping = EquirectangularReflectionMapping;
@@ -213,9 +238,10 @@ export async function criarEstudio({ canvas, sinal, aoPerder, aoSelecionar, aoPr
   }
 
   function enquadrar() {
-    const deslocamento = largura > 850 ? lado*largura : 0;
+    const editorial = largura>850 && lado>0;
+    const deslocamento = editorial ? lado*largura : 0;
     camera.aspect = largura/altura;
-    camera.setViewOffset(largura,altura,-deslocamento,0,largura,altura);
+    camera.setViewOffset(largura,altura,-deslocamento,editorial ? altura*.032 : 0,largura,altura);
   }
 
   function redimensionar() {
@@ -229,7 +255,10 @@ export async function criarEstudio({ canvas, sinal, aoPerder, aoSelecionar, aoPr
   }
 
   function pedirQuadro() {
-    if (!raf && !encerrado && !document.hidden) raf = requestAnimationFrame(desenhar);
+    if (!raf && !encerrado && !document.hidden) {
+      pedidoEm ??= performance.now();
+      raf = requestAnimationFrame(desenhar);
+    }
   }
 
   function desenhar(agora) {
@@ -239,6 +268,8 @@ export async function criarEstudio({ canvas, sinal, aoPerder, aoSelecionar, aoPr
     if (agora + .6 < proximoQuadro) { pedirQuadro(); return; }
     if (!proximoQuadro || agora-proximoQuadro > intervalo*2) proximoQuadro=agora;
     proximoQuadro+=intervalo;
+    const demandaContinua = Boolean(transicao) || pedidoEm-ultimoTempo < intervalo*.9;
+    pedidoEm=undefined;
     const inicio=performance.now();
     if (transicao) {
       const t=Math.min(1,(agora-transicao.inicio)/340);
@@ -259,8 +290,10 @@ export async function criarEstudio({ canvas, sinal, aoPerder, aoSelecionar, aoPr
     const cpu = performance.now()-inicio;
     const delta = agora-ultimoTempo;
     if (medindo) amostras.push({agora,cpu,dpr:renderer.getPixelRatio()});
-    if (delta < 125 && ultimoTempo) {
-      quedas = delta>intervalo*1.45 ? quedas+1 : Math.max(0,quedas-1);
+    // O limite só reage se o frame já era necessário. Pausas entre eventos
+    // do mouse não são quadros perdidos e não justificam baixar a resolução.
+    if (ultimoTempo && demandaContinua) {
+      quedas = delta>intervalo*1.45 ? quedas+(delta>140 ? 3 : 1) : Math.max(0,quedas-1);
       estabilidade = delta<=intervalo*1.2 ? estabilidade+1 : 0;
       const anterior = escala;
       if (quedas>13 && escala>.75) { escala=Math.max(.75,escala-.125); quedas=estabilidade=0; }
@@ -343,25 +376,22 @@ export async function criarEstudio({ canvas, sinal, aoPerder, aoSelecionar, aoPr
   observer.observe(canvas);
 
   try {
-    const binario=await bytes(importarModelo);
+    const original=await obterPlaca();
     if (encerrado) return null;
-    const gltf=await carregarModelo(binario);
-    if (encerrado) { liberarModelo(gltf.scene); return null; }
-    modelo=gltf.scene;
-    const originais=new Set();
+    modelo=original.clone(true);
+    const anisotropia=Math.min(4,renderer.capabilities.getMaxAnisotropy());
     modelo.traverse(obj => {
       if (!obj.isMesh) return;
       const parte=obj.parent.name;
       obj.userData.parte=parte;
       obj.geometry.computeBoundingBox();
       clicaveis.push(obj);
-      originais.add(obj.material);
       obj.material=obj.material.clone();
+      if (obj.material.map) obj.material.map.anisotropy=anisotropia;
       const lista=materiais.get(parte)??new Set();
       lista.add(obj.material);
       materiais.set(parte,lista);
     });
-    for (const material of originais) material.dispose();
     cena.add(modelo);
     await ajustarPerfil("leve");
     if (encerrado) return null;

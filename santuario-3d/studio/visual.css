@@ -1,4 +1,4 @@
-body[data-inspection-studio] { overflow:hidden; }
+:root:has(body[data-inspection-studio]), body[data-inspection-studio] { overflow:hidden; }
 body[data-inspection-studio] .cabecalho-aplicacao .navegacao-principal,
 body[data-inspection-studio] #mini-player { display:none; }
 body[data-inspection-studio] .painel-aplicacao > .cabecalho-aplicacao {
@@ -163,7 +163,7 @@ body[data-inspection-studio][data-studio-hud="oculta"] .painel-aplicacao > .cabe
   .studio-editorial h2 { font-size:clamp(34px,8vw,44px); max-width:none; margin:13px 0 8px; }
   .studio-funcao { margin-top:11px; }
   .studio-telemetria { margin-top:14px; padding-top:10px; }
-  .studio-controles { position:relative; inset:auto; transform:none; justify-content:center; flex-wrap:wrap; margin:0 auto 20px; }
+  .studio-controles { position:relative; inset:auto; transform:none; justify-content:center; flex-wrap:wrap; max-width:calc(100% - 24px); margin:0 auto 20px; }
   .inspection-studio[data-hud="oculta"] .studio-viewport { height:100dvh; }
   .studio-graficos { font-size:0; }
 }

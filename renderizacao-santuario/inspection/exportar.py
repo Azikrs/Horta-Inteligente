@@ -17,6 +17,7 @@ args = parser.parse_args(sys.argv[sys.argv.index("--")+1:])
 if args.pylib:
     sys.path.insert(0,str(args.pylib))
 sys.path.insert(0,str(Path(__file__).parent))
+sys.dont_write_bytecode=True
 from placa import Placa, Malhas, componentes, linear, material, texturas
 
 bpy.ops.wm.read_factory_settings(use_empty=True)
