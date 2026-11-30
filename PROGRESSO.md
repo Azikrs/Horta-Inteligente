@@ -23,3 +23,15 @@ Base local `aa4fb3a` da branch `horta-equilibrio`. Branch de trabalho `horta-liv
 - `lcd.js`, `matriz-lcd.js`, `visor-estufa.js` e `interface.js` usam as mesmas linhas V5, bitmap de duas linhas e quatro pontos por câmera. A [prova do Electron](documentacao-visual/22-living-edition/cenografia.jsonl) exibiu 06 s na Estação e 07 s no Santuário e na inspeção, com a tela oculta quando indisponível. A bancada e seis capítulos adicionais também foram percorridos.
 - `npm.cmd test` passou com 46 testes. Os novos casos cobrem os limites horários, as duas projeções e as 16 colunas do visor.
 - O render final do entardecer e da noite ainda estava em execução neste checkpoint. Enquanto a variante solicitada não está disponível, usa-se o diurno. A etapa seguinte valida as três luzes e finaliza a experiência das duas áreas.
+
+### Luz local
+
+- Exportados seis WebP, cada um de um master 2560 × 1600. Composição e projeção do visor iguais nos três períodos por câmera. `cenarios.js` usa o horário do computador e retorna ao diurno se a variante falhar.
+- A prova de interface percorreu as três luzes, a mudança de horário com a Estação aberta e a sequência de navegação cancelada. Fontes Blender e masters em `Documents/Horta-Living-Edition-Autoria`.
+
+## Lote 3 · Experiência
+
+- `index.html` e `living-edition.css` dão à entrada o convite e a ação única. A Estação ganhou escala, controles agrupados e capa maior no imersivo. O miniplayer tem capa de 46 px e permanece acima do dock.
+- `estacao.js` reaproveita o player. A cor da capa é calculada no carregamento e armazenada por faixa, com cache limitado. A troca visual mantém uma única camada de saída temporária e respeita movimento reduzido.
+- 46 testes passaram. A prova Electron offline importou WAVs próprios para exercitar capa, biblioteca, favoritos, fila, modo imersivo, miniplayer, troca rápida e reprodução contínua. Incluiu 1920 × 1080. A inspeção das capturas levou ao ajuste de contraste da área do imersivo.
+- Próxima ação: protótipo de acústica da Estação e validação de bypass, nível e linha do tempo.

@@ -175,3 +175,233 @@ html[data-alto-contraste="true"] body[data-edicao="living"] :is(button, select, 
 }
 .experiencia-visor canvas { display: block; width: 100%; height: 100%; }
 .experiencia-visor span, .experiencia-visor[hidden] { display: none; }
+
+
+/* Acolhimento e escuta compartilham a mesma luz frontal e o mesmo material. */
+body[data-edicao="living"] :is(.santuario, .pagina-estacao, .modo-ambiente, .experiencia) {
+  --living-cena-texto: #f3f3ea;
+  --living-cena-secundario: #c4d1c8;
+  --living-cena-vidro: rgba(20, 33, 28, .91);
+  --living-cena-linha: #d8ece447;
+}
+:root:is([data-transparencias-ativas="false"], [data-alto-contraste="true"]) body[data-edicao="living"]
+:is(.santuario, .pagina-estacao, .modo-ambiente, .experiencia) {
+  --living-cena-vidro: #17251f;
+  --living-cena-linha: #a2b8aa;
+}
+body[data-edicao="living"] .santuario {
+  padding-top: calc(var(--equilibrio-topo-medido,var(--equilibrio-topo)) + clamp(58px, 15vh, 150px));
+}
+body[data-edicao="living"] .santuario-cena::after {
+  background: linear-gradient(90deg, #0d1b16f7 0%, #101f18f1 22%, #10201aa0 34%, transparent 61%),
+              linear-gradient(0deg, #08140eb0, transparent 29%);
+}
+body[data-edicao="living"] .santuario-hud .santuario-intro {
+  margin-bottom: 24px;
+  border: 0;
+}
+body[data-edicao="living"] .santuario-intro::before { display: none; }
+body[data-edicao="living"] .santuario-hud .santuario-intro h2 {
+  color: var(--living-cena-texto);
+  font: 630 clamp(2.8rem,4.4vw,3.8rem)/1.04 "Segoe UI",system-ui,sans-serif;
+  letter-spacing: -.055em;
+  margin: 6px 0 12px;
+}
+body[data-edicao="living"] #santuario .santuario-intro .santuario-rotulo {
+  color: #b6d0af;
+  font-size: .87rem;
+  font-weight: 650;
+  letter-spacing: .04em;
+  margin: 0;
+}
+body[data-edicao="living"] #santuario .santuario-intro .santuario-convite {
+  color: var(--living-cena-secundario);
+  max-width: 32ch;
+  margin: 0;
+  font-size: 1.06em;
+  line-height: 1.52;
+}
+body[data-edicao="living"] #santuario #experiencia-entrar {
+  background: #dcead3;
+  color: #223526;
+  border: 1px solid #f4f9ec;
+  border-radius: 24px;
+  min-height: 48px;
+  padding-inline: 18px;
+  font-size: 1em;
+  font-weight: 650;
+  box-shadow: 0 4px 16px #07170d52;
+}
+body[data-edicao="living"] #santuario #experiencia-entrar:hover { background: #edf5e7; }
+body[data-edicao="living"] .experiencia .experiencia-base > .experiencia-doca {
+  background: var(--living-cena-vidro);
+  color: var(--living-cena-texto);
+  box-shadow: inset 0 1px var(--living-reflexo), var(--living-sombra);
+  border-radius: var(--living-dock-raio);
+}
+body[data-edicao="living"] .experiencia .experiencia-editorial h2 {
+  font-family: "Segoe UI",system-ui,sans-serif;
+  font-weight: 620;
+}
+body[data-edicao="living"] .estacao-cena::after {
+  background: linear-gradient(90deg,#0a1712 0%,#101f18fa 23%,#10221ad4 38%,#12241b2b 59%,transparent 76%),
+              linear-gradient(0deg,#0e1b1540,transparent 30%);
+}
+body[data-edicao="living"][data-pagina-ativa="estacao"] .pagina-estacao:not([data-imersiva="true"]) {
+  padding-block: calc(var(--equilibrio-topo-medido,var(--equilibrio-topo)) + clamp(28px,6vh,70px)) 100px;
+}
+body[data-edicao="living"] .pagina-estacao:not([data-imersiva="true"]) > :is(.cabecalho-estacao,.conteudo-estacao,.estado-vazio-estacao),
+body[data-edicao="living"] .pagina-estacao[data-imersiva="true"] > :is(.cabecalho-estacao,.conteudo-estacao) {
+  width: min(100%, clamp(482px, 39vw, 590px));
+}
+body[data-edicao="living"] .pagina-estacao .cabecalho-estacao {
+  display: grid;
+  gap: 10px;
+  margin-bottom: 20px;
+}
+body[data-edicao="living"] .pagina-estacao .cabecalho-estacao h2 {
+  font: 625 clamp(2.15rem,3.3vw,2.8rem)/1.1 "Segoe UI",system-ui,sans-serif;
+  color: var(--living-cena-texto);
+  letter-spacing: -.045em;
+}
+body[data-edicao="living"] .pagina-estacao .acoes-estacao button {
+  background: var(--living-cena-vidro);
+  color: var(--living-cena-texto);
+  border: 1px solid var(--living-cena-linha);
+  border-radius: 20px;
+  padding-inline: 12px;
+}
+body[data-edicao="living"] .pagina-estacao .acoes-estacao button:hover { background: #2c4137; }
+body[data-edicao="living"][data-pagina-ativa="estacao"] .pagina-estacao .palco-estacao {
+  grid-template-columns: minmax(0, 44%) minmax(0, 1fr);
+  column-gap: 22px;
+}
+body[data-edicao="living"] .pagina-estacao .capa-estacao {
+  position: relative;
+  max-width: 268px;
+  overflow: hidden;
+  border-radius: 16px;
+  border: 1px solid var(--living-cena-linha);
+  background: #192e26;
+  box-shadow: 0 8px 24px #0a141240;
+}
+body[data-edicao="living"] .pagina-estacao .capa-generativa {
+  background: radial-gradient(ellipse at 25% 15%,rgba(var(--cor-capa-rgb), .23),transparent 75%), #1e352b;
+}
+body[data-edicao="living"] .pagina-estacao .capa-estacao .capa-saindo {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+body[data-edicao="living"][data-painel-santuario="true"] .pagina-estacao .identificacao-musica h3 {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  font: 640 clamp(1.7rem,2.35vw,2.2rem)/1.1 "Segoe UI",system-ui,sans-serif;
+  letter-spacing: -.035em;
+  color: var(--living-cena-texto);
+}
+body[data-edicao="living"] .pagina-estacao :is(.estado-reproducao-estacao,#artista-musica-estacao,#album-musica-estacao) {
+  color: var(--living-cena-secundario);
+}
+body[data-edicao="living"] .pagina-estacao .palco-estacao .san-instrumento-musica {
+  border: 1px solid var(--living-cena-linha);
+  border-radius: var(--living-raio);
+  background: var(--living-cena-vidro);
+  padding: 12px 16px 8px;
+  box-shadow: inset 0 1px var(--living-reflexo);
+}
+body[data-edicao="living"] .san-instrumento-musica .acoes-reproducao-estacao {
+  justify-content: center;
+  gap: 4px;
+}
+body[data-edicao="living"] .san-instrumento-musica .botao-reproduzir-estacao {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  color: #223526;
+  background: #e7f2df;
+}
+body[data-edicao="living"] .san-instrumento-musica .progresso-musica-estacao input {
+  --neutro-11: color-mix(in srgb, rgb(var(--cor-capa-rgb)), #e7f2df 70%);
+}
+body[data-edicao="living"] .pagina-estacao[data-imersiva="true"] {
+  align-content: center;
+}
+body[data-edicao="living"] .pagina-estacao[data-imersiva="true"] .capa-estacao { max-width: 340px; }
+body[data-edicao="living"] #san-gaveta-musica {
+  border-radius: var(--living-raio);
+  background: var(--living-denso);
+  box-shadow: var(--living-sombra);
+}
+body[data-edicao="living"] .painel-aplicacao .mini-player {
+  width: min(374px, calc(100vw - 32px));
+  min-height: 66px;
+  padding: 7px 10px;
+  border-radius: 24px;
+}
+body[data-edicao="living"] .mini-player .mini-player-capa {
+  width: 46px;
+  height: 46px;
+  flex-basis: 46px;
+  border-radius: 12px;
+}
+body[data-edicao="living"] .mini-player .mini-player-acoes button {
+  border-radius: 50%;
+  background: transparent;
+  color: var(--living-texto);
+}
+body[data-edicao="living"] .mini-player .mini-player-acoes .mini-player-reproduzir {
+  background: var(--living-texto);
+  color: var(--living-fundo);
+}
+body[data-edicao="living"] .mini-player .mini-player-progresso {
+  inset: auto 25px 2px;
+  height: 2px;
+  opacity: .72;
+}
+body[data-edicao="living"] .modo-ambiente .centro-modo-ambiente time {
+  font-family: "Segoe UI",system-ui,sans-serif;
+  font-weight: 320;
+  letter-spacing: -.065em;
+}
+@media (max-width: 800px) {
+  body[data-edicao="living"] .santuario-cena::after {
+    background: linear-gradient(90deg,#0e1b14ef,#10211a90 52%,#10211a16),
+                linear-gradient(0deg,#09150dd9,transparent 38%);
+  }
+  body[data-edicao="living"] .estacao-cena::after {
+    background: linear-gradient(90deg,#0a1712ee 2%,#10221acc 60%,#10221a8a);
+  }
+}
+@media (max-width: 540px) {
+  body[data-edicao="living"] .santuario { padding-top: calc(var(--equilibrio-topo-medido,var(--equilibrio-topo)) + 72px); }
+  body[data-edicao="living"] #santuario .santuario-intro .santuario-convite { max-width: 26ch; }
+  body[data-edicao="living"][data-pagina-ativa="estacao"] .pagina-estacao .palco-estacao {
+    grid-template-columns: minmax(0, 38%) minmax(0, 1fr);
+    column-gap: 12px;
+  }
+  body[data-edicao="living"] .pagina-estacao .palco-estacao .san-instrumento-musica { padding-inline: 10px; }
+  body[data-edicao="living"] .san-instrumento-musica .acoes-reproducao-estacao { justify-content: start; }
+}
+
+body[data-edicao="living"].estacao-imersiva .painel-aplicacao > .cabecalho-aplicacao { display: block; z-index: 1900; }
+body[data-edicao="living"][data-pagina-ativa="estacao"] .pagina-estacao[data-imersiva="true"] {
+  padding-top: calc(var(--equilibrio-topo-medido,var(--equilibrio-topo)) + 28px);
+}
+body[data-edicao="living"] .pagina-estacao[data-imersiva="true"] > :is(.cabecalho-estacao,.conteudo-estacao) {
+  width: min(100%, 710px);
+}
+body[data-edicao="living"][data-pagina-ativa="estacao"] .pagina-estacao[data-imersiva="true"] .palco-estacao {
+  grid-template-columns: minmax(0, 46%) minmax(0, 1fr);
+}
+
+body[data-edicao="living"][data-painel-santuario="true"][data-pagina-ativa="estacao"]
+.pagina-estacao[data-imersiva="true"] .cabecalho-estacao {
+  padding-inline: 0;
+  background: none;
+}

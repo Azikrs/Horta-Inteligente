@@ -295,31 +295,55 @@
     elementos.pagina.style.setProperty("--cor-capa-rgb", `${70 + (semente % 35)}, ${150 + (semente % 70)}, ${125 + (semente % 50)}`);
   }
 
+  const coresDeCapa = new Map();
+
   function aplicarCapa(faixa) {
+    const imagem = elementos.imagemCapa;
     const url = faixa ? obterUrlCapa(faixa) : "";
-    definirCorAlternativa(faixa);
+    const anterior = imagem.getAttribute("src") ?? "";
+    if (anterior === url && url) return;
 
-    const aplicarImagem = (imagem, urlImagem) => {
-      if (!imagem) return;
-      imagem.hidden = !urlImagem;
-      if (urlImagem) imagem.src = urlImagem;
-      else imagem.removeAttribute("src");
-    };
+    elementos.capa.querySelector(".capa-saindo")?.remove();
+    const animar = estado.paginaVisivel && anterior && url && imagem.naturalWidth
+      && !consultaMovimentoReduzido.matches
+      && document.documentElement.dataset.movimentoReduzido !== "true";
+    const saida = animar ? imagem.cloneNode(false) : null;
+    if (saida) {
+      saida.removeAttribute("id");
+      saida.className = "capa-saindo";
+      saida.setAttribute("aria-hidden", "true");
+      elementos.capa.append(saida);
+    }
 
-    aplicarImagem(elementos.imagemCapa, url);
-    aplicarImagem(elementos.miniImagem, url);
+    const cor = coresDeCapa.get(faixa?.id);
+    if (cor) elementos.pagina.style.setProperty("--cor-capa-rgb", cor);
+    else definirCorAlternativa(faixa);
     elementos.capa.dataset.temCapa = String(Boolean(url));
     elementos.miniCapa.dataset.temCapa = String(Boolean(url));
 
-    if (url) {
-      elementos.imagemCapa.onload = () => extrairCorDaCapa(elementos.imagemCapa, faixa);
-      elementos.imagemCapa.onerror = () => {
-        aplicarImagem(elementos.imagemCapa, "");
-        aplicarImagem(elementos.miniImagem, "");
-        elementos.capa.dataset.temCapa = "false";
-        elementos.miniCapa.dataset.temCapa = "false";
-      };
-    }
+    const aplicar = (figura, origem) => {
+      figura.hidden = !origem;
+      if (origem) figura.src = origem;
+      else figura.removeAttribute("src");
+    };
+    imagem.onload = () => {
+      if (!cor) extrairCorDaCapa(imagem, faixa);
+      if (saida?.isConnected) {
+        const movimento = saida.animate([{ opacity: 1 }, { opacity: 0 }], {
+          duration: 230, easing: "ease-out",
+        });
+        void movimento.finished.then(() => saida.remove(), () => saida.remove());
+      }
+    };
+    imagem.onerror = () => {
+      saida?.remove();
+      aplicar(imagem, "");
+      aplicar(elementos.miniImagem, "");
+      elementos.capa.dataset.temCapa = "false";
+      elementos.miniCapa.dataset.temCapa = "false";
+    };
+    aplicar(imagem,url);
+    aplicar(elementos.miniImagem,url);
   }
 
   function extrairCorDaCapa(imagem, faixa) {
@@ -343,10 +367,12 @@
         amostras += 1;
       }
       if (!amostras) return definirCorAlternativa(faixa);
-      elementos.pagina.style.setProperty(
-        "--cor-capa-rgb",
-        `${Math.round(vermelho / amostras)}, ${Math.round(verde / amostras)}, ${Math.round(azul / amostras)}`,
-      );
+      const tom = [vermelho, verde, azul].map(canal => Math.round(canal / amostras)).join(", ");
+      if (faixa?.id) {
+        coresDeCapa.set(faixa.id, tom);
+        if (coresDeCapa.size > 32) coresDeCapa.delete(coresDeCapa.keys().next().value);
+      }
+      elementos.pagina.style.setProperty("--cor-capa-rgb", tom);
     } catch {
       definirCorAlternativa(faixa);
     }
