@@ -352,3 +352,72 @@ body[data-painel-santuario="true"][data-pagina-ativa="dashboard"] .painel-aplica
   body[data-painel-santuario="true"] .san-instrumento-musica .volume-estacao { max-width: 83%; }
   #san-gaveta-musica { margin-inline: auto; padding-inline: 13px; }
 }
+
+
+/* Movimento óptico contido no plano da água do aquário. */
+.santuario .santuario-agua {
+  opacity: .48;
+  clip-path: polygon(4% 26%,75% 1%,99% 31%,30% 96%);
+  mask-image: radial-gradient(ellipse 59% 43%,#000 27%,transparent 93%);
+}
+.santuario .santuario-agua::before {
+  inset: -4px -6px 4px 6px;
+  background: var(--san-cena,url("recursos/santuario.jpg")) no-repeat;
+  background-size: var(--san-optica-tamanho);
+  background-position: var(--san-optica-origem);
+  opacity: .72;
+  transform-origin: center;
+  animation: san-refracao 7.8s ease-in-out infinite alternate;
+}
+@keyframes san-refracao {
+  0%,100% { transform: translate(-5px,5px) skewX(-.42deg); opacity: .44; }
+  45% { transform: translate(-6px,2px) skewX(.56deg); opacity: .77; }
+  76% { transform: translate(-3px,4px) skewX(.16deg); opacity: .51; }
+}
+html.pagina-oculta .santuario .santuario-agua::before,
+body.modo-ambiente-ativo .santuario .santuario-luz {
+  animation-play-state: paused;
+}
+body.modo-ambiente-ativo .santuario .santuario-agua::before,
+body.modo-ambiente-ativo .santuario .santuario-marcador::after { animation-play-state: paused; }
+
+body[data-painel-santuario="true"] .luz-abertura::after {
+  content:"";
+  position:absolute;
+  inset:0;
+  background: radial-gradient(ellipse 51% 48% at 62% 5%,#dac48838 0%,transparent 80%);
+  animation: san-luz-inicial 1260ms var(--san-ease) both;
+}
+@keyframes san-luz-inicial {
+  from { opacity:.08; transform:translateY(-18px); }
+  to { opacity:.85; transform:none; }
+}
+
+.san-rotulo-ambiente,#san-aviso-ambiente { display: none; }
+body[data-painel-santuario="true"] .modo-ambiente { padding-bottom: max(86px, env(safe-area-inset-bottom)); }
+body[data-painel-santuario="true"] .modo-ambiente .san-rotulo-ambiente {
+  display: block;
+  margin: 0 0 7px;
+  color: var(--san-secundario);
+  font: 550 .91em/1.35 system-ui,sans-serif;
+  letter-spacing: .025em;
+  text-transform: none;
+}
+body[data-painel-santuario="true"] .modo-ambiente #san-aviso-ambiente:not([hidden]) {
+  display: block;
+  margin: 6px 0 0;
+  color: var(--san-atencao);
+  font-size: .95em;
+}
+body[data-painel-santuario="true"] .modo-ambiente .centro-modo-ambiente time {
+  font-size: clamp(4.1rem,10vw,8.4rem);
+  font-variant-numeric: lining-nums tabular-nums;
+}
+body[data-painel-santuario="true"] .modo-ambiente > footer > p { max-width: 31ch; }
+@media (max-height:680px) {
+  body[data-painel-santuario="true"] .modo-ambiente .centro-modo-ambiente { padding-bottom: 16px; }
+}
+@media (prefers-reduced-motion:reduce) {
+  body[data-painel-santuario="true"] .luz-abertura::after { animation:none; }
+}
+html:is([data-movimento-reduzido="true"],[data-animacoes-ativas="false"]) body[data-painel-santuario="true"] .luz-abertura::after { animation:none; }

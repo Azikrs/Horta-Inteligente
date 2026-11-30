@@ -188,9 +188,11 @@
       marcador.style.setProperty("--san-angulo", Math.atan2(ay, ax) + "rad");
     }
     Object.assign(agua.style, {
-      left: xEm(43.1) + "px", top: yEm(48.5) + "px",
+      left: xEm(43.1) + "px", top: yEm(49.3) + "px",
       width: renderL * .201 + "px", height: renderA * .047 + "px",
     });
+    agua.style.setProperty("--san-optica-tamanho", renderL + "px " + renderA + "px");
+    agua.style.setProperty("--san-optica-origem", (esquerda - xEm(43.1)) + "px " + (topo - yEm(49.3)) + "px");
   }
   new ResizeObserver(posicionarComponentes).observe(imagem);
 
@@ -256,6 +258,10 @@
     const { santuario: dados, nivel, bomba, lcd } = detail;
     if (!dados) return;
     const { contagem, fase } = dados;
+    const avisoAmbiente = obter("san-aviso-ambiente");
+    const alerta = !detail.atual ? "Sem dados atuais" : fase === "REARME_PROTECAO" ? "Proteção ainda ativa" : "";
+    avisoAmbiente.hidden = !alerta;
+    escrever("san-aviso-ambiente", alerta);
     escrever("santuario-estado", dados.titulo);
     escrever("santuario-kicker", detail.atual ? "Estado atual" : "Sem dados atuais");
     escrever("santuario-observacao", dados.observacao || (fase === "PROTECAO" ? "Aguardando nível normal contínuo." : !detail.atual ? dados.aviso : ""));
