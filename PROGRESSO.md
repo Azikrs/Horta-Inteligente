@@ -1,0 +1,11 @@
+﻿# Progresso · Botanical Sanctuary Living Edition
+
+Base local `aa4fb3a` da branch `horta-equilibrio`. Branch de trabalho `horta-living-edition`. O arquivo local não rastreado `documentacao-visual/21-equilibrio.7z` pertence à árvore original.
+
+## Lote 0 · Baseline
+
+- Documento mestre lido integralmente, com quatro imagens e matriz de referências. A [matriz](documentacao-visual/22-living-edition/referencias.md) registra as seções consultadas e as decisões.
+- `npm.cmd test` passou com 43 testes. Roteiro existente repetido cinco vezes em janela 1366 × 768, com 10 ciclos, perfil temporário, rede bloqueada e compositor por software. Resultados em [baseline.jsonl](documentacao-visual/22-living-edition/baseline.jsonl).
+- A [prova visual anterior](documentacao-visual/21-equilibrio/INDEX.md) cobre as quatro páginas, estados V5, os acessos por teclado e o LCD. Inclui controles Ctrl+K e Esc, dock contextual com Anterior/Próxima e Vistas, imersivo, três grupos de preferências e pausa exclusiva do Painel.
+- O firmware V5 do pacote confirma boia D2/GND, relé D13 ativo em HIGH, I2C no Uno, segurança de 10 s e rearme de 5 s. A conexão física e o circuito de potência ainda precisam de conferência no SENAC.
+- As cenas usam [recursos do projeto, CAD CC BY-SA e texturas CC0](renderizacao-santuario/experiencia/ASSETS.md). Nenhum asset das referências externas será usado na interface.
