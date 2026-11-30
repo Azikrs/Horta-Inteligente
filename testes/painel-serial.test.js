@@ -141,6 +141,10 @@ test("retira contagem ao vencer ou desconectar e sincroniza o resumo das outras 
   assert.equal(p.no("instrumento-automacao").dataset.fase, "REPOSICAO");
   assert.equal(p.no("progresso-automacao").max, 10);
   assert.equal(p.no("progresso-automacao").value, 1);
+  const resumoAtual = p.eventos.filter(e => e.type === "dadoshortaatualizados").at(-1).detail.santuario;
+  assert.equal(resumoAtual.fase, "REPOSICAO");
+  assert.equal(resumoAtual.contagem.segundos, 1);
+  assert.equal(resumoAtual.contagem.limite, 10);
   p.relogio(1000);
   assert.equal(p.no("contagem-automacao").hidden, true);
   p.relogio(2000);
@@ -159,6 +163,9 @@ test("retira contagem ao vencer ou desconectar e sincroniza o resumo das outras 
   assert.equal(p.no("observacao-automacao").hidden, false);
   assert.equal(resumo.atual, false);
   assert.match(resumo.fase, /Último estado observado.*Rearme da proteção/);
+  assert.equal(resumo.santuario.fase, "");
+  assert.equal(resumo.santuario.contagem, null);
+  assert.match(resumo.santuario.observacao, /Último estado observado às/);
   p.ler("NORMAL");
   p.quadro();
   assert.deepEqual(p.atividade(), ["Conexão interrompida"]);

@@ -111,8 +111,6 @@
       const hy = py > ly ? h : 0;
       const ax = px - lx - hx, ay = py - ly - hy;
       Object.assign(marcador.style, { left: lx + "px", top: ly + "px" });
-      marcador.style.setProperty("--san-dx", "0px");
-      marcador.style.setProperty("--san-dy", "0px");
       marcador.style.setProperty("--san-haste", Math.hypot(ax, ay) + "px");
       marcador.style.setProperty("--san-haste-x", hx + "px");
       marcador.style.setProperty("--san-haste-y", hy + "px");
@@ -170,8 +168,14 @@
   document.addEventListener("dadoshortaatualizados", ({ detail }) => {
     const { santuario: dados, nivel, bomba, lcd } = detail;
     if (!dados) return;
+    const { contagem, fase } = dados;
     escrever("santuario-estado", dados.titulo);
-    escrever("santuario-observacao", dados.observacao || dados.aviso);
+    escrever("santuario-kicker", detail.atual ? "Estado atual" : "Sem dados atuais");
+    escrever("santuario-observacao", dados.observacao || (fase === "PROTECAO" ? "Aguardando nível normal contínuo." : !detail.atual ? dados.aviso : ""));
+    escrever("santuario-contagem", contagem ? `${contagem.rotulo}: ${contagem.segundos} s` : "");
+    escrever("santuario-segundos", contagem ? `${contagem.segundos}s` : "");
+    obter("santuario-segundos").hidden = !contagem;
+    obter("santuario-demonstracao").hidden = document.body.dataset.origemTelemetria !== "simulador";
     escrever("santuario-nivel", nivel);
     escrever("santuario-bomba", bomba);
     escrever("santuario-lcd", lcd);
@@ -179,5 +183,14 @@
     escrever("santuario-uptime", dados.uptime);
     escrever("santuario-ultimo", dados.ultimo);
     painel.dataset.tom = detail.tomFase || "";
+    painel.dataset.fase = fase;
+    painel.dataset.sanContagem = String(Boolean(contagem));
+    painel.style.setProperty("--san-fracao", contagem ? contagem.segundos / contagem.limite : 0);
+    for (const { marcador } of etiquetas) {
+      const chave = marcador.dataset.componente;
+      const destaque = (chave === "aquario" && ["CONFIRMACAO", "AGUARDA_NIVEL"].includes(fase))
+        || (chave === "bomba" && ["REPOSICAO", "PROTECAO", "REARME_PROTECAO"].includes(fase));
+      marcador.dataset.destaque = String(destaque);
+    }
   });
 })();

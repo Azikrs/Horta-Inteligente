@@ -188,6 +188,8 @@
         titulo: fase?.titulo ?? info.fase, observacao, aviso: avisoTransporte ?? "",
         acionamentos: visto ? numero.format(visto.acionamentos) : "—",
         uptime: duracao(visto?.tempoLigadoS), ultimo: duracao(visto?.desdeUltimoS),
+        fase: atual ? visto.fase : "",
+        contagem: contagem ? { segundos: visto.restanteS, limite: fase.limite, rotulo: fase.contagem } : null,
       },
     } }));
   }

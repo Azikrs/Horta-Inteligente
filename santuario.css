@@ -267,3 +267,57 @@ html.pagina-oculta .santuario :is(.santuario-luz,.santuario-agua::before) { anim
   .santuario *, .santuario *::before { animation:none !important; transition:none !important; }
 }
 html:is([data-movimento-reduzido="true"],[data-animacoes-ativas="false"]) .santuario :is(*, *::before) { animation:none !important; transition:none !important; }
+
+
+.santuario[data-tom="normal"] { --san-estado:var(--san-normal); }
+.santuario[data-tom="reposicao"] { --san-estado:var(--san-agua); }
+.santuario[data-tom="atencao"] { --san-estado:var(--san-atencao); }
+.santuario[data-tom="falha"], .santuario[data-fase="REARME_PROTECAO"] { --san-estado:var(--san-protecao); }
+.santuario-estado { min-height:100px; }
+.santuario-icone-atencao, .santuario-icone-protecao, .santuario-icone-inativa { display:none; }
+.santuario:not([data-fase="NORMAL"]) .santuario-folha { display:none; }
+.santuario[data-fase=""]:not([data-san-contagem="true"]) .santuario-icone-inativa,
+.santuario:is([data-fase="CONFIRMACAO"],[data-fase="AGUARDA_NIVEL"]) .santuario-icone-atencao,
+.santuario[data-fase="PROTECAO"] .santuario-icone-protecao { display:block; }
+.santuario[data-fase="REPOSICAO"] .santuario-marcador[data-componente="bomba"]::after {
+  height:2px;
+  background:repeating-linear-gradient(90deg,var(--san-agua) 0 5px,transparent 5px 9px);
+  background-size:18px 100%;
+  animation:santuario-comando 850ms linear infinite;
+}
+@keyframes santuario-comando { to { background-position:18px 0; } }
+html.pagina-oculta .santuario-marcador::after { animation-play-state:paused; }
+.santuario-agua { clip-path:polygon(0 31%,76% 0,100% 39%,24% 100%); }
+.santuario-agua::before { opacity:.48; }
+.santuario-marcador { transition: color 180ms var(--san-ease), border-color 180ms var(--san-ease); }
+
+#santuario-demonstracao { position:relative; }
+#santuario-demonstracao summary { display:flex; align-items:center; gap:.5em; }
+#santuario-demonstracao summary::after { content:"+"; color:var(--san-normal); }
+#santuario-demonstracao[open] summary::after { content:"−"; }
+#santuario-demonstracao p {
+  position:absolute; right:0; bottom:100%; width:min(255px,80vw);
+  padding:14px; margin:0 0 7px; background:var(--san-painel); color:var(--san-marfim);
+  border:1px solid var(--san-borda); border-radius:6px; z-index:3;
+}
+.santuario-sessao dd { font-family:inherit; font-weight:550; }
+body[data-painel-santuario="true"]:not([data-pagina-ativa="estacao"]) .navegacao-principal {
+  isolation:isolate;
+}
+@media (min-width:901px) and (max-width:1160px) {
+  body[data-painel-santuario="true"]:not([data-pagina-ativa="estacao"]) .painel-aplicacao .mini-player {
+    left:auto; right:var(--san-margem); width: min(440px, calc(100vw - 40px)); transform:none;
+  }
+}
+@media (max-width:900px) {
+  body.tem-mini-player[data-painel-santuario="true"] .santuario { padding-bottom:160px; }
+  #santuario-demonstracao p { right:auto; left:0; }
+}
+body[data-modo-experiencia="foco"] .santuario :is(.santuario-marcadores,.santuario-intro p) { display:none; }
+body[data-modo-experiencia="apresentacao"] #santuario-estado { font-size:clamp(1.65rem,2.2vw,2rem); }
+html[data-alto-contraste="true"] .santuario :is(button,summary,dt,dd) { color:#fff; }
+html[data-alto-contraste="true"] .santuario { --san-borda:#cbd6c8; }
+@media (prefers-reduced-motion:reduce) {
+  .santuario[data-fase="REPOSICAO"] .santuario-marcador[data-componente="bomba"]::after { animation:none; }
+}
+html:is([data-movimento-reduzido="true"],[data-animacoes-ativas="false"]) .santuario-marcador::after { animation:none; }
