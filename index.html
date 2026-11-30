@@ -23,6 +23,7 @@
     <link rel="stylesheet" href="santuario.css" />
     <link rel="stylesheet" href="santuario-refino.css" />
     <link rel="stylesheet" href="santuario-3d/visual.css" />
+    <link rel="stylesheet" href="santuario-3d/studio/visual.css" />
   </head>
 
   <body class="inicializacao-ativa" data-painel-santuario="true">
@@ -600,6 +601,7 @@
               </header>
               <h2 id="san3d-titulo">Visão geral</h2>
               <p id="san3d-descricao">Arraste para orbitar a bancada. Use a roda ou os controles para aproximar.</p>
+              <button type="button" id="san3d-inspecionar-arduino" hidden>Inspecionar Arduino <span aria-hidden="true">↗</span></button>
               <div class="san3d-seletor">
                 <label for="san3d-componente">Inspecionar</label>
                 <select id="san3d-componente"><option value="">Visão geral</option></select>
@@ -833,6 +835,72 @@
       <button class="santuario-fechar" type="button" data-fechar-santuario aria-label="Fechar atividade">×</button>
       <div id="santuario-gaveta-conteudo"></div>
     </dialog>
+    <section id="inspection-studio" class="inspection-studio" aria-labelledby="studio-titulo" hidden>
+      <div class="studio-viewport"></div>
+      <div class="studio-marcadores" id="studio-marcadores" aria-label="Partes da placa" hidden></div>
+      <div class="studio-editorial">
+        <button id="studio-voltar" class="studio-voltar" type="button">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 19-7-7 7-7M5 12h14"/></svg>
+          <span>Voltar ao Santuário</span>
+        </button>
+        <h2 id="studio-titulo">Arduino Uno</h2>
+        <p class="studio-revisao">R3 DIP · Modelo de referência</p>
+        <p class="studio-funcao">Lê a boia e gerencia a reposição de água da horta.</p>
+        <div class="studio-telemetria">
+          <span>Automação da horta</span>
+          <strong id="studio-estado" role="status">Aguardando telemetria</strong>
+          <p id="studio-validade"></p>
+        </div>
+        <p id="studio-parte" class="studio-parte" aria-live="polite" hidden></p>
+      </div>
+      <div class="studio-carregando" id="studio-carregando" role="status" hidden>
+        <span aria-hidden="true"></span> Preparando a placa e a iluminação…
+      </div>
+      <div class="studio-controles" id="studio-controles" aria-label="Controles da inspeção" hidden>
+        <button id="studio-reset" type="button" title="Restaurar a vista inicial (Home)">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 1 9 9m-9-9V6m0 6h6"/></svg>
+          <span>Vista inicial</span>
+        </button>
+        <div class="studio-grupo" role="group" aria-label="Órbita">
+          <button type="button" data-studio-orbita="-1" aria-label="Orbitar à esquerda" title="Orbitar à esquerda">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 8-4 4 4 4m-4-4h12M4 17V7"/></svg>
+          </button>
+          <button type="button" data-studio-orbita="1" aria-label="Orbitar à direita" title="Orbitar à direita">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 8 4 4-4 4m4-4H4m16 5V7"/></svg>
+          </button>
+        </div>
+        <div class="studio-grupo" role="group" aria-label="Zoom">
+          <button type="button" data-studio-zoom="1.15" aria-label="Afastar" title="Afastar">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12h12"/></svg>
+          </button>
+          <button type="button" data-studio-zoom=".87" aria-label="Aproximar" title="Aproximar">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12h12m-6-6v12"/></svg>
+          </button>
+        </div>
+        <button id="studio-alternar-marcadores" type="button" aria-pressed="false">Marcadores</button>
+        <label class="studio-graficos">Gráficos
+          <select id="studio-perfil" aria-label="Qualidade gráfica"><option value="leve">Leve</option><option value="completo">Completo</option><option value="estatico">Imagens</option></select>
+        </label>
+        <button id="studio-ocultar-hud" type="button" title="Ocultar HUD (H)">Ocultar HUD</button>
+      </div>
+      <button id="studio-mostrar-hud" type="button" hidden>Mostrar HUD</button>
+    </section>
+
+    <dialog id="studio-fotos" class="santuario-dialogo studio-fotos" aria-labelledby="studio-fotos-titulo">
+      <button type="button" class="studio-fechar-fotos" id="studio-fechar-fotos" aria-label="Voltar ao Santuário">×</button>
+      <h2 id="studio-fotos-titulo">Arduino Uno</h2>
+      <p id="studio-diagnostico" role="status"></p>
+      <figure>
+        <img id="studio-foto" src="recursos/inspection/tres-quartos.jpg" alt="Arduino Uno R3, render estático em três quartos" width="1440" height="900" />
+        <figcaption>Imagem renderizada do Uno R3 DIP</figcaption>
+      </figure>
+      <div class="studio-lentes" aria-label="Ângulos renderizados">
+        <button type="button" data-studio-foto="tres-quartos" aria-pressed="true">Três quartos</button>
+        <button type="button" data-studio-foto="conectores" aria-pressed="false">Conectores</button>
+        <button type="button" data-studio-foto="pinos" aria-pressed="false">Detalhe dos pinos</button>
+      </div>
+    </dialog>
+
     <dialog class="santuario-dialogo santuario-contexto" id="santuario-contexto" aria-labelledby="santuario-contexto-titulo">
       <button class="santuario-fechar" type="button" data-fechar-santuario aria-label="Fechar componentes">×</button>
       <h2 id="santuario-contexto-titulo">Componentes</h2>
@@ -1116,5 +1184,6 @@
     <script src="santuario.js"></script>
     <script src="principal.js"></script>
     <script type="module" src="santuario-3d/interface.js"></script>
+    <script type="module" src="santuario-3d/studio/interface.js"></script>
   </body>
 </html>

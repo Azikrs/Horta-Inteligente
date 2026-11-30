@@ -9,7 +9,7 @@ import bpy
 import numpy as np
 from mathutils import Vector
 from mathutils.geometry import delaunay_2d_cdt
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 W, D = 68.58, 53.34
 BASE, TOPO = 1.3, 2.9
@@ -60,6 +60,7 @@ def texturas(placa, pasta, fonte):
     rng = np.random.default_rng(1976)
     px, py = sx/W, sy/D
     xy = lambda x,y: (x*px,(D-y)*py)
+    oclusao = mapa_contato(placa,sx,sy,xy)
     tintas = [(35,111,119),(29,94,105)]
     for lado, cor in zip(("topo","verso"), tintas):
         camada = "1" if lado == "topo" else "16"
@@ -92,6 +93,10 @@ def texturas(placa, pasta, fonte):
                     r = max(.19,min(numero(pad,"dx"),numero(pad,"dy"))*.44)*px
                     pincel.rectangle((x-r,y-r,x+r,y+r),fill=(149,146,123))
         if lado == "topo":
+            # A contribuição sutil no albedo mantém o contato sob a luz direta.
+            modulado = np.asarray(base,dtype=np.float32)*(0.55+0.45*oclusao[:,:,None]/255)
+            base = Image.fromarray(modulado.astype("uint8"))
+            pincel = ImageDraw.Draw(base)
             for traco in placa.dados.findall("plain/wire"):
                 if traco.get("layer") not in {"21","25"} or traco.get("curve"):
                     continue
@@ -118,7 +123,8 @@ def texturas(placa, pasta, fonte):
         normal = np.dstack((-.63*dx,.63*dy,np.ones_like(dx)))
         normal /= np.linalg.norm(normal,axis=-1,keepdims=True)
         Image.fromarray(np.clip(127.5+normal*127.5,0,255).astype("uint8")).save(pasta/f"{lado}-normal.png")
-        orm = np.dstack((np.full_like(ruido,255),np.clip(133+ruido*3,120,142),np.zeros_like(ruido)))
+        ao = oclusao if lado == "topo" else np.full_like(ruido,255)
+        orm = np.dstack((ao,np.clip(133+ruido*3,120,142),np.zeros_like(ruido)))
         Image.fromarray(orm.astype("uint8")).resize((1024,800)).save(pasta/f"{lado}-orm.png")
 
     for nome, cor, linhas in [
@@ -141,6 +147,33 @@ def texturas(placa, pasta, fonte):
         ImageDraw.Draw(legendas).rectangle((0,y+95,1023,y+116), fill=(151,164,153))
         etiqueta(legendas,(30,y+115),titulo,fonte,20,0,(30,42,44))
     legendas.save(pasta/"legendas.png")
+
+
+def mapa_contato(placa,sx,sy,xy):
+    perto = Image.new("L",(sx,sy),255)
+    pincel = ImageDraw.Draw(perto)
+    volumes = {"ZU4":(36,10.6), "X2":(16.3,12.9), "X1":(13.9,9.4),
+               "ICSP":(8.0,5), "ICSP1":(8.0,5), "RESET":(5.7,4.4),
+               "PC1":(6.6,6.6), "PC2":(6.6,6.6), "Y1":(7.6,3.5)}
+    for nome,elemento in placa.elementos.items():
+        x,y=numero(elemento,"x"),numero(elemento,"y")
+        if nome in HEADERS:
+            w,d=len(HEADERS[nome][1])*2.54,2.75
+        elif nome in volumes:
+            w,d=volumes[nome]
+        else:
+            pads=list(placa.pads(nome,"smd"))
+            if not pads:
+                continue
+            w=max(abs(a-x)+numero(pad,"dx")/2 for pad,a,b in pads)*2+.16
+            d=max(abs(b-y)+numero(pad,"dy")/2 for pad,a,b in pads)*2+.16
+        xa, ya = xy(x-w/2,y+d/2)
+        xb, yb = xy(x+w/2,y-d/2)
+        pincel.rounded_rectangle((xa,ya,xb,yb),radius=11,fill=116 if nome in volumes or nome in HEADERS else 155)
+    # Duas escalas preservam a borda de contato e a queda além da peça.
+    borde=np.asarray(perto.filter(ImageFilter.GaussianBlur(9)),dtype=np.float32)
+    penumbra=np.asarray(perto.filter(ImageFilter.GaussianBlur(28)),dtype=np.float32)
+    return np.clip(.75*borde+.25*penumbra,0,255).astype("uint8")
 
 
 def etiqueta(imagem, posicao, texto, fonte, tamanho, angulo, cor=(220,229,210)):
@@ -180,9 +213,18 @@ def material(nome, cor, aspereza, metal=0, atlas=None, mapas=False):
             ligar(carregar(atlas.with_stem(atlas.stem+"-normal"),True).outputs["Color"],normal.inputs["Color"])
             ligar(normal.outputs["Normal"],bs.inputs["Normal"])
             orm=nos.new("ShaderNodeSeparateColor")
-            ligar(carregar(atlas.with_stem(atlas.stem+"-orm"),True).outputs["Color"],orm.inputs["Color"])
+            mapa=carregar(atlas.with_stem(atlas.stem+"-orm"),True)
+            ligar(mapa.outputs["Color"],orm.inputs["Color"])
             ligar(orm.outputs["Green"],bs.inputs["Roughness"])
             ligar(orm.outputs["Blue"],bs.inputs["Metallic"])
+            if nome=="topo":
+                grupo=bpy.data.node_groups.get("glTF Material Output")
+                if not grupo:
+                    grupo=bpy.data.node_groups.new("glTF Material Output","ShaderNodeTree")
+                    grupo.interface.new_socket(name="Occlusion",in_out="INPUT",socket_type="NodeSocketFloat")
+                gltf=nos.new("ShaderNodeGroup")
+                gltf.node_tree=grupo
+                ligar(orm.outputs["Red"],gltf.inputs["Occlusion"])
     return mat
 
 

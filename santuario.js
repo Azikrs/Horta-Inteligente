@@ -59,6 +59,7 @@
     const irPara3d = obter("santuario-inspecionar-3d");
     irPara3d.dataset.componente = componente?.[0] ?? "";
     irPara3d.hidden = !componente;
+    irPara3d.textContent = chave === "arduino" ? "Inspecionar Arduino" : "Inspecionar em 3D";
     for (const botao of lista.querySelectorAll("button")) {
       botao.setAttribute("aria-pressed", String(botao.dataset.componente === chave));
     }
@@ -93,9 +94,17 @@
 
   obter("santuario-componentes").addEventListener("click", evento => abrirContexto(evento.currentTarget));
   obter("santuario-inspecionar-3d").addEventListener("click", evento => {
+    const id = evento.currentTarget.dataset.componente;
+    const retorno = origemContexto;
     contexto.close();
+    if (id === "arduino") {
+      document.dispatchEvent(new CustomEvent("abririnspectionstudio", {
+        detail: { origem:"santuario", focar:retorno },
+      }));
+      return;
+    }
     document.dispatchEvent(new CustomEvent("inspecionarsantuario", {
-      detail: evento.currentTarget.dataset.componente,
+      detail: id,
     }));
   });
   obter("santuario-alternar-marcadores").addEventListener("click", evento => {

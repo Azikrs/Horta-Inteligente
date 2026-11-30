@@ -75,6 +75,7 @@ function escolher(id) {
   selecionado = cena.selecionar(id);
   seletor.value = selecionado ?? "";
   const item = porId.get(selecionado);
+  no("san3d-inspecionar-arduino").hidden = selecionado !== "arduino";
   texto("san3d-titulo",item?.titulo ?? "Visão geral");
   texto("san3d-descricao",item?.descricao ?? "Arraste para orbitar a bancada. Use a roda ou os controles para aproximar.");
   for (const [chave, botão] of marcadores) botão.setAttribute("aria-pressed",String(chave === selecionado));
@@ -164,6 +165,17 @@ entrar.setAttribute("aria-controls",controles.id);
 entrar.setAttribute("aria-expanded","false");
 entrar.addEventListener("click",() => { void explorar(); });
 document.addEventListener("inspecionarsantuario", evento => { void explorar(evento.detail); });
+no("san3d-inspecionar-arduino").addEventListener("click", evento => {
+  if (!cena || selecionado !== "arduino") return;
+  document.dispatchEvent(new CustomEvent("abririnspectionstudio", {
+    detail: {
+      origem:"explorador", focar:evento.currentTarget,
+      suspender:() => cena?.manter(false),
+      restaurar:() => cena?.manter(true),
+      fallback:mensagem => parar(mensagem,true,false),
+    },
+  }));
+});
 controles.addEventListener("submit",evento => evento.preventDefault());
 no("san3d-sair").addEventListener("click",() => parar());
 no("san3d-geral").addEventListener("click",() => escolher(""));
@@ -190,7 +202,7 @@ for (const botão of controles.querySelectorAll("[data-san3d-zoom]")) {
   botão.addEventListener("click",() => cena?.aproximar(Number(botão.dataset.san3dZoom)));
 }
 document.addEventListener("keydown",evento => {
-  if (controles.hidden || document.querySelector("dialog[open]")) return;
+  if (controles.hidden || painel.inert || document.querySelector("dialog[open]")) return;
   if (evento.key !== "Escape" && (evento.key !== "Home" || evento.target.matches("input,select,textarea"))) return;
   evento.preventDefault();
   if (evento.key === "Escape" && !selecionado) parar();

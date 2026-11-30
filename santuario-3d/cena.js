@@ -207,6 +207,7 @@ export async function criarCena({ canvas, perfil = "leve", aoSelecionar, aoProje
   let quadro = 0, proximoQuadro = 0, ultimaProjecao = 0, ultimaConsulta = 0;
   let selecionado = null, hover = null, poseHero = true, transicao = null, movimento = true;
   let largura = 1, altura = 1, ativo = true, fechado = false, arraste = null, dados;
+  let pausaVisual = 0;
   const tempos = [];
   let inicioMedida = 0;
 
@@ -422,13 +423,26 @@ export async function criarCena({ canvas, perfil = "leve", aoSelecionar, aoProje
     reprojetar() { ultimaProjecao = 0; pedirQuadro(); },
     perfil: ajustarPerfil,
     movimento(permitido) { movimento = permitido; if (!permitido && transicao) mover(transicao.para,transicao.alvoPara,poseHero); pedirQuadro(); },
-    manter(ativa) { ativo = ativa; if (ativa) {redimensionar();pedirQuadro();} },
+    manter(ativa) {
+      if (ativa === ativo) return;
+      ativo = ativa;
+      if (!ativa) {
+        pausaVisual = performance.now();
+        cancelAnimationFrame(quadro);
+        quadro = 0;
+        return;
+      }
+      if (transicao && pausaVisual) transicao.inicio += performance.now() - pausaVisual;
+      pausaVisual = 0;
+      redimensionar();
+      pedirQuadro();
+    },
     estado(estado) { dados = estado; luzes(); },
     aproximar(fator) { ajustar(0,0,fator); },
     orbitar(x,y) { ajustar(x,y); },
     medir() { tempos.length = 0; inicioMedida = performance.now(); },
     medida() { const amostras = tempos.slice(); inicioMedida = 0; return amostras; },
-    detalhes() { return { chamada:renderer.info.render.calls, triangulos:renderer.info.render.triangles, geometrias:renderer.info.memory.geometries, texturas:renderer.info.memory.textures, sinal:sinal.visible }; },
+    detalhes() { return { chamada:renderer.info.render.calls, triangulos:renderer.info.render.triangles, geometrias:renderer.info.memory.geometries, texturas:renderer.info.memory.textures, sinal:sinal.visible, ativa:ativo, vista:camera.position.toArray() }; },
     destruir() {
       fechado = true;
       eventos.abort();
