@@ -151,17 +151,23 @@ function liberarModelo(modelo) {
   for (const geometria of geometrias) geometria.dispose();
 }
 
-export async function criarEstudio({ canvas, sinal, aoPerder, aoSelecionar, aoProjetar, movimento = true }) {
-  const gl = canvas.getContext("webgl2",{ alpha:false, antialias:true, powerPreference:"high-performance" });
+export async function criarEstudio({ canvas, sinal, aoPerder, aoSelecionar, aoProjetar, aoQuadro, somenteAcelerado = false, movimento = true }) {
+  const gl = canvas.getContext("webgl2",{ alpha:false, antialias:true,
+    failIfMajorPerformanceCaveat:somenteAcelerado, powerPreference:somenteAcelerado ? "low-power" : "high-performance" });
   if (!gl) throw new Error("WebGL 2 indisponível.");
+  const infoGpu=gl.getExtension("WEBGL_debug_renderer_info");
+  const nomeGpu=infoGpu && gl.getParameter(infoGpu.UNMASKED_RENDERER_WEBGL);
+  const gpuSoftware=nomeGpu && /swiftshader|llvmpipe|softpipe|software|basic render|warp/i.test(nomeGpu);
+  if (somenteAcelerado && (!nomeGpu || gpuSoftware)) {
+    gl.getExtension("WEBGL_lose_context")?.loseContext();
+    throw new Error("Aceleração gráfica não confirmada.");
+  }
   const renderer = new WebGLRenderer({canvas,context:gl,antialias:true});
   const cena = new Scene();
   cena.background = new Color(0x050607);
   renderer.toneMapping = ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.02;
   const pmrem = new PMREMGenerator(renderer);
-  const infoGpu=gl.getExtension("WEBGL_debug_renderer_info");
-  const gpuSoftware=infoGpu && /swiftshader|llvmpipe/i.test(gl.getParameter(infoGpu.UNMASKED_RENDERER_WEBGL));
   const camera = new PerspectiveCamera(38,1,.5,2400);
   const texturaPiso = gerarGrao();
   const plano = piso(texturaPiso);
@@ -301,6 +307,7 @@ export async function criarEstudio({ canvas, sinal, aoPerder, aoSelecionar, aoPr
       if (anterior!==escala) redimensionar();
     }
     ultimoTempo=agora;
+    aoQuadro?.(agora,demandaContinua);
     if (transicao) pedirQuadro();
   }
 
@@ -363,6 +370,7 @@ export async function criarEstudio({ canvas, sinal, aoPerder, aoSelecionar, aoPr
   canvas.addEventListener("pointercancel",soltar,listener);
   canvas.addEventListener("lostpointercapture",soltar,listener);
   canvas.addEventListener("wheel",e => {
+    if (e.ctrlKey || e.metaKey) return;
     e.preventDefault();
     mudar(0,0,Math.exp(Math.max(-110,Math.min(110,e.deltaY))*.00185));
   },{...listener,passive:false});
@@ -396,6 +404,7 @@ export async function criarEstudio({ canvas, sinal, aoPerder, aoSelecionar, aoPr
     await ajustarPerfil("leve");
     if (encerrado) return null;
     redimensionar();
+    cancelAnimationFrame(raf);
     desenhar(performance.now());
   } catch (erro) { destruir(); throw erro; }
 
@@ -417,6 +426,6 @@ export async function criarEstudio({ canvas, sinal, aoPerder, aoSelecionar, aoPr
     },
     medir() { medindo=true; amostras=[]; },
     amostras() { medindo=false; return amostras.slice(); },
-    detalhes:() => ({...renderer.info.render,...renderer.info.memory,dpr:renderer.getPixelRatio(),perfil,pose:{...pose}}),
+    detalhes:() => ({...renderer.info.render,...renderer.info.memory,dpr:renderer.getPixelRatio(),perfil,pose:{...pose},gpu:nomeGpu}),
   };
 }

@@ -57,3 +57,13 @@ test("Esc e saídas invalidam carregamentos atrasados, e falhar conserva a vista
   const saida=mudar(nova,{tipo:"sair"});
   assert.equal(mudar(saida,{tipo:"pronto",revisao:nova.revisao}),saida);
 });
+
+test("a órbita só recua após uma janela ativa lenta e ignora os intervalos parados", async () => {
+  const { vigiarOrbita } = await import("../santuario-3d/experiencia/ritmo.js");
+  const observar=vigiarOrbita();
+  let agora=0;
+  for(let i=0;i<180;i++) assert.ok(observar(agora+=1000/30,true));
+  assert.ok(observar(agora+=55000,false));
+  for(let i=0;i<59;i++) assert.ok(observar(agora+=50,true));
+  assert.equal(observar(agora+=50,true),false);
+});
