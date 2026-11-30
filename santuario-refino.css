@@ -42,24 +42,28 @@ body[data-painel-santuario="true"] .cabecalho-aplicacao .navegacao-principal {
   width: max-content;
   max-width: calc(100% - 20px);
   min-width: 0;
-  min-height: 54px;
+  min-height: 56px;
   display: flex;
   gap: 3px;
   padding: 5px;
   border: 1px solid #a0b8a158;
-  border-radius: 10px;
-  background: #12251ded;
-  box-shadow: 0 14px 31px #07130d45;
+  border-radius: 17px;
+  background: #14271fee;
+  box-shadow: inset 0 1px #d8e3c416, 0 14px 31px #07130d45;
 }
 body[data-painel-santuario="true"] .cabecalho-aplicacao .navegacao-principal button {
   border: 1px solid transparent;
   color: var(--san-marfim);
   background: transparent;
   min-width: 0;
-  min-height: 42px;
+  min-height: 44px;
   padding: 6px 12px;
   white-space: nowrap;
   font-weight: 550;
+}
+body[data-painel-santuario="true"] .cabecalho-aplicacao .navegacao-principal button svg {
+  width: 18px;
+  height: 18px;
 }
 body[data-painel-santuario="true"] .cabecalho-aplicacao .navegacao-principal button[aria-current] { background: transparent; color: #e4efcd; }
 body[data-painel-santuario="true"] .cabecalho-aplicacao .navegacao-principal button:hover { background: #d5e8ce13; border-color: var(--san-linha-fina); }
@@ -77,7 +81,7 @@ body[data-painel-santuario="true"] .san-dock-selecao:not([hidden]) {
   width: var(--san-dock-largura);
   transform: translateX(var(--san-dock-x));
   border: 1px solid #b9d3af44;
-  border-radius: 6px;
+  border-radius: 10px;
   background: #3b5343;
   pointer-events: none;
   transition: transform 205ms var(--san-ease),width 205ms var(--san-ease);
@@ -92,14 +96,16 @@ body[data-painel-santuario="true"].modo-ambiente-ativo .modo-ambiente > header {
   min-height: 32px;
   gap: 8px;
   padding: 4px 10px;
-  border-color: #c5d7bd62;
-  border-radius: 4px 9px 9px 4px;
-  background: #172b22ef;
-  box-shadow: 0 3px 12px #071a1266;
+  border-color: #b1c4a749;
+  border-radius: 8px;
+  color: #f3f5e8;
+  background: #11251bd6;
+  text-shadow: 0 1px 2px #091810;
   font-size: .87em;
   font-weight: 510;
   letter-spacing: .005em;
 }
+.santuario .santuario-marcador:hover { background: #263e30; }
 .santuario .santuario-marcador::before { width: 6px; height: 6px; background: none; border: 1px solid currentColor; }
 .santuario .santuario-marcador:is([data-destaque="true"],[data-selecionado="true"])::before { background: currentColor; }
 .santuario .santuario-marcador::after { background: color-mix(in srgb,var(--san-marfim),transparent 26%); }

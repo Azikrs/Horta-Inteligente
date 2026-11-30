@@ -55,6 +55,9 @@
   function atualizarContexto(chave) {
     const componente = componentes.find(item => item[0] === chave);
     obter("santuario-contexto-descricao").textContent = componente?.[6] ?? "";
+    const irPara3d = obter("santuario-inspecionar-3d");
+    irPara3d.dataset.componente = componente?.[0] ?? "";
+    irPara3d.hidden = !componente;
     for (const botao of lista.querySelectorAll("button")) {
       botao.setAttribute("aria-pressed", String(botao.dataset.componente === chave));
     }
@@ -88,6 +91,12 @@
   }
 
   obter("santuario-componentes").addEventListener("click", evento => abrirContexto(evento.currentTarget));
+  obter("santuario-inspecionar-3d").addEventListener("click", evento => {
+    contexto.close();
+    document.dispatchEvent(new CustomEvent("inspecionarsantuario", {
+      detail: evento.currentTarget.dataset.componente,
+    }));
+  });
   obter("santuario-alternar-marcadores").addEventListener("click", evento => {
     visiveis = !visiveis;
     marcadores.hidden = !visiveis;
@@ -275,6 +284,7 @@
     escrever("santuario-acionamentos", dados.acionamentos);
     escrever("santuario-uptime", dados.uptime);
     escrever("santuario-ultimo", dados.ultimo);
+    obter("santuario-metricas-estado").hidden = detail.atual || !dados.observacao;
     painel.dataset.tom = detail.tomFase || "";
     painel.dataset.fase = fase;
     painel.dataset.sanContagem = String(Boolean(contagem));
