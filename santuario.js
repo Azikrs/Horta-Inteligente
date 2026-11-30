@@ -90,6 +90,11 @@
   });
   for (const dialogo of [contexto, gaveta]) {
     dialogo.querySelector("[data-fechar-santuario]").addEventListener("click", () => dialogo.close());
+    dialogo.addEventListener("keydown", evento => {
+      if (evento.key !== "Escape") return;
+      evento.preventDefault();
+      dialogo.close();
+    });
   }
 
   function posicionarComponentes() {
