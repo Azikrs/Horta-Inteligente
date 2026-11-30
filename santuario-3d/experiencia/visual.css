@@ -169,6 +169,28 @@ body[data-experiencia] #mini-player { display:none; }
 .experiencia[data-sem-hud] .experiencia-base { visibility:hidden; }
 #experiencia-mostrar { position:absolute; z-index:7; inset:auto auto 14px 14px; opacity:0; background:#14231d; }
 #experiencia-mostrar:is(:hover,:focus-visible) { opacity:1; }
+.experiencia-transicao {
+  position:fixed;
+  z-index:75;
+  inset:var(--exp-topo,72px) 0 30px;
+  overflow:hidden;
+  pointer-events:none;
+  background:#060807;
+}
+body[data-exp-troca] .santuario-hud { opacity:.3; transition:opacity 170ms ease; }
+body[data-exp-troca] :is(.santuario-marcadores,.experiencia-marcadores) { visibility:hidden; }
+body[data-exp-sem-hud][data-experiencia] .cabecalho-aplicacao { visibility:hidden; }
+.santuario #experiencia-area {
+  position:absolute;
+  z-index:-1;
+  inset:30% 4% 15% 36%;
+  border:none;
+  background:none;
+  cursor:pointer;
+}
+.santuario #experiencia-entrar { color:#ecf7eb; background:#274337ed; border-color:#9bbca789; }
+.santuario #experiencia-entrar:hover { background:#385547; }
+.santuario[data-contemplando="true"] #experiencia-area { display:none; }
 
 @media(max-width:860px) {
   .experiencia { overflow:hidden auto; padding-bottom:18px; }
@@ -179,4 +201,6 @@ body[data-experiencia] #mini-player { display:none; }
   .experiencia-observacao { margin-top:12px; padding-top:10px; }
   .experiencia-base { position:sticky; left:0; transform:none; bottom:8px; width:max-content; margin:12px auto 0; }
   .experiencia-status { position:relative; inset:auto; padding-inline:16px; }
+  .experiencia-transicao .experiencia-quadro { width:126%; left:40%; top:clamp(117px,23.5vh,191px); }
+  .santuario #experiencia-area { inset:10px 8px auto 34%; height:45vw; max-height:320px; }
 }
