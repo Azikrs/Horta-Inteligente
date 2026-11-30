@@ -24,6 +24,7 @@
     <link rel="stylesheet" href="santuario-refino.css" />
     <link rel="stylesheet" href="santuario-3d/visual.css" />
     <link rel="stylesheet" href="santuario-3d/studio/visual.css" />
+    <link rel="stylesheet" href="santuario-3d/experiencia/visual.css" />
   </head>
 
   <body class="inicializacao-ativa" data-painel-santuario="true">
@@ -835,6 +836,32 @@
       <button class="santuario-fechar" type="button" data-fechar-santuario aria-label="Fechar atividade">×</button>
       <div id="santuario-gaveta-conteudo"></div>
     </dialog>
+    <section class="experiencia" id="experiencia" aria-labelledby="experiencia-titulo" hidden>
+      <div class="experiencia-palco" id="experiencia-palco">
+        <div class="experiencia-quadro" id="experiencia-quadro"></div>
+        <div class="experiencia-marcadores" id="experiencia-marcadores" aria-label="Pontos de inspeção"></div>
+      </div>
+      <div class="experiencia-editorial">
+        <h2 id="experiencia-titulo" tabindex="-1">Montagem</h2>
+        <p id="experiencia-descricao">Escolha um componente.</p>
+        <p id="experiencia-fidelidade" hidden></p>
+        <div class="experiencia-observacao" id="experiencia-observacao" hidden>
+          <strong id="experiencia-estado"></strong>
+          <p id="experiencia-validade"></p>
+        </div>
+      </div>
+      <p class="experiencia-status" id="experiencia-status" role="status"></p>
+      <div class="experiencia-base">
+        <div class="experiencia-menu" id="experiencia-menu" aria-label="Opções da vista" hidden></div>
+        <div class="experiencia-doca" aria-label="Controles da montagem">
+          <button id="experiencia-voltar" type="button">← Voltar</button>
+          <button id="experiencia-vistas" type="button" aria-expanded="false" aria-controls="experiencia-menu">Vistas</button>
+          <button id="experiencia-detalhes" type="button" aria-expanded="false" aria-controls="experiencia-menu">Detalhes</button>
+        </div>
+      </div>
+      <button id="experiencia-mostrar" type="button" hidden>Mostrar interface</button>
+    </section>
+
     <section id="inspection-studio" class="inspection-studio" aria-labelledby="studio-titulo" hidden>
       <div class="studio-viewport"></div>
       <div class="studio-marcadores" id="studio-marcadores" aria-label="Partes da placa" hidden></div>
