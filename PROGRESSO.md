@@ -9,3 +9,9 @@ Base local `aa4fb3a` da branch `horta-equilibrio`. Branch de trabalho `horta-liv
 - A [prova visual anterior](documentacao-visual/21-equilibrio/INDEX.md) cobre as quatro páginas, estados V5, os acessos por teclado e o LCD. Inclui controles Ctrl+K e Esc, dock contextual com Anterior/Próxima e Vistas, imersivo, três grupos de preferências e pausa exclusiva do Painel.
 - O firmware V5 do pacote confirma boia D2/GND, relé D13 ativo em HIGH, I2C no Uno, segurança de 10 s e rearme de 5 s. A conexão física e o circuito de potência ainda precisam de conferência no SENAC.
 - As cenas usam [recursos do projeto, CAD CC BY-SA e texturas CC0](renderizacao-santuario/experiencia/ASSETS.md). Nenhum asset das referências externas será usado na interface.
+
+## Lote 1 · Fundação
+
+- `living-edition.css`, `index.html` e `interface-sistema.js` aplicam a moldura, as superfícies sólidas de leitura, a família sans e a fusão curta sem filtros animados.
+- `npm.cmd test` passou com 43 testes. A [prova do Electron](documentacao-visual/22-living-edition/fundacao.jsonl) cobriu as sete fases, reconexão, pause, reprodução contínua, temas, cancelamento de navegação e teclado. Inspeção visual em 1366 × 768, 1440 × 900 e 400 × 810.
+- Próxima ação: corrigir o encaixe da mangueira e o chicote no Blender, exportar as duas câmeras e integrar o visor da Estação.

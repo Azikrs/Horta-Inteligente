@@ -253,7 +253,7 @@
     saida.setAttribute("aria-hidden", "true");
     destino.prepend(saida);
     const fusao = saida.animate([{ opacity: 1 }, { opacity: 0 }], {
-      duration: 240, easing: "ease-out", fill: "both",
+      duration: 260, easing: "ease-out", fill: "both",
     });
     estado.fusaoCenario = fusao;
     void fusao.finished.then(() => {
