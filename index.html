@@ -597,6 +597,7 @@
               <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 14 1.5-2.9A2 2 0 0 1 9.24 10H20a2 2 0 0 1 1.94 2.5l-1.54 6a2 2 0 0 1-1.95 1.5H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3.9a2 2 0 0 1 1.69.9l.81 1.2a2 2 0 0 0 1.67.9H18a2 2 0 0 1 2 2v2" /></svg>
               Biblioteca
             </button>
+            <button class="botao-secundario-estacao" id="san-abrir-fila" type="button" aria-haspopup="dialog" aria-controls="san-gaveta-musica"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M4 6h16M4 12h13M4 18h9"/></svg>Fila</button>
             <button class="botao-secundario-estacao" id="botao-modo-imersivo" type="button" aria-pressed="false">
               <svg class="icone-expandir" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3" /><path d="M21 8V5a2 2 0 0 0-2-2h-3" /><path d="M3 16v3a2 2 0 0 0 2 2h3" /><path d="M16 21h3a2 2 0 0 0 2-2v-3" /></svg><svg class="icone-recolher" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3v3a2 2 0 0 1-2 2H3" /><path d="M21 8h-3a2 2 0 0 1-2-2V3" /><path d="M3 16h3a2 2 0 0 1 2 2v3" /><path d="M16 21v-3a2 2 0 0 1 2-2h3" /></svg>
               Modo imersivo
@@ -656,42 +657,44 @@
                 </button>
               </div>
 
-              <div class="progresso-musica-estacao">
-                <label class="rotulo-oculto" for="controle-progresso-musica">Posição da música</label>
-                <input id="controle-progresso-musica" type="range" min="0" max="1000" value="0" />
-                <div><span id="tempo-atual-musica">0:00</span><span id="tempo-restante-musica">−0:00</span></div>
-              </div>
+              <div class="san-instrumento-musica">
+                <div class="progresso-musica-estacao">
+                  <label class="rotulo-oculto" for="controle-progresso-musica">Posição da música</label>
+                  <input id="controle-progresso-musica" type="range" min="0" max="1000" value="0" />
+                  <div><span id="tempo-atual-musica">0:00</span><span id="tempo-restante-musica">−0:00</span></div>
+                </div>
 
-              <div class="acoes-reproducao-estacao">
-                <button type="button" data-acao-player="aleatorio" aria-pressed="false" aria-label="Reprodução aleatória" title="Aleatório">
-                  <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m18 14 4 4-4 4" /><path d="m18 2 4 4-4 4" /><path d="M2 18h1.973a4 4 0 0 0 3.3-1.7l5.454-8.6a4 4 0 0 1 3.3-1.7H22" /><path d="M2 6h1.972a4 4 0 0 1 3.6 2.2" /><path d="M22 18h-6.041a4 4 0 0 1-3.3-1.8l-.359-.45" /></svg>
-                </button>
-                <button type="button" data-acao-player="anterior" aria-label="Música anterior">
-                  <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="19 20 9 12 19 4 19 20" /><line x1="5" x2="5" y1="19" y2="5" /></svg>
-                </button>
-                <button class="botao-reproduzir-estacao" type="button" data-acao-player="alternar" aria-label="Reproduzir">
-                  <svg class="icone-reproduzir" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="6 3 20 12 6 21 6 3" /></svg><svg class="icone-pausar-musica" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="14" y="4" width="4" height="16" rx="1" /><rect x="6" y="4" width="4" height="16" rx="1" /></svg>
-                </button>
-                <button type="button" data-acao-player="proxima" aria-label="Próxima música">
-                  <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 4 15 12 5 20 5 4" /><line x1="19" x2="19" y1="5" y2="19" /></svg>
-                </button>
-                <button type="button" data-acao-player="repeticao" data-modo="biblioteca" aria-label="Repetir biblioteca" title="Repetição">
-                  <svg class="icone-repeticao" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m17 2 4 4-4 4" /><path d="M3 11v-1a4 4 0 0 1 4-4h14" /><path d="m7 22-4-4 4-4" /><path d="M21 13v1a4 4 0 0 1-4 4H3" /></svg><svg class="icone-repeticao-faixa" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m17 2 4 4-4 4" /><path d="M3 11v-1a4 4 0 0 1 4-4h14" /><path d="m7 22-4-4 4-4" /><path d="M21 13v1a4 4 0 0 1-4 4H3" /><path d="M11 10h1v4" /></svg>
-                </button>
-              </div>
+                <div class="acoes-reproducao-estacao">
+                  <button type="button" data-acao-player="aleatorio" aria-pressed="false" aria-label="Reprodução aleatória" title="Aleatório">
+                    <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m18 14 4 4-4 4" /><path d="m18 2 4 4-4 4" /><path d="M2 18h1.973a4 4 0 0 0 3.3-1.7l5.454-8.6a4 4 0 0 1 3.3-1.7H22" /><path d="M2 6h1.972a4 4 0 0 1 3.6 2.2" /><path d="M22 18h-6.041a4 4 0 0 1-3.3-1.8l-.359-.45" /></svg>
+                  </button>
+                  <button type="button" data-acao-player="anterior" aria-label="Música anterior">
+                    <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="19 20 9 12 19 4 19 20" /><line x1="5" x2="5" y1="19" y2="5" /></svg>
+                  </button>
+                  <button class="botao-reproduzir-estacao" type="button" data-acao-player="alternar" aria-label="Reproduzir">
+                    <svg class="icone-reproduzir" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="6 3 20 12 6 21 6 3" /></svg><svg class="icone-pausar-musica" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="14" y="4" width="4" height="16" rx="1" /><rect x="6" y="4" width="4" height="16" rx="1" /></svg>
+                  </button>
+                  <button type="button" data-acao-player="proxima" aria-label="Próxima música">
+                    <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 4 15 12 5 20 5 4" /><line x1="19" x2="19" y1="5" y2="19" /></svg>
+                  </button>
+                  <button type="button" data-acao-player="repeticao" data-modo="biblioteca" aria-label="Repetir biblioteca" title="Repetição">
+                    <svg class="icone-repeticao" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m17 2 4 4-4 4" /><path d="M3 11v-1a4 4 0 0 1 4-4h14" /><path d="m7 22-4-4 4-4" /><path d="M21 13v1a4 4 0 0 1-4 4H3" /></svg><svg class="icone-repeticao-faixa" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m17 2 4 4-4 4" /><path d="M3 11v-1a4 4 0 0 1 4-4h14" /><path d="m7 22-4-4 4-4" /><path d="M21 13v1a4 4 0 0 1-4 4H3" /><path d="M11 10h1v4" /></svg>
+                  </button>
+                </div>
 
-              <div class="volume-estacao">
-                <button id="botao-mute-musica" type="button" aria-pressed="false" aria-label="Silenciar música">
-                  <svg class="icone-volume" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z" /><path d="M16 9a5 5 0 0 1 0 6" /><path d="M19.364 18.364a9 9 0 0 0 0-12.728" /></svg><svg class="icone-mudo" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z" /><line x1="22" x2="16" y1="9" y2="15" /><line x1="16" x2="22" y1="9" y2="15" /></svg>
-                </button>
-                <label class="rotulo-oculto" for="controle-volume-musica">Volume da música</label>
-                <input id="controle-volume-musica" type="range" min="0" max="100" value="62" />
-                <span id="valor-volume-musica">62%</span>
-              </div>
-              <canvas id="visualizador-estacao" class="visualizador-estacao" aria-hidden="true"></canvas>
-              <div class="indicador-estereo" aria-label="Sinal de áudio">
-                <span><i id="nivel-estereo-esquerdo"></i></span>
-                <span><i id="nivel-estereo-direito"></i></span>
+                <div class="volume-estacao">
+                  <button id="botao-mute-musica" type="button" aria-pressed="false" aria-label="Silenciar música">
+                    <svg class="icone-volume" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z" /><path d="M16 9a5 5 0 0 1 0 6" /><path d="M19.364 18.364a9 9 0 0 0 0-12.728" /></svg><svg class="icone-mudo" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z" /><line x1="22" x2="16" y1="9" y2="15" /><line x1="16" x2="22" y1="9" y2="15" /></svg>
+                  </button>
+                  <label class="rotulo-oculto" for="controle-volume-musica">Volume da música</label>
+                  <input id="controle-volume-musica" type="range" min="0" max="100" value="62" />
+                  <span id="valor-volume-musica">62%</span>
+                </div>
+                <canvas id="visualizador-estacao" class="visualizador-estacao" aria-hidden="true"></canvas>
+                <div class="indicador-estereo" aria-label="Sinal de áudio">
+                  <span><i id="nivel-estereo-esquerdo"></i></span>
+                  <span><i id="nivel-estereo-direito"></i></span>
+                </div>
               </div>
             </div>
 
@@ -755,6 +758,11 @@
       </div>
       <span class="mini-player-progresso" aria-hidden="true"><i id="mini-player-barra"></i></span>
     </aside>
+
+    <dialog class="santuario-dialogo san-gaveta-musica" id="san-gaveta-musica" aria-label="Biblioteca da Estação">
+      <button class="santuario-fechar" type="button" id="san-fechar-gaveta-musica" aria-label="Fechar gaveta da Estação">×</button>
+      <div id="san-conteudo-gaveta-musica"></div>
+    </dialog>
 
     <dialog class="santuario-dialogo" id="santuario-gaveta" aria-label="Atividade e fluxo">
       <button class="santuario-fechar" type="button" data-fechar-santuario aria-label="Fechar atividade">×</button>

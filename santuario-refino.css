@@ -170,3 +170,185 @@ body[data-painel-santuario="true"] :is(.central-configuracoes,.paleta-comandos,.
 }
 html[data-movimento-reduzido="true"] .san-dock-selecao,
 html[data-animacoes-ativas="false"] .san-dock-selecao { transition: none !important; }
+
+
+/* Estação periférica, com a mesma faixa de comandos nos dois modos de música. */
+#san-abrir-fila { display: none; }
+body[data-painel-santuario="true"] .pagina-estacao:has(#conteudo-estacao:not([hidden])) #san-abrir-fila { display: inline-flex; }
+body[data-painel-santuario="true"] .cabecalho-estacao #botao-biblioteca-estacao { display: inline-flex; }
+body[data-painel-santuario="true"] .pagina-estacao .acoes-estacao { gap: 7px; }
+body[data-painel-santuario="true"] .pagina-estacao .acoes-estacao button {
+  min-height: 39px;
+  padding-inline: 10px;
+  background: #14271fdc;
+  border-color: var(--san-linha-fina);
+  color: var(--san-marfim);
+}
+body[data-painel-santuario="true"] .pagina-estacao .acoes-estacao button:hover { background: var(--san-relevo); }
+body[data-painel-santuario="true"][data-pagina-ativa="estacao"] .conteudo-principal {
+  width: auto;
+  max-width: none;
+  margin-inline: var(--san-margem);
+  padding: 101px 0 105px;
+}
+body[data-painel-santuario="true"][data-pagina-ativa="estacao"] .pagina-estacao:not([data-imersiva="true"]) { width: min(100%,530px); }
+body[data-painel-santuario="true"][data-pagina-ativa="estacao"] .rodape-aplicacao { display: none; }
+body[data-painel-santuario="true"] .pagina-estacao .cabecalho-estacao {
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: clamp(21px,3.75vh,34px);
+}
+body[data-painel-santuario="true"] .pagina-estacao .cabecalho-estacao h2 { font-size: clamp(2.25rem,3.25vw,3.1rem); }
+
+body[data-painel-santuario="true"][data-pagina-ativa="estacao"] .pagina-estacao .palco-estacao {
+  display: grid;
+  grid-template-columns: minmax(0,218px) minmax(0,1fr);
+  grid-template-rows: min-content minmax(0,1fr) auto auto;
+  grid-template-areas: "visual status" "visual faixa" "transporte transporte" "resumo resumo";
+  align-items: start;
+  column-gap: 20px;
+  row-gap: 12px;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  overflow: visible;
+}
+body[data-painel-santuario="true"] .pagina-estacao .controles-principais-estacao { display: contents; }
+body[data-painel-santuario="true"] .pagina-estacao .estado-reproducao-estacao { grid-area: status; padding-top: 9px; }
+body[data-painel-santuario="true"] .pagina-estacao .estado-reproducao-estacao small { display: none; }
+body[data-painel-santuario="true"] .pagina-estacao .identificacao-musica {
+  grid-area: faixa;
+  align-self: start;
+  margin-top: 12px;
+  gap: 5px;
+}
+body[data-painel-santuario="true"] .pagina-estacao .identificacao-musica h3 {
+  font-size: clamp(1.45rem,2.35vw,2.14rem);
+  overflow-wrap: anywhere;
+}
+body[data-painel-santuario="true"] .pagina-estacao .capa-estacao {
+  width: 100%;
+  max-width: 228px;
+  border-color: #becfb069;
+  box-shadow: 0 13px 28px #05150e52;
+}
+body[data-painel-santuario="true"] .pagina-estacao :is(.fila-estacao,.biblioteca-estacao) { display: none; }
+body[data-painel-santuario="true"] .pagina-estacao .palco-estacao .san-instrumento-musica {
+  grid-area: transporte;
+  display: grid;
+  grid-template-columns: minmax(0,1.25fr) minmax(0,1fr);
+  grid-template-areas: "progresso progresso" "botoes volume" "onda onda" "estereo estereo";
+  align-items: center;
+  column-gap: 14px;
+  border: 1px solid var(--san-linha-fina);
+  border-radius: 10px;
+  padding: 11px 14px 7px;
+  background: #14281fee;
+  box-shadow: 0 8px 24px #0a160d44;
+}
+body[data-painel-santuario="true"] .san-instrumento-musica .progresso-musica-estacao { grid-area: progresso; margin: 0; }
+body[data-painel-santuario="true"] .san-instrumento-musica :is(.acoes-reproducao-estacao,.volume-estacao) { margin: 5px 0 0; }
+body[data-painel-santuario="true"] .san-instrumento-musica .acoes-reproducao-estacao { grid-area: botoes; gap: 4px; justify-content: start; flex-wrap: nowrap; }
+body[data-painel-santuario="true"] .san-instrumento-musica .volume-estacao { grid-area: volume; margin-left: 0; min-width: 0; gap: 7px; }
+body[data-painel-santuario="true"] .san-instrumento-musica .volume-estacao input { min-width: 0; width: 100%; }
+body[data-painel-santuario="true"] .san-instrumento-musica .visualizador-estacao { grid-area: onda; height: 23px; opacity: .45; margin: 2px 0 0; }
+body[data-painel-santuario="true"] .san-instrumento-musica .indicador-estereo { grid-area: estereo; max-height: 4px; opacity: .43; }
+body[data-painel-santuario="true"] .pagina-estacao .resumo-horta-imersivo {
+  gap: 9px 13px;
+  grid-template-columns: repeat(2,minmax(0,1fr));
+  margin-top: 5px;
+  border-top: 1px solid var(--san-linha-fina);
+}
+body[data-painel-santuario="true"][data-pagina-ativa="estacao"] .pagina-estacao[data-imersiva="true"] {
+  grid-template-rows: min-content auto;
+  justify-items: start;
+  align-content: end;
+  gap: 15px;
+  padding: min(9vh,80px) var(--san-margem) max(35px,7vh);
+  scrollbar-gutter: auto;
+  background:
+    linear-gradient(90deg,#0b1b13fa 1%,#11241ac9 26%,#13291d2f 59%,transparent 76%),
+    linear-gradient(0deg,#0b1a12b9,transparent 41%),
+    var(--san-cena,url("recursos/santuario.jpg")) center / cover no-repeat #0d2017;
+}
+body[data-painel-santuario="true"] .pagina-estacao[data-imersiva="true"] :is(.cabecalho-estacao,.conteudo-estacao) {
+  width: min(100%,535px);
+  height: auto;
+  margin: 0;
+  border: 0;
+  background: transparent;
+  padding: 0;
+}
+body[data-painel-santuario="true"] .pagina-estacao[data-imersiva="true"] .palco-estacao { height: auto; }
+body[data-painel-santuario="true"] .pagina-estacao[data-imersiva="true"] .cabecalho-estacao h2 { font-size: 1.75rem; }
+body[data-painel-santuario="true"] .pagina-estacao[data-imersiva="true"] .resumo-horta-imersivo > span { min-height: 0; }
+
+#san-gaveta-musica {
+  width: min(560px,calc(100vw - 24px));
+  max-height: calc(100dvh - 48px);
+  margin: auto var(--san-margem) auto auto;
+  padding: 48px 21px 20px;
+  overflow: auto;
+}
+#san-gaveta-musica :is(.biblioteca-estacao,.fila-estacao) {
+  display: block;
+  padding: 0;
+  border: 0;
+  box-shadow: none;
+  background: transparent;
+}
+#san-gaveta-musica :is(.lista-fila-estacao,.lista-biblioteca) { max-height: min(55vh,600px); overflow: auto; }
+#san-gaveta-musica .fila-estacao header { padding-bottom: 9px; }
+#san-gaveta-musica .cabecalho-biblioteca-estacao { display: grid; grid-template-columns: 1fr; gap: 9px; }
+#san-gaveta-musica .busca-estacao { width: 100%; }
+#san-gaveta-musica .identificacao-faixa-biblioteca { padding-block: 7px; }
+#san-gaveta-musica :is(.identificacao-faixa-biblioteca,.lista-fila-estacao) :is(strong,small) {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  color: var(--san-marfim);
+}
+#san-gaveta-musica :is(.duracao-faixa-biblioteca,.numero-faixa-biblioteca,.abas-biblioteca button,.busca-estacao input) { color: var(--san-secundario); }
+#san-gaveta-musica .faixa-biblioteca { grid-template-columns: 22px 34px minmax(0,1fr) 40px 36px 36px; gap: 5px; min-height: 48px; padding-inline: 4px; }
+#san-gaveta-musica .acao-faixa-biblioteca { padding: 0; min-width: 0; width: 36px; height: 36px; }
+#san-gaveta-musica .abas-biblioteca { gap: 3px; }
+
+body[data-painel-santuario="true"][data-pagina-ativa="dashboard"] .painel-aplicacao .mini-player {
+  left: auto;
+  right: var(--san-margem);
+  bottom: 154px;
+  width: min(370px,calc(100vw - 28px));
+  transform: none;
+  color: var(--san-marfim);
+  border: 1px solid var(--san-linha-fina);
+  background: #14281ff4;
+  box-shadow: 0 10px 24px #07150f66;
+  --produto-texto-1: var(--san-marfim);
+  --produto-texto-2: var(--san-secundario);
+  --neutro-12: var(--san-marfim);
+  --neutro-1: #14281f;
+  --neutro-3: #2b4234;
+  --neutro-4: #2f493b;
+  --neutro-5: #4e6554;
+  --neutro-11: var(--san-normal);
+}
+
+@media (max-width:900px) {
+  body[data-painel-santuario="true"][data-pagina-ativa="estacao"] .conteudo-principal { padding-block: 25px 100px; }
+  body[data-painel-santuario="true"][data-pagina-ativa="dashboard"] .painel-aplicacao .mini-player { right: 14px; bottom: 72px; }
+}
+@media (max-width:580px) {
+  body[data-painel-santuario="true"][data-pagina-ativa="estacao"] .pagina-estacao .palco-estacao {
+    grid-template-columns: minmax(0,33%) minmax(0,1fr);
+    gap: 9px 12px;
+  }
+  body[data-painel-santuario="true"] .pagina-estacao .identificacao-musica { margin-top: 3px; }
+  body[data-painel-santuario="true"] .pagina-estacao .palco-estacao .san-instrumento-musica {
+    grid-template-columns: minmax(0,1fr);
+    grid-template-areas: "progresso" "botoes" "volume" "onda" "estereo";
+  }
+  body[data-painel-santuario="true"] .san-instrumento-musica .volume-estacao { max-width: 83%; }
+  #san-gaveta-musica { margin-inline: auto; padding-inline: 13px; }
+}

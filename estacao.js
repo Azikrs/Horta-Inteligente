@@ -1450,6 +1450,10 @@
         escolherPasta();
         return;
       }
+      const abrir = new CustomEvent("abrirbibliotecaestacao", {
+        cancelable: true, detail: { origem: elementos.abrirBiblioteca },
+      });
+      if (!document.dispatchEvent(abrir)) return;
       elementos.pagina.querySelector(".biblioteca-estacao")?.scrollIntoView({
         behavior: document.documentElement.dataset.movimentoReduzido === "true" ? "auto" : "smooth",
         block: "start",
@@ -1704,7 +1708,7 @@
         alvo.matches("input, textarea, select, button, a[href], [contenteditable='true']")
         || alvo.isContentEditable
       );
-      if (evento.key === "Escape" && estado.imersivo) {
+      if (evento.key === "Escape" && estado.imersivo && !document.querySelector("dialog[open]")) {
         evento.preventDefault();
         alternarImersivo(false);
         return;

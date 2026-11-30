@@ -17,6 +17,8 @@
   const contexto = obter("santuario-contexto");
   const lista = obter("santuario-lista");
   const gaveta = obter("santuario-gaveta");
+  const gavetaMusica = obter("san-gaveta-musica");
+  const estacao = obter("pagina-estacao");
   const atividade = document.querySelector(".cartao-fluxo");
   const origemAtividade = atividade.parentElement;
   const nav = obter("nav-santuario");
@@ -30,6 +32,7 @@
   doca.prepend(indicadorDoca);
   let origemContexto;
   let visiveis = true;
+  let restaurarGavetaMusica;
 
   // Posições projetadas pela câmera em anchors.json. O deslocamento das placas
   // deixa as peças livres e é aplicado depois de calcular o recorte do render.
@@ -112,6 +115,53 @@
       dialogo.close();
     });
   }
+
+  function abrirGavetaMusica(seletor, titulo, origem) {
+    if (gavetaMusica.open) return;
+    restaurarSecaoMusica();
+    const secao = estacao.querySelector(seletor);
+    if (!secao) return;
+    const local = document.createComment(titulo);
+    secao.before(local);
+    obter("san-conteudo-gaveta-musica").append(secao);
+    gavetaMusica.setAttribute("aria-label", titulo);
+    restaurarGavetaMusica = () => {
+      local.replaceWith(secao);
+      if (origem.checkVisibility()) origem.focus();
+    };
+    gavetaMusica.showModal();
+    (secao.querySelector("input") ?? obter("san-fechar-gaveta-musica")).focus();
+  }
+  function restaurarSecaoMusica() {
+    const restaurar = restaurarGavetaMusica;
+    restaurarGavetaMusica = null;
+    restaurar?.();
+  }
+  function fecharGavetaMusica() {
+    gavetaMusica.close();
+    restaurarSecaoMusica();
+  }
+  document.addEventListener("abrirbibliotecaestacao", evento => {
+    if (document.body.dataset.painelSantuario !== "true") return;
+    evento.preventDefault();
+    abrirGavetaMusica(".biblioteca-estacao", "Biblioteca da Estação", evento.detail.origem);
+  });
+  obter("san-abrir-fila").addEventListener("click", evento => {
+    abrirGavetaMusica(".fila-estacao", "Fila da Estação", evento.currentTarget);
+  });
+  obter("san-fechar-gaveta-musica").addEventListener("click", fecharGavetaMusica);
+  gavetaMusica.addEventListener("close", () => {
+    if (!gavetaMusica.open) restaurarSecaoMusica();
+  });
+  gavetaMusica.addEventListener("keydown", evento => {
+    if (evento.key !== "Escape") return;
+    evento.preventDefault();
+    evento.stopPropagation();
+    fecharGavetaMusica();
+  });
+  document.addEventListener("mudancapaginaaplicacao", evento => {
+    if (evento.detail.pagina !== "estacao" && gavetaMusica.open) fecharGavetaMusica();
+  });
 
   function posicionarComponentes() {
     const { clientWidth: largura, clientHeight: altura } = imagem;
