@@ -184,6 +184,11 @@
     document.dispatchEvent(new CustomEvent("dadoshortaatualizados", { detail: {
       ...info, atual, origem, conexao: rotulo, tomFase: atual ? tonsFase[visto.fase] : "",
       ultimaAtualizacao: ultimo?.ultimaAtualizacao, totalLeituras,
+      santuario: {
+        titulo: fase?.titulo ?? info.fase, observacao, aviso: avisoTransporte ?? "",
+        acionamentos: visto ? numero.format(visto.acionamentos) : "—",
+        uptime: duracao(visto?.tempoLigadoS), ultimo: duracao(visto?.desdeUltimoS),
+      },
     } }));
   }
 
@@ -300,13 +305,15 @@
     else detalhes.close();
   }
 
-  document.querySelector("[data-abrir-detalhes=arduino]").addEventListener("click", evento => {
+  function abrirDiagnostico(evento) {
     origemDetalhes = evento.currentTarget;
     document.documentElement.classList.add("detalhes-abertos");
     detalhes.showModal();
     renderizar();
     emitir("detalhes", { acao: "abriu", alvo: "arduino" });
-  });
+  }
+  document.querySelector("[data-abrir-detalhes=arduino]").addEventListener("click", abrirDiagnostico);
+  elemento("santuario-diagnostico").addEventListener("click", abrirDiagnostico);
   elemento("botao-fechar-detalhes").addEventListener("click", fecharDetalhes);
   detalhes.addEventListener("click", evento => {
     if (evento.target === detalhes) fecharDetalhes();
