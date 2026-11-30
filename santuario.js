@@ -6,12 +6,14 @@
   const secoes = window.HortaInteligente.interfaceSistema;
   const cena = painel.querySelector(".santuario-cena");
   const imagem = cena.querySelector("img");
-  const renderRefinado = new Image();
-  renderRefinado.addEventListener("load", () => {
-    imagem.src = renderRefinado.src;
-    document.documentElement.style.setProperty("--san-cena", 'url("recursos/santuario-cycles.jpg")');
-  }, { once: true });
-  renderRefinado.src = "recursos/santuario-cycles.jpg";
+  const aplicarCenario = () => document.documentElement.style.setProperty("--san-cena", `url("${imagem.src}")`);
+  function recuperarCenario() {
+    imagem.src = "recursos/santuario-cycles.jpg";
+    aplicarCenario();
+  }
+  imagem.addEventListener("error", recuperarCenario, { once: true });
+  if (imagem.complete && !imagem.naturalWidth) recuperarCenario();
+  else aplicarCenario();
   const agua = cena.querySelector(".santuario-agua");
   const ambiente = obter("modo-ambiente");
   const marcadores = obter("santuario-marcadores");

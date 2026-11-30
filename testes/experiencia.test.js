@@ -12,35 +12,50 @@ test("o retorno de uma peça restaura a vista, a seleção e o zoom da bancada",
   estado=mudar(estado,{tipo:"zoom",fator:1.2});
   estado=pronto(mudar(estado,{tipo:"inspecionar",id:"arduino"}));
   assert.equal(estado.atual.tela,"peca");
-  estado=pronto(mudar(estado,{tipo:"vista",vista:1,detalhe:"usb"}));
-  assert.equal(estado.atual.detalhe,"usb");
+  estado=pronto(mudar(estado,{tipo:"vista",vista:1}));
+  estado=pronto(mudar(estado,{tipo:"capitulo",passo:1}));
+  assert.deepEqual(estado.atual,{tela:"peca",id:"rele",vista:0,zoom:1});
   estado=pronto(mudar(estado,{tipo:"voltar"}));
   assert.deepEqual(estado.atual,{tela:"bancada",vista:2,selecionado:"arduino",zoom:1.2});
   assert.equal(pronto(mudar(estado,{tipo:"voltar"})).atual.tela,"santuario");
 });
 
-test("cada peça abre três vistas locais e uma leitura antiga perde a contagem", async () => {
+test("há sete capítulos públicos com vistas locais e nenhuma subdivisão de placa", async () => {
   const { existsSync } = require("node:fs");
   const { join } = require("node:path");
-  const { ordem, pecas, leituraVisivel } = await import("../santuario-3d/experiencia/conteudo.js");
-  assert.equal(pecas.size,9);
-  for (const id of ordem) {
-    const { vistas, detalhes }=pecas.get(id);
-    assert.equal(vistas.length,3);
-    for (const { arquivo, pontos } of vistas) {
-      assert.ok(existsSync(join(__dirname,"..","recursos","experiencia",arquivo)),arquivo);
-      for (const [chave, xy] of Object.entries(pontos)) {
-        assert.ok(detalhes[chave]);
-        assert.ok(xy.every(v=>v>=0 && v<=1),`${id} ${chave}: ${xy}`);
-      }
+  const { pecas } = await import("../santuario-3d/experiencia/conteudo.js");
+  assert.deepEqual([...pecas.keys()],["aquario","boia","arduino","rele","bomba","reservatorio","lcd"]);
+  assert.deepEqual(pecas.get("aquario").partes,["aquario","jiboia"]);
+  assert.deepEqual(pecas.get("reservatorio").partes,["reservatorio","mangueira"]);
+  for (const { id,vistas } of pecas.values()) {
+    assert.equal(vistas.length,id==="reservatorio"?3:2);
+    for (const { arquivo } of vistas) {
+      assert.ok(existsSync(join(__dirname,"..","recursos","apresentacao",arquivo)),arquivo);
     }
   }
+});
+
+test("telemetria antiga usa horário, perde a cor atual e remove a contagem", async () => {
+  const { pecas, leituraVisivel } = await import("../santuario-3d/experiencia/conteudo.js");
   const dados={bomba:"Ligada",tomFase:"reposicao",santuario:{titulo:"Repondo água",
-    observacao:"Último estado observado",contagem:{segundos:8,rotulo:"Tempo até o corte de segurança"}}};
+    observacao:"Último estado observado às 14:26:00",contagem:{segundos:8,rotulo:"Tempo até o corte de segurança"}}};
   assert.equal(leituraVisivel({...dados,atual:true},pecas.get("bomba")).contagem,"Tempo até o corte de segurança: 8 s");
   assert.deepEqual(leituraVisivel(dados,pecas.get("bomba")),{
-    estado:"Repondo água",observacao:"Último estado observado · Bomba · comando: Ligada",contagem:"",tom:"",
+    estado:"Sem dados atuais",observacao:"Repondo água · Último estado observado às 14:26:00",contagem:"",tom:"",
   });
+  assert.equal(leituraVisivel({},pecas.get("reservatorio")).observacao,"O sistema não mede esse nível.");
+});
+
+test("cada ângulo permite clicar diretamente no Arduino e na bomba", async () => {
+  const { alvoDaFoto, listaDeVistas } = await import("../santuario-3d/experiencia/conteudo.js");
+  for (const vista of listaDeVistas({tela:"bancada"})) {
+    for (const id of ["arduino","bomba"]) {
+      for (const [largura,altura] of [[1080,675],[440,275]]) {
+        assert.equal(alvoDaFoto(vista,...vista.pontos[id],largura,altura),id);
+      }
+    }
+    assert.equal(alvoDaFoto(vista,.08,.1,1080,675),undefined);
+  }
 });
 
 test("Esc e saídas invalidam carregamentos atrasados, e falhar conserva a vista atual", async () => {

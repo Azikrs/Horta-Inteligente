@@ -19,9 +19,11 @@ parser.add_argument("--amostras", type=int, default=48)
 parser.add_argument("--pecas", action="store_true")
 parser.add_argument("--somente", nargs="+", metavar="PEÇA")
 parser.add_argument("--apenas-hero", action="store_true")
+parser.add_argument("--estufa", action="store_true")
 args = parser.parse_args(sys.argv[sys.argv.index("--") + 1:])
 args.saida.mkdir(parents=True, exist_ok=True)
 sys.path.insert(0,str(Path(__file__).resolve().parent))
+sys.dont_write_bytecode=True
 from hardware import montar, ajustar_uno
 
 bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -107,8 +109,11 @@ def preparar_material(nome):
     return materiais[nome]
 
 
+secoes={"bancada","aquario","jiboia","arduino"}
+if args.estufa:
+    secoes.update(("estufa","jardim"))
 for (secao,nome),(vertices,faces) in escopo["batches"].items():
-    if secao not in {"bancada","aquario","jiboia","arduino"} or not faces or (secao=="arduino" and nome!="wooddark"):
+    if secao not in secoes or not faces or (secao=="arduino" and nome!="wooddark"):
         continue
     malha = bpy.data.meshes.new(secao+"_"+nome)
     malha.from_pydata([ponto(p) for p in vertices],[],faces)
@@ -230,11 +235,21 @@ def luz(nome, pos, alvo, potencia, largura, altura, cor):
     return obj
 
 
-mundo()
-chao=piso()
-key=luz("Softbox principal",(-3.9,-4.5,7.1),(0,0,1.5),1350,6.7,3.4,(1,.92,.78))
-fill=luz("Preenchimento",(6.9,-2.4,4.1),(1,0,1.8),340,4.5,4.1,(.78,.88,1))
-rim=luz("Recorte e vidro",(1.7,3.75,6.0),(1.0,0,2.1),1770,6.2,1.45,(.81,.91,1))
+if args.estufa:
+    cena.world=bpy.data.worlds.new("Luz difusa da estufa")
+    cena.world.use_nodes=True
+    fundo=cena.world.node_tree.nodes.get("Background")
+    fundo.inputs[0].default_value=(.60,.73,.90,1)
+    fundo.inputs[1].default_value=.31
+    ini=refino.index('def luz(nome,tipo,')
+    fim=refino.index('cena.render.image_settings.file_format="JPEG"',ini)
+    exec(refino[ini:fim],dict(bpy=bpy,cena=cena,ponto=ponto,Vector=Vector))
+else:
+    mundo()
+    piso()
+    key=luz("Softbox principal",(-3.9,-4.5,7.1),(0,0,1.5),1350,6.7,3.4,(1,.92,.78))
+    luz("Preenchimento",(6.9,-2.4,4.1),(1,0,1.8),340,4.5,4.1,(.78,.88,1))
+    rim=luz("Recorte e vidro",(1.7,3.75,6.0),(1.0,0,2.1),1770,6.2,1.45,(.81,.91,1))
 cam=bpy.data.objects.new("Câmera de produto",bpy.data.cameras.new("Câmera de produto"))
 cena.collection.objects.link(cam)
 cena.camera=cam
@@ -244,7 +259,7 @@ cam.data.clip_start=.03
 cam.data.clip_end=275
 
 ancoras = {
-    "aquario":(-1.53,2.43,.76),"jiboia":(-.71,3.84,.14),"boia":(.216,3.02,.63),
+    "aquario":(-1.53,2.43,.76),"jiboia":(-.71,3.84,.14),"boia":(-1.58,1.85,1.31),
     "arduino":(1.39,1.98,.63),"rele":(2.35,1.93,.80),"bomba":(3.33,1.92,1.13),
     "mangueira":(2.72,3.42,-.20),"lcd":(1.70,2.05,-.255),"reservatorio":(3.67,2.70,-.30),
 }
@@ -271,27 +286,45 @@ def fotografar(nome):
 
 
 def projecao(p):
-    uv=world_to_camera_view(cena,cam,ponto(p))
+    uv=world_to_camera_view(cena,cam,p)
     return [round(uv.x,4),round(1-uv.y,4)]
 
+
+def descendentes(raiz):
+    return [obj for obj in raiz.children_recursive if obj.type in {"MESH","CURVE"}]
+
+
+def limites(id):
+    coordenadas=[projecao(obj.matrix_world @ Vector(canto))
+                 for obj in descendentes(grupos[id])
+                 if not obj.name.startswith(("Fio amarelo","Cabo de alimentação","arduino_wooddark"))
+                 for canto in obj.bound_box]
+    margem=.009
+    x,y=zip(*coordenadas)
+    return [round(max(0,min(x)-margem),4),round(max(0,min(y)-margem),4),
+            round(min(1,max(x)+margem),4),round(min(1,max(y)+margem),4)]
+
+
+bpy.context.preferences.filepaths.save_version=0
+if args.estufa:
+    camera(*vistas[1])
+    fotografar("santuario")
+    bpy.ops.wm.save_as_mainfile(filepath=str((args.saida/"estufa.blend").resolve()),compress=True)
+    sys.exit(0)
 
 mapa=[]
 for i,vista in enumerate(vistas):
     camera(*vista)
-    mapa.append({nome:projecao(p) for nome,p in ancoras.items()})
+    mapa.append({"pontos":{nome:projecao(ponto(p)) for nome,p in ancoras.items()},
+                "areas":{nome:limites(nome) for nome in ancoras if nome!="mangueira"}})
     if not args.pecas:
         fotografar(f"bancada-{i}")
     if args.apenas_hero:
         break
 (args.saida/"ancoras.json").write_text(json.dumps(mapa,indent=2),encoding="utf-8")
 camera(*vistas[0])
-bpy.context.preferences.filepaths.save_version=0
 if not args.pecas:
     bpy.ops.wm.save_as_mainfile(filepath=str((args.saida/"bancada.blend").resolve()),compress=True)
-
-
-def descendentes(raiz):
-    return [obj for obj in raiz.children_recursive if obj.type in {"MESH","CURVE"}]
 
 
 def enquadrar_peca(nome):

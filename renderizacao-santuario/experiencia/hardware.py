@@ -200,9 +200,12 @@ def montar(grupo):
         (1.216,1.229,.160,1.39)],tampa)
     caixa(q,"Aba da tampa",(.24,-.638,1.343),(.34,.13,.041),tampa,.014)
 
-    montagem={"bomba":(3.34,-.94,1.656),"boia":(.216,-.63,2.61),"rele":(2.35,-.77,1.656),
+    montagem={"bomba":(3.34,-.94,1.656),"boia":(-1.25,-1.31,1.826),"rele":(2.35,-.77,1.656),
         "lcd":(1.70,.36,1.656),"reservatorio":(3.69,.44,1.656),"mangueira":(0,0,0)}
     for id,origem in montagem.items(): grupo(id).location=origem
+    # Exposição sobre o tampo até a fixação definitiva da boia ser conferida.
+    f.rotation_euler=(0,math.pi/2,math.pi)
+    l.rotation_euler.x=-.055
     # Uma única linha ilustrativa sai pelo bocal. A posição definitiva da bomba
     # e a passagem pela tampa dependem da montagem física.
     curva(grupo("mangueira"),"Linha flexível da reposição",[(3.565,-1.368,1.913),(3.71,-1.62,1.95),

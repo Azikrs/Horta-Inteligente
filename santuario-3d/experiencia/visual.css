@@ -64,12 +64,13 @@ body[data-painel-santuario="true"] .cabecalho-aplicacao .selo-fonte > span:last-
 #experiencia-utilidades button:nth-child(5) { margin-top:5px; border-top-color:#a4bdb34a; }
 #santuario :is(.santuario-marcadores,.santuario-ferramentas,#santuario-diagnostico,#santuario-contemplar) { display:none; }
 #santuario .santuario-intro p { max-width:29ch; }
+#santuario-titulo:focus { outline:none; }
 body[data-experiencia] #santuario .santuario-luz,
 body[data-experiencia] #santuario .santuario-agua::before,
 body[data-experiencia] #santuario .san-folhagem::before { animation-play-state:paused; }
 @media(max-width:580px) {
   body[data-painel-santuario="true"] .cabecalho-aplicacao .acoes-cabecalho {
-    grid-template-columns:minmax(0,1fr) minmax(0,1.2fr) auto;
+    grid-template-columns:minmax(115px,1fr) minmax(0,1fr) auto;
   }
   body[data-painel-santuario="true"] .cabecalho-aplicacao #experiencia-mais { padding-inline:9px; }
 }
@@ -80,18 +81,20 @@ body[data-experiencia] #santuario .san-folhagem::before { animation-play-state:p
   z-index:74;
   inset:var(--exp-topo,72px) 0 0;
   overflow:hidden;
-  background:#060807;
+  background:#000;
   color:#f3f1e8;
   --exp-secundario:#b6c2bc;
   --exp-borda:#a4bdb34a;
   --exp-acent:#bce3cb;
 }
-.experiencia-palco { position:absolute; inset:0 0 30px; overflow:hidden; }
+.experiencia:focus { outline:none; }
+.experiencia-palco { position:absolute; inset:0 0 16px; overflow:hidden; }
+.experiencia-palco[data-apontado] img { cursor:pointer; }
 .experiencia-quadro {
   position:absolute;
   left:50%;
   top:50%;
-  width:min(100%, calc((100dvh - var(--exp-topo,72px) - 30px)*1.6));
+  width:min(100%, calc((100dvh - var(--exp-topo,72px) - 16px)*1.6));
   aspect-ratio:1.6;
   transform:translate(-50%,-50%);
 }
@@ -102,56 +105,23 @@ body[data-experiencia] #santuario .san-folhagem::before { animation-play-state:p
   object-fit:fill;
   transform:scale(var(--exp-zoom,1));
   transform-origin:65% 55%;
-  mask-image:linear-gradient(90deg,transparent 0%,#000 11%,#000 97%,transparent 100%);
-}
-.experiencia-orbita {
-  position:absolute;
-  inset:0;
-  width:100%;
-  height:100%;
-  opacity:0;
-  touch-action:none;
-  cursor:grab;
-  mask-image:linear-gradient(90deg,transparent 0%,#000 11%,#000 96%,transparent 100%);
-}
-.experiencia-orbita[data-pronto] { opacity:1; }
-.experiencia-orbita[data-arraste] { cursor:grabbing; }
-.experiencia-orbita:focus-visible { outline:none; }
-.experiencia-quadro:has(.experiencia-orbita:focus-visible)::after {
-  content:"";
-  position:absolute;
-  top:18px;
-  right:6%;
-  width:15px;
-  height:15px;
-  border-top:2px solid #a6e6c4;
-  border-right:2px solid #a6e6c4;
-  pointer-events:none;
-}
-.experiencia-palco::after {
-  pointer-events:none;
-  position:absolute;
-  inset:0;
-  content:"";
-  background:linear-gradient(0deg,#060807 0%,transparent 15%);
 }
 .experiencia-marcadores { position:absolute; inset:0; pointer-events:none; z-index:2; }
 .experiencia-editorial {
   position:absolute;
-  top:clamp(86px,27%,220px);
-  left:clamp(24px,4vw,58px);
-  width:min(300px,25vw);
+  top:clamp(72px,27%,200px);
+  left:clamp(40px,3.35vw,48px);
+  width:clamp(280px,24.5vw,334px);
   z-index:4;
 }
 .experiencia-editorial h2 {
-  font:400 clamp(42px,3.8vw,54px)/1.01 Georgia,serif;
+  font:400 clamp(42px,3.55vw,48px)/1.04 Georgia,serif;
   letter-spacing:-.04em;
   margin:0 0 15px;
   text-wrap:balance;
 }
 .experiencia-editorial p { margin:0 0 10px; color:var(--exp-secundario); overflow-wrap:anywhere; line-height:1.5; }
-.experiencia-editorial #experiencia-descricao { font-size:.9375em; }
-.experiencia-editorial #experiencia-fidelidade { font-size:.8125em; color:var(--exp-acent); }
+.experiencia-editorial #experiencia-descricao { font-size:clamp(1.0625rem,1.35vw,1.1875rem); }
 .experiencia-observacao {
   margin-top:23px;
   padding-top:14px;
@@ -190,12 +160,14 @@ body[data-experiencia] #santuario .san-folhagem::before { animation-play-state:p
   background:none;
   border:1px solid transparent;
   border-radius:7px;
-  min-height:40px;
+  min-height:44px;
   font:inherit;
   font-size:.9em;
   cursor:pointer;
 }
-.experiencia-doca button { padding:0 12px; white-space:nowrap; }
+.experiencia-doca button { padding:0 13px; white-space:nowrap; }
+.experiencia-doca button:disabled { opacity:.43; cursor:default; }
+.experiencia-doca button:disabled:hover { border-color:transparent; background:none; }
 .experiencia button:is(:hover,[aria-expanded="true"],[aria-current="true"]) { background:#40524b78; border-color:var(--exp-borda); }
 .experiencia button:focus-visible { outline:2px solid #a6e6c4; outline-offset:2px; }
 .experiencia-status { color:var(--exp-secundario); position:absolute; inset:auto 18px 86px; text-align:center; pointer-events:none; margin:0; }
@@ -223,8 +195,8 @@ body[data-experiencia] #santuario .san-folhagem::before { animation-play-state:p
   position:absolute;
   display:grid;
   place-items:center;
-  min-height:40px;
-  width:40px;
+  min-height:44px;
+  width:44px;
   transform:translate(-50%,-50%);
   border-radius:50%;
   padding:0;
@@ -251,13 +223,13 @@ body[data-experiencia] #santuario .san-folhagem::before { animation-play-state:p
   box-shadow:0 1px 4px #000;
   z-index:1;
 }
-.experiencia-ponto:is(:hover,:focus-visible)::after,.experiencia-ponto[aria-current="true"]::after { background:#a8dac5; }
+.experiencia-ponto:is(:hover,:focus-visible,[data-apontado],[aria-current="true"])::after { background:#a8dac5; }
 .experiencia-ponto span {
   display:none;
   pointer-events:none;
   position:absolute;
-  left:50%;
-  bottom:100%;
+  left:calc(50% + var(--exp-rotulo-x,0px));
+  bottom:calc(100% - 3px);
   transform:translateX(-50%);
   white-space:nowrap;
   color:#f2f6ea;
@@ -266,24 +238,24 @@ body[data-experiencia] #santuario .san-folhagem::before { animation-play-state:p
   padding:6px 8px;
   border-radius:6px;
 }
-.experiencia-ponto:is(:hover,:focus-visible) { z-index:5; }
-.experiencia-ponto:is(:hover,:focus-visible) span { display:block; }
+.experiencia-ponto:is(:hover,:focus-visible,[data-apontado]) { z-index:6; }
+.experiencia-ponto:is(:hover,:focus-visible,[data-apontado],[aria-current="true"]) span { display:block; }
+.experiencia-marcadores:has(.experiencia-ponto:is(:hover,:focus-visible,[data-apontado])) .experiencia-ponto[aria-current="true"]:not(:is(:hover,:focus-visible,[data-apontado])) span { display:none; }
 .experiencia[data-sem-hud] .experiencia-editorial,
 .experiencia[data-sem-hud] .experiencia-marcadores,
 .experiencia[data-sem-hud] .experiencia-status,
 .experiencia[data-sem-hud] .experiencia-base { visibility:hidden; }
-.experiencia[data-sem-hud] { box-shadow:0 calc(-1 * var(--exp-topo,72px)) #060807; }
+.experiencia[data-sem-hud] { box-shadow:0 calc(-1 * var(--exp-topo,72px)) #000; }
 #experiencia-mostrar { position:absolute; z-index:7; inset:auto auto 14px 14px; opacity:0; background:#14231d; }
 #experiencia-mostrar:is(:hover,:focus-visible) { opacity:1; }
 .experiencia-transicao {
   position:fixed;
   z-index:75;
-  inset:var(--exp-topo,72px) 0 30px;
+  inset:var(--exp-topo,72px) 0 16px;
   overflow:hidden;
   pointer-events:none;
-  background:#060807;
+  background:#000;
 }
-body[data-exp-troca] .santuario-hud { opacity:.3; transition:opacity 170ms ease; }
 body[data-exp-troca] :is(.santuario-marcadores,.experiencia-marcadores) { visibility:hidden; }
 body[data-exp-sem-hud][data-experiencia] .cabecalho-aplicacao { visibility:hidden; }
 .santuario #experiencia-area {
@@ -298,17 +270,20 @@ body[data-exp-sem-hud][data-experiencia] .cabecalho-aplicacao { visibility:hidde
 .santuario #experiencia-entrar:hover { background:#385547; }
 .santuario[data-contemplando="true"] #experiencia-area { display:none; }
 html[data-textos-aumentados="true"] :is(.experiencia,#experiencia-utilidades) { font-size:1.125rem; }
+html[data-textos-aumentados="true"] .experiencia #experiencia-descricao { font-size:1.22rem; }
 html[data-alto-contraste="true"] .experiencia { --exp-secundario:#e6eee9; --exp-borda:#a4bdb3a3; }
 
-@media(max-width:860px) {
-  .experiencia { overflow:hidden auto; padding-bottom:95px; }
-  .experiencia-palco { position:relative; inset:auto; height:clamp(235px,47vh,382px); }
-  .experiencia-quadro { width:126%; left:40%; }
-  .experiencia-editorial { position:relative; inset:auto; width:auto; margin:8px 22px 19px; }
+@media(max-width:900px), (max-height:510px) {
+  .experiencia { overflow:hidden auto; padding-bottom:96px; }
+  .experiencia-palco { position:relative; inset:auto; height:clamp(208px,43vh,385px); }
+  .experiencia-quadro { width:min(130%,650px); left:40%; }
+  .experiencia-editorial { position:relative; inset:auto; width:auto; margin:10px 24px 20px; }
   .experiencia-editorial h2 { font-size:clamp(34px,7vw,43px); margin-bottom:8px; }
   .experiencia-observacao { margin-top:12px; padding-top:10px; }
-  .experiencia-base { position:fixed; bottom:max(24px,env(safe-area-inset-bottom)); }
+  .experiencia-base { position:fixed; bottom:max(20px,env(safe-area-inset-bottom)); }
+  .experiencia-doca { gap:2px; }
+  .experiencia-doca button { padding-inline:9px; }
   .experiencia-status { position:relative; inset:auto; padding-inline:16px; }
-  .experiencia-transicao .experiencia-quadro { width:126%; left:40%; top:clamp(117px,23.5vh,191px); }
+  .experiencia-transicao .experiencia-quadro { width:min(130%,650px); left:40%; top:clamp(104px,21.5vh,192px); }
   .santuario #experiencia-area { inset:10px 8px auto 34%; height:45vw; max-height:320px; }
 }

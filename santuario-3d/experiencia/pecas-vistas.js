@@ -1,11 +1,72 @@
 export const vistasPecas = Object.freeze({
-  aquario:[{"nome":"Tr\u00eas quartos","arquivo":"aquario-0.webp","pontos":{"agua":[0.5973,0.6133]}},{"nome":"Detalhe funcional","arquivo":"aquario-1.webp","pontos":{"agua":[0.6458,0.6274]}},{"nome":"Vista superior","arquivo":"aquario-2.webp","pontos":{"agua":[0.5954,0.6042]}}],
-  jiboia:[{"nome":"Folhas e caules","arquivo":"jiboia-0.webp","pontos":{"raizes":[0.5994,0.7541]}},{"nome":"Ra\u00edzes e folhas","arquivo":"jiboia-1.webp","pontos":{"raizes":[0.6367,0.7436]}},{"nome":"Vista superior","arquivo":"jiboia-2.webp","pontos":{"raizes":[0.6117,0.6509]}}],
-  boia:[{"nome":"Tr\u00eas quartos","arquivo":"boia-0.webp","pontos":{"flutuador":[0.5818,0.4882],"fixacao":[0.8433,0.5441]}},{"nome":"Detalhe funcional","arquivo":"boia-1.webp","pontos":{"flutuador":[0.5706,0.5118],"fixacao":[0.8125,0.4244]}},{"nome":"Vista superior","arquivo":"boia-2.webp","pontos":{"flutuador":[0.579,0.4499],"fixacao":[0.8441,0.6116]}}],
-  arduino:[{"nome":"Tr\u00eas quartos","arquivo":"arduino-0.webp","pontos":{"usb":[0.5017,0.4254],"pinos":[0.6412,0.5526]}},{"nome":"Detalhe funcional","arquivo":"arduino-1.webp","pontos":{"usb":[0.39,0.5124],"pinos":[0.764,0.5098]}},{"nome":"Vista superior","arquivo":"arduino-2.webp","pontos":{"usb":[0.4894,0.2958],"pinos":[0.6418,0.6637]}}],
-  rele:[{"nome":"Tr\u00eas quartos","arquivo":"rele-0.webp","pontos":{"bornes":[0.8296,0.4801],"modulo":[0.5966,0.3584]}},{"nome":"Detalhe funcional","arquivo":"rele-1.webp","pontos":{"bornes":[0.8027,0.3771],"modulo":[0.6005,0.3477]}},{"nome":"Vista superior","arquivo":"rele-2.webp","pontos":{"bornes":[0.839,0.5708],"modulo":[0.5921,0.3841]}}],
-  bomba:[{"nome":"Tr\u00eas quartos","arquivo":"bomba-0.webp","pontos":{"conexao":[0.6989,0.1914],"carcaca":[0.5548,0.605]}},{"nome":"Detalhe funcional","arquivo":"bomba-1.webp","pontos":{"conexao":[0.694,0.1366],"carcaca":[0.7458,0.6108]}},{"nome":"Vista superior","arquivo":"bomba-2.webp","pontos":{"conexao":[0.7166,0.2765],"carcaca":[0.5525,0.742]}}],
-  mangueira:[{"nome":"Tr\u00eas quartos","arquivo":"mangueira-0.webp","pontos":{"curva":[0.7312,0.4337]}},{"nome":"Detalhe funcional","arquivo":"mangueira-1.webp","pontos":{"curva":[0.6878,0.3781]}},{"nome":"Vista superior","arquivo":"mangueira-2.webp","pontos":{"curva":[0.739,0.4439]}}],
-  lcd:[{"nome":"Tr\u00eas quartos","arquivo":"lcd-0.webp","pontos":{"visor":[0.6213,0.4688]}},{"nome":"Detalhe funcional","arquivo":"lcd-1.webp","pontos":{"visor":[0.6475,0.457]}},{"nome":"Vista superior","arquivo":"lcd-2.webp","pontos":{"visor":[0.6202,0.494]}}],
-  reservatorio:[{"nome":"Tr\u00eas quartos","arquivo":"reservatorio-0.webp","pontos":{"saida":[0.6845,0.1755]}},{"nome":"Detalhe funcional","arquivo":"reservatorio-1.webp","pontos":{"saida":[0.6813,0.1209]}},{"nome":"Vista superior","arquivo":"reservatorio-2.webp","pontos":{"saida":[0.6988,0.2545]}}],
+  "aquario": [
+    {
+      "nome": "Três quartos",
+      "arquivo": "aquario-0.webp"
+    },
+    {
+      "nome": "Ângulo das raízes",
+      "arquivo": "aquario-1.webp"
+    }
+  ],
+  "boia": [
+    {
+      "nome": "Três quartos",
+      "arquivo": "boia-0.webp"
+    },
+    {
+      "nome": "Outra vista",
+      "arquivo": "boia-1.webp"
+    }
+  ],
+  "arduino": [
+    {
+      "nome": "Três quartos",
+      "arquivo": "arduino-0.webp"
+    },
+    {
+      "nome": "Vista superior",
+      "arquivo": "arduino-1.webp"
+    }
+  ],
+  "rele": [
+    {
+      "nome": "Três quartos",
+      "arquivo": "rele-0.webp"
+    },
+    {
+      "nome": "Outra vista",
+      "arquivo": "rele-1.webp"
+    }
+  ],
+  "bomba": [
+    {
+      "nome": "Três quartos",
+      "arquivo": "bomba-0.webp"
+    },
+    {
+      "nome": "Outra vista",
+      "arquivo": "bomba-1.webp"
+    }
+  ],
+  "reservatorio": [
+    {
+      "nome": "Três quartos",
+      "arquivo": "reservatorio-0.webp"
+    },
+    {
+      "nome": "Outra vista",
+      "arquivo": "reservatorio-1.webp"
+    }
+  ],
+  "lcd": [
+    {
+      "nome": "Três quartos",
+      "arquivo": "lcd-0.webp"
+    },
+    {
+      "nome": "Backpack I2C",
+      "arquivo": "lcd-1.webp"
+    }
+  ]
 });
