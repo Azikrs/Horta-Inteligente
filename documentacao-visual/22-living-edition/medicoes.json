@@ -1,0 +1,342 @@
+{
+  "base": [
+    {
+      "alvo": "base1",
+      "boot": 2661,
+      "tempos": [
+        410,
+        312,
+        312,
+        329,
+        327,
+        326,
+        327,
+        327,
+        328,
+        326
+      ],
+      "picos": {
+        "Browser0": 122848,
+        "GPU1": 159288,
+        "Utility2": 54128,
+        "Tab3": 247892,
+        "Utility4": 80700
+      },
+      "total": 660628,
+      "software": "disabled_software",
+      "painelVisivelNoDock": true,
+      "erros": []
+    },
+    {
+      "alvo": "base2",
+      "boot": 2637,
+      "tempos": [
+        400,
+        327,
+        331,
+        315,
+        329,
+        328,
+        327,
+        330,
+        327,
+        327
+      ],
+      "picos": {
+        "Browser0": 120144,
+        "GPU1": 148188,
+        "Utility2": 53884,
+        "Tab3": 230008,
+        "Utility4": 81288
+      },
+      "total": 629264,
+      "software": "disabled_software",
+      "painelVisivelNoDock": true,
+      "erros": []
+    },
+    {
+      "alvo": "base3",
+      "boot": 2625,
+      "tempos": [
+        398,
+        326,
+        326,
+        328,
+        312,
+        327,
+        327,
+        327,
+        327,
+        325
+      ],
+      "picos": {
+        "Browser0": 120708,
+        "GPU1": 157988,
+        "Utility2": 54012,
+        "Tab3": 240328,
+        "Utility4": 80896
+      },
+      "total": 648744,
+      "software": "disabled_software",
+      "painelVisivelNoDock": true,
+      "erros": []
+    },
+    {
+      "alvo": "base4",
+      "boot": 2621,
+      "tempos": [
+        390,
+        330,
+        325,
+        324,
+        328,
+        327,
+        314,
+        328,
+        327,
+        329
+      ],
+      "picos": {
+        "Browser0": 122384,
+        "GPU1": 150272,
+        "Utility2": 53952,
+        "Tab3": 229436,
+        "Utility4": 80876
+      },
+      "total": 630860,
+      "software": "disabled_software",
+      "painelVisivelNoDock": true,
+      "erros": []
+    },
+    {
+      "alvo": "base5",
+      "boot": 2623,
+      "tempos": [
+        396,
+        251,
+        325,
+        315,
+        326,
+        329,
+        330,
+        328,
+        327,
+        328
+      ],
+      "picos": {
+        "Browser0": 120064,
+        "GPU1": 160020,
+        "Utility2": 53900,
+        "Tab3": 243772,
+        "Utility4": 81220
+      },
+      "total": 652860,
+      "software": "disabled_software",
+      "painelVisivelNoDock": true,
+      "erros": []
+    }
+  ],
+  "final": [
+    {
+      "alvo": "final1",
+      "boot": 2635,
+      "tempos": [
+        401,
+        329,
+        328,
+        326,
+        328,
+        325,
+        326,
+        328,
+        313,
+        328
+      ],
+      "picos": {
+        "Browser0": 123832,
+        "GPU1": 170692,
+        "Utility2": 54140,
+        "Tab3": 248608,
+        "Utility4": 80932
+      },
+      "total": 672336,
+      "retido": 606860,
+      "cadencia": 164.96846191169305,
+      "redeExterna": 0,
+      "software": "disabled_software",
+      "erros": []
+    },
+    {
+      "alvo": "final2",
+      "boot": 2627,
+      "tempos": [
+        404,
+        326,
+        325,
+        327,
+        327,
+        330,
+        326,
+        330,
+        314,
+        326
+      ],
+      "picos": {
+        "Browser0": 121244,
+        "GPU1": 151044,
+        "Utility2": 54096,
+        "Tab3": 230968,
+        "Utility4": 81188
+      },
+      "total": 632272,
+      "retido": 601268,
+      "cadencia": 164.98399409012544,
+      "redeExterna": 0,
+      "software": "disabled_software",
+      "erros": []
+    },
+    {
+      "alvo": "final3",
+      "boot": 2641,
+      "tempos": [
+        397,
+        329,
+        328,
+        326,
+        328,
+        313,
+        327,
+        327,
+        313,
+        314
+      ],
+      "picos": {
+        "Browser0": 123724,
+        "GPU1": 152684,
+        "Utility2": 53956,
+        "Tab3": 229676,
+        "Utility4": 81156
+      },
+      "total": 635672,
+      "retido": 599404,
+      "cadencia": 164.96846191169305,
+      "redeExterna": 0,
+      "software": "disabled_software",
+      "erros": []
+    },
+    {
+      "alvo": "final4",
+      "boot": 2660,
+      "tempos": [
+        401,
+        326,
+        325,
+        328,
+        327,
+        328,
+        327,
+        329,
+        328,
+        329
+      ],
+      "picos": {
+        "Browser0": 120892,
+        "GPU1": 150364,
+        "Utility2": 53956,
+        "Tab3": 226800,
+        "Utility4": 81152
+      },
+      "total": 627012,
+      "retido": 596876,
+      "cadencia": 162.48153618906986,
+      "redeExterna": 0,
+      "software": "disabled_software",
+      "erros": []
+    },
+    {
+      "alvo": "final5",
+      "boot": 2622,
+      "tempos": [
+        390,
+        329,
+        328,
+        326,
+        328,
+        330,
+        328,
+        324,
+        321,
+        325
+      ],
+      "picos": {
+        "Browser0": 121220,
+        "GPU1": 151256,
+        "Utility2": 54084,
+        "Tab3": 226212,
+        "Utility4": 80968
+      },
+      "total": 628260,
+      "retido": 605492,
+      "cadencia": 164.94337764647926,
+      "redeExterna": 0,
+      "software": "disabled_software",
+      "erros": []
+    }
+  ],
+  "fluidez": [
+    {
+      "tipo": "Santuário → Estação",
+      "quadros": 25,
+      "intervalo": 288.6509895324707,
+      "cadencia": 83.1453931229299
+    },
+    {
+      "tipo": "Santuário → Estação",
+      "quadros": 26,
+      "intervalo": 278.9340019226074,
+      "cadencia": 89.6269362203338
+    },
+    {
+      "tipo": "Santuário → Estação",
+      "quadros": 26,
+      "intervalo": 305.1929473876953,
+      "cadencia": 81.91539225918542
+    },
+    {
+      "tipo": "Santuário → bancada",
+      "quadros": 42,
+      "intervalo": 507.3511600494385,
+      "cadencia": 80.81187790327469
+    },
+    {
+      "tipo": "Santuário → bancada",
+      "quadros": 42,
+      "intervalo": 495.58496475219727,
+      "cadencia": 82.73051629098725
+    },
+    {
+      "tipo": "Santuário → bancada",
+      "quadros": 43,
+      "intervalo": 506.680965423584,
+      "cadencia": 82.89239751662687
+    }
+  ],
+  "video": {
+    "duracao": 13.734258,
+    "largura": 1240,
+    "altura": 697,
+    "posicao": 2.320276
+  },
+  "contraste": {
+    "escuroClaro": 7.297152306374375,
+    "claroEscuro": 6.001350310412094
+  },
+  "pesosWebpBytes": [
+    304034,
+    254844,
+    327058,
+    363792,
+    301816,
+    390436
+  ]
+}

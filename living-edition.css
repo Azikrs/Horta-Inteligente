@@ -405,3 +405,11 @@ body[data-edicao="living"][data-painel-santuario="true"][data-pagina-ativa="esta
   padding-inline: 0;
   background: none;
 }
+
+/* O detalhe contemplativo existente fica restrito à folhagem. */
+body[data-edicao="living"] .santuario-agua { display: none; }
+body[data-edicao="living"].estacao-imersiva .painel-aplicacao > .cabecalho-aplicacao {
+  visibility: visible;
+  opacity: 1;
+  pointer-events: auto;
+}

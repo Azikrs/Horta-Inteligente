@@ -271,7 +271,7 @@ function cancelarAnimacao() {
   camada=null;
   document.body.removeAttribute("data-exp-troca");
 }
-async function transitar(img) {
+async function transitar(img, duracao) {
   if(!podeAnimar() || img===imagem) return;
   camada=document.createElement("div");
   camada.className="experiencia-transicao";
@@ -286,7 +286,7 @@ async function transitar(img) {
   document.body.append(camada);
   document.body.toggleAttribute("data-exp-troca",true);
   animacao=camada.animate([{opacity:0},{opacity:.54,offset:.38},{opacity:1}],
-    {duration:200,easing:"ease-in-out",fill:"both"});
+    {duration:duracao,easing:"ease-in-out",fill:"both"});
   await animacao.finished.catch(()=>{});
 }
 async function mover(evento) {
@@ -309,6 +309,7 @@ async function mover(evento) {
     if(pedidoAnterior) escrever("experiencia-status","");
     return;
   }
+  cancelarAnimacao();
   const revisao=estado.revisao, alvo=estado.destino.atual, foto=recursoDaVista(alvo);
   const manter=()=>estado.revisao===revisao && Boolean(estado.destino);
   cancelIdleCallback(preCarga);
@@ -317,7 +318,7 @@ async function mover(evento) {
     if(alvo.tela!=="santuario" && !foto) throw Error("Vista indisponível");
     const img=foto ? await decodificar(foto) : null;
     if(!manter()) return;
-    await transitar(img);
+    await transitar(img,origem.tela==="santuario" ? 460 : 200);
     if(!manter()) return;
     estado=mudarExperiencia(estado,{tipo:"pronto",revisao});
     cancelarAnimacao();

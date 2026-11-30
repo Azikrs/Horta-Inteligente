@@ -1,4 +1,4 @@
-﻿# Progresso · Botanical Sanctuary Living Edition
+# Progresso · Botanical Sanctuary Living Edition
 
 Base local `aa4fb3a` da branch `horta-equilibrio`. Branch de trabalho `horta-living-edition`. O arquivo local não rastreado `documentacao-visual/21-equilibrio.7z` pertence à árvore original.
 
@@ -13,8 +13,8 @@ Base local `aa4fb3a` da branch `horta-equilibrio`. Branch de trabalho `horta-liv
 ## Lote 1 · Fundação
 
 - `living-edition.css`, `index.html` e `interface-sistema.js` aplicam a moldura, as superfícies sólidas de leitura, a família sans e a fusão curta sem filtros animados.
-- `npm.cmd test` passou com 43 testes. A [prova do Electron](documentacao-visual/22-living-edition/fundacao.jsonl) cobriu as sete fases, reconexão, pause, reprodução contínua, temas, cancelamento de navegação e teclado. Inspeção visual em 1366 × 768, 1440 × 900 e 400 × 810.
-- Próxima ação: corrigir o encaixe da mangueira e o chicote no Blender, exportar as duas câmeras e integrar o visor da Estação.
+- `npm.cmd test` passou com 43 testes. A [prova do Electron](documentacao-visual/22-living-edition/fundacao.jsonl) cobriu as sete fases, reconexão, pausa, reprodução contínua, temas, cancelamento de navegação e teclado. Inspeção visual em 1366 × 768, 1440 × 900 e 400 × 810.
+- A próxima etapa deve corrigir o encaixe da mangueira e o chicote no Blender, exportar as duas câmeras e integrar o visor da Estação.
 
 ## Lote 2 · Cenografia diurna e LCD
 
@@ -34,7 +34,7 @@ Base local `aa4fb3a` da branch `horta-equilibrio`. Branch de trabalho `horta-liv
 - `index.html` e `living-edition.css` dão à entrada o convite e a ação única. A Estação ganhou escala, controles agrupados e capa maior no imersivo. O miniplayer tem capa de 46 px e permanece acima do dock.
 - `estacao.js` reaproveita o player. A cor da capa é calculada no carregamento e armazenada por faixa, com cache limitado. A troca visual mantém uma única camada de saída temporária e respeita movimento reduzido.
 - 46 testes passaram. A prova Electron offline importou WAVs próprios para exercitar capa, biblioteca, favoritos, fila, modo imersivo, miniplayer, troca rápida e reprodução contínua. Incluiu 1920 × 1080. A inspeção das capturas levou ao ajuste de contraste da área do imersivo.
-- Próxima ação: protótipo de acústica da Estação e validação de bypass, nível e linha do tempo.
+- A próxima etapa valida o protótipo de acústica, o bypass, o nível e a linha do tempo.
 
 ## Lote 4 · Áudio
 
@@ -42,3 +42,11 @@ Base local `aa4fb3a` da branch `horta-equilibrio`. Branch de trabalho `horta-liv
 - Música e som oferece **Acústica da estufa**, desligada por padrão. A proporção é 14% na Estação e 19% no imersivo. Nas outras áreas ou com bypass, o ramo seco fica em ganho unitário.
 - `npm.cmd test` passou com 48 testes. O Electron conferiu play/pause, seek, anterior/próxima, embaralhamento, repetição, volume, mute, miniplayer e dez idas e voltas com a mesma faixa. A posição avançou 8,26 s em 8,22 s de relógio, sem criação de uma segunda fonte durante o percurso.
 - A prova A/B usou som próprio. O pico ficou abaixo de −9 dBFS e a diferença de nível RMS foi de −1,37 dB. O downmix mono da variante B ficou a −0,03 dB do próprio RMS estéreo. As amostras e os dados de medição estão em `documentacao-visual/22-living-edition`. A escuta em fones e caixas do SENAC continua pendente.
+
+## Lote 5 · Validação e fechamento
+
+- A entrada na bancada usa fusão de 460 ms, com o poster pronto. A transição contextual cancela a camada anterior quando chega um pedido novo. O imersivo mantém a origem dos dados legível. A folhagem contemplativa já existente foi conservada. O reflexo animado contínuo da água foi retirado. Fluxo ilustrativo e clipes adicionais foram reservados para manter o percurso simples e porque a vazão física segue sem medição.
+- 48 testes passaram. A [regressão final](documentacao-visual/22-living-edition/regressao-final.jsonl) cobriu as sete fases, os sete capítulos, os dois visores durante reposição, teclado, movimento reduzido, largura de 400 px, temas e música contínua. O vídeo inclui a entrada na bancada e o LCD.
+- Cinco aberturas frias por versão. A Living Edition atingiu mediana de 2,64 s, navegação quente de 327 ms, p95 de 330 ms e pico agregado de 656,6 MiB. A instrumentação observou zero pedidos de WebGL e zero pedidos HTTP ou HTTPS no percurso padrão. [Medições e método](documentacao-visual/22-living-edition/medicoes.md)
+- Evidências e referências estão no [índice](documentacao-visual/22-living-edition/INDEX.md). As fontes Blender e os masters completos estão fora do runtime, em `Documents/Horta-Living-Edition-Autoria`.
+- A próxima ação é a validação física no SENAC com Arduino, bomba e boia montados, projeção, fones e caixas. A apresentação interativa maior pertence a uma etapa posterior.
