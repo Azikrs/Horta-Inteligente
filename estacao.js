@@ -1355,15 +1355,20 @@
     return estado.analisador;
   }
 
-  function iniciarVisualizador() {
-    if (estado.quadroVisualizador || elementos.audio.paused) return;
-    const permitido = estado.paginaVisivel
+  function visualizadorPodeRodar() {
+    return estado.paginaVisivel
       && document.visibilityState === "visible"
+      && !document.body.classList.contains("modo-ambiente-ativo")
+      && document.documentElement.dataset.movimentoReduzido !== "true"
       && !consultaMovimentoReduzido.matches
       && obterConfiguracao("estacao.mostrarVisualizador", true)
       && obterConfiguracao("interface.visualizadorMusicaAtivo", true)
       && !obterConfiguracao("acessibilidade.semVisualizador", false);
-    if (!permitido) {
+  }
+
+  function iniciarVisualizador() {
+    if (estado.quadroVisualizador || elementos.audio.paused) return;
+    if (!visualizadorPodeRodar()) {
       limparVisualizador();
       return;
     }
@@ -1372,14 +1377,7 @@
 
   function desenharVisualizador(agora) {
     estado.quadroVisualizador = 0;
-    const visivel = estado.paginaVisivel
-      && !elementos.pagina.hidden
-      && document.visibilityState === "visible";
-    const permitido = obterConfiguracao("estacao.mostrarVisualizador", true)
-      && obterConfiguracao("interface.visualizadorMusicaAtivo", true)
-      && !obterConfiguracao("acessibilidade.semVisualizador", false)
-      && !consultaMovimentoReduzido.matches;
-    if (!visivel || !permitido || elementos.audio.paused) {
+    if (!visualizadorPodeRodar() || elementos.audio.paused) {
       limparVisualizador();
       return;
     }
@@ -1634,6 +1632,10 @@
       if (!estado.paginaVisivel && estado.imersivo) alternarImersivo(false, { imediato: true });
       if (estado.paginaVisivel) iniciarVisualizador();
       else limparVisualizador();
+    });
+    document.addEventListener("mudancamodoambiente", (evento) => {
+      if (evento.detail.ativo) limparVisualizador();
+      else iniciarVisualizador();
     });
     document.addEventListener("bibliotecaatualizada", (evento) => {
       atualizarEstadoBiblioteca(evento.detail?.biblioteca ?? evento.detail ?? {}, { publicarResumo: false });

@@ -1016,7 +1016,7 @@
   }
 
   function entrarModoAmbiente() {
-    if (!ambientePodeAbrir()) return false;
+    if (estado.modoAmbienteAtivo || !ambientePodeAbrir()) return false;
     escopoAplicacao.clearTimeout(estado.temporizadorModoAmbiente);
     estado.temporizadorModoAmbiente = null;
     estado.elementoAnteriorModoAmbiente = documento.activeElement;

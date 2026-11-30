@@ -46,6 +46,7 @@ function podeAnimar() {
 }
 function alinhar() {
   const limite=Math.max(0,cabecalho.getBoundingClientRect().bottom)+"px";
+  if (cabecalho.offsetHeight) document.body.style.setProperty("--equilibrio-topo-medido", cabecalho.offsetHeight + "px");
   raiz.style.setProperty("--exp-topo",limite);
   utilidades.style.setProperty("--exp-topo",limite);
   posicionar();

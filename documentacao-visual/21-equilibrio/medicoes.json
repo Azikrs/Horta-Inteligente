@@ -1,0 +1,101 @@
+{
+  "ambiente": {
+    "sistema": "Windows",
+    "cpu": "Intel Core i5-11400F",
+    "node": "22.16.0",
+    "resolucao": [
+      1366,
+      768
+    ],
+    "hardwareAcceleration": false,
+    "webGL": false,
+    "rede": "HTTP(S) bloqueado",
+    "memoria": "working set em KiB"
+  },
+  "antes": {
+    "alvo": "antes",
+    "boot": 3196,
+    "tempos": [
+      553,
+      549,
+      543,
+      543,
+      556
+    ],
+    "picos": {
+      "Browser0": 117768,
+      "GPU1": 175088,
+      "Utility2": 53880,
+      "Tab3": 245084,
+      "Utility4": 83840
+    },
+    "total": 669840,
+    "software": "disabled_software",
+    "painelVisivelNoDock": false
+  },
+  "depois": {
+    "alvo": "depois",
+    "boot": 2766,
+    "tempos": [
+      404,
+      329,
+      325,
+      327,
+      328
+    ],
+    "picos": {
+      "Browser0": 120436,
+      "GPU1": 153976,
+      "Utility2": 53932,
+      "Tab3": 237772,
+      "Utility4": 80660
+    },
+    "total": 645396,
+    "software": "disabled_software",
+    "painelVisivelNoDock": true,
+    "erros": []
+  },
+  "validacao": [
+    {
+      "etapa": "fases, contagens, pausa, fila de transições, LCD, Fluxo e COM17",
+      "fases": [
+        "NORMAL",
+        "CONFIRMACAO",
+        "REPOSICAO",
+        "REARME",
+        "AGUARDA_NIVEL",
+        "PROTECAO",
+        "REARME_PROTECAO"
+      ]
+    },
+    {
+      "modal": 374,
+      "estrutura": 372,
+      "altura": "373.859px",
+      "min": "0px"
+    },
+    {
+      "teste": "cores do cabeçalho Claro",
+      "fundo": "rgb(247, 249, 248)",
+      "texto": "rgb(26, 33, 30)",
+      "apoio": "rgb(95, 101, 99)"
+    },
+    {
+      "etapa": "quatro páginas, teclado, 3 temas, 3 resoluções, acessibilidade, música contínua, imagens locais, zero WebGL",
+      "faixa": "cbe6af150bb2001f3118b56faab3122146dc3930ca49291291fd6702440900e8",
+      "tempoFinal": 12.448,
+      "quadrosVideo": 316
+    },
+    "PASSOU"
+  ],
+  "contraste": {
+    "texto": 15.513491953076601,
+    "apoio": 5.629058193471269
+  },
+  "video": {
+    "duracao": 10.871945,
+    "largura": 1240,
+    "altura": 697,
+    "posicao": 2.327313
+  }
+}

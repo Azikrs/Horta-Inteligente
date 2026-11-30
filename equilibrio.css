@@ -1,4 +1,4 @@
-﻿
+
 /* A moldura é comum às quatro áreas e permanece estável durante a navegação. */
 body {
   --equilibrio-topo: 64px;
@@ -15,6 +15,7 @@ body[data-painel-santuario="true"] .painel-aplicacao > .cabecalho-aplicacao {
 body[data-painel-santuario="true"] .painel-aplicacao .cabecalho-conteudo {
   min-height: var(--equilibrio-topo);
   display: flex;
+  flex-wrap: nowrap;
   align-items: center;
   justify-content: space-between;
   gap: 16px;
@@ -61,9 +62,9 @@ body[data-painel-santuario="true"] .cabecalho-aplicacao .acoes-cabecalho #experi
 .dock-principal {
   position: fixed;
   z-index: 1701;
-  left: 50%;
+  inset-inline: 0;
   bottom: var(--equilibrio-dock);
-  transform: translateX(-50%);
+  margin-inline: auto;
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   width: min(476px, calc(100% - 24px));
@@ -110,7 +111,7 @@ body:has(.santuario[data-contemplando="true"]:not([hidden])) .mini-player { disp
 body[data-painel-santuario="true"][data-pagina-ativa="dashboard"] .conteudo-principal {
   width: min(100%, 1512px);
   margin-inline: auto;
-  padding: calc(var(--equilibrio-topo) + 24px) var(--san-margem) 152px;
+  padding: calc(var(--equilibrio-topo-medido, var(--equilibrio-topo)) + 24px) var(--san-margem) 152px;
   max-width: none;
 }
 .pagina-dashboard .abertura-painel {
@@ -127,8 +128,9 @@ body[data-painel-santuario="true"][data-pagina-ativa="dashboard"] .conteudo-prin
 }
 .pagina-dashboard .descricao-painel { grid-column: 1 / -1; }
 .pagina-dashboard .descricao-painel:empty { display: none; }
+.pagina-dashboard .painel-aba--atividades { background: transparent; }
 .painel-controles { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
-.painel-controles :is(select, button) {
+.painel-controles #seletor-fonte-dados, .painel-controles button {
   min-height: 40px;
   padding-inline: 10px;
   background: var(--produto-superficie-2);
@@ -147,13 +149,13 @@ body[data-painel-santuario="true"] .pagina-dashboard .atividade-item { min-heigh
 
 body .santuario {
   min-height: 100dvh;
-  padding-block: calc(var(--equilibrio-topo) + clamp(48px, 12vh, 120px)) 104px;
+  padding-block: calc(var(--equilibrio-topo-medido, var(--equilibrio-topo)) + clamp(48px, 12vh, 120px)) 104px;
 }
 .santuario .santuario-intro { margin-bottom: 20px; }
 .santuario .santuario-acoes { justify-content: start; }
 .santuario #san3d-aviso:empty { display: none; }
 body[data-painel-santuario="true"] .modo-ambiente {
-  padding: var(--equilibrio-topo) max(16px, var(--san-margem)) 88px;
+  padding: var(--equilibrio-topo-medido, var(--equilibrio-topo)) max(16px, var(--san-margem)) 88px;
   grid-template-rows: minmax(0, 1fr) auto;
   cursor: auto;
 }
@@ -167,7 +169,7 @@ body .modo-ambiente .centro-modo-ambiente { margin: auto; text-shadow: 0 2px 15p
 
 body[data-painel-santuario="true"] .central-configuracoes {
   width: min(720px, calc(100% - 24px));
-  height: auto;
+  height: fit-content;
   max-height: calc(100dvh - 28px);
   border-radius: 12px;
   color: var(--produto-texto-1);
@@ -227,7 +229,7 @@ body .central-configuracoes label.item-configuracao {
   border-radius: 0;
   background: none;
 }
-body .central-configuracoes .item-configuracao strong { color: var(--produto-texto-1); font-size: .925rem; }
+body .central-configuracoes .item-configuracao strong { color: var(--produto-texto-1); font-size: 1em; }
 .central-configuracoes .item-configuracao :is(select, input[type="range"]) { max-width: 100%; }
 .ajustes-musica-detalhes summary {
   padding: 12px 0;
@@ -252,10 +254,10 @@ body .central-configuracoes .item-configuracao strong { color: var(--produto-tex
 @media (max-width: 680px) {
   body { --equilibrio-topo: 72px; --san-margem: 16px; }
   body[data-painel-santuario="true"] .painel-aplicacao .cabecalho-conteudo { gap: 8px; margin-inline: 12px; }
-  body[data-painel-santuario="true"] .cabecalho-aplicacao .marca { min-width: 32px; }
+  body[data-painel-santuario="true"] .cabecalho-aplicacao .marca { flex: 0 0 auto; min-width: 32px; }
   .cabecalho-aplicacao .marca h1 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   body[data-painel-santuario="true"] .cabecalho-aplicacao .acoes-cabecalho { gap: 8px; }
-  .cabecalho-aplicacao .acoes-cabecalho strong { font-size: .75rem; white-space: normal; }
+  .cabecalho-aplicacao .acoes-cabecalho strong { font-size: .78em; white-space: normal; }
   .dock-principal button { flex-direction: column; gap: 3px; font-size: .77rem; min-height: 48px; }
   .pagina-dashboard .abertura-painel { grid-template-columns: minmax(0,1fr); }
   body .central-configuracoes .paineis-configuracoes { padding-inline: 12px; }
@@ -281,7 +283,7 @@ body[data-painel-santuario="true"][data-pagina-ativa="estacao"] .pagina-estacao:
   width: 100%;
   max-width: none;
   min-height: 100dvh;
-  padding: calc(var(--equilibrio-topo) + clamp(32px,9vh,96px)) var(--san-margem) 100px;
+  padding: calc(var(--equilibrio-topo-medido, var(--equilibrio-topo)) + clamp(32px,9vh,96px)) var(--san-margem) 100px;
   background: #10221a;
 }
 body[data-painel-santuario="true"][data-pagina-ativa="estacao"] .pagina-estacao[data-imersiva="true"] {
@@ -304,7 +306,7 @@ body[data-painel-santuario="true"][data-pagina-ativa="estacao"] .pagina-estacao[
   inset: 0;
   background: linear-gradient(90deg, #0b1913 0%, #10221aeb 22%, #10221aa3 38%, transparent 73%);
 }
-.cenario-transicao { z-index: -1; }
+.cenario-transicao { z-index: -1; mask-image: linear-gradient(90deg, transparent, #000 50%); }
 body[data-painel-santuario="true"] .pagina-estacao:not([data-imersiva="true"]) > :is(.cabecalho-estacao,.conteudo-estacao,.estado-vazio-estacao) {
   width: min(100%, 490px);
 }
@@ -341,9 +343,7 @@ body .pagina-aplicacao:not([hidden]):not([data-imersiva="true"]) { animation: no
 .pagina-aplicacao h2[tabindex="-1"]:focus-visible { outline: none; }
 .dock-principal button { position: relative; }
 body[data-painel-santuario="true"] .dock-principal #nav-santuario-ambiente { display: flex; }
-body .pagina-dashboard .corpo-automacao, body .pagina-dashboard .leituras-automacao {
-  display: block;
-}
+body .pagina-dashboard .cartao-automacao .corpo-automacao { display: block; }
 body .pagina-dashboard .leituras-automacao {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
@@ -360,8 +360,8 @@ body .pagina-dashboard .cartao-automacao .estado-automacao { min-width: 0; }
 }
 .pagina-dashboard #painel-fluxo .instrumento-automacao svg { width: 100%; max-height: 196px; }
 body .pagina-dashboard .aviso-sistema { margin-bottom: 16px; }
-body .central-configuracoes .estrutura-configuracoes { max-height: calc(100dvh - 28px); }
-body .central-configuracoes .paineis-configuracoes { overflow: auto; }
+body .central-configuracoes .estrutura-configuracoes { height: auto; max-height: calc(100dvh - 28px); }
+body .central-configuracoes .paineis-configuracoes { max-height: min(calc(100dvh - 225px), 480px); overflow: auto; }
 body .central-configuracoes .cabecalho-configuracoes { min-height: 60px; }
 body .central-configuracoes .categorias-configuracoes button { font-size: .875rem; }
 body .central-configuracoes .categorias-configuracoes button::before { display: none; }
@@ -383,4 +383,31 @@ body .central-configuracoes .item-configuracao > div { min-width: 0; }
 @media (max-width: 680px) {
   body .pagina-dashboard .leituras-automacao { grid-template-columns: minmax(0,1fr); }
   .dock-principal button { padding-inline: 2px; }
+}
+
+.dock-principal { contain: paint; }
+body[data-painel-santuario="true"] .central-configuracoes[open] {
+  animation-duration: 160ms;
+}
+body[data-painel-santuario="true"] #regiao-notificacoes {
+  top: calc(var(--equilibrio-topo-medido, var(--equilibrio-topo)) + 12px);
+}
+body .pagina-dashboard .cartao-automacao #contagem-automacao { max-width: none; }
+html[data-movimento-reduzido="true"] body .central-configuracoes[open] { animation: none; }
+@media (prefers-reduced-motion: reduce) {
+  body[data-painel-santuario="true"] .central-configuracoes[open] { animation: none; }
+}
+
+/* A moldura do tema Claro usa a mesma escala de contraste do Painel. */
+:root[data-modo-cor="claro"] body[data-painel-santuario="true"] .cabecalho-aplicacao :is(h1, strong, button) {
+  color: var(--produto-texto-1);
+}
+:root[data-modo-cor="claro"] body[data-painel-santuario="true"] .cabecalho-aplicacao small {
+  color: var(--produto-texto-2);
+}
+:root[data-modo-cor="claro"] body[data-painel-santuario="true"] .cabecalho-aplicacao button:focus-visible {
+  outline-color: var(--grass-11);
+}
+:root[data-alto-contraste="true"] body[data-painel-santuario="true"] .painel-aplicacao {
+  --produto-borda: var(--neutro-11);
 }
