@@ -225,7 +225,10 @@
             <svg class="icone-retomar" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="6 3 20 12 6 21 6 3" /></svg>
             <span id="texto-botao-pausar">Pausar</span>
           </button>
-          <button type="button" class="botao-controle santuario-configuracoes" data-abrir-configuracoes aria-haspopup="dialog">Configurações</button>
+          <button type="button" class="botao-controle santuario-configuracoes" data-abrir-configuracoes aria-haspopup="dialog" aria-label="Configurações" title="Configurações">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/><path d="M8 5v4m8 1v4m-5 1v4"/></svg>
+            <span>Configurações</span>
+          </button>
         </div>
       </div>
     </header>
@@ -416,7 +419,7 @@
 
         <article class="cartao cartao-atualizacao cartao-metricas-v5">
           <header class="cabecalho-cartao">
-            <h3>Sessão do Arduino</h3>
+            <h3 id="titulo-metricas-v5">Sessão do Arduino</h3>
             <p class="nota-metricas">Os contadores recomeçam quando o Arduino reinicia.</p>
           </header>
           <dl class="dados-conexao metricas-v5">
@@ -573,12 +576,12 @@
           </div>
           <footer class="santuario-rodape">
             <div>
-            <p id="santuario-metricas-estado" hidden>Última sessão observada</p>
-            <dl class="santuario-sessao" aria-label="Sessão do Arduino">
-              <div><dt>Acionamentos</dt><dd id="santuario-acionamentos">—</dd></div>
-              <div><dt>Tempo de operação</dt><dd id="santuario-uptime">—</dd></div>
-              <div><dt>Desde o acionamento</dt><dd id="santuario-ultimo">—</dd></div>
-            </dl>
+              <p id="santuario-metricas-estado" hidden>Última sessão observada</p>
+              <dl class="santuario-sessao" aria-label="Sessão do Arduino">
+                <div><dt>Acionamentos</dt><dd id="santuario-acionamentos">—</dd></div>
+                <div><dt>Tempo de operação</dt><dd id="santuario-uptime">—</dd></div>
+                <div><dt>Desde o acionamento</dt><dd id="santuario-ultimo">—</dd></div>
+              </dl>
             </div>
             <div class="santuario-ferramentas">
               <details id="santuario-demonstracao" hidden>

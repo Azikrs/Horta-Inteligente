@@ -64,7 +64,7 @@ function atualizarEstado() {
     const { segundos, limite, rotulo } = dados.contagem;
     mostrador.style.setProperty("--san3d-fracao",segundos / limite);
     mostrador.setAttribute("aria-label",rotulo + ": " + segundos + " segundos");
-    texto("san3d-segundos",String(segundos));
+    texto("san3d-segundos",segundos + " s");
     texto("san3d-rotulo-temporizador",rotulo);
   }
   cena?.estado(dados);

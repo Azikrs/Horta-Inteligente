@@ -104,10 +104,11 @@ function criarSombra(cena) {
   });
   const geo = new PlaneGeometry(1,1);
   const mat = new MeshBasicMaterial({map:mapa,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-1});
-  const apoios = [[-.66,.11,2.8,2.16],[1.40,.54,1.55,.94],[2.53,.72,.91,.66],[3.62,-.29,1.49,1.19]];
-  for (const [x,z,w,h] of apoios) {
+  const apoios = [[-.66,1.619,.11,2.8,2.16],[1.40,1.619,.54,1.84,1.18],
+    [3.37,1.619,.38,2.12,1.89],[1.24,-.002,.71,8.7,4.35]];
+  for (const [x,y,z,w,h] of apoios) {
     const apoio = new Mesh(geo,mat);
-    apoio.position.set(x,1.684,z);
+    apoio.position.set(x,y,z);
     apoio.rotation.x = -Math.PI/2;
     apoio.scale.set(w,h,1);
     cena.add(apoio);
@@ -203,7 +204,7 @@ export async function criarCena({ canvas, perfil = "leve", aoSelecionar, aoProje
   const ndc = new Vector3();
   const direção = new Vector3();
   const deslocamento = new Vector3();
-  let quadro = 0, ultimoQuadro = 0, ultimaProjecao = 0, ultimaConsulta = 0;
+  let quadro = 0, proximoQuadro = 0, ultimaProjecao = 0, ultimaConsulta = 0;
   let selecionado = null, hover = null, poseHero = true, transicao = null, movimento = true;
   let largura = 1, altura = 1, ativo = true, fechado = false, arraste = null, dados;
   const tempos = [];
@@ -213,7 +214,7 @@ export async function criarCena({ canvas, perfil = "leve", aoSelecionar, aoProje
     for (const [id,lista] of materiais) {
       const estado = dados?.destaque === id || (dados?.reposicao && id === "bomba");
       const cor = estado ? tomPorEstado[dados.tom] : id === selecionado ? 0x8ca785 : 0xcac28f;
-      const intensidade = estado ? .26 : id === selecionado ? .16 : id === hover ? .065 : 0;
+      const intensidade = estado ? .105 : id === selecionado ? .085 : id === hover ? .045 : 0;
       for (const mat of lista) {
         mat.emissive.setHex(cor);
         mat.emissiveIntensity = intensidade;
@@ -277,11 +278,15 @@ export async function criarCena({ canvas, perfil = "leve", aoSelecionar, aoProje
   function desenhar(agora) {
     quadro = 0;
     if (!ativo || document.hidden || fechado) return;
-    if (ultimoQuadro && agora - ultimoQuadro < perfis[perfil].intervalo - .6) {
+    const intervalo = perfis[perfil].intervalo;
+    if (agora + .6 < proximoQuadro) {
       pedirQuadro();
       return;
     }
-    ultimoQuadro = agora;
+    // Mantém o prazo ideal entre quadros mesmo em monitores cuja frequência
+    // não é múltipla da meta. Após uma pausa longa, descarta o prazo anterior.
+    if (!proximoQuadro || agora - proximoQuadro > intervalo * 2) proximoQuadro = agora;
+    proximoQuadro += intervalo;
     const inicio = performance.now();
     const movendo = Boolean(transicao);
     if (transicao) {
@@ -401,6 +406,7 @@ export async function criarCena({ canvas, perfil = "leve", aoSelecionar, aoProje
 
   function ajustarPerfil(novo) {
     perfil = perfis[novo] ? novo : "leve";
+    proximoQuadro = 0;
     renderer.shadowMap.enabled = perfis[perfil].sombras;
     renderer.shadowMap.needsUpdate = perfis[perfil].sombras;
     redimensionar();

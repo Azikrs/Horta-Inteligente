@@ -48,6 +48,7 @@ function preparar({ demo = false, restaurarPonte = false } = {}) {
   documento.dispatchEvent = evento => { eventos.push(evento); disparar(evento); };
 
   let publicar;
+  const ouvintesSerial = new Set();
   let resolverInicio;
   const escopo = Object.assign(new Alvo(), {
     document: documento, navigator: { userAgent: demo ? "Chrome" : "Electron/43" }, CustomEvent: Evento,
@@ -60,7 +61,11 @@ function preparar({ demo = false, restaurarPonte = false } = {}) {
   });
   if (!demo) escopo.ponteHorta = { serial: {
     iniciar: () => restaurarPonte ? new Promise(r => { resolverInicio = r; }) : Promise.resolve({ estado: "aguardando" }),
-    aoEvento: callback => { publicar = callback; return () => {}; },
+    aoEvento: callback => {
+      publicar = callback;
+      ouvintesSerial.add(callback);
+      return () => ouvintesSerial.delete(callback);
+    },
   } };
   escopo.window = escopo;
   const contexto = vm.createContext(escopo);
@@ -85,11 +90,41 @@ function preparar({ demo = false, restaurarPonte = false } = {}) {
       publicar({ tipo: "leitura", dados: { ...dados, ultimaAtualizacao: new Date(agora).toISOString() } });
     },
     estado: estado => publicar({ tipo: "estado", dados: { estado, porta: "COM17", mensagem: estado } }),
+    trocarFonte(tipo) {
+      const seletor = no("seletor-fonte-dados");
+      seletor.value = tipo;
+      seletor.dispatchEvent({ type: "change" });
+      quadro();
+    },
+    quantidadeOuvintes: () => ouvintesSerial.size,
     resolverInicio: estado => resolverInicio(estado),
     pronto: () => escopo.HortaInteligente.inicializacao.estaConcluida(),
     atividade: () => no("lista-atividades").children.map(li => li.children[0].children[0].textContent),
   };
 }
+
+test("trocar de fonte descarta o histórico anterior e mantém um assinante ativo", () => {
+  const p = preparar();
+  p.ler("PROTECAO");
+  p.quadro();
+  assert.equal(p.quantidadeOuvintes(), 1);
+  p.trocarFonte("simulador");
+  assert.equal(p.quantidadeOuvintes(), 0);
+  assert.equal(p.no("nome-fonte-dados").textContent, "Demonstração");
+  const antes = p.no("fase-automacao").textContent;
+  p.ler("PROTECAO");
+  p.quadro();
+  assert.equal(p.no("fase-automacao").textContent, antes);
+  p.trocarFonte("arduino");
+  assert.equal(p.quantidadeOuvintes(), 1);
+  assert.equal(p.no("acionamentos-v5").textContent, "—");
+  assert.equal(p.no("observacao-automacao").hidden, true);
+  p.trocarFonte("arduino");
+  assert.equal(p.quantidadeOuvintes(), 1);
+  p.ler("NORMAL");
+  p.quadro();
+  assert.equal(p.no("fase-automacao").textContent, "Nível normal");
+});
 
 test("interface fica acessível sem Arduino e só confirma após pacote válido", () => {
   const p = preparar();

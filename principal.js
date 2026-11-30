@@ -163,6 +163,7 @@
       progresso.value = 0;
     }
     texto("acionamentos-v5", visto ? numero.format(visto.acionamentos) : "—");
+    texto("titulo-metricas-v5", visto && !atual ? "Última sessão observada" : "Sessão do Arduino");
     texto("uptime-v5", duracao(visto?.tempoLigadoS));
     texto("ultimo-acionamento-v5", duracao(visto?.desdeUltimoS));
     texto("porta-arduino", conexao.porta ?? portaConfirmada ?? "Busca automática");
