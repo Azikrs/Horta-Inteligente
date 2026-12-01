@@ -1,0 +1,98 @@
+{
+  "santuario.webp": {
+    "bytes": 460624,
+    "master": [
+      2560,
+      1600
+    ],
+    "runtime": [
+      1600,
+      1000
+    ],
+    "erro_medio_rgb": [
+      1.87,
+      1.53,
+      2.58
+    ]
+  },
+  "santuario-entardecer.webp": {
+    "bytes": 369264,
+    "master": [
+      2560,
+      1600
+    ],
+    "runtime": [
+      1600,
+      1000
+    ],
+    "erro_medio_rgb": [
+      1.76,
+      1.36,
+      2.04
+    ]
+  },
+  "santuario-noite.webp": {
+    "bytes": 248912,
+    "master": [
+      2560,
+      1600
+    ],
+    "runtime": [
+      1600,
+      1000
+    ],
+    "erro_medio_rgb": [
+      1.39,
+      1.26,
+      1.74
+    ]
+  },
+  "estacao.webp": {
+    "bytes": 429916,
+    "master": [
+      2560,
+      1600
+    ],
+    "runtime": [
+      1600,
+      1000
+    ],
+    "erro_medio_rgb": [
+      1.83,
+      1.4,
+      2.56
+    ]
+  },
+  "estacao-entardecer.webp": {
+    "bytes": 366776,
+    "master": [
+      2560,
+      1600
+    ],
+    "runtime": [
+      1600,
+      1000
+    ],
+    "erro_medio_rgb": [
+      1.84,
+      1.35,
+      1.98
+    ]
+  },
+  "estacao-noite.webp": {
+    "bytes": 262862,
+    "master": [
+      2560,
+      1600
+    ],
+    "runtime": [
+      1600,
+      1000
+    ],
+    "erro_medio_rgb": [
+      1.47,
+      1.22,
+      1.99
+    ]
+  }
+}

@@ -1,0 +1,54 @@
+{
+  "aquario": {
+    "objetos": 16,
+    "sha256": "8863ee27582e875204d44e37839885c311d410b0fc62f0760843ce07b1eb6a8e"
+  },
+  "jiboia": {
+    "objetos": 19,
+    "sha256": "fcd655d882e24491cb84b148a0003528b91d887198d7d51c626e27c1037ad37b"
+  },
+  "boia": {
+    "objetos": 10,
+    "sha256": "ffcf16125233373ba8f5cfa271ff98aff1889e82fcc207998c5d4048d5c248b0"
+  },
+  "arduino": {
+    "objetos": 46,
+    "sha256": "b6649692516f5eee33330405ee47ef3eb601bc3b0058a9d2a6dde09b0b2e96b2"
+  },
+  "rele": {
+    "objetos": 26,
+    "sha256": "c97bfe380b3de7f59b1db8c98e303ddc3f5fdce5cc5f257459777c4e73371667"
+  },
+  "bomba": {
+    "objetos": 11,
+    "sha256": "4378a143dcfdc8f73492a6405621a122dba104461f74fc64887d74b61d928da5"
+  },
+  "mangueira": {
+    "objetos": 2,
+    "sha256": "92e24f1f77769570e295a06573e7ffe18da6ca5c0da4ee34a1ad09b1d41cb8e5"
+  },
+  "lcd": {
+    "objetos": 45,
+    "sha256": "8777d0dbecc2377bb61be3ad905f00b727a432398c46a7b33f9d96a45b0bc896"
+  },
+  "reservatorio": {
+    "objetos": 11,
+    "sha256": "9b8cd8d9777684f15bab3dff8cca6b35c4b7d5a56e876f996bb72a6189300422"
+  },
+  "bancada": {
+    "objetos": 8,
+    "sha256": "ec1dbdd0e637c5781f38f787bf94918ce823c6007e7ad59899c6521cecca81c7"
+  },
+  "guia_boia": {
+    "objetos": 3,
+    "sha256": "5b31e35abf8ab14cdf61989c85360b5fe599606ef878334865f2732f20d60895"
+  },
+  "ligacoes": {
+    "objetos": 4,
+    "sha256": "ccceb5c5f6aa0124c00c94f72f8c04fe149213e8f73de59cb4578a86710a77f5"
+  },
+  "suporte_boia": {
+    "objetos": 7,
+    "sha256": "092de6ac97f3725e3331baae74d6b9e974c760b950bdd211e6ca14444aa05876"
+  }
+}

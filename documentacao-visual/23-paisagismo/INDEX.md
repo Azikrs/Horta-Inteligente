@@ -15,3 +15,13 @@ O estudo em argila confirma as aberturas do fundo. As prévias seguintes incorpo
 - [Estudo em argila](01-estudo-silhuetas.jpg)
 - [Prévia refinada](02-previas-refinadas.jpg)
 - [Matriz de referências](referencias.md)
+## Fotografia
+
+A bancada ocupa a parte direita nos dois planos. O Santuário conserva a câmera de estabelecimento. A Estação passou a 47 mm e ganhou um ponto de vista mais baixo e lateral, entre folhas próximas. O jardim visto pelas janelas tem terreno, trilha de saibro, sub-bosque, copas em distâncias distintas e aberturas para o céu. Dia, entardecer e noite compartilham as duas câmeras e diferem pela posição, energia e temperatura da luz no Blender.
+
+- [Antes e depois · Santuário](03-comparativo-santuario.jpg) e [Estação](03-comparativo-estacao.jpg)
+- Renders limpos de [dia](04-renders-dia.jpg), [entardecer](04-renders-entardecer.jpg) e [noite](04-renders-noite.jpg)
+- Recortes na escala do master de [vidro e água](05-close-vidro-agua.png), [jiboia](05-close-jiboia.png), [módulos de controle](05-close-controle.png) e [reservatório](05-close-reservatorio.png)
+- [Cena Blender editável](landscape.blend), [inventário e receita de exportação](ATIVOS.md), [projeções do LCD](cameras.json) e [assinaturas da montagem](geometria.json)
+
+O vidro do aquário usa refração e iluminação indireta. A remoção dos painéis de preenchimento dos raios de transmissão corrigiu o reflexo branco identificado na Estação. O brilho residual da água e o contorno do vidro permanecem visíveis. Os recortes conservam a linha do nível ilustrativo, a boia, a saída submersa da bomba, o LCD neutro, os fios e a mangueira. Os 13 grupos físicos passaram pela comparação de posição, vértices e faces com a Living Edition, com SHA-256 igual em cada grupo.

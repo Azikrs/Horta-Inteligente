@@ -15,6 +15,7 @@ import bpy
 from bpy_extras.object_utils import world_to_camera_view
 from mathutils import Vector
 
+sys.dont_write_bytecode = True
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from paisagem import camera_estacao, iluminar
 
@@ -311,18 +312,15 @@ def acabamento():
     nos, links=vidro.node_tree.nodes, vidro.node_tree.links
     camadas=nos.get("Mix Shader")
     translucido=nos.get("Principled BSDF")
-    translucido.inputs["Roughness"].default_value=.026
+    translucido.inputs["Base Color"].default_value=(.989,.996,.994,1)
+    translucido.inputs["Roughness"].default_value=.011
+    translucido.inputs["Specular IOR Level"].default_value=.21
     mistura=nos.new("ShaderNodeMixShader")
     mistura.label="Refração do painel com transmissão de sombra preservada"
     sombra=nos.new("ShaderNodeLightPath")
-    peso=nos.new("ShaderNodeMath")
-    peso.operation="MULTIPLY_ADD"
-    peso.inputs[1].default_value=-.58
-    peso.inputs[2].default_value=.58
-    links.new(sombra.outputs["Is Shadow Ray"],peso.inputs[0])
-    links.new(peso.outputs[0],mistura.inputs[0])
-    links.new(camadas.outputs[0],mistura.inputs[1])
-    links.new(translucido.outputs[0],mistura.inputs[2])
+    links.new(sombra.outputs["Is Shadow Ray"],mistura.inputs[0])
+    links.new(translucido.outputs[0],mistura.inputs[1])
+    links.new(camadas.outputs[0],mistura.inputs[2])
     links.new(mistura.outputs[0],nos.get("Material Output").inputs["Surface"])
 
     agua=bpy.data.materials["water"]
@@ -330,7 +328,7 @@ def acabamento():
     shader=nos.get("Principled BSDF")
     shader.inputs["Base Color"].default_value=(.975,.995,.987,1)
     shader.inputs["Roughness"].default_value=.047
-    shader.inputs["Specular IOR Level"].default_value=.33
+    shader.inputs["Specular IOR Level"].default_value=.24
     nos.get("Bump").inputs["Distance"].default_value=.009
 
     # Varia o acabamento da jiboia sem modificar a malha ou a planta original.
@@ -435,6 +433,11 @@ def construir(cena):
 
 def fotografar(cena, periodo):
     iluminar(cena,periodo)
+    # Painéis de preenchimento fora do enquadramento não aparecem através do vidro.
+    for objeto in cena.objects:
+        if objeto.type=="LIGHT" and objeto.data.type=="AREA":
+            objeto.visible_camera=False
+            objeto.visible_transmission=False
     sol=bpy.data.objects["Sol filtrado"]
     pos,alvo,angulo,energia={
         "dia":((-7.5,-4.1,10.5),(.5,1,1.5),.085,2.85),
