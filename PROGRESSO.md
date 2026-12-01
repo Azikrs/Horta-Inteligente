@@ -105,3 +105,11 @@ Base `4cf12fe`. O vidro compartilhado chegou aos comandos da Estação, da monta
 A integração expôs colisão entre atividade e miniplayer quando o aviso V5 aparecia. A margem inferior foi verificada novamente em NORMAL, REPOSICAO, REARME_PROTECAO e PROTECAO a 1366 × 768. O menor intervalo medido ficou acima de 13 px. [Geometria do Painel](documentacao-visual/25-liquid-motion/colisao-painel.json). A [prova das vistas](documentacao-visual/25-liquid-motion/v5-cenarios.jsonl) verificou os três horários, as sete fases, desconexão e a largura de 400 px.
 
 Próxima ação: concluir a regressão com música, a gravação longa e os cinco ensaios finais com 20 ciclos.
+
+## Liquid Glass + Motion · E
+
+Base `ddc3114`. As quatro rotas foram comparadas com a Interface Edition, e o Santuário também foi conferido lado a lado com o Estudo Visual 01. As evidências incluem menus, ajustes, inspeção, miniplayer e vídeo contínuo com música de teste. [Índice das evidências](documentacao-visual/25-liquid-motion/INDEX.md).
+
+Os 48 testes passaram antes e depois. A regressão no Electron manteve a mesma faixa em dez trocas, percorreu as sete fases V5 e verificou teclado, movimento reduzido, temas e quatro tamanhos de janela. A medição com aceleração desativada registrou abertura mediana de 2,67 s, p95 quente de 331 ms e pico de 671,8 MiB. A primeira entrada na Estação ficou 81 ms mais lenta e a CPU agregada subiu nas janelas curtas do ensaio. [Resultados e limitações](documentacao-visual/25-liquid-motion/medicoes.md).
+
+Etapa concluída em checkpoint local. A próxima validação é presencial no computador, projetor e Arduino do SENAC.
