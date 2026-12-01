@@ -85,3 +85,9 @@ Base local `aa4fb3a` da branch `horta-equilibrio`. Branch de trabalho `horta-liv
 ## Liquid Glass + Motion · A
 
 Branch `horta-liquid-motion` a partir de `dd1d367`. Documento Liquid Glass + Motion lido e protótipo executado. [Auditoria, referência e cinco ensaios](documentacao-visual/25-liquid-motion/INDEX.md). 48 testes passaram. Próxima ação: reproduzir a composição aprovada e provar a transmissão do dock com e sem blur antes do movimento.
+
+## Liquid Glass + Motion · B
+
+Base do lote `ab0b50c`. `liquid-motion.css` e `index.html` reproduzem hero, ação óptica, dock de 490 × 62 e cabeçalho do estudo. Corrigida a especificidade que mantinha os rótulos inativos escuros. Confirmadas as duas vistas, os três horários e o fallback no Electron. Os ensaios com 12 px e com filtro desligado tiveram mediana rAF de 6,1 ms. Adotado o dock com 11 px, mantendo o material fosco quando a preferência solicitar.
+
+Próxima ação: validar lente móvel, press e popover em vídeo e testar cancelamento e foco antes de propagar.

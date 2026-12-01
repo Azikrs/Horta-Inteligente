@@ -1,0 +1,259 @@
+body[data-edicao="living"] {
+  --lm-claro: #f6f8f2;
+  --lm-meta: #d2ded4;
+  --lm-transmissao: #18201c78;
+  --lm-fosco: #29342e;
+  --lm-cima: #f7fff5a6;
+  --lm-lado: #d8ebdf60;
+  --lm-baixo: #c0d3c448;
+  --lm-ease: cubic-bezier(.16,1,.3,1);
+  --lm-saida: cubic-bezier(.4,0,1,1);
+  --lm-margem: clamp(24px, 2.55vw, 40px);
+  --equilibrio-topo: 72px;
+  --equilibrio-dock: max(22px, env(safe-area-inset-bottom));
+}
+
+body[data-edicao="living"]:has(#santuario:not([hidden]) .santuario-cena img[src$="-noite.webp"]),
+body[data-edicao="living"][data-pagina-ativa="estacao"]:has(.estacao-cena img[src$="-noite.webp"]) {
+  --lm-transmissao: #222c2778;
+  --lm-cima: #e9f5ebb5;
+}
+
+/* Uma borda recortada distribui a luz na espessura da lente. */
+html body[data-edicao="living"] :is(.lm-vidro, #experiencia-mais.lm-vidro, #santuario #experiencia-entrar.lm-vidro) {
+  isolation: isolate;
+  color: var(--lm-claro);
+  background:
+    linear-gradient(158deg, #edf7ed28, #e6f3e90a 33%, #d4e5dc02 64%, #b7cbb426),
+    var(--lm-transmissao);
+  border: 1px solid transparent;
+  box-shadow: inset 0 2px 2px #f2fff026, inset 0 -3px 5px #050c085c,
+    0 2px 4px #0a160e70, 0 11px 24px #030a0549;
+  backdrop-filter: var(--lm-backdrop, none);
+}
+.lm-vidro::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1.25px;
+  background:
+    conic-gradient(from 230deg at 52% 50%, #dbeedf19, var(--lm-lado) 18%, var(--lm-cima) 31%,
+      #e8f4e839 49%, #91a59930 72%, var(--lm-baixo) 86%, #dbeedf19);
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  mask-composite: exclude;
+  pointer-events: none;
+  z-index: 2;
+}
+.lm-vidro::after {
+  content: "";
+  position: absolute;
+  inset: 1px;
+  border-radius: inherit;
+  background: radial-gradient(ellipse at 25% 0%, #f5fff23b, transparent 56%);
+  opacity: 0;
+  transition: opacity 145ms var(--lm-ease);
+  pointer-events: none;
+}
+button.lm-vidro:is(:hover,:focus-visible)::after { opacity: .78; }
+button.lm-vidro:active::after { opacity: 1; }
+
+html body[data-edicao="living"][data-painel-santuario="true"] .painel-aplicacao > .cabecalho-aplicacao {
+  background: transparent;
+  border: 0;
+  pointer-events: none;
+}
+html body[data-edicao="living"] .cabecalho-aplicacao .cabecalho-conteudo {
+  padding-inline: var(--lm-margem);
+  padding-block: 14px;
+  min-height: var(--equilibrio-topo);
+  grid-template-areas: none;
+}
+html body[data-edicao="living"] .cabecalho-aplicacao .marca {
+  color: var(--lm-claro);
+  text-shadow: 0 2px 9px #07110d;
+  pointer-events: auto;
+}
+html body[data-edicao="living"] .cabecalho-aplicacao .marca h1 { color: var(--lm-claro); }
+body[data-edicao="living"] .cabecalho-aplicacao .marca-simbolo {
+  border-radius: 13px;
+  width: 42px;
+  height: 42px;
+  background: linear-gradient(147deg,#badca9,#426d50 69%,#385840);
+  box-shadow: inset 0 1px 2px #efffe9aa, 0 3px 10px #08140e75;
+}
+body[data-edicao="living"] .cabecalho-aplicacao .marca-simbolo rect { fill: transparent; }
+body[data-edicao="living"] .cabecalho-aplicacao .marca-simbolo path { stroke: #f5fff1; }
+html body[data-edicao="living"] .cabecalho-aplicacao .acoes-cabecalho {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  pointer-events: auto;
+}
+.lm-status {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-height: 42px;
+  gap: 11px;
+  border-radius: 23px;
+  padding: 3px 13px;
+  --lm-transmissao: #17211baa;
+}
+html body[data-edicao="living"] .cabecalho-aplicacao .lm-status :is(#selo-fonte-dados,#estado-cabecalho) {
+  margin: 0;
+  padding: 0;
+  background: none;
+  border: 0;
+  gap: 7px;
+}
+html body[data-edicao="living"] .cabecalho-aplicacao .lm-status small { display: none; }
+html body[data-edicao="living"] .cabecalho-aplicacao .lm-status strong {
+  color: var(--lm-claro);
+  font-size: .8rem;
+  font-weight: 580;
+  margin: 0;
+}
+html body[data-edicao="living"] .cabecalho-aplicacao .lm-status #estado-cabecalho {
+  border-inline-start: 1px solid #e0f0e13c;
+  padding-inline-start: 10px;
+}
+html body[data-edicao="living"] #experiencia-mais {
+  position: relative;
+  border-radius: 50%;
+  padding: 0;
+  inline-size: 44px;
+  block-size: 44px;
+  flex: 0 0 44px;
+  justify-content: center;
+  align-items: center;
+}
+body[data-edicao="living"] #experiencia-mais span { display: none; }
+body[data-edicao="living"] #experiencia-mais svg { width: 19px; height: 19px; }
+
+html body[data-edicao="living"] .dock-principal {
+  width: min(490px, calc(100% - 26px));
+  height: 62px;
+  padding: 7px;
+  gap: 0;
+  border-radius: 31px;
+  --lm-slot: 0;
+}
+html body[data-edicao="living"] nav.dock-principal.lm-vidro:where(:not([hidden])) {
+  --lm-backdrop: blur(11px) saturate(110%);
+}
+.dock-principal:has(>button:nth-of-type(2)[aria-current="page"]) { --lm-slot: 1; }
+.dock-principal:has(>button:nth-of-type(3)[aria-current="page"]) { --lm-slot: 2; }
+.dock-principal:has(>button:nth-of-type(4)[aria-current="page"]) { --lm-slot: 3; }
+.dock-principal > .lm-lente {
+  position: absolute;
+  inset: 7px auto 7px 7px;
+  width: calc((100% - 14px)/4);
+  transform: translateX(calc(var(--lm-slot) * 100%));
+  border-radius: 24px;
+  background: linear-gradient(155deg, #eef7ee42, #d9ebdc16 63%, #bfdbcc29);
+  box-shadow: inset 0 1px 1px #e9fbec7a, inset 0 -2px 3px #06140c4a, 0 2px 4px #060d0a43;
+  pointer-events: none;
+}
+html body[data-edicao="living"] .dock-principal button {
+  z-index: 1;
+  border-radius: 24px;
+  padding: 2px 3px;
+  color: var(--lm-meta);
+  font-size: .84rem;
+  min-height: 44px;
+  font-weight: 590;
+  background: transparent;
+}
+html body[data-edicao="living"] .dock-principal button[aria-current="page"] {
+  color: var(--lm-claro);
+  background: transparent;
+}
+.dock-principal button[aria-current="page"] svg { color: #deefcf; }
+
+body[data-edicao="living"] #santuario {
+  padding-inline: clamp(38px, 5.25vw, 100px);
+  padding-top: max(calc(var(--equilibrio-topo-medido, var(--equilibrio-topo)) + 70px), calc(50dvh - 160px));
+}
+body[data-edicao="living"] #santuario .santuario-hud { width: min(100%, 445px); }
+body[data-edicao="living"] #santuario .santuario-intro .santuario-rotulo {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  margin: 0 0 15px;
+  text-transform: uppercase;
+  letter-spacing: .17em;
+  color: #d8e7d3;
+  font-size: .735rem;
+}
+.santuario-rotulo::before { content: ""; width: 26px; height: 1px; background: currentColor; }
+body[data-edicao="living"] #santuario .santuario-intro h2 {
+  font: 610 clamp(2.85rem, 5.2vw, 5.25rem)/.99 "Segoe UI", system-ui, sans-serif;
+  text-wrap: nowrap;
+  letter-spacing: -.062em;
+  margin: 0 0 18px;
+}
+body[data-edicao="living"] #santuario .santuario-intro .santuario-convite {
+  font-size: clamp(1rem,1.24vw,1.15rem);
+  color: #e0eadf;
+  max-width: 31ch;
+}
+body[data-edicao="living"] .santuario-cena::after {
+  background: linear-gradient(90deg,#091911e6,#0a1a1278 32%,transparent 66%),
+    linear-gradient(0deg,#06120ba3,transparent 30%),
+    linear-gradient(180deg,#06110d83,transparent 19%);
+}
+html body[data-edicao="living"] #santuario #experiencia-entrar {
+  position: relative;
+  gap: 15px;
+  padding: 6px 6px 6px 17px;
+  border-radius: 32px;
+  min-height: 52px;
+  font-size: .94rem;
+  --lm-transmissao: #17241c91;
+}
+.lm-seta {
+  display: grid;
+  place-items: center;
+  width: 37px;
+  height: 37px;
+  color: #223727;
+  background: linear-gradient(151deg, #f3f7ef, #d3e6ce);
+  border-radius: 50%;
+  box-shadow: 0 2px 6px #08160f56;
+}
+html:is([data-transparencias-ativas="false"], [data-alto-contraste="true"]) body[data-edicao="living"] {
+  --lm-transmissao: var(--lm-fosco);
+}
+html:is([data-transparencias-ativas="false"], [data-alto-contraste="true"]) body[data-edicao="living"] .lm-vidro {
+  --lm-transmissao: var(--lm-fosco) !important;
+  backdrop-filter: none !important;
+}
+@media (prefers-reduced-transparency: reduce) {
+  html body[data-edicao="living"] .lm-vidro { --lm-transmissao: var(--lm-fosco) !important; backdrop-filter: none !important; }
+}
+
+@media (max-width: 680px) {
+  body[data-edicao="living"] { --lm-margem: 15px; --equilibrio-topo: 72px; --equilibrio-dock: 13px; }
+  html body[data-edicao="living"] .cabecalho-aplicacao .cabecalho-conteudo {
+    display: flex;
+    padding: 10px var(--lm-margem);
+    gap: 8px;
+  }
+  html body[data-edicao="living"] .cabecalho-aplicacao .marca { min-width: 0; gap: 7px; }
+  html body[data-edicao="living"] .cabecalho-aplicacao .marca-simbolo { width: 34px; height: 34px; }
+  html body[data-edicao="living"] .cabecalho-aplicacao .acoes-cabecalho { gap: 6px; }
+  .lm-status { min-height: 0; padding: 5px 9px; gap: 2px; flex-direction: column; align-items: end; }
+  html body[data-edicao="living"] .cabecalho-aplicacao .lm-status #estado-cabecalho { border: 0; padding: 0; }
+  html body[data-edicao="living"] .cabecalho-aplicacao .lm-status strong { font-size: .72rem; }
+  html body[data-edicao="living"] .dock-principal button { font-size: .74rem; }
+  body[data-edicao="living"] #santuario {
+    padding-inline: 25px;
+    padding-top: clamp(132px, 30dvh, 245px);
+  }
+  body[data-edicao="living"] #santuario .santuario-intro h2 { font-size: clamp(2.6rem, 10.5vw, 4.25rem); }
+  body[data-edicao="living"] .santuario-cena::after {
+    background: linear-gradient(90deg,#091911eb,#0a1a1280 58%,#0b1c1336),
+      linear-gradient(0deg,#06120bc9,transparent 37%);
+  }
+}

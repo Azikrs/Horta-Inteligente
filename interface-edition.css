@@ -157,7 +157,7 @@ body[data-edicao="living"] .dock-principal {
   gap: 2px;
   border-radius: var(--ie-ornament);
 }
-body[data-edicao="living"] :is(.dock-principal, .experiencia .experiencia-doca) button {
+body[data-edicao="living"] :is(.dock-principal, .experiencia-doca) button {
   min-height: 44px;
   border: 0;
   border-radius: calc(var(--ie-ornament) - 5px);
@@ -171,10 +171,10 @@ body[data-edicao="living"] .dock-principal button {
   font-weight: 630;
   gap: 8px;
 }
-body[data-edicao="living"] :is(.dock-principal, .experiencia .experiencia-doca) button:hover {
+body[data-edicao="living"] :is(.dock-principal, .experiencia-doca) button:hover {
   background: var(--ie-hover);
 }
-body[data-edicao="living"] :is(.dock-principal button[aria-current="page"], .experiencia .experiencia-doca button[aria-expanded="true"]) {
+body[data-edicao="living"] :is(.dock-principal button[aria-current="page"], .experiencia-doca button[aria-expanded="true"]) {
   color: var(--ie-selected-ink);
   background: var(--ie-selected);
   border: 0;

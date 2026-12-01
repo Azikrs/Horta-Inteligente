@@ -28,6 +28,7 @@
     <link rel="stylesheet" href="equilibrio.css" />
     <link rel="stylesheet" href="living-edition.css" />
     <link rel="stylesheet" href="interface-edition.css" />
+    <link rel="stylesheet" href="liquid-motion.css" />
   </head>
 
   <body data-edicao="living" class="inicializacao-ativa" data-painel-santuario="true" data-pagina-ativa="santuario">
@@ -167,6 +168,7 @@
         </div>
 
         <div class="acoes-cabecalho">
+          <div class="lm-status lm-vidro">
           <div class="selo-fonte" id="selo-fonte-dados" title="Fonte usada pelo painel">
             <span class="selo-fonte-icone" id="sigla-fonte-dados" aria-hidden="true">SIM</span>
             <span>
@@ -183,15 +185,17 @@
             </span>
           </div>
 
-          <button id="experiencia-mais" class="botao-controle" type="button" popovertarget="experiencia-utilidades" aria-label="Mais opções">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></svg>
+          </div>
+          <button id="experiencia-mais" class="botao-controle lm-vidro" type="button" popovertarget="experiencia-utilidades" aria-label="Mais opções">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M4 7h5m5 0h6M4 17h10m5 0h1"/><circle cx="11.5" cy="7" r="2.5"/><circle cx="16.5" cy="17" r="2.5"/></svg>
             <span>Mais</span>
           </button>
         </div>
       </div>
     </header>
 
-    <nav class="dock-principal" aria-label="Áreas do software">
+    <nav class="dock-principal lm-vidro" aria-label="Áreas do software">
+      <span class="lm-lente" aria-hidden="true"></span>
       <button id="nav-santuario" type="button" data-abrir-pagina="santuario" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22v-9m0 3C6 16 3 12 3 6c5 0 9 4 9 10Zm0-3c0-5 3-9 9-9 0 6-4 9-9 9Z"/></svg><span>Santuário</span></button>
       <button type="button" data-abrir-pagina="estacao">
         <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="18" r="4" /> <path d="M12 18V2l7 4" /></svg>
@@ -517,11 +521,12 @@
           <button id="experiencia-area" type="button" tabindex="-1" aria-label="Explorar a bancada" hidden></button>
           <div class="santuario-hud">
             <header class="santuario-intro">
-              <h2 id="santuario-titulo" tabindex="-1">Santuário</h2>
-              <p class="santuario-convite">Conheça a montagem que cuida da nossa planta, automaticamente.</p>
+              <p class="santuario-rotulo">Santuário</p>
+              <h2 id="santuario-titulo" tabindex="-1">Um pequeno<br />ecossistema.</h2>
+              <p class="santuario-convite">Conheça a horta que cuida da própria água. Cada peça tem uma função.</p>
             </header>
             <div class="santuario-acoes">
-              <button id="experiencia-entrar" type="button">Explorar montagem <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg></button>
+              <button id="experiencia-entrar" class="lm-vidro" type="button">Explorar montagem <span class="lm-seta" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></span></button>
               <button id="santuario-contemplar" type="button" aria-pressed="false" hidden>Contemplar</button>
             </div>
             <p id="san3d-aviso" role="status"></p>

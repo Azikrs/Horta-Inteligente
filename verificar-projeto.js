@@ -9,6 +9,7 @@ const arquivosObrigatorios = [
   "index.html",
   "estilos.css",
   "interface-edition.css",
+  "liquid-motion.css",
   "aplicativo.js",
   "precarregamento.js",
   "configuracoes-aplicativo.js",
