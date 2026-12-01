@@ -8,6 +8,7 @@ const diretorioProjeto = __dirname;
 const arquivosObrigatorios = [
   "index.html",
   "estilos.css",
+  "interface-edition.css",
   "aplicativo.js",
   "precarregamento.js",
   "configuracoes-aplicativo.js",

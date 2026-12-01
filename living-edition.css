@@ -75,7 +75,7 @@ body[data-edicao="living"] .cabecalho-aplicacao .acoes-cabecalho #experiencia-ma
   border-radius: 12px;
   box-shadow: inset 0 1px var(--living-reflexo);
 }
-body[data-edicao="living"] :is(.dock-principal, .experiencia-dock, .mini-player, #experiencia-utilidades) {
+body[data-edicao="living"] :is(.dock-principal, .experiencia-dock, .mini-player, :where(#experiencia-utilidades)) {
   color: var(--living-texto);
   border: 1px solid var(--living-linha);
   background: var(--living-vidro);

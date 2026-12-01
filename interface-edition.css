@@ -1,0 +1,239 @@
+/* A cena, os controles e a leitura têm densidades diferentes. */
+body[data-edicao="living"] {
+  --ie-canvas: #111b17;
+  --ie-matte: #1c2923;
+  --ie-solid: #24332b;
+  --ie-bar: #15201b;
+  --ie-ink: #f3f3ea;
+  --ie-muted: #bccbc0;
+  --ie-seam: #869e8d50;
+  --ie-edge: #e5f1df5e;
+  --ie-accent: #b9d1aa;
+  --ie-focus: #bdebaa;
+  --ie-glass: #d8e8d3e8;
+  --ie-glass-solid: #d9e8d4;
+  --ie-glass-ink: #24372b;
+  --ie-selected: #294737;
+  --ie-selected-ink: #f1f6ec;
+  --ie-hover: #8aab9039;
+  --ie-tone-scene: #f5f3e8;
+  --ie-muted-scene: #d4dfd3;
+  --ie-ornament: 28px;
+  --ie-sheet: 20px;
+  --ie-side: clamp(24px, 3.25vw, 48px);
+  --ie-ease: cubic-bezier(.2,.7,.25,1);
+  --ie-optic: inset 0 1px #f5fff2a0, inset 0 -1px #48634c58, 0 9px 25px #07110e40;
+  --ie-depth: 0 16px 50px #070c0a60;
+  --ie-editorial: Georgia, "Times New Roman", serif;
+  --living-fundo: var(--ie-canvas);
+  --living-painel: var(--ie-matte);
+  --living-elevado: var(--ie-solid);
+  --living-texto: var(--ie-ink);
+  --living-secundario: var(--ie-muted);
+  --living-destaque: var(--ie-accent);
+  --living-denso: var(--ie-matte);
+  --living-vidro: var(--ie-bar);
+  --living-linha: var(--ie-seam);
+  --living-contraste: var(--ie-hover);
+  --living-cena-texto: var(--ie-tone-scene);
+  --living-cena-secundario: var(--ie-muted-scene);
+  --equilibrio-topo: 62px;
+  --equilibrio-dock: max(20px, env(safe-area-inset-bottom));
+}
+
+html[data-modo-cor="escuro"] body[data-edicao="living"] {
+  --ie-canvas: #141917;
+  --ie-matte: #202824;
+  --ie-solid: #2a342e;
+  --ie-bar: #191f1c;
+  --ie-glass: #303b34ed;
+  --ie-glass-solid: #303b34;
+  --ie-glass-ink: #edf4e8;
+  --ie-selected: #dbe9d3;
+  --ie-selected-ink: #223728;
+  --ie-optic: inset 0 1px #f2f9e94a, inset 0 -1px #060f0b76, 0 9px 25px #050b0880;
+}
+
+html[data-modo-cor="claro"] body[data-edicao="living"] {
+  --ie-canvas: #edf0e7;
+  --ie-matte: #fbfaf3;
+  --ie-solid: #edf0e5;
+  --ie-bar: #f6f6ed;
+  --ie-ink: #203529;
+  --ie-muted: #486251;
+  --ie-seam: #59726053;
+  --ie-edge: #718d757a;
+  --ie-accent: #305b3f;
+  --ie-focus: #2c6841;
+  --ie-glass: #eff3e6f2;
+  --ie-glass-solid: #f1f3e9;
+  --ie-glass-ink: #23372a;
+  --ie-selected: #335742;
+  --ie-hover: #84a28a45;
+  --ie-depth: 0 16px 50px #23392b35;
+  --living-fundo: var(--ie-canvas);
+  --living-painel: var(--ie-matte);
+  --living-elevado: var(--ie-solid);
+  --living-texto: var(--ie-ink);
+  --living-secundario: var(--ie-muted);
+  --living-destaque: var(--ie-accent);
+  --living-contraste: var(--ie-hover);
+  --living-denso: var(--ie-matte);
+  --living-linha: var(--ie-seam);
+}
+
+html[data-modo-cor="escuro"] body[data-edicao="living"] {
+  --living-fundo: var(--ie-canvas);
+  --living-painel: var(--ie-matte);
+  --living-elevado: var(--ie-solid);
+}
+
+html:is([data-transparencias-ativas="false"], [data-alto-contraste="true"]) body[data-edicao="living"] {
+  --ie-glass: var(--ie-glass-solid);
+  --ie-optic: inset 0 1px var(--ie-edge), 0 7px 18px #07110e34;
+  --ie-edge: var(--ie-muted);
+}
+@media (prefers-reduced-transparency: reduce) {
+  body[data-edicao="living"] { --ie-glass: var(--ie-glass-solid); }
+}
+
+body[data-edicao="living"] .painel-aplicacao > .cabecalho-aplicacao {
+  background: var(--ie-bar);
+  border-bottom: 1px solid var(--ie-seam);
+  backdrop-filter: none;
+}
+body[data-edicao][data-painel-santuario="true"] .painel-aplicacao .cabecalho-conteudo {
+  max-width: none;
+  width: 100%;
+  padding-inline: var(--ie-side);
+}
+body[data-edicao="living"] .cabecalho-aplicacao .marca {
+  gap: 12px;
+}
+body[data-edicao="living"] .cabecalho-aplicacao .marca h1 {
+  font-size: 1rem;
+  font-weight: 650;
+  letter-spacing: -.027em;
+}
+body[data-edicao="living"] .cabecalho-aplicacao .marca-simbolo {
+  width: 34px;
+  height: 34px;
+  flex: none;
+}
+body[data-edicao="living"] .cabecalho-aplicacao .marca-simbolo rect { fill: #2b4938; }
+body[data-edicao="living"] .cabecalho-aplicacao .marca-simbolo path { stroke: #c6dfb7; }
+body[data-edicao="living"] .cabecalho-aplicacao #estado-cabecalho {
+  border-inline-start: 1px solid var(--ie-seam);
+  padding-inline-start: clamp(8px, 1.4vw, 20px);
+}
+body[data-edicao="living"] .cabecalho-aplicacao :is(#nome-fonte-dados, #texto-estado-cabecalho) {
+  font-weight: 600;
+}
+body[data-edicao="living"] .cabecalho-aplicacao .acoes-cabecalho #experiencia-mais {
+  min-height: 40px;
+  border-radius: 20px;
+  padding-inline: 13px;
+  background: var(--ie-solid);
+  border-color: var(--ie-seam);
+  box-shadow: none;
+}
+body[data-edicao="living"] .cabecalho-aplicacao #experiencia-mais:hover {
+  background: var(--ie-hover);
+}
+
+body[data-edicao="living"] :is(.dock-principal, .experiencia .experiencia-base > .experiencia-doca, .mini-player) {
+  color: var(--ie-glass-ink);
+  background: linear-gradient(166deg, #ffffff20, transparent 49%), var(--ie-glass);
+  border: 1px solid var(--ie-edge);
+  box-shadow: var(--ie-optic);
+  backdrop-filter: none;
+}
+body[data-edicao="living"] .dock-principal {
+  width: min(544px, calc(100% - 24px));
+  height: auto;
+  padding: 5px;
+  gap: 2px;
+  border-radius: var(--ie-ornament);
+}
+body[data-edicao="living"] :is(.dock-principal, .experiencia .experiencia-doca) button {
+  min-height: 44px;
+  border: 0;
+  border-radius: calc(var(--ie-ornament) - 5px);
+  color: var(--ie-glass-ink);
+  background: transparent;
+  box-shadow: none;
+  transition: background-color 170ms var(--ie-ease), color 170ms var(--ie-ease), transform 95ms var(--ie-ease);
+}
+body[data-edicao="living"] .dock-principal button {
+  font-size: .9rem;
+  font-weight: 630;
+  gap: 8px;
+}
+body[data-edicao="living"] :is(.dock-principal, .experiencia .experiencia-doca) button:hover {
+  background: var(--ie-hover);
+}
+body[data-edicao="living"] :is(.dock-principal button[aria-current="page"], .experiencia .experiencia-doca button[aria-expanded="true"]) {
+  color: var(--ie-selected-ink);
+  background: var(--ie-selected);
+  border: 0;
+  box-shadow: none;
+}
+body[data-edicao="living"] :is(.dock-principal svg, #experiencia-utilidades svg) {
+  width: 17px;
+  height: 17px;
+  stroke-width: 1.75;
+}
+
+body[data-edicao="living"] #experiencia-utilidades {
+  transform-origin: top right;
+  min-width: 216px;
+  padding: 7px;
+  color: var(--ie-ink);
+  background: var(--ie-matte);
+  border-color: var(--ie-seam);
+  border-radius: 16px;
+  box-shadow: inset 0 1px var(--ie-seam), var(--ie-depth);
+}
+body[data-edicao="living"] #experiencia-utilidades button {
+  min-height: 42px;
+  gap: 11px;
+  border: 0;
+  border-radius: 9px;
+}
+body[data-edicao="living"] #experiencia-utilidades button:hover { background: var(--ie-hover); }
+body[data-edicao="living"] #experiencia-utilidades button + button {
+  margin-top: 3px;
+  border-top: 1px solid var(--ie-seam);
+  border-start-start-radius: 0;
+  border-start-end-radius: 0;
+}
+
+html body[data-edicao="living"] :is(button, input, select, summary, [role="slider"]):focus-visible {
+  outline: 2px solid var(--ie-focus);
+  outline-offset: 3px;
+}
+html body[data-edicao="living"] :is(.dock-principal, .experiencia-doca, .mini-player) button:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: -3px;
+}
+body[data-edicao="living"] .paginas-painel :is(h1, h2)[tabindex="-1"]:focus,
+body[data-edicao="living"] .pagina-aplicacao h2[tabindex="-1"]:focus {
+  outline: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-movimento-reduzido="true"], [data-animacoes-ativas="false"]) body #experiencia-utilidades:popover-open {
+    animation: ie-abrir-opcoes 155ms var(--ie-ease) both;
+  }
+}
+@keyframes ie-abrir-opcoes {
+  from { opacity: 0; transform: translateY(-4px) scale(.98); }
+  to { opacity: 1; transform: none; }
+}
+
+@media (max-width: 680px) {
+  body[data-edicao="living"] { --ie-side: 16px; --equilibrio-topo: 68px; --equilibrio-dock: max(12px, env(safe-area-inset-bottom)); }
+  body[data-edicao="living"] .dock-principal button { gap: 3px; min-height: 44px; font-size: .78rem; }
+  body[data-edicao="living"] .cabecalho-aplicacao .marca h1 { font-size: .905rem; }
+  body[data-edicao="living"] .cabecalho-aplicacao .marca { gap: 7px; }
+}
