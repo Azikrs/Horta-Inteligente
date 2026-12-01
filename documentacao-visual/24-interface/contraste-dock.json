@@ -1,0 +1,58 @@
+{
+  "06-santuario-dia-lcd": {
+    "fundoInativo": [
+      202,
+      217,
+      197
+    ],
+    "fundoAtivo": [
+      41,
+      71,
+      55
+    ],
+    "textoInativo": 8.6,
+    "textoAtivo": 9.33
+  },
+  "06-santuario-entardecer-lcd": {
+    "fundoInativo": [
+      201,
+      216,
+      196
+    ],
+    "fundoAtivo": [
+      41,
+      71,
+      55
+    ],
+    "textoInativo": 8.51,
+    "textoAtivo": 9.33
+  },
+  "06-santuario-noite-lcd": {
+    "fundoInativo": [
+      198,
+      213,
+      194
+    ],
+    "fundoAtivo": [
+      41,
+      71,
+      55
+    ],
+    "textoInativo": 8.27,
+    "textoAtivo": 9.33
+  },
+  "fosco": {
+    "fundoInativo": [
+      217,
+      232,
+      212
+    ],
+    "fundoAtivo": [
+      41,
+      71,
+      55
+    ],
+    "textoInativo": 9.93,
+    "textoAtivo": 9.33
+  }
+}

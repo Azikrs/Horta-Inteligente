@@ -22,6 +22,11 @@ Base `f8eb370`. Corrigidos cabeçalho estreito, navegação por setas no Mais, d
 A [regressão](documentacao-visual/24-interface/final-regressao.jsonl) confirma dez trocas com a mesma faixa, sete capítulos, configuração e diagnóstico em sequência. A [captura do Painel](documentacao-visual/24-interface/04-painel-e-miniplayer.png) e a interseção medida nos retângulos verificam a separação do dock, miniplayer e atividade. [Fases, períodos, fallback e contraste](documentacao-visual/24-interface/cenarios-e-contraste.jsonl).
 
 Retomada: terminar a rodada de cinco medições, gerar comparativos e validar a gravação final.
+## E · Fechamento
+
+Base da etapa `4150a4a`. Foram preservadas as cinco execuções finais do benchmark. Abertura mediana de 2,63 s, primeira entrada na Estação de 320 ms, p95 quente de 330 ms e pico de 657,6 MiB. Os 48 testes passaram. A validação do vídeo decodificou imagem e a faixa de teste. O [índice final](documentacao-visual/24-interface/INDEX.md) reúne os quatro comparativos, foco, configurações, inspeção, estados V5, períodos, temas e gravação. Os [dados e o método](documentacao-visual/24-interface/medicoes.md) registram o orçamento e as condições.
+
+A etapa de interface está fechada. O PC, o projetor e o Arduino do SENAC ainda aguardam a verificação presencial. O checkpoint da Landscape permanece em `4b5e24d` no histórico e os ajustes do sketch e README continuam locais. O roteiro de automação desta máquina foi mantido em `Temp/horta-interface` para reprodução.
 ---
 
 # Progresso · Botanical Sanctuary Living Edition

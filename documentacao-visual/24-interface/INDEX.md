@@ -16,3 +16,22 @@ Os 48 testes passaram. O [inventário real do Electron](00-inventario-antes.jpg)
 | Ajustes e diálogos | `configuracoes.js` e `interface-sistema.js` usam IDs e chaves `data-configuracao`. | Cabeçalho e rodapé densos para poucas linhas visíveis. A aparência se divide entre Geral e Acessibilidade. |
 
 A gramática proposta separa o plano editorial da cena, o plano periférico de controle e o plano fosco de leitura. A regra tipográfica é Georgia em títulos de entrada e Segoe UI nos controles e números. A família de ícones lineares já existente continua no aplicativo. A interface usa fontes do sistema, sem redistribuir Georgia ou Segoe UI. A base dos ícones Lucide tem licença ISC e as ilustrações originais da Horta permanecem locais.
+
+## Comparativos e capturas finais
+
+| Área | Comparativo com a Landscape |
+| --- | --- |
+| Santuário | [Entrada e navegação](03-santuario-comparativo.jpg) |
+| Estação | [Controles durante a reprodução](03-estacao-comparativo.jpg) |
+| Painel | [Hierarquia da automação e sessão](03-painel-comparativo.jpg) |
+| Ambiente | [Relógio e preservação da bancada](03-ambiente-comparativo.jpg) |
+
+- Material em [dia](05-santuario-dia.jpg), [entardecer](05-santuario-entardecer.jpg), [noite](05-santuario-noite.jpg) e [modo fosco](05-material-fosco.png). O [estudo intermediário de material](01-material.jpg) registrou a prova antes da aplicação às quatro áreas.
+- [Mais com foco por teclado](04-menu-foco.png), [Aparência](04-configuracoes-aparencia.png), [Sistema](04-configuracoes-sistema.png) e [diagnóstico de porta ocupada](04-diagnostico.png).
+- [Biblioteca](04-biblioteca.png), [fila](04-fila.png), [miniplayer no Santuário](04-miniplayer.png) e [Painel com miniplayer](04-painel-e-miniplayer.png).
+- [Montagem com dock contextual](04-montagem.png) e [inspeção do LCD](04-peca-lcd.png).
+- [Tema Claro](06-painel-claro.png), [tema Escuro](06-painel-escuro.png), [ajustes a 400 px](06-ajustes-400px.png), [Painel com texto ampliado a 400 px](06-painel-400px.png) e [Estação a 1920 × 1080](06-estacao-1920.png).
+- [Reposição](07-v5-reposicao.png), [proteção](07-v5-protecao.png) e [desconexão](07-v5-desconectado.png).
+- [Navegação contínua com faixa de teste](08-navegacao.webm).
+
+[Matriz de referências](referencias.md) e [validação e desempenho](medicoes.md).
