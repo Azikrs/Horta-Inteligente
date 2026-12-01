@@ -33,7 +33,7 @@ No computador do SENAC, abra **Configurações → Estação → Alterar pasta**
 
 ## Arduino V5
 
-O painel abre mesmo com o Arduino desconectado. A busca USB usa **9600 baud** e só confirma o dispositivo depois de um pacote V5 válido. A referência é o `Horta_V5.ino` fornecido no pacote de entrega. O sketch histórico em `arduino/Horta_Codigo` acompanha a versão anterior do projeto.
+O painel abre mesmo com o Arduino desconectado. A busca USB usa **9600 baud** e só confirma o dispositivo depois de um pacote V5 válido. O sketch V5 fica em [`arduino/Horta_Codigo/Horta_Codigo.ino`](arduino/Horta_Codigo/Horta_Codigo.ino) e corresponde ao `Horta_V5.ino` do pacote de entrega.
 
 ```text
 NIVEL=NORMAL; BOMBA=DESLIGADA; ESTADO=AGUARDANDO; ACIONAMENTOS=0; TEMPO_LIGADO_S=4; DESDE_ULTIMO_S=NA; FASE=NORMAL; RESTANTE_S=NA; LCD=OK
