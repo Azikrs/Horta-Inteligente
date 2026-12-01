@@ -8,6 +8,14 @@ body[data-edicao="living"] {
   --lm-baixo: #c0d3c448;
   --lm-ease: cubic-bezier(.16,1,.3,1);
   --lm-saida: cubic-bezier(.4,0,1,1);
+  --lm-lente-tempo: 265ms;
+  --lm-menu-entrada: 188ms;
+  --lm-menu-saida: 142ms;
+  --lm-soltar: 180ms;
+  --lm-pressionar: 85ms;
+  --lm-press-escala: .982;
+  --lm-icone-escala: 1.065;
+  --lm-seta-passo: 3px;
   --lm-margem: clamp(24px, 2.55vw, 40px);
   --equilibrio-topo: 72px;
   --equilibrio-dock: max(22px, env(safe-area-inset-bottom));
@@ -154,6 +162,7 @@ html body[data-edicao="living"] nav.dock-principal.lm-vidro:where(:not([hidden])
   background: linear-gradient(155deg, #eef7ee42, #d9ebdc16 63%, #bfdbcc29);
   box-shadow: inset 0 1px 1px #e9fbec7a, inset 0 -2px 3px #06140c4a, 0 2px 4px #060d0a43;
   pointer-events: none;
+  transition: transform var(--lm-lente-tempo) cubic-bezier(.17,.87,.31,1.055);
 }
 html body[data-edicao="living"] .dock-principal button {
   z-index: 1;
@@ -165,9 +174,33 @@ html body[data-edicao="living"] .dock-principal button {
   font-weight: 590;
   background: transparent;
 }
-html body[data-edicao="living"] .dock-principal button[aria-current="page"] {
+html body[data-edicao="living"] .dock-principal button:is([aria-current="page"],:hover) {
   color: var(--lm-claro);
   background: transparent;
+}
+.dock-principal button svg, .lm-seta svg { transition: transform var(--lm-soltar) var(--lm-ease); }
+.dock-principal button:is(:hover,:focus-visible) svg { transform: scale(var(--lm-icone-escala)); }
+.dock-principal button::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: radial-gradient(ellipse at 38% 0%, #f5fff230, transparent 70%);
+  opacity: 0;
+  transition: opacity 140ms var(--lm-ease);
+  pointer-events: none;
+}
+.dock-principal button:is(:hover,:focus-visible)::before { opacity: .8; }
+.dock-principal button:active::before { opacity: 1; }
+html body[data-edicao="living"] :is(.dock-principal button, #santuario #experiencia-entrar, #experiencia-mais) {
+  transition: transform var(--lm-soltar) var(--lm-ease), color 120ms ease-out;
+}
+html body[data-edicao="living"] :is(.dock-principal button, #santuario #experiencia-entrar, #experiencia-mais):active {
+  transform: scale(var(--lm-press-escala));
+  transition-duration: var(--lm-pressionar);
+}
+html body[data-edicao="living"] #santuario #experiencia-entrar:hover .lm-seta svg {
+  transform: translateX(var(--lm-seta-passo));
 }
 .dock-principal button[aria-current="page"] svg { color: #deefcf; }
 
@@ -221,6 +254,82 @@ html body[data-edicao="living"] #santuario #experiencia-entrar {
   background: linear-gradient(151deg, #f3f7ef, #d3e6ce);
   border-radius: 50%;
   box-shadow: 0 2px 6px #08160f56;
+}
+
+/* A camada nativa de popover continua responsável por Esc, foco e clique externo. */
+html body[data-edicao="living"] #experiencia-mais { anchor-name: --lm-mais; }
+html body[data-edicao="living"] #experiencia-utilidades.lm-vidro {
+  --lm-transmissao: #1e2923ee;
+  z-index: 1703;
+  border-radius: 20px;
+  padding: 8px;
+  width: min(238px, calc(100vw - 28px));
+  opacity: 0;
+  transform: translateY(-5px) scale(.965);
+  transform-origin: calc(100% - 21px) top;
+  transition:
+    opacity var(--lm-menu-saida) var(--lm-saida),
+    transform var(--lm-menu-saida) var(--lm-saida),
+    display var(--lm-menu-saida) allow-discrete,
+    overlay var(--lm-menu-saida) allow-discrete;
+}
+@supports (top: anchor(bottom)) {
+  html body[data-edicao="living"] #experiencia-utilidades.lm-vidro {
+    position-anchor: --lm-mais;
+    inset: anchor(bottom) anchor(right) auto auto;
+    margin-top: 8px;
+  }
+}
+html body[data-edicao="living"] #experiencia-utilidades.lm-vidro:popover-open {
+  opacity: 1;
+  transform: none;
+  transition-duration: var(--lm-menu-entrada);
+  transition-timing-function: var(--lm-ease);
+  animation: none;
+}
+@starting-style {
+  html body[data-edicao="living"] #experiencia-utilidades.lm-vidro:popover-open {
+    opacity: 0;
+    transform: translateY(-5px) scale(.965);
+  }
+}
+html body[data-edicao="living"] #experiencia-utilidades button {
+  border-radius: 12px;
+  min-height: 42px;
+}
+html body[data-edicao="living"] #experiencia-utilidades button + button {
+  border: 0;
+  margin: 1px 0 0;
+}
+html body[data-edicao="living"] #experiencia-utilidades button:is(:hover,:focus-visible) {
+  background-color: #e0eee422;
+}
+
+html:is([data-movimento-reduzido="true"],[data-animacoes-ativas="false"]) body[data-edicao="living"] {
+  --lm-lente-tempo: 0ms;
+  --lm-menu-entrada: 0ms;
+  --lm-menu-saida: 0ms;
+  --lm-soltar: 0ms;
+  --lm-pressionar: 0ms;
+  --lm-press-escala: 1;
+  --lm-icone-escala: 1;
+  --lm-seta-passo: 0px;
+}
+@media (prefers-reduced-motion: reduce) {
+  body[data-edicao="living"] {
+    --lm-lente-tempo: 0ms;
+    --lm-menu-entrada: 0ms;
+    --lm-menu-saida: 0ms;
+    --lm-soltar: 0ms;
+    --lm-pressionar: 0ms;
+    --lm-press-escala: 1;
+    --lm-icone-escala: 1;
+    --lm-seta-passo: 0px;
+  }
+  .dock-principal button::before, .lm-vidro::after { transition: none; }
+}
+html:is([data-movimento-reduzido="true"],[data-animacoes-ativas="false"]) :is(.dock-principal button::before,.lm-vidro::after) {
+  transition: none;
 }
 html:is([data-transparencias-ativas="false"], [data-alto-contraste="true"]) body[data-edicao="living"] {
   --lm-transmissao: var(--lm-fosco);

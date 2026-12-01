@@ -91,3 +91,9 @@ Branch `horta-liquid-motion` a partir de `dd1d367`. Documento Liquid Glass + Mot
 Base do lote `ab0b50c`. `liquid-motion.css` e `index.html` reproduzem hero, ação óptica, dock de 490 × 62 e cabeçalho do estudo. Corrigida a especificidade que mantinha os rótulos inativos escuros. Confirmadas as duas vistas, os três horários e o fallback no Electron. Os ensaios com 12 px e com filtro desligado tiveram mediana rAF de 6,1 ms. Adotado o dock com 11 px, mantendo o material fosco quando a preferência solicitar.
 
 Próxima ação: validar lente móvel, press e popover em vídeo e testar cancelamento e foco antes de propagar.
+
+## Liquid Glass + Motion · C
+
+Base `bde12ce`. A lente segue aria-current com transform e as medidas permanecem constantes. Press, hover e foco foram capturados no Electron. O popover usa âncora nativa com fallback de posição e fechamento discreto. O piloto mediu rAF, tarefas longas, cancelamento e redução de movimento em [movimento.json](documentacao-visual/25-liquid-motion/movimento.json).
+
+Próxima ação: propagar aos comandos do Painel, Estação, Ambiente, miniplayer e inspeção e gravar a navegação completa.

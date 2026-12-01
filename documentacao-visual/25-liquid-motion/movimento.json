@@ -1,0 +1,26 @@
+{
+  "dock": {
+    "quadros": 45,
+    "p95": 18.199999999999818,
+    "maximo": 24.300000000000182
+  },
+  "menu": {
+    "quadros": 68,
+    "p95": 6.199999999999818,
+    "maximo": 12.199999999999818
+  },
+  "rota": {
+    "quadros": 41,
+    "p95": 12.200000000000728,
+    "maximo": 18.099999999999454
+  },
+  "longas": [],
+  "ancora": [
+    8,
+    0
+  ],
+  "movida": 118.5,
+  "cancelamento": true,
+  "foco": true,
+  "reduzido": true
+}
