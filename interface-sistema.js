@@ -193,8 +193,14 @@
     documento.dispatchEvent(new CustomEvent(nome, { detail: detalhes }));
   }
 
+  function permiteMovimento() {
+    return !consultaMovimentoReduzido.matches
+      && raizDocumento.dataset.movimentoReduzido !== "true"
+      && raizDocumento.dataset.animacoesAtivas !== "false";
+  }
+
   function aguardarMovimento(elemento, duracaoMaxima = DURACAO_SAIDA_ESTRUTURAL) {
-    if (!elemento || raizDocumento.dataset.movimentoReduzido === "true") {
+    if (!elemento || !permiteMovimento()) {
       return Promise.resolve();
     }
     return new Promise((resolver) => {
@@ -254,7 +260,7 @@
     saida.setAttribute("aria-hidden", "true");
     destino.prepend(saida);
     const fusao = saida.animate([{ opacity: 1 }, { opacity: 0 }], {
-      duration: 260, easing: "ease-out", fill: "both",
+      duration: 235, easing: "ease-out", fill: "both",
     });
     estado.fusaoCenario = fusao;
     void fusao.finished.then(() => {
@@ -268,17 +274,19 @@
     const anterior = elementos.paginas.find((pagina) => !pagina.hidden);
     const animar = anterior && anterior !== paginaAlvo
       && corpoDocumento.classList.contains("painel-visivel")
-      && !consultaMovimentoReduzido.matches
-      && raizDocumento.dataset.movimentoReduzido !== "true"
-      && raizDocumento.dataset.animacoesAtivas !== "false";
+      && permiteMovimento();
 
     const fotoAnterior = anterior?.querySelector(".santuario-cena img, .estacao-cena img");
     const fotoAlvo = nomePagina === "estacao" ? prepararCenarioEstacao() : paginaAlvo.querySelector(".santuario-cena img");
+    if (animar && fotoAlvo?.src && !fotoAlvo.complete) {
+      await fotoAlvo.decode().catch(() => {});
+      if (pedido !== estado.pedidoNavegacao) return;
+    }
     const fusao = animar && fotoAnterior?.naturalWidth && fotoAlvo?.naturalWidth;
     const conteudoCenico = ".santuario-hud, .cabecalho-estacao, .conteudo-estacao, .estado-vazio-estacao";
     if (animar && !fusao) {
-      const quadros = [{ opacity: 1 }, { opacity: 0, transform: "translateY(-4px)" }];
-      const saida = animarPagina(anterior, quadros, 120);
+      const quadros = [{ opacity: 1 }, { opacity: .56 }];
+      const saida = animarPagina(anterior, quadros, 80);
       await saida.finished.catch(() => {});
       if (pedido !== estado.pedidoNavegacao) return;
       saida.cancel();
@@ -312,10 +320,19 @@
     if (fusao) fundirCenarios(fotoAnterior, paginaAlvo);
     if (animar) {
       const entrada = animarPagina(fusao ? (paginaAlvo.querySelector(conteudoCenico) ?? paginaAlvo) : paginaAlvo, [
-        { opacity: 0, transform: "translateY(4px)" }, { opacity: 1, transform: "none" },
-      ], 200);
+        { opacity: fusao ? 0 : .60 }, { opacity: 1 },
+      ], 195);
       void entrada.finished.then(() => entrada.cancel(), () => {});
     }
+  }
+
+  function invalidarNavegacao() {
+    estado.pedidoNavegacao += 1;
+    estado.movimentoPagina?.cancel();
+    estado.fusaoCenario?.cancel();
+    estado.fusaoCenario = null;
+    estado.movimentoPagina = null;
+    return estado.pedidoNavegacao;
   }
 
   function navegar(nomePagina, opcoes = {}) {
@@ -323,11 +340,7 @@
     const alvo = elementos.paginas.find((pagina) => pagina.dataset.pagina === nome);
     if (!alvo) return false;
     if (estado.modoAmbienteAtivo) sairModoAmbiente({ restaurarFoco: false });
-    const pedido = ++estado.pedidoNavegacao;
-    estado.movimentoPagina?.cancel();
-    estado.fusaoCenario?.cancel();
-    estado.fusaoCenario = null;
-    estado.movimentoPagina = null;
+    const pedido = invalidarNavegacao();
     if (nome === estado.paginaAtiva && !alvo.hidden) {
       atualizarBotoesNavegacao();
       return true;
@@ -415,7 +428,7 @@
 
   async function fecharDialogoComTransicao(dialogo) {
     if (!dialogo?.open || dialogo.dataset.fechando === "true") return false;
-    if (raizDocumento.dataset.movimentoReduzido !== "true") {
+    if (permiteMovimento()) {
       dialogo.dataset.fechando = "true";
       dialogo.toggleAttribute("inert", true);
       await aguardarMovimento(dialogo);
@@ -1821,6 +1834,9 @@
     } else if (estado.modoAmbienteAtivo) {
       evento.preventDefault();
       sairModoAmbiente();
+    } else if (!documento.querySelector("dialog[open], :popover-open")
+      && (estado.movimentoPagina?.playState === "running" || estado.fusaoCenario?.playState === "running")) {
+      invalidarNavegacao();
     }
   }
 
@@ -1899,9 +1915,7 @@
       estacao?.addEventListener(evento, prepararCenarioEstacao, { once: true });
     }
     documento.querySelector("#nav-santuario-ambiente")?.addEventListener("click", () => {
-      ++estado.pedidoNavegacao;
-      estado.movimentoPagina?.cancel();
-      estado.fusaoCenario?.cancel();
+      invalidarNavegacao();
       entrarModoAmbiente();
     });
     documento.querySelector("#voltar-ambiente")?.addEventListener("click", () => sairModoAmbiente());

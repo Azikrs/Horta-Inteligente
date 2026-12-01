@@ -15,6 +15,13 @@ Retomada: implementar a entrada editorial, as regiões de leitura do Painel e a 
 Base `9c3eb0f`. Entrada editorial, relógio deslocado para liberar a bancada, Painel com duas regiões e Estação com material comum. Ajustes organizados em Aparência, Áudio e Sistema. A fonte foi para Sistema, mantendo o controle original e a identificação no cabeçalho. O diagnóstico conserva o acesso pelo Painel e pode ser aberto em Sistema, fechando o diálogo anterior.
 
 [Provas das superfícies](documentacao-visual/24-interface/02-superficies.jpg) e [regressão](documentacao-visual/24-interface/areas-regressao.jsonl). Os 48 testes passaram. A inspeção visual verificou que o cabeçalho estreito ainda perde espaço pelas regras herdadas de margem e quebra de linha. Próxima ação: corrigir alinhamento, validar teclado e transições com dez trocas de rota.
+## D · Interação
+
+Base `f8eb370`. Corrigidos cabeçalho estreito, navegação por setas no Mais, decodificação antes da transição, Esc e apresentação do título longo no miniplayer. A inspeção do vídeo revelou que o miniplayer encobria parte da atividade. Em desktop largo ele passou para a faixa inferior ao lado do dock, com a lista rolável.
+
+A [regressão](documentacao-visual/24-interface/final-regressao.jsonl) confirma dez trocas com a mesma faixa, sete capítulos, configuração e diagnóstico em sequência. A [captura do Painel](documentacao-visual/24-interface/04-painel-e-miniplayer.png) e a interseção medida nos retângulos verificam a separação do dock, miniplayer e atividade. [Fases, períodos, fallback e contraste](documentacao-visual/24-interface/cenarios-e-contraste.jsonl).
+
+Retomada: terminar a rodada de cinco medições, gerar comparativos e validar a gravação final.
 ---
 
 # Progresso · Botanical Sanctuary Living Edition

@@ -402,6 +402,20 @@ document.addEventListener("mudancamodoambiente",evento=>{ sincronizarCenario(); 
 window.HortaInteligente.experiencia=Object.freeze({ estado:()=>estado, modo:()=>"imagens" });
 
 const opcaoContemplar = utilidades.querySelector('[data-exp-acao="contemplar"]');
+function moverFocoOpcoes(evento) {
+  const tecla = evento.key;
+  if (!["ArrowUp", "ArrowDown", "Home", "End"].includes(tecla)) return;
+  evento.preventDefault();
+  if (!utilidades.matches(":popover-open")) utilidades.showPopover();
+  const itens = [...utilidades.querySelectorAll("button:not([hidden]):not(:disabled)")];
+  const atual = itens.indexOf(document.activeElement);
+  const passo = tecla === "ArrowUp" ? -1 : 1;
+  const proximo = tecla === "Home" || (atual < 0 && tecla === "ArrowDown") ? 0
+    : tecla === "End" || atual < 0 ? itens.length - 1
+    : (atual + passo + itens.length) % itens.length;
+  itens[proximo]?.focus({ preventScroll: true });
+}
+for (const elemento of [mais, utilidades]) elemento.addEventListener("keydown", moverFocoOpcoes);
 utilidades.addEventListener("beforetoggle", evento => {
   if (evento.newState !== "open") return;
   alinhar();

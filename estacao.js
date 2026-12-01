@@ -560,6 +560,8 @@
     elementos.album.textContent = faixa?.album ?? "";
     elementos.miniTitulo.textContent = faixa?.titulo ?? "Nenhuma música";
     elementos.miniArtista.textContent = faixa?.artista ?? "Estação";
+    elementos.miniTitulo.title = elementos.miniTitulo.textContent;
+    elementos.miniArtista.title = elementos.miniArtista.textContent;
     aplicarCapa(faixa);
     atualizarFavorito();
     renderizarBiblioteca();
