@@ -97,3 +97,11 @@ Próxima ação: validar lente móvel, press e popover em vídeo e testar cancel
 Base `bde12ce`. A lente segue aria-current com transform e as medidas permanecem constantes. Press, hover e foco foram capturados no Electron. O popover usa âncora nativa com fallback de posição e fechamento discreto. O piloto mediu rAF, tarefas longas, cancelamento e redução de movimento em [movimento.json](documentacao-visual/25-liquid-motion/movimento.json).
 
 Próxima ação: propagar aos comandos do Painel, Estação, Ambiente, miniplayer e inspeção e gravar a navegação completa.
+
+## Liquid Glass + Motion · D
+
+Base `4cf12fe`. O vidro compartilhado chegou aos comandos da Estação, da montagem, do Ambiente e do miniplayer. O Painel mantém suas superfícies de leitura sobre o cenário local. O shell usa o mesmo tratamento de contraste em Claro e Escuro. A navegação troca o conteúdo pela mesma curva de revelação e as inspeções usam fusões entre quadros já decodificados.
+
+A integração expôs colisão entre atividade e miniplayer quando o aviso V5 aparecia. A margem inferior foi verificada novamente em NORMAL, REPOSICAO, REARME_PROTECAO e PROTECAO a 1366 × 768. O menor intervalo medido ficou acima de 13 px. [Geometria do Painel](documentacao-visual/25-liquid-motion/colisao-painel.json). A [prova das vistas](documentacao-visual/25-liquid-motion/v5-cenarios.jsonl) verificou os três horários, as sete fases, desconexão e a largura de 400 px.
+
+Próxima ação: concluir a regressão com música, a gravação longa e os cinco ensaios finais com 20 ciclos.

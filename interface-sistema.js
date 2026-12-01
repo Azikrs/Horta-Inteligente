@@ -233,10 +233,10 @@
     else ambiente?.removeAttribute("aria-current");
   }
 
-  function animarPagina(pagina, quadros, duracao) {
+  function animarPagina(pagina, quadros, duracao, curva = "cubic-bezier(.16,1,.3,1)") {
     estado.movimentoPagina = pagina.animate(quadros, {
       duration: duracao,
-      easing: "cubic-bezier(.2,.72,.25,1)",
+      easing: curva,
       fill: "both",
     });
     return estado.movimentoPagina;
@@ -260,7 +260,7 @@
     saida.setAttribute("aria-hidden", "true");
     destino.prepend(saida);
     const fusao = saida.animate([{ opacity: 1 }, { opacity: 0 }], {
-      duration: 235, easing: "ease-out", fill: "both",
+      duration: 270, easing: "cubic-bezier(.16,1,.3,1)", fill: "both",
     });
     estado.fusaoCenario = fusao;
     void fusao.finished.then(() => {
@@ -286,7 +286,7 @@
     const conteudoCenico = ".santuario-hud, .cabecalho-estacao, .conteudo-estacao, .estado-vazio-estacao";
     if (animar && !fusao) {
       const quadros = [{ opacity: 1 }, { opacity: .56 }];
-      const saida = animarPagina(anterior, quadros, 80);
+      const saida = animarPagina(anterior, quadros, 66, "cubic-bezier(.4,0,1,1)");
       await saida.finished.catch(() => {});
       if (pedido !== estado.pedidoNavegacao) return;
       saida.cancel();
@@ -320,8 +320,9 @@
     if (fusao) fundirCenarios(fotoAnterior, paginaAlvo);
     if (animar) {
       const entrada = animarPagina(fusao ? (paginaAlvo.querySelector(conteudoCenico) ?? paginaAlvo) : paginaAlvo, [
-        { opacity: fusao ? 0 : .60 }, { opacity: 1 },
-      ], 195);
+        { opacity: fusao ? 0 : .60, ...(fusao ? { transform: "translateY(5px)" } : {}) },
+        { opacity: 1 },
+      ], 220);
       void entrada.finished.then(() => entrada.cancel(), () => {});
     }
   }

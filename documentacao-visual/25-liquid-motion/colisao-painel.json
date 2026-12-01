@@ -1,0 +1,222 @@
+[
+  {
+    "fase": "NORMAL",
+    "data": {
+      "#mini-player": {
+        "x": 961.015625,
+        "y": 684,
+        "width": 350.59375,
+        "height": 62,
+        "top": 684,
+        "right": 1311.609375,
+        "bottom": 746,
+        "left": 961.015625
+      },
+      ".dock-principal": {
+        "x": 433,
+        "y": 684,
+        "width": 490,
+        "height": 62,
+        "top": 684,
+        "right": 923,
+        "bottom": 746,
+        "left": 433
+      },
+      ".cartao-fluxo": {
+        "x": 753.921875,
+        "y": 457.640625,
+        "width": 557.6875,
+        "height": 169.625,
+        "top": 457.640625,
+        "right": 1311.609375,
+        "bottom": 627.265625,
+        "left": 753.921875
+      },
+      ".grade-painel": {
+        "x": 44.390625,
+        "y": 207.3125,
+        "width": 1267.21875,
+        "height": 419.953125,
+        "top": 207.3125,
+        "right": 1311.609375,
+        "bottom": 627.265625,
+        "left": 44.390625
+      },
+      "#aviso-sistema": {
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0,
+        "left": 0
+      }
+    }
+  },
+  {
+    "fase": "REPOSICAO",
+    "data": {
+      "#mini-player": {
+        "x": 961.015625,
+        "y": 684,
+        "width": 350.59375,
+        "height": 62,
+        "top": 684,
+        "right": 1311.609375,
+        "bottom": 746,
+        "left": 961.015625
+      },
+      ".dock-principal": {
+        "x": 433,
+        "y": 684,
+        "width": 490,
+        "height": 62,
+        "top": 684,
+        "right": 923,
+        "bottom": 746,
+        "left": 433
+      },
+      ".cartao-fluxo": {
+        "x": 753.921875,
+        "y": 460.640625,
+        "width": 557.6875,
+        "height": 169.625,
+        "top": 460.640625,
+        "right": 1311.609375,
+        "bottom": 630.265625,
+        "left": 753.921875
+      },
+      ".grade-painel": {
+        "x": 44.390625,
+        "y": 207.3125,
+        "width": 1267.21875,
+        "height": 422.953125,
+        "top": 207.3125,
+        "right": 1311.609375,
+        "bottom": 630.265625,
+        "left": 44.390625
+      },
+      "#aviso-sistema": {
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0,
+        "left": 0
+      }
+    }
+  },
+  {
+    "fase": "REARME_PROTECAO",
+    "data": {
+      "#mini-player": {
+        "x": 961.015625,
+        "y": 684,
+        "width": 350.59375,
+        "height": 62,
+        "top": 684,
+        "right": 1311.609375,
+        "bottom": 746,
+        "left": 961.015625
+      },
+      ".dock-principal": {
+        "x": 433,
+        "y": 684,
+        "width": 490,
+        "height": 62,
+        "top": 684,
+        "right": 923,
+        "bottom": 746,
+        "left": 433
+      },
+      ".cartao-fluxo": {
+        "x": 753.921875,
+        "y": 505.25,
+        "width": 557.6875,
+        "height": 164,
+        "top": 505.25,
+        "right": 1311.609375,
+        "bottom": 669.25,
+        "left": 753.921875
+      },
+      ".grade-painel": {
+        "x": 44.390625,
+        "y": 269.921875,
+        "width": 1267.21875,
+        "height": 399.328125,
+        "top": 269.921875,
+        "right": 1311.609375,
+        "bottom": 669.25,
+        "left": 44.390625
+      },
+      "#aviso-sistema": {
+        "x": 44.390625,
+        "y": 207.3125,
+        "width": 1267.21875,
+        "height": 46.609375,
+        "top": 207.3125,
+        "right": 1311.609375,
+        "bottom": 253.921875,
+        "left": 44.390625
+      }
+    }
+  },
+  {
+    "fase": "PROTECAO",
+    "data": {
+      "#mini-player": {
+        "x": 961.015625,
+        "y": 684,
+        "width": 350.59375,
+        "height": 62,
+        "top": 684,
+        "right": 1311.609375,
+        "bottom": 746,
+        "left": 961.015625
+      },
+      ".dock-principal": {
+        "x": 433,
+        "y": 684,
+        "width": 490,
+        "height": 62,
+        "top": 684,
+        "right": 923,
+        "bottom": 746,
+        "left": 433
+      },
+      ".cartao-fluxo": {
+        "x": 753.921875,
+        "y": 502.25,
+        "width": 557.6875,
+        "height": 168.46875,
+        "top": 502.25,
+        "right": 1311.609375,
+        "bottom": 670.71875,
+        "left": 753.921875
+      },
+      ".grade-painel": {
+        "x": 44.390625,
+        "y": 269.921875,
+        "width": 1267.21875,
+        "height": 400.796875,
+        "top": 269.921875,
+        "right": 1311.609375,
+        "bottom": 670.71875,
+        "left": 44.390625
+      },
+      "#aviso-sistema": {
+        "x": 44.390625,
+        "y": 207.3125,
+        "width": 1267.21875,
+        "height": 46.609375,
+        "top": 207.3125,
+        "right": 1311.609375,
+        "bottom": 253.921875,
+        "left": 44.390625
+      }
+    }
+  }
+]

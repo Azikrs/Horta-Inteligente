@@ -286,7 +286,7 @@ async function transitar(img, duracao) {
   document.body.append(camada);
   document.body.toggleAttribute("data-exp-troca",true);
   animacao=camada.animate([{opacity:0},{opacity:.54,offset:.38},{opacity:1}],
-    {duration:duracao,easing:"ease-in-out",fill:"both"});
+    {duration:duracao,easing:"cubic-bezier(.16,1,.3,1)",fill:"both"});
   await animacao.finished.catch(()=>{});
 }
 async function mover(evento) {
@@ -318,7 +318,7 @@ async function mover(evento) {
     if(alvo.tela!=="santuario" && !foto) throw Error("Vista indisponível");
     const img=foto ? await decodificar(foto) : null;
     if(!manter()) return;
-    await transitar(img,origem.tela==="santuario" ? 460 : 200);
+    await transitar(img,origem.tela==="santuario" || alvo.tela==="santuario" ? 310 : 250);
     if(!manter()) return;
     estado=mudarExperiencia(estado,{tipo:"pronto",revisao});
     cancelarAnimacao();

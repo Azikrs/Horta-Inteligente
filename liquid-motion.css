@@ -82,7 +82,9 @@ html body[data-edicao="living"] .cabecalho-aplicacao .marca {
   text-shadow: 0 2px 9px #07110d;
   pointer-events: auto;
 }
-html body[data-edicao="living"] .cabecalho-aplicacao .marca h1 { color: var(--lm-claro); }
+html body[data-edicao="living"] .cabecalho-aplicacao :is(.marca h1,#nome-fonte-dados,#texto-estado-cabecalho) {
+  color: var(--lm-claro);
+}
 body[data-edicao="living"] .cabecalho-aplicacao .marca-simbolo {
   border-radius: 13px;
   width: 42px;
@@ -114,6 +116,8 @@ html body[data-edicao="living"] .cabecalho-aplicacao .lm-status :is(#selo-fonte-
   background: none;
   border: 0;
   gap: 7px;
+  flex: 0 1 auto;
+  width: auto;
 }
 html body[data-edicao="living"] .cabecalho-aplicacao .lm-status small { display: none; }
 html body[data-edicao="living"] .cabecalho-aplicacao .lm-status strong {
@@ -136,6 +140,7 @@ html body[data-edicao="living"] #experiencia-mais {
   justify-content: center;
   align-items: center;
 }
+html body[data-edicao="living"] #experiencia-mais:focus-visible { outline-color: var(--lm-claro); }
 body[data-edicao="living"] #experiencia-mais span { display: none; }
 body[data-edicao="living"] #experiencia-mais svg { width: 19px; height: 19px; }
 
@@ -344,7 +349,7 @@ html:is([data-transparencias-ativas="false"], [data-alto-contraste="true"]) body
 
 @media (max-width: 680px) {
   body[data-edicao="living"] { --lm-margem: 15px; --equilibrio-topo: 72px; --equilibrio-dock: 13px; }
-  html body[data-edicao="living"] .cabecalho-aplicacao .cabecalho-conteudo {
+  html body[data-edicao="living"][data-painel-santuario="true"] .painel-aplicacao .cabecalho-conteudo {
     display: flex;
     padding: 10px var(--lm-margem);
     gap: 8px;
@@ -364,5 +369,92 @@ html:is([data-transparencias-ativas="false"], [data-alto-contraste="true"]) body
   body[data-edicao="living"] .santuario-cena::after {
     background: linear-gradient(90deg,#091911eb,#0a1a1280 58%,#0b1c1336),
       linear-gradient(0deg,#06120bc9,transparent 37%);
+  }
+}
+
+/* O fundo compartilhado encontra áreas de leitura densas no Painel. */
+html body[data-edicao="living"][data-pagina-ativa="dashboard"] .painel-aplicacao {
+  background:
+    linear-gradient(135deg,#0b1610ec,#101b15e7 55%,#0c1711df),
+    var(--san-cena, url("recursos/apresentacao/santuario.webp")) center / cover fixed no-repeat,
+    #142018;
+}
+body[data-edicao="living"] :is(.pagina-dashboard #titulo-painel,.pagina-estacao .cabecalho-estacao h2) {
+  font: 600 clamp(2.5rem, 4.1vw, 3.6rem)/1.03 "Segoe UI",system-ui,sans-serif;
+  letter-spacing: -.05em;
+  color: var(--lm-claro);
+}
+body[data-edicao="living"] .pagina-dashboard :is(.subtitulo-painel,.descricao-painel) { color: var(--lm-meta); }
+html body[data-edicao="living"] .pagina-dashboard .grade-painel > .cartao { border-color: #93b29b42; }
+html body[data-edicao="living"] #botao-pausar {
+  position: relative;
+  --lm-transmissao: #233127df;
+  min-height: 44px;
+  border-radius: 23px;
+}
+html body[data-edicao="living"] #botao-pausar[aria-pressed="true"] { --lm-transmissao: #445646; }
+html body[data-edicao="living"] :is(.experiencia-doca,.experiencia-menu,.acoes-estacao,#mini-player).lm-vidro {
+  --lm-transmissao: #1b2820cf;
+}
+.acoes-estacao.lm-vidro { position: relative; }
+html body[data-edicao="living"] .experiencia .experiencia-base > .experiencia-doca {
+  position: relative;
+  min-height: 58px;
+  gap: 3px;
+  border-radius: 29px;
+}
+html body[data-edicao="living"] .experiencia .experiencia-doca button {
+  color: var(--lm-claro);
+}
+html body[data-edicao="living"] .experiencia .experiencia-doca button[aria-expanded="true"] {
+  background: #dceddc27;
+  box-shadow: inset 0 1px #eaf5e542;
+}
+html body[data-edicao="living"] .experiencia .experiencia-ponto span {
+  background: #202b25;
+  border-color: #b8cbb875;
+  border-radius: 18px;
+}
+html body[data-edicao="living"] #voltar-ambiente {
+  position: relative;
+  min-height: 44px;
+  border-radius: 24px;
+}
+html body[data-edicao="living"] #mini-player :is(strong, small, .mini-player-acoes button) { color: var(--lm-claro); }
+html body[data-edicao="living"] #mini-player .mini-player-reproduzir {
+  background: #dae8d6;
+  color: #203728;
+}
+html body[data-edicao="living"] #mini-player .mini-player-progresso i { background: #d8ebd5; }
+html body[data-edicao="living"] #mini-player {
+  opacity: 1;
+  transition: opacity var(--lm-soltar) var(--lm-ease), transform var(--lm-soltar) var(--lm-ease),
+    display var(--lm-soltar) allow-discrete;
+}
+html body[data-edicao="living"] #mini-player[hidden] {
+  opacity: 0;
+  transform: translateY(5px);
+  pointer-events: none;
+}
+@starting-style {
+  html body[data-edicao="living"] #mini-player:not([hidden]) { opacity: 0; transform: translateY(5px); }
+}
+html body[data-edicao="living"] :is(.central-configuracoes,.painel-detalhes,.santuario-dialogo,.paleta-comandos) {
+  border-radius: 23px;
+  box-shadow: inset 0 1px #e7f4e522, 0 18px 50px #060d0980;
+}
+html body[data-edicao="living"] .central-configuracoes select {
+  box-shadow: inset 0 1px #e4f3e215;
+}
+
+/* A faixa inferior continua livre quando um aviso V5 entra na leitura. */
+@media (min-width: 1280px) {
+  body[data-pagina-ativa="dashboard"]:has(#mini-player:not([hidden]))
+  .pagina-dashboard:has(#aviso-sistema:not([hidden])) .grade-painel > .cartao {
+    padding-block: 15px;
+  }
+  body[data-pagina-ativa="dashboard"]:has(#mini-player:not([hidden]))
+  .pagina-dashboard:has(#aviso-sistema:not([hidden])) .cartao-fluxo .lista-atividades {
+    max-height: min(11vh, 88px);
   }
 }
