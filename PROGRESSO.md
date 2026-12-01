@@ -81,3 +81,7 @@ Base local `aa4fb3a` da branch `horta-equilibrio`. Branch de trabalho `horta-liv
 - Cinco aberturas frias por versão. A Living Edition atingiu mediana de 2,64 s, navegação quente de 327 ms, p95 de 330 ms e pico agregado de 656,6 MiB. A instrumentação observou zero pedidos de WebGL e zero pedidos HTTP ou HTTPS no percurso padrão. [Medições e método](documentacao-visual/22-living-edition/medicoes.md)
 - Evidências e referências estão no [índice](documentacao-visual/22-living-edition/INDEX.md). As fontes Blender e os masters completos estão fora do runtime, em `Documents/Horta-Living-Edition-Autoria`.
 - A próxima ação é a validação física no SENAC com Arduino, bomba e boia montados, projeção, fones e caixas. A apresentação interativa maior pertence a uma etapa posterior.
+
+## Liquid Glass + Motion · A
+
+Branch `horta-liquid-motion` a partir de `dd1d367`. Documento Liquid Glass + Motion lido e protótipo executado. [Auditoria, referência e cinco ensaios](documentacao-visual/25-liquid-motion/INDEX.md). 48 testes passaram. Próxima ação: reproduzir a composição aprovada e provar a transmissão do dock com e sem blur antes do movimento.
