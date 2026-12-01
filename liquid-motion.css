@@ -71,6 +71,19 @@ html body[data-edicao="living"][data-painel-santuario="true"] .painel-aplicacao 
   border: 0;
   pointer-events: none;
 }
+html body[data-edicao="living"][data-pagina-ativa="santuario"] .painel-aplicacao > .cabecalho-aplicacao::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: #000;
+  opacity: 0;
+  transition: opacity var(--lm-lente-tempo) var(--lm-ease);
+}
+html body[data-edicao="living"]:is([data-experiencia],[data-exp-troca]) .painel-aplicacao > .cabecalho-aplicacao::before {
+  opacity: 1;
+}
 html body[data-edicao="living"] .cabecalho-aplicacao .cabecalho-conteudo {
   padding-inline: var(--lm-margem);
   padding-block: 14px;
@@ -446,6 +459,48 @@ html body[data-edicao="living"] :is(.central-configuracoes,.painel-detalhes,.san
 html body[data-edicao="living"] .central-configuracoes select {
   box-shadow: inset 0 1px #e4f3e215;
 }
+
+html body[data-edicao="living"] #painel-detalhes :is(.cabecalho-painel-detalhes,.destaque-painel-detalhes,.metricas-painel-detalhes > div) {
+  border: 0;
+}
+#painel-detalhes #titulo-painel-detalhes {
+  margin: 0;
+  font-size: clamp(1.25rem, 4.6vw, 1.55rem);
+}
+html body[data-edicao="living"] #painel-detalhes .corpo-painel-detalhes {
+  gap: 16px;
+  padding-block-start: 0;
+}
+html body[data-edicao="living"] #painel-detalhes .destaque-painel-detalhes {
+  padding: 0;
+}
+#painel-detalhes .estado-painel-detalhes {
+  color: inherit;
+  background: transparent;
+  font-size: 1.2em;
+  font-weight: 620;
+  line-height: 1.3;
+}
+#painel-detalhes .estado-painel-detalhes::before {
+  flex: 0 0 6px;
+  background: var(--produto-texto-2);
+}
+#painel-detalhes[data-conexao="conectado"] .estado-painel-detalhes::before { background: var(--grass-11); }
+#painel-detalhes[data-conexao="erro"] .estado-painel-detalhes::before { background: var(--red-11); }
+#painel-detalhes[data-conexao="pausado"] .estado-painel-detalhes::before { background: var(--amber-11); }
+#painel-detalhes #valor-painel-detalhes {
+  display: block;
+  margin-block-start: 8px;
+  font-size: .85em;
+  color: var(--produto-texto-2);
+}
+html body[data-edicao="living"] #painel-detalhes .metricas-painel-detalhes {
+  margin: 0;
+  gap: 8px;
+}
+html body[data-edicao="living"] #painel-detalhes .metricas-painel-detalhes > div { padding: 0; }
+#painel-detalhes .metricas-painel-detalhes :is(dt,dd) { overflow-wrap: anywhere; }
+#painel-detalhes :is([hidden],.metricas-painel-detalhes:not(:has(> div:not([hidden])))) { display: none !important; }
 
 /* A faixa inferior continua livre quando um aviso V5 entra na leitura. */
 @media (min-width: 1280px) {

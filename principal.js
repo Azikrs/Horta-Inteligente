@@ -118,7 +118,7 @@
       : desatualizado ? "Nenhuma telemetria recente. Confira a conexão ou aguarde a próxima leitura."
         : estadoTransporte !== "conectado" ? conexao.mensagem
           : visto.estado === "ERRO" ? "Proteção da bomba ativa. O Arduino aguarda nível normal contínuo." : "";
-    const atualizacao = JSON.stringify([totalLeituras, rotulo, contagem, idadeTexto, idade != null && idade < 300, avisoTransporte, ultimoDiagnostico, conexao.porta, pausado, detalhes.open]);
+    const atualizacao = JSON.stringify([totalLeituras, rotulo, contagem, idadeTexto, idade != null && idade < 300, avisoTransporte, ultimoDiagnostico, conexao.porta, portaConfirmada, pausado, detalhes.open]);
     if (atualizacao === ultimaRenderizacao) return;
     ultimaRenderizacao = atualizacao;
 
@@ -173,13 +173,23 @@
     renderizarAtividade();
 
     if (detalhes.open) {
+      const porta = conexao.porta === "Busca automática" ? null : conexao.porta;
+      const portaObservada = portaConfirmada && portaConfirmada !== porta
+        ? `Última confirmada: ${portaConfirmada}` : "";
+      const descricao = atual ? "" : desatualizado ? avisoTransporte : conexao.mensagem ?? "";
+      detalhes.dataset.conexao = estadoVisual;
       texto("estado-painel-detalhes", rotulo);
       texto("valor-painel-detalhes", origem);
-      texto("descricao-painel-detalhes", desatualizado ? avisoTransporte : conexao.mensagem ?? "Aguardando telemetria V5.");
-      texto("valor-metrica-um", `${conexao.porta ?? "Busca automática"} / ${portaConfirmada ?? "—"}`);
-      texto("valor-metrica-dois", ultimo ? `${horario.format(ultimo.recebidoEm)} · ${idadeTexto}` : "—");
-      texto("valor-metrica-tres", visto ? `${atual ? "" : "Última observação · "}${visto.fase} · LCD ${info.lcd.toLowerCase()}` : "—");
-      texto("diagnostico-v5", ultimoDiagnostico ?? "Nenhum diagnóstico recebido.");
+      texto("descricao-painel-detalhes", descricao);
+      elemento("descricao-painel-detalhes").hidden = !descricao;
+      texto("valor-metrica-um", [porta, portaObservada].filter(Boolean).join(" · "));
+      elemento("linha-diagnostico-porta").hidden = !porta && !portaObservada;
+      texto("valor-metrica-dois", ultimo ? `${horario.format(ultimo.recebidoEm)} · ${idadeTexto}` : "");
+      elemento("linha-diagnostico-telemetria").hidden = !ultimo;
+      texto("valor-metrica-tres", visto ? `${atual ? "" : "Última observação · "}${visto.fase} · LCD ${info.lcd.toLowerCase()}` : "");
+      elemento("linha-diagnostico-fase").hidden = !visto;
+      texto("diagnostico-v5", ultimoDiagnostico ?? "");
+      elemento("linha-diagnostico-mensagem").hidden = !ultimoDiagnostico;
     }
 
     document.dispatchEvent(new CustomEvent("dadoshortaatualizados", { detail: {
