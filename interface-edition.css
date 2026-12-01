@@ -237,3 +237,421 @@ body[data-edicao="living"] .pagina-aplicacao h2[tabindex="-1"]:focus {
   body[data-edicao="living"] .cabecalho-aplicacao .marca h1 { font-size: .905rem; }
   body[data-edicao="living"] .cabecalho-aplicacao .marca { gap: 7px; }
 }
+
+/* Textos editoriais ficam diretamente sobre o cenário. */
+body[data-edicao="living"] #santuario .santuario-intro h2,
+body[data-edicao="living"] .pagina-estacao .cabecalho-estacao h2,
+body[data-edicao="living"] .pagina-dashboard .abertura-painel h2,
+body[data-edicao="living"] .experiencia .experiencia-editorial h2 {
+  font-family: var(--ie-editorial);
+  font-weight: 400;
+  letter-spacing: -.045em;
+  text-wrap: balance;
+}
+body[data-edicao="living"] #santuario {
+  padding-inline: var(--ie-side);
+  padding-top: calc(var(--equilibrio-topo-medido,var(--equilibrio-topo)) + clamp(76px, 18vh, 176px));
+}
+body[data-edicao="living"] #santuario .santuario-intro {
+  padding: 0;
+  margin: 0 0 25px;
+}
+body[data-edicao="living"] #santuario .santuario-intro h2 {
+  font-size: clamp(3.4rem, 5.75vw, 5.55rem);
+  line-height: .98;
+  margin: 0 0 19px;
+}
+body[data-edicao="living"] #santuario .santuario-intro .santuario-convite {
+  max-width: 30ch;
+  font-size: 1.035rem;
+  margin: 0;
+}
+body[data-edicao="living"] .santuario-cena::after {
+  background:
+    linear-gradient(90deg, #0b1711f8 0%, #122118e4 24%, #14211950 44%, transparent 63%),
+    linear-gradient(0deg, #09171080, transparent 27%);
+}
+body[data-edicao="living"] #santuario #experiencia-entrar,
+body[data-edicao="living"] #voltar-ambiente {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  min-height: 46px;
+  border-radius: 25px;
+  padding-inline: 18px;
+  background: linear-gradient(155deg, #ffffff19, transparent 64%), var(--ie-glass);
+  color: var(--ie-glass-ink);
+  border: 1px solid var(--ie-edge);
+  box-shadow: var(--ie-optic);
+  transition: background-color 145ms var(--ie-ease), transform 95ms var(--ie-ease);
+}
+body[data-edicao="living"] #santuario #experiencia-entrar:hover,
+body[data-edicao="living"] #voltar-ambiente:hover {
+  background: var(--ie-glass-solid);
+}
+body[data-edicao="living"] :is(#experiencia-entrar, .experiencia-doca, .categorias-configuracoes) svg {
+  width: 18px;
+  height: 18px;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.75;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+body[data-edicao="living"] .experiencia .experiencia-doca {
+  padding: 5px;
+  gap: 2px;
+  border-radius: var(--ie-ornament);
+}
+body[data-edicao="living"] .experiencia-doca button:not([hidden]) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+}
+body[data-edicao="living"] .experiencia .experiencia-base { bottom: var(--equilibrio-dock); }
+body[data-edicao="living"] .experiencia .experiencia-editorial h2 { font-size: clamp(2.5rem, 4vw, 3.6rem); }
+body[data-edicao="living"] .experiencia .experiencia-editorial p { max-width: 28ch; }
+body[data-edicao="living"] .experiencia .experiencia-observacao { border-color: var(--ie-edge); }
+body[data-edicao="living"] .experiencia .experiencia-ponto span {
+  border-radius: 16px;
+  padding-inline: 11px;
+  font-size: .85em;
+  box-shadow: var(--ie-depth);
+}
+
+/* O monitoramento tem duas regiões de leitura, cada qual com uma divisão interna. */
+body[data-edicao][data-painel-santuario="true"][data-pagina-ativa="dashboard"] .conteudo-principal {
+  width: min(100%, 1384px);
+  padding-inline: var(--ie-side);
+}
+body[data-edicao="living"] .pagina-dashboard .abertura-painel {
+  grid-template-areas: "titulo ferramentas" "subtitulo leitura";
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 4px 20px;
+  margin-bottom: 23px;
+}
+body[data-edicao="living"] .pagina-dashboard #titulo-painel {
+  grid-area: titulo;
+  font-size: clamp(2.65rem, 4vw, 3.35rem);
+  line-height: 1.02;
+}
+body[data-edicao="living"] .pagina-dashboard .subtitulo-painel {
+  grid-area: subtitulo;
+  color: var(--ie-muted);
+  margin: 3px 0 0;
+  font-size: .94rem;
+}
+body[data-edicao="living"] .pagina-dashboard .descricao-painel {
+  grid-area: leitura;
+  text-align: end;
+  margin: 0;
+}
+body[data-edicao="living"] .pagina-dashboard .painel-controles {
+  grid-area: ferramentas;
+  justify-self: end;
+}
+body[data-edicao="living"] .pagina-dashboard .painel-controles button {
+  padding-inline: 14px;
+  border-radius: 22px;
+}
+body[data-edicao][data-painel-santuario="true"] .pagina-dashboard .grade-painel {
+  display: grid;
+  grid-template-columns: minmax(0, 1.24fr) minmax(0, 1fr);
+  grid-template-areas: "automacao arduino" "sessao atividade";
+  grid-template-rows: auto 1fr;
+  gap: 0 18px;
+}
+html body[data-edicao="living"] .pagina-dashboard .grade-painel > .cartao {
+  min-width: 0;
+  min-height: 0;
+  padding: 24px;
+  border: 1px solid var(--ie-seam);
+  border-radius: 0;
+  background: var(--ie-matte);
+  box-shadow: none;
+}
+html body[data-edicao="living"] .pagina-dashboard .grade-painel > :is(.cartao-automacao, .cartao-arduino) {
+  border-radius: var(--ie-sheet) var(--ie-sheet) 0 0;
+  border-bottom: 0;
+}
+html body[data-edicao="living"] .pagina-dashboard .grade-painel > :is(.cartao-metricas-v5, .cartao-fluxo) {
+  border-radius: 0 0 var(--ie-sheet) var(--ie-sheet);
+}
+body[data-edicao="living"] .pagina-dashboard .cartao-automacao { grid-area: automacao; }
+body[data-edicao="living"] .pagina-dashboard .cartao-arduino { grid-area: arduino; }
+body[data-edicao="living"] .pagina-dashboard .cartao-metricas-v5 { grid-area: sessao; }
+body[data-edicao="living"] .pagina-dashboard .cartao-fluxo { grid-area: atividade; }
+body[data-edicao="living"] .pagina-dashboard .cartao .cabecalho-cartao h3 {
+  font-size: 1.14rem;
+  letter-spacing: -.021em;
+  font-weight: 640;
+}
+body[data-edicao="living"] .pagina-dashboard .cartao-automacao .estado-automacao {
+  min-height: 9rem;
+}
+body[data-edicao="living"] .pagina-dashboard .cartao-automacao .fase-automacao {
+  font-size: clamp(1.65rem, 2.4vw, 2.2rem);
+  text-wrap: balance;
+  font-weight: 620;
+  margin: 5px 0 9px;
+}
+body[data-edicao="living"] .pagina-dashboard .fase-automacao::before {
+  content: "";
+  display: block;
+  width: 21px;
+  height: 3px;
+  margin-bottom: 10px;
+  border-radius: 2px;
+  background: currentColor;
+}
+body[data-edicao="living"] .pagina-dashboard .cartao-automacao .leituras-automacao {
+  grid-template-columns: minmax(0, 1fr) minmax(0, .85fr);
+  gap: 19px;
+  align-items: start;
+  margin-top: 17px;
+}
+body[data-edicao="living"] .pagina-dashboard .cartao-metricas-v5 .cabecalho-cartao {
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  margin-bottom: 16px;
+}
+body[data-edicao="living"] .pagina-dashboard .metricas-v5 dd {
+  font-size: clamp(1.5rem, 2.65vw, 2.45rem);
+  letter-spacing: -.037em;
+  font-variant-numeric: tabular-nums;
+}
+body[data-edicao="living"] .pagina-dashboard .metricas-v5 dt {
+  min-height: 2.45em;
+  line-height: 1.25;
+}
+body[data-edicao="living"] .pagina-dashboard .cartao-fluxo .lista-atividades {
+  max-height: min(23vh, 210px);
+  overflow: auto;
+  scrollbar-gutter: stable;
+  scrollbar-width: thin;
+}
+body[data-edicao="living"] .pagina-dashboard .cartao-fluxo :is(.cabecalho-cartao,.atividade-item) {
+  min-height: 37px;
+}
+
+/* Os controles musicais mantêm as mesmas operações e ganham a mesma gramática do shell. */
+body[data-edicao="living"][data-pagina-ativa="estacao"] .pagina-estacao:not([data-imersiva="true"]) {
+  padding-inline: var(--ie-side);
+}
+body[data-edicao="living"] .pagina-estacao .cabecalho-estacao h2 { font-size: clamp(2.7rem, 4.2vw, 3.8rem); }
+body[data-edicao="living"] .pagina-estacao .cabecalho-estacao .acoes-estacao {
+  display: inline-flex;
+  width: fit-content;
+  max-width: 100%;
+  gap: 2px;
+  padding: 3px;
+  border: 1px solid #e5f1df44;
+  border-radius: 25px;
+  background: #192a22e6;
+}
+body[data-edicao="living"] .pagina-estacao .cabecalho-estacao .acoes-estacao button {
+  min-height: 40px;
+  padding-inline: 11px;
+  border: 0;
+  color: var(--ie-tone-scene);
+  background: transparent;
+  box-shadow: none;
+}
+body[data-edicao="living"] .pagina-estacao .cabecalho-estacao .acoes-estacao button:hover { background: #7ca28340; }
+body[data-edicao="living"] .pagina-estacao .palco-estacao .san-instrumento-musica {
+  border-radius: var(--ie-sheet);
+  background: #15241eef;
+  border-color: #e5f1df4d;
+  padding-block: 15px 10px;
+  box-shadow: inset 0 1px #ffffff13, 0 6px 20px #06140d35;
+}
+body[data-edicao="living"] .san-instrumento-musica :is(input[type="range"], button) {
+  accent-color: #bcd1b2;
+}
+body[data-edicao="living"] .san-instrumento-musica .botao-reproduzir-estacao {
+  color: #253b2c;
+  background: #d9e8d3;
+}
+body[data-edicao] #mini-player:not([hidden]) {
+  width: min(408px, calc(100vw - 24px));
+  min-height: 60px;
+  inset-inline-end: var(--ie-side);
+  bottom: calc(var(--equilibrio-dock) + 68px);
+  border-radius: 26px;
+  padding: 6px 7px;
+}
+body[data-edicao="living"] #mini-player .mini-player-capa {
+  width: 42px;
+  height: 42px;
+  flex-basis: 42px;
+  border-radius: 11px;
+}
+body[data-edicao="living"] #mini-player :is(strong, small, .mini-player-acoes button) {
+  color: var(--ie-glass-ink);
+}
+body[data-edicao="living"] #mini-player .mini-player-acoes button {
+  min-width: 36px;
+  min-height: 40px;
+  box-shadow: none;
+}
+body[data-edicao="living"] #mini-player .mini-player-acoes .mini-player-reproduzir {
+  color: var(--ie-selected-ink);
+  background: var(--ie-selected);
+}
+body[data-edicao="living"] #mini-player .mini-player-acoes button:not(.mini-player-reproduzir):hover {
+  background: var(--ie-hover);
+}
+body[data-edicao="living"] #mini-player .mini-player-progresso i { background: var(--ie-selected); }
+
+body[data-edicao][data-painel-santuario="true"] .modo-ambiente {
+  padding-inline: var(--ie-side);
+}
+body[data-edicao][data-painel-santuario="true"] .modo-ambiente .centro-modo-ambiente {
+  margin: auto auto auto 0;
+  padding: 0;
+}
+body[data-edicao="living"] .modo-ambiente .centro-modo-ambiente .san-rotulo-ambiente {
+  font: 400 clamp(1.75rem, 3vw, 2.7rem)/1.1 var(--ie-editorial);
+  margin-bottom: 12px;
+  color: var(--ie-tone-scene);
+}
+body[data-edicao="living"] .modo-ambiente .centro-modo-ambiente time {
+  font-size: clamp(4.05rem, 10vw, 8.8rem);
+  line-height: 1;
+  font-weight: 340;
+  font-variant-numeric: tabular-nums;
+}
+body[data-edicao][data-painel-santuario="true"] .modo-ambiente > footer { justify-content: start; }
+
+/* Superfícies de leitura, ajustes e diálogos usam material fosco. */
+html body[data-edicao="living"] :is(.central-configuracoes, .painel-detalhes, .santuario-dialogo, .paleta-comandos, .confirmacao-sistema, .experiencia-menu) {
+  background: var(--ie-matte);
+  color: var(--ie-ink);
+  border: 1px solid var(--ie-seam);
+  border-radius: var(--ie-sheet);
+  box-shadow: var(--ie-depth);
+  backdrop-filter: none;
+}
+body[data-edicao="living"] dialog::backdrop {
+  backdrop-filter: none;
+  background: #07120dad;
+}
+html body[data-edicao="living"] :is(.central-configuracoes,.santuario-dialogo,.painel-detalhes,.paleta-comandos) :is(button, summary):not([hidden]) {
+  min-height: 40px;
+}
+html body[data-edicao="living"] :is(.central-configuracoes,.painel-detalhes,.santuario-dialogo) :is(h2, h3) {
+  color: var(--ie-ink);
+}
+body[data-edicao="living"] .central-configuracoes {
+  width: min(704px, calc(100% - 24px));
+}
+body[data-edicao="living"] .central-configuracoes :is(.cabecalho-configuracoes,.rodape-configuracoes) {
+  padding: 13px 20px;
+  background: var(--ie-matte);
+  border-color: var(--ie-seam);
+}
+body[data-edicao="living"] .central-configuracoes .cabecalho-configuracoes h2 {
+  font-size: 1.48rem;
+  line-height: 1.13;
+}
+body[data-edicao="living"] .central-configuracoes .corpo-configuracoes {
+  display: grid;
+  grid-template-columns: minmax(128px, .28fr) minmax(0, 1fr);
+  gap: 0;
+}
+body[data-edicao="living"] .central-configuracoes .categorias-configuracoes {
+  padding: 14px 9px;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 4px;
+  border: 0;
+  border-inline-end: 1px solid var(--ie-seam);
+  background: var(--ie-bar);
+}
+body[data-edicao="living"] .central-configuracoes .categorias-configuracoes button {
+  flex: 0 1 auto;
+  display: flex;
+  gap: 9px;
+  justify-content: flex-start;
+  align-items: center;
+  padding-inline: 10px;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--ie-muted);
+}
+body[data-edicao="living"] .central-configuracoes .categorias-configuracoes button[aria-selected="true"] {
+  background: var(--ie-hover);
+  color: var(--ie-ink);
+}
+body[data-edicao="living"] .central-configuracoes :is(.paineis-configuracoes,.painel-configuracao) {
+  min-width: 0;
+}
+body[data-edicao="living"] .central-configuracoes .paineis-configuracoes {
+  padding: 7px 18px 12px;
+}
+body[data-edicao="living"] .central-configuracoes .item-configuracao {
+  min-height: 49px;
+  background: transparent;
+  border-color: var(--ie-seam);
+}
+body[data-edicao="living"] .central-configuracoes :is(select, #diagnostico-configuracoes) {
+  min-height: 40px;
+  border: 1px solid var(--ie-seam);
+  border-radius: 9px;
+  background: var(--ie-solid);
+  color: var(--ie-ink);
+  padding-inline: 10px;
+}
+body[data-edicao="living"] .central-configuracoes select option {
+  background: var(--ie-solid);
+  color: var(--ie-ink);
+}
+body[data-edicao="living"] .central-configuracoes .rodape-configuracoes [data-fechar-configuracoes]:last-child {
+  background: var(--ie-selected);
+  color: var(--ie-selected-ink);
+  border-radius: 11px;
+}
+
+@media (max-width: 880px) {
+  body[data-edicao][data-painel-santuario="true"] .pagina-dashboard .grade-painel {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "automacao" "sessao" "arduino" "atividade";
+    grid-template-rows: auto;
+  }
+  html body[data-edicao="living"] .pagina-dashboard .grade-painel > .cartao-arduino { margin-top: 16px; }
+}
+@media (max-width: 620px) {
+  body[data-edicao="living"] #santuario {
+    padding-top: calc(var(--equilibrio-topo-medido,var(--equilibrio-topo)) + clamp(36px,10vh,80px));
+  }
+  body[data-edicao="living"] #santuario .santuario-intro h2 {
+    font-size: clamp(2.85rem, 9vw, 3.45rem);
+  }
+  body[data-edicao="living"] .santuario-cena::after {
+    background: linear-gradient(115deg, #0a1710f7, #0f1d15ad 48%, #0d1d1440 79%),
+      linear-gradient(0deg, #0a1811b3, transparent 42%);
+  }
+  body[data-edicao="living"] .pagina-dashboard .abertura-painel {
+    grid-template-areas: "titulo ferramentas" "subtitulo subtitulo" "leitura leitura";
+  }
+  body[data-edicao="living"] .pagina-dashboard .descricao-painel { text-align: start; }
+  html body[data-edicao="living"] .pagina-dashboard .grade-painel > .cartao { padding: 17px; }
+  body[data-edicao="living"] .pagina-dashboard .cartao-automacao .leituras-automacao { grid-template-columns: minmax(0, 1fr); }
+  body[data-edicao="living"] .pagina-dashboard .cartao-automacao .estado-automacao { min-height: 0; }
+  body[data-edicao="living"] .central-configuracoes .corpo-configuracoes { grid-template-columns: minmax(0, 1fr); }
+  body[data-edicao="living"] .central-configuracoes .categorias-configuracoes {
+    flex-direction: row;
+    border-inline-end: 0;
+    border-bottom: 1px solid var(--ie-seam);
+    padding: 6px 8px;
+  }
+  body[data-edicao="living"] .central-configuracoes .categorias-configuracoes button { justify-content: center; }
+  body[data-edicao="living"] .central-configuracoes .paineis-configuracoes { padding-inline: 12px; }
+  body[data-edicao="living"] .central-configuracoes .categorias-configuracoes svg { width: 15px; height: 15px; }
+}

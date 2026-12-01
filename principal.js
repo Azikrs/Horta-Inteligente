@@ -316,6 +316,11 @@
     emitir("detalhes", { acao: "abriu", alvo: "arduino" });
   }
   document.querySelector("[data-abrir-detalhes=arduino]").addEventListener("click", abrirDiagnostico);
+  elemento("diagnostico-configuracoes").addEventListener("click", async () => {
+    const dialogo = elemento("central-configuracoes");
+    const fechou = await horta.interfaceSistema.fecharDialogoComTransicao(dialogo);
+    if (fechou && !detalhes.open) abrirDiagnostico({ currentTarget: elemento("experiencia-mais") });
+  });
   elemento("san3d-diagnostico").addEventListener("click", abrirDiagnostico);
   elemento("botao-fechar-detalhes").addEventListener("click", fecharDetalhes);
   detalhes.addEventListener("click", evento => {

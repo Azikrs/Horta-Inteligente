@@ -1,4 +1,4 @@
-﻿# Progresso da Interface Edition
+# Progresso da Interface Edition
 
 ## A · Base
 
@@ -10,7 +10,11 @@ Retomada da próxima etapa: revisar o material em três períodos e com transpar
 Base do lote `457e1b8`. Entraram os tokens, o cabeçalho, o dock com realce interno e o menu Mais. A inspeção das primeiras capturas revelou uma regra de maior especificidade que escurecia o dock. O ajuste foi verificado nos três horários e com transparência desativada. [Prova do material](documentacao-visual/24-interface/01-material.jpg).
 
 Retomada: implementar a entrada editorial, as regiões de leitura do Painel e a aplicação do sistema à Estação, ao Ambiente, à inspeção e aos diálogos.
+## C · Quatro áreas
 
+Base `9c3eb0f`. Entrada editorial, relógio deslocado para liberar a bancada, Painel com duas regiões e Estação com material comum. Ajustes organizados em Aparência, Áudio e Sistema. A fonte foi para Sistema, mantendo o controle original e a identificação no cabeçalho. O diagnóstico conserva o acesso pelo Painel e pode ser aberto em Sistema, fechando o diálogo anterior.
+
+[Provas das superfícies](documentacao-visual/24-interface/02-superficies.jpg) e [regressão](documentacao-visual/24-interface/areas-regressao.jsonl). Os 48 testes passaram. A inspeção visual verificou que o cabeçalho estreito ainda perde espaço pelas regras herdadas de margem e quebra de linha. Próxima ação: corrigir alinhamento, validar teclado e transições com dez trocas de rota.
 ---
 
 # Progresso · Botanical Sanctuary Living Edition
