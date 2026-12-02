@@ -175,3 +175,7 @@ Portátil `v1.2.0-beta.2` publicado a partir de `1f748e7`. Clone remoto limpo em
 Ensaio real de 3.600 s em execução no Electron. Log local em AppData\Local\Temp\horta-core\sessao-60min.jsonl e PID em sessao-60min.pid. Não reiniciar a prova se esse processo estiver ativo. Se for preciso executá-la em outro computador, abra Electron com `ferramentas/validar-sessao.cjs`, passando o caminho do JSONL e 3600. O procedimento usa perfil isolado e não toca na porta física.
 
 Próxima ação: recolher a série final e conferir duração, contagens, evolução de CPU e memória e fechamento da porta simulada. A validação física no laboratório segue pendente. A autorização de desligamento foi revogada e o computador fica ligado.
+
+## Core Solidification · D2
+
+A regressão do player confirmou erro de arquivo inválido, troca para a próxima faixa válida, pausa, volume e busca. Validação adicional mediu primeiras entradas por rota e confirmou composição acelerada nesta máquina. O ensaio sem aceleração segue sendo a referência para o SENAC. Nenhuma alteração de runtime após o build da beta.2. Próxima ação é aguardar as 60 amostras e registrar o fechamento. A certificação física permanece pendente.
