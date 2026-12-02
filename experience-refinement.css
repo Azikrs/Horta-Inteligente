@@ -127,6 +127,11 @@ body[data-edicao="living"] #ambiente-player {
   background: none;
   border: 0;
 }
+@media (min-width: 1061px) {
+  .pagina-dashboard .grade-painel:has(#painel-fluxo:not([hidden])) > .cartao-metricas-v5 {
+    align-self: start;
+  }
+}
 #painel-fluxo .fluxo-resumo {
   display: flex;
   gap: 6px 14px;

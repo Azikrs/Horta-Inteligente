@@ -133,3 +133,9 @@ Sistema agrupa origem, descrição e diagnóstico. A ajuda de atalhos fica abaix
 ## Experience Refinement · D
 
 A imagem da próxima vista é decodificada antes da troca. A transição deixa de inserir uma segunda cópia do render sobre os controles antigos. A vista, os textos e a navegação são trocados juntos. O mesmo enquadramento serve do primeiro quadro ao repouso. As imagens de cenário e de inspeção não entram em seleção ou arraste. O botão Explorar montagem preserva posição e proporções com contraste reforçado. Próximo lote: regressão, comparativos, vídeo e medições.
+
+## Experience Refinement · E
+
+Base do lote `d9e0552`. A revisão das capturas evitou que o painel de métricas se estendesse junto com o Fluxo aberto. A regressão passou com 48 testes, transições interrompidas, áudio compartilhado, sete fases V5 e inatividade real de 60,05 s. A versão foi comparada com `58abe1a` em software. O p95 quente passou de 331 para 332 ms. O pico de memória da repetição isolada foi de 672,2 MiB. A primeira rodada e seu pico isolado de 841,2 MiB também foram mantidos nas amostras.
+
+[Comparativos, vídeo e resultados](documentacao-visual/26-experience-refinement/INDEX.md). A validação presencial do computador, projetor e Arduino ficou pendente. O checkpoint é local.

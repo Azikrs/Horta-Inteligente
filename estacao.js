@@ -898,7 +898,6 @@
     elementos.miniBarra.style.width = `${progresso / 10}%`;
     if (document.body.classList.contains("modo-ambiente-ativo")) {
       elementos.ambienteProgresso.value = elementos.progressoMusica.value;
-      elementos.ambienteProgresso.style.setProperty("--progresso", `${progresso / 10}%`);
       elementos.ambienteProgresso.disabled = !duracao;
       elementos.ambienteTempo.textContent = elementos.tempoAtual.textContent;
       elementos.ambienteDuracao.textContent = duracao ? formatarTempo(duracao) : "—";
