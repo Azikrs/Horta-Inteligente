@@ -119,3 +119,9 @@ Etapa concluída em checkpoint local. A próxima validação é presencial no co
 Base `58abe1a`, branch `horta-experience-refinement`. As oito figuras do documento e as referências de Sonoma, Tahoe e Needle foram conferidas. Dois arranjos foram executados no Electron. O relógio e o player ficaram agrupados na margem esquerda para preservar a bancada e a relação entre os dois módulos.
 
 O widget usa a mesma sessão e o mesmo controle de posição da Estação. A prova offline verificou estado vazio, capa, pausa, busca na faixa, retorno por Escape e continuidade da sessão. Foram capturadas as três condições de luz. Próximo lote: reconstruir o Fluxo.
+
+## Experience Refinement · B
+
+O Fluxo reúne três trajetos separados: comando elétrico, telemetria e caminho da água. Os quatro renders de peças são locais. Somente dados atuais realçam o trajeto; sem leitura recente o comando fica indeterminado. O seletor identifica a aba por forma e sublinhado.
+
+O Electron verificou reposição pela COM simulada, dados antigos, desconexão, demonstração e troca por seta. Próximo lote: Configurações e inatividade.

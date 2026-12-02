@@ -359,152 +359,33 @@
             tabindex="0"
             hidden
           >
-            <figure class="instrumento-automacao" id="instrumento-automacao" data-fase="" data-nivel="">
-              <svg viewBox="0 22 590 228" aria-hidden="true">
-                <defs>
-                  <linearGradient id="instrumento-placa" x2=".9" y2="1">
-                    <stop stop-color="#426e61"/><stop offset="1" stop-color="#15352e"/>
-                  </linearGradient>
-                  <linearGradient id="instrumento-metal" x2=".88" y2="1">
-                    <stop stop-color="#e1e1c4"/><stop offset=".5" stop-color="#9daca1"/><stop offset="1" stop-color="#536760"/>
-                  </linearGradient>
-                  <linearGradient id="instrumento-boia" x2="1" y2=".85">
-                    <stop stop-color="#e2d8ad"/><stop offset=".55" stop-color="#b7ac84"/><stop offset="1" stop-color="#837955"/>
-                  </linearGradient>
-                  <linearGradient id="instrumento-bomba" x2="1" y2="1">
-                    <stop stop-color="#57716d"/><stop offset="1" stop-color="#213a39"/>
-                  </linearGradient>
-                  <linearGradient id="instrumento-curvas" x1="0" y1="1" x2=".82" y2="0">
-                    <stop stop-color="var(--instrumento-topo-frio)"/><stop offset="1" stop-color="var(--instrumento-topo-quente)"/>
-                  </linearGradient>
-                  <linearGradient id="instrumento-bordas" x2="0" y2="1">
-                    <stop stop-color="white" stop-opacity="0"/><stop offset=".12" stop-color="white"/>
-                    <stop offset=".82" stop-color="white"/><stop offset="1" stop-color="white" stop-opacity="0"/>
-                  </linearGradient>
-                  <mask id="instrumento-relevo" x="0" y="22" width="590" height="228" maskUnits="userSpaceOnUse">
-                    <rect x="0" y="22" width="590" height="228" fill="url(#instrumento-bordas)"/>
-                  </mask>
-                  <pattern id="instrumento-pinos" width="7" height="9" patternUnits="userSpaceOnUse">
-                    <rect x="1" y="2" width="4" height="4" rx="1" fill="#dac188"/>
-                    <rect x="2" y="3" width="2" height="2" fill="#253c35"/>
-                  </pattern>
-                  <path id="instrumento-curva" d="M-51 237C-8 193 9 117 78 77c75-43 110-90 190-94 74-4 139 48 161 111 21 60-10 114-58 149-48 35-116 74-185 81-87 9-173-18-237-87Z"/>
-                  <path id="instrumento-entrada" d="M99 72h136q12 0 12 12v8q0 5 5 5h12"/>
-                  <path id="instrumento-saida" d="M372 135h41q12 0 12 12v8q0 11 11 11h37"/>
-                </defs>
-                <g mask="url(#instrumento-relevo)">
-                <g class="instrumento-contornos" transform="translate(302 150) rotate(-9)" fill="none" stroke="url(#instrumento-curvas)" stroke-width="1">
-                  <use href="#instrumento-curva" transform="scale(1.53) translate(-196 -148)"/>
-                  <use href="#instrumento-curva" transform="scale(1.43) translate(-196 -148)"/>
-                  <use href="#instrumento-curva" transform="scale(1.33) translate(-196 -148)"/>
-                  <use href="#instrumento-curva" transform="scale(1.23) translate(-196 -148)"/>
-                  <use href="#instrumento-curva" transform="scale(1.13) translate(-196 -148)"/>
-                  <use href="#instrumento-curva" transform="scale(1.03) translate(-196 -148)"/>
-                  <use href="#instrumento-curva" transform="scale(.93) translate(-196 -148)"/>
-                  <use href="#instrumento-curva" transform="scale(.83) translate(-196 -148)"/>
-                  <use href="#instrumento-curva" transform="scale(.73) translate(-196 -148)"/>
-                  <use href="#instrumento-curva" transform="scale(.63) translate(-196 -148)"/>
-                  <use href="#instrumento-curva" transform="scale(.53) translate(-196 -148)"/>
-                </g>
-                </g>
-                <g fill="none" stroke-linecap="round" stroke-linejoin="round">
-                  <use class="instrumento-cabo" href="#instrumento-entrada"/>
-                  <use class="instrumento-cabo" href="#instrumento-saida"/>
-                  <use class="instrumento-sinal-entrada" href="#instrumento-entrada"/>
-                  <use class="instrumento-sinal-bomba" href="#instrumento-saida"/>
-                  <path class="instrumento-corte" d="M425 139l9 10m-9 0 9-10"/>
-                </g>
-                <g transform="translate(36 40)" class="instrumento-boia">
-                  <path class="instrumento-sombra" d="M22 151h75l-9 11H19Z"/>
-                  <path d="M22 17q0-8 8-8h32q8 0 8 8v133q0 8-8 8H30q-8 0-8-8Z"
-                    fill="var(--instrumento-vidro)" stroke="var(--instrumento-ferragem)"/>
-                  <path d="M29 117h34M29 88h7m-7 14h7m-7 29h7m-7 14h7" fill="none" stroke="var(--instrumento-ferragem)" opacity=".65"/>
-                  <rect x="42" y="16" width="8" height="133" rx="4" fill="url(#instrumento-metal)"/>
-                  <rect x="33" y="15" width="26" height="11" rx="2" fill="#2c423a" stroke="#a1ad8a"/>
-                  <path d="M47 15v-7h12v17" fill="none" stroke="#a3b399" stroke-width="2"/>
-                  <g class="instrumento-flutuador">
-                    <rect x="31" y="62" width="31" height="26" rx="6" fill="url(#instrumento-boia)" stroke="#f2e7bc" stroke-width="1.2"/>
-                    <path d="M35 69h23M35 82h23" stroke="#766a4d" stroke-opacity=".62"/>
-                  </g>
-                  <circle class="instrumento-contato-boia" cx="63" cy="32" r="3.4"/>
-                  <text x="46" y="184" class="instrumento-legenda" text-anchor="middle">Boia</text>
-                </g>
-                <g transform="translate(215 63)" class="instrumento-arduino">
-                  <path class="instrumento-sombra" d="m-18 131 176 4 22-15v10l-17 13-181-1Z"/>
-                  <path d="M0 23h139l9 8h20v77l-8 8H7l-7-7Z" fill="#102c26" transform="translate(0 5)"/>
-                  <path d="M0 23h139l9 8h20v77l-8 8H7l-7-7Z" fill="url(#instrumento-placa)" stroke="#79a18c"/>
-                  <path d="M22 42h23v13h20M65 55h20v18h22M32 76h22V64h13M102 48h23v17h24M61 92h54V80h35" fill="none" stroke="#a9c483" stroke-opacity=".75"/>
-                  <g fill="#dec993"><circle cx="22" cy="42" r="2"/><circle cx="107" cy="73" r="2"/><circle cx="32" cy="76" r="2"/></g>
-                  <g fill="#23332e" stroke="#86a68d">
-                    <circle cx="9" cy="30" r="3"/><circle cx="156" cy="40" r="3"/><circle cx="10" cy="105" r="3"/><circle cx="152" cy="106" r="3"/>
-                  </g>
-                  <path d="M40 29h94v11H40zM55 97h92v11H55zM151 49h11v37h-11Z" fill="#121c19" stroke="#809388" stroke-width=".6"/>
-                  <path d="M42 30h91v9H42zM57 98h89v9H57zM152 51h10v35h-10z" fill="url(#instrumento-pinos)"/>
-                  <path d="M-12 41h29v25h-29z" fill="url(#instrumento-metal)" stroke="#d1d9c5"/>
-                  <path d="M-12 45h6v17h-6zM1 74h26v15H1z" fill="#212b28"/>
-                  <path d="M2 75h18m-18 3h13M-3 45v17" fill="none" stroke="#acb7aa" opacity=".75"/>
-                  <path d="M67 62h54v24H67z" fill="#17211d" stroke="#647a6c"/>
-                  <path d="M70 59h49m-49 30h49" stroke="#b9bdb1" stroke-width="2.5" stroke-dasharray="2 3"/>
-                  <circle cx="73" cy="67" r="1.5" fill="#acb7a9"/>
-                  <rect x="39" y="51" width="15" height="7" rx="3" fill="url(#instrumento-metal)"/>
-                  <rect x="29" y="83" width="8" height="8" rx="1" fill="#b7c0a5"/>
-                  <rect x="41" y="83" width="8" height="8" rx="1" fill="#a3af95"/>
-                  <circle class="instrumento-contato-placa" cx="139" cy="59" r="3"/>
-                  <text x="81" y="161" class="instrumento-legenda" text-anchor="middle">Arduino Uno</text>
-                </g>
-                <g transform="translate(464 85)" class="instrumento-bomba">
-                  <path class="instrumento-sombra" d="m0 100 83-1 16-7-3 13-27 9-71-3z"/>
-                  <path d="M17 42h60l19 10v39l-18 14H17l-12-12V54z" fill="#162e2b" stroke="#58706a"/>
-                  <path d="M68 49V17h12v29l9 8" fill="url(#instrumento-metal)" stroke="#8ea296" stroke-width="1.2"/>
-                  <path d="M68 21h12m-12 5h12m-12 5h12" stroke="#456057"/>
-                  <rect x="9" y="41" width="72" height="56" rx="10" fill="url(#instrumento-bomba)" stroke="#829b8e"/>
-                  <path d="M60 44v49m4-49v49m4-49v49m4-49v49" stroke="#8da49b" stroke-opacity=".6"/>
-                  <circle class="instrumento-tampa-bomba" cx="35" cy="68" r="20" fill="#263e3a" stroke="#91a99c" stroke-width="1.25"/>
-                  <circle cx="35" cy="68" r="14" fill="none" stroke="#87998e" stroke-dasharray="2 4"/>
-                  <circle cx="35" cy="68" r="3" fill="#a0b3a0"/>
-                  <path d="M17 86H9m72 6h10M0 81h9" stroke="#a7b4a1" stroke-width="2"/>
-                  <text x="46" y="139" class="instrumento-legenda" text-anchor="middle">Bomba</text>
-                </g>
-              </svg>
-              <figcaption>Diagrama de sinal · comando elétrico da bomba</figcaption>
-            </figure>
-            <span class="etiqueta-fluxo" id="estado-fluxo">Aguardando Arduino</span>
-            <div
-              class="fluxo-dados"
-              id="fluxo-dados"
-            >
-              <div class="no-fluxo no-fluxo--ativo">
-                <span aria-hidden="true">
-                  <svg viewBox="0 0 24 24">
-                    <path d="M8 5.5 3 12l5 6.5M16 5.5l5 6.5-5 6.5M14 3l-4 18" />
-                  </svg>
-                </span>
-                <p><small>Fonte atual</small><strong id="nome-fonte-fluxo">Simulador</strong></p>
-              </div>
-              <span class="conector-fluxo" aria-hidden="true"><i></i></span>
-              <div class="no-fluxo">
-                <span aria-hidden="true">
-                  <svg viewBox="0 0 24 24">
-                    <path d="M5 4h14v16H5zM8 8h8M8 12h8M8 16h5" />
-                  </svg>
-                </span>
-                <p><small>Contrato</small><strong>Dados da horta</strong></p>
-              </div>
-              <span class="conector-fluxo" aria-hidden="true"><i></i></span>
-              <div class="no-fluxo">
-                <span aria-hidden="true">
-                  <svg viewBox="0 0 24 24">
-                    <rect x="3" y="4" width="18" height="13" rx="2" />
-                    <path d="M8 21h8M12 17v4" />
-                  </svg>
-                </span>
-                <p><small>Destino</small><strong>Interface</strong></p>
-              </div>
+            <div class="fluxo-resumo">
+              <span id="nome-fonte-fluxo">Arduino Serial · V5</span>
+              <strong id="estado-fluxo">Aguardando Arduino</strong>
             </div>
-
-            <p class="nota-fluxo" id="nota-fonte-dados">
-              A interface acompanha a automação e recebe telemetria V5.
-            </p>
+            <figure class="fluxo-mapa" id="instrumento-automacao" data-fase="" data-nivel="" data-atual="false">
+              <section class="fluxo-trajeto">
+                <div class="fluxo-trajeto-titulo">
+                  <h4>Automação física</h4>
+                  <p id="fluxo-comando">Comando da bomba sem dados atuais</p>
+                </div>
+                <ol class="fluxo-equipamentos">
+                  <li><img src="recursos/apresentacao/boia-0.webp" alt="" loading="lazy" /><strong>Boia</strong></li>
+                  <li><img src="recursos/apresentacao/arduino-0.webp" alt="" loading="lazy" /><strong>Arduino Uno</strong></li>
+                  <li><img src="recursos/apresentacao/rele-0.webp" alt="" loading="lazy" /><strong>Relé</strong></li>
+                  <li><img src="recursos/apresentacao/bomba-0.webp" alt="" loading="lazy" /><strong>Bomba</strong></li>
+                </ol>
+              </section>
+              <section class="fluxo-trajeto fluxo-serial">
+                <div class="fluxo-trajeto-titulo"><h4>Telemetria</h4><p>Leituras que chegam ao Painel</p></div>
+                <ol class="fluxo-etapas"><li>Arduino</li><li>USB / Serial</li><li>Aplicativo</li></ol>
+              </section>
+              <section class="fluxo-trajeto fluxo-agua">
+                <div class="fluxo-trajeto-titulo"><h4>Caminho da água</h4><p>Reposição física</p></div>
+                <ol class="fluxo-etapas"><li>Reservatório</li><li>Mangueira</li><li>Aquário</li></ol>
+              </section>
+              <figcaption>Fluxo lógico. A telemetria informa o comando da bomba, sem medir a passagem de água.</figcaption>
+            </figure>
           </div>
         </article>
       </section>

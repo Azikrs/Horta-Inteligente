@@ -26,12 +26,6 @@
   const eventos = [];
   const abas = [...document.querySelectorAll(".abas-cartao [role=tab]")];
 
-  function atualizarVisibilidadeInstrumento() {
-    instrumento.dataset.oculto = String(Boolean(document.hidden));
-  }
-  document.addEventListener("visibilitychange", atualizarVisibilidadeInstrumento);
-  atualizarVisibilidadeInstrumento();
-
   let demonstracao = false;
   let ultimo = null;
   let pausado = false;
@@ -156,6 +150,10 @@
     elemento("contagem-automacao").hidden = !contagem;
     instrumento.dataset.fase = atual ? visto.fase : "";
     instrumento.dataset.nivel = atual ? visto.nivel : "";
+    instrumento.dataset.atual = String(atual);
+    texto("fluxo-comando", atual
+      ? visto.bombaLigada ? "Comando da bomba ligado" : "Comando da bomba desligado"
+      : "Comando da bomba sem dados atuais");
     if (contagem) {
       progresso.max = fase.limite;
       progresso.value = visto.restanteS;
