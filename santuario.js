@@ -15,7 +15,6 @@
   if (imagem.complete && !imagem.naturalWidth) recuperarCenario();
   else aplicarCenario();
   const agua = cena.querySelector(".santuario-agua");
-  const ambiente = obter("modo-ambiente");
   const marcadores = obter("santuario-marcadores");
   const contexto = obter("santuario-contexto");
   const lista = obter("santuario-lista");
@@ -206,7 +205,6 @@
     for (const item of itens) posicionarFolhagem(item.target);
   });
   redimensionarFolhas.observe(cena);
-  redimensionarFolhas.observe(ambiente);
 
   function contemplar(sim) {
     painel.dataset.contemplando = String(sim);

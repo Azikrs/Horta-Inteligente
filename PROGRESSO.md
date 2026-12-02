@@ -153,3 +153,9 @@ Próxima ação: validar o contrato V6 byte a byte, manter suporte explícito ao
 O arquivo revisado entregue na retomada confere com o SHA-256 do documento e foi preservado byte a byte em `arduino/Horta_V6_Revisado`. Corrige o rearme, os contadores durante a volta de millis() e o tratamento de LCD ausente. Os campos do protocolo são os mesmos da cópia anterior. Acrescentados parser V6, recuperação de linhas grandes, diagnóstico de transporte, seleção manual e visor pelas linhas reais recebidas. A compatibilidade V5 foi mantida para o portátil anterior e placas já preparadas. A suíte passou com 52 testes. O Electron de desenvolvimento passou as cinco fases, rejeitou linha inválida sem atualizar o estado, mostrou as linhas do LCD e reconectou COM22 → COM23, com transporte simulado.
 
 Ação seguinte: gerar e provar o executável Windows desta referência, confirmar o commit embutido e publicar a candidata `v1.2.0-beta.1`. A compilação AVR corre separadamente. COM1 é a única porta encontrada localmente e a validação física segue pendente.
+
+## Core Solidification · B2
+
+Base publicada `66f4951`. O V6 oficial compilou para Uno com Arduino CLI 1.6.0, arduino:avr 1.8.8 e LiquidCrystal I2C 1.1.2: 9.932 bytes de Flash e 979 bytes de SRAM global. Nenhuma placa foi gravada. A prova do primeiro pacote encontrou erro no Ambiente: um ResizeObserver do Santuário ainda esperava a camada de folhagem removida do Ambiente. Retirado o registro residual. O artefato com esse erro não foi publicado.
+
+Próxima ação: repetir a validação offline do portátil desta revisão, publicar a candidata e iniciar o ensaio prolongado. A auditoria técnica continua após o primeiro marco.
