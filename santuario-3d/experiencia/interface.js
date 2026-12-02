@@ -405,7 +405,6 @@ document.addEventListener("mudancapaginaaplicacao",evento=>{ sincronizarCenario(
 document.addEventListener("mudancamodoambiente",evento=>{ sincronizarCenario(); atualizarVisores(); if(evento.detail.ativo) void mover({tipo:"sair"}); });
 window.HortaInteligente.experiencia=Object.freeze({ estado:()=>estado, modo:()=>"imagens" });
 
-const opcaoContemplar = utilidades.querySelector('[data-exp-acao="contemplar"]');
 function moverFocoOpcoes(evento) {
   const tecla = evento.key;
   if (!["ArrowUp", "ArrowDown", "Home", "End"].includes(tecla)) return;
@@ -423,14 +422,9 @@ for (const elemento of [mais, utilidades]) elemento.addEventListener("keydown", 
 utilidades.addEventListener("beforetoggle", evento => {
   if (evento.newState !== "open") return;
   alinhar();
-  opcaoContemplar.hidden = document.body.dataset.paginaAtiva !== "santuario" || !raiz.hidden;
-  opcaoContemplar.querySelector("span").textContent = santuario.dataset.contemplando === "true"
-    ? "Voltar à montagem" : "Contemplar";
 });
 utilidades.addEventListener("click", evento => {
-  const acao = evento.target.closest("[data-exp-acao]")?.dataset.expAcao;
-  if (!acao) return;
+  if (!evento.target.closest('[data-exp-acao="configuracoes"]')) return;
   utilidades.hidePopover();
-  if (acao === "configuracoes") window.HortaInteligente.interfaceSistema.abrirConfiguracoes(null, mais);
-  else no(santuario.dataset.contemplando === "true" ? "santuario-voltar-hud" : "santuario-contemplar").click();
+  window.HortaInteligente.interfaceSistema.abrirConfiguracoes(null, mais);
 });

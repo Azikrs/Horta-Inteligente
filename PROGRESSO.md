@@ -139,3 +139,11 @@ A imagem da próxima vista é decodificada antes da troca. A transição deixa d
 Base do lote `d9e0552`. A revisão das capturas evitou que o painel de métricas se estendesse junto com o Fluxo aberto. A regressão passou com 48 testes, transições interrompidas, áudio compartilhado, sete fases V5 e inatividade real de 60,05 s. A versão foi comparada com `58abe1a` em software. O p95 quente passou de 331 para 332 ms. O pico de memória da repetição isolada foi de 672,2 MiB. A primeira rodada e seu pico isolado de 841,2 MiB também foram mantidos nas amostras.
 
 [Comparativos, vídeo e resultados](documentacao-visual/26-experience-refinement/INDEX.md). A validação presencial do computador, projetor e Arduino ficou pendente. O checkpoint é local.
+
+## Core Solidification · A
+
+Base Experience Refinement `2979bad`, com retirada local da opção Contemplar incluída neste checkpoint. SENAC Ready remota preservada em `58abe1a` (tag `v1.1.0-senac.2`). Os cinco arquivos .7z locais estão fora do índice. A suíte inicial passou com 48 testes.
+
+O documento pede o Horta_V6_Revisado.ino de SHA-256 9985a51801543f33aa61d12dc02721f1cd926e907b9806f3b8fea393b2a24a61. A cópia localizada em Downloads chama-se Horta_V6.ino, SHA-256 b6cd71d66058be5263a954214f07a390a19a1a46be320291cdd961d2890718d4. Seu contrato Serial é verificável, mas ela rearma imediatamente após nível normal fora da proteção, sem os 2 s normais contínuos descritos no documento. A integração desktop parte apenas do formato confirmado na cópia local e no documento. A revisão correta, a compilação do firmware e qualquer gravação em hardware ficam pendentes. A enumeração Windows local só encontrou COM1, sem evidência de Arduino conectado.
+
+Próxima ação: validar o contrato V6 byte a byte, manter suporte explícito ao V5 da release anterior, conectar o diagnóstico e gerar a candidata de uso no SENAC. A medição da base ocorrerá em worktree separado.
