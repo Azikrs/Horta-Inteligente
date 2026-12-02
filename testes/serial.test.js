@@ -6,6 +6,8 @@ const { EventEmitter } = require("node:events");
 const { setTimeout: esperar } = require("node:timers/promises");
 const { interpretarLinhaArduino, criarServicoSerial } = require("../serial-arduino");
 const { fases, linhaV5 } = require("./fixture-v5");
+const { fases: fasesV6, linhaV6 } = require("./fixture-v6");
+const { interpretarV6 } = require("../parser-v6");
 const interpretar = linha => interpretarLinhaArduino(linha, "COM3");
 
 test("interpreta as sete fases e seus campos conforme o V5", () => {
@@ -70,8 +72,63 @@ function preparar(t, opcoes = {}) {
   });
   t.after(() => servico.finalizar());
   servico.iniciar();
-  return { portas, eventos, leituras: () => eventos.filter(e => e.tipo === "leitura") };
+  return { portas, eventos, servico, leituras: () => eventos.filter(e => e.tipo === "leitura") };
 }
+
+test("V6 preserva as cinco fases do sketch e o LCD com espaços e sinal de igual", () => {
+  for (const fase of Object.keys(fasesV6)) {
+    const resultado = interpretar(linhaV6(fase) + "\r\n");
+    assert.equal(resultado.fase, fase);
+    assert.equal(resultado.versao, "V6");
+    assert.equal(resultado.linhasLCD.every(linha => linha.length === 16), true);
+  }
+  const linhaLCD = "   A=B          ";
+  assert.equal(interpretar(linhaV6("NORMAL", { LCD_LINHA_2: linhaLCD })).linhasLCD[1], linhaLCD);
+  assert.equal(interpretar(linhaV6()).desdeUltimoS, -1);
+  assert.equal(interpretar(linhaV6("PROTECAO")).nivel, "NORMAL");
+});
+
+test("V6 rejeita números parciais, contagens inválidas, duplicatas e campos extras", () => {
+  for (const campos of [
+    { TEMPO_CICLO_SEG: "" }, { TEMPO_LIGADO_SEG: "25s" }, { TOTAL_REPOSICOES: 4294967296 },
+    { FASE_AUTOMACAO: "REARME" }, { LCD_LINHA_2: "sem alinhamento" },
+    { NIVEL_AGUA: "CHEIO" }, { BOMBA: "LIGADA" }, { ULTIMA_REPOSICAO_SEG: 0 },
+    { TEMPO_RESTANTE_SEG: 2 }, { ADICIONAL: "NOVO" },
+  ]) assert.ok(interpretarV6(linhaV6("NORMAL", campos)).erro);
+  assert.equal(interpretarV6(linhaV6()+";BOMBA=DESLIGADA").erro, "campo duplicado");
+  assert.ok(interpretarV6(linhaV6().slice(0, -7)).erro);
+});
+
+test("V6 suporta divisão em todos os bytes de um pacote e recupera após excesso", t => {
+  const { portas, leituras, servico } = preparar(t);
+  const linha = linhaV6("PAUSA") + "\r\n";
+  const porta = portas[0];
+  for (let i=1; i<linha.length; i++) {
+    porta.recebe(linha.slice(0,i));
+    assert.equal(leituras().length, i-1);
+    porta.recebe(linha.slice(i));
+    assert.equal(leituras().length, i);
+  }
+  porta.recebe("x".repeat(500) + "\n" + linhaV6("NORMAL", { LCD_LINHA_2: "" }) + "\n" + linha);
+  const d = servico.diagnostico();
+  assert.equal(d.validos, linha.length);
+  assert.equal(d.rejeitados, 2);
+  assert.equal(d.motivos["linha acima do limite"], 1);
+  assert.equal(d.versao, "V6");
+  assert.equal(d.ultimoBruto, linha.slice(0,-2));
+});
+
+test("a seleção manual fecha a porta anterior e não reabre após pedido de encerramento", async t => {
+  const { servico, portas } = preparar(t);
+  await servico.selecionarPorta("COM7");
+  assert.equal(portas[0].isOpen, false);
+  assert.equal(portas[1].isOpen, true);
+  const troca = servico.selecionarPorta("COM8");
+  await servico.finalizar();
+  await troca;
+  assert.equal(portas.length, 2);
+  assert.equal(portas[1].isOpen, false);
+});
 
 test("recompõe fragmentos, ignora ruído/diagnóstico e preserva fases com mesmo contador e uptime", t => {
   const { portas, eventos, leituras } = preparar(t);

@@ -1,2 +1,3 @@
 # Auto detect text files and perform LF normalization
 * text=auto
+arduino/Horta_V6_Revisado/Horta_V6_Revisado.ino text eol=lf

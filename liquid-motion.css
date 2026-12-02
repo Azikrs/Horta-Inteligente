@@ -507,6 +507,13 @@ html body[data-edicao="living"] #painel-detalhes .metricas-painel-detalhes {
 html body[data-edicao="living"] #painel-detalhes .metricas-painel-detalhes > div { padding: 0; }
 #painel-detalhes .metricas-painel-detalhes :is(dt,dd) { overflow-wrap: anywhere; }
 #painel-detalhes :is([hidden],.metricas-painel-detalhes:not(:has(> div:not([hidden])))) { display: none !important; }
+#diagnostico-transporte { border-top: 1px solid var(--produto-borda); padding-top: 12px; }
+#diagnostico-transporte summary { cursor: pointer; }
+#diagnostico-contadores { white-space: pre-line; }
+#diagnostico-bruto { white-space: pre-wrap; overflow-wrap: anywhere; font-size: .82em; }
+#diagnostico-porta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+#diagnostico-porta small { flex-basis: 100%; }
+#diagnostico-porta-manual { max-width: 135px; }
 
 /* A faixa inferior continua livre quando um aviso V5 entra na leitura. */
 @media (min-width: 1280px) {

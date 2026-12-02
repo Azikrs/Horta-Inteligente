@@ -22,7 +22,7 @@
         let recebeuEvento = false;
         removerOuvinte = ponte.aoEvento(({ tipo, dados }) => {
           if (atual !== geracao) return;
-          recebeuEvento = true;
+          if (tipo === "leitura" || tipo === "estado") recebeuEvento = true;
           if (tipo === "leitura") aoLer(dados);
           if (tipo === "estado") aoMudarEstado(dados);
           if (tipo === "diagnostico") aoDiagnostico(dados);

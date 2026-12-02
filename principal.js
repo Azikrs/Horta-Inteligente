@@ -2,17 +2,19 @@
   "use strict";
 
   const horta = escopo.HortaInteligente;
-  const { fases, validar, validadeMs } = horta.telemetriaV5;
+  const { faseDe, validar, validadeMs } = horta.telemetriaV5;
   const horario = new Intl.DateTimeFormat("pt-BR", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
   const numero = new Intl.NumberFormat("pt-BR");
   const titulosConexao = {
     aguardando: "Aguardando Arduino", procurando: "Procurando Arduino",
+    detectado: "Porta detectada", abrindo: "Abrindo porta",
     sincronizando: "Porta aberta · aguardando dados", conectado: "Telemetria recebida",
     desconectado: "Conexão interrompida", desatualizado: "Dados desatualizados",
-    "sem-telemetria": "Sem telemetria V5", incompativel: "Protocolo anterior detectado",
+    "sem-telemetria": "Sem telemetria válida", incompativel: "Protocolo anterior detectado",
     "acesso-porta": "Porta ocupada ou acesso negado", erro: "Erro de comunicação",
   };
   const tonsFase = {
+    AGUARDANDO: "atencao", PAUSA: "atencao", REPONDO: "reposicao",
     NORMAL: "normal", CONFIRMACAO: "atencao", REPOSICAO: "reposicao",
     REARME: "atencao", AGUARDA_NIVEL: "atencao", PROTECAO: "falha", REARME_PROTECAO: "atencao",
   };
@@ -50,7 +52,7 @@
   }
 
   function duracao(s) {
-    if (s == null) return "—";
+    if (s == null || s < 0) return "—";
     const horas = Math.floor(s / 3600);
     return [horas, Math.floor(s / 60) % 60, s % 60].map(n => String(n).padStart(2, "0")).join(":");
   }
@@ -85,10 +87,10 @@
   function resumo(atual, visto, estadoTransporte) {
     if (!visto) return { fase: titulosConexao[estadoTransporte], nivel: "—", bomba: "—", lcd: "—" };
     return {
-      fase: atual ? fases[visto.fase].titulo : `Último estado observado às ${horario.format(visto.recebidoEm)} · ${fases[visto.fase].titulo}`,
+      fase: atual ? faseDe(visto).titulo : `Último estado observado às ${horario.format(visto.recebidoEm)} · ${faseDe(visto).titulo}`,
       nivel: visto.nivel === "BAIXO" ? "Baixo" : "Normal",
       bomba: visto.bombaLigada ? "Ligada" : "Desligada",
-      lcd: visto.lcd === "OK" ? "Disponível" : "Indisponível",
+      lcd: visto.versao === "V6" ? "Estado físico não informado" : visto.lcd === "OK" ? "Disponível" : "Indisponível",
     };
   }
 
@@ -99,19 +101,20 @@
     const estadoTransporte = desatualizado ? "desatualizado" : conexao.estado;
     const atual = !pausado && estadoTransporte === "conectado" && Boolean(ultimo);
     const visto = pausado ? observacaoPausada : ultimo;
-    const origem = demonstracao ? "Demonstração" : "Arduino Serial · V5";
+    const origem = demonstracao ? "Demonstração" : ultimo ? `Arduino Serial · ${ultimo.versao ?? "V5"}` : "Arduino Serial";
     const info = resumo(atual, visto, estadoTransporte);
     const estadoConexao = titulosConexao[estadoTransporte];
     const rotulo = pausado ? `Visualização pausada · ${estadoConexao}` : estadoConexao;
-    const fase = visto && fases[visto.fase];
-    const contagem = atual && visto.restanteS != null && (visto.restanteS === 0 || idade < visto.restanteS * 1000)
+    const fase = faseDe(visto);
+    const contagem = atual && fase?.contagem && visto.restanteS != null && (visto.restanteS === 0 || idade < visto.restanteS * 1000)
       ? `${visto.restanteS} s` : "";
     const idadeTexto = idade == null ? "Aguardando dados" : `${Math.floor(idade / 1000)} s atrás`;
     const avisoTransporte = pausado
       ? "Visualização pausada. O Arduino funciona de forma autônoma enquanto alimentado."
       : desatualizado ? "Nenhuma telemetria recente. Confira a conexão ou aguarde a próxima leitura."
         : estadoTransporte !== "conectado" ? conexao.mensagem
-          : visto.estado === "ERRO" ? "Proteção da bomba ativa. O Arduino aguarda nível normal contínuo." : "";
+          : visto.estado === "ERRO" ? visto.versao === "V6" ? "Proteção da bomba ativa. O Arduino aguarda o fim do descanso."
+            : "Proteção da bomba ativa. O Arduino aguarda nível normal contínuo." : "";
     const atualizacao = JSON.stringify([totalLeituras, rotulo, contagem, idadeTexto, idade != null && idade < 300, avisoTransporte, ultimoDiagnostico, conexao.porta, portaConfirmada, pausado, detalhes.open]);
     if (atualizacao === ultimaRenderizacao) return;
     ultimaRenderizacao = atualizacao;
@@ -164,6 +167,9 @@
     texto("titulo-metricas-v5", visto && !atual ? "Última sessão observada" : "Sessão do Arduino");
     texto("uptime-v5", duracao(visto?.tempoLigadoS));
     texto("ultimo-acionamento-v5", duracao(visto?.desdeUltimoS));
+    const possuiTemposV6 = visto?.versao === "V6";
+    elemento("metricas-v6").hidden = !possuiTemposV6;
+    if (possuiTemposV6) texto("tempos-v6", `Bomba acionada: ${duracao(visto.tempoBombaS)} · Tempo do ciclo: ${visto.tempoCicloS} s`);
     texto("porta-arduino", conexao.porta ?? portaConfirmada ?? "Busca automática");
     texto("resumo-painel", atual ? "" : "Sem dados atuais.");
     aviso.hidden = !avisoTransporte;
@@ -192,6 +198,7 @@
 
     document.dispatchEvent(new CustomEvent("dadoshortaatualizados", { detail: {
       ...info, atual, origem, conexao: rotulo, tomFase: atual ? tonsFase[visto.fase] : "",
+      linhasLCD: atual ? visto.linhasLCD : undefined,
       ultimaAtualizacao: ultimo?.ultimaAtualizacao, totalLeituras,
       santuario: {
         titulo: fase?.titulo ?? info.fase, observacao, aviso: avisoTransporte ?? "",
@@ -218,21 +225,21 @@
     if (!Number.isFinite(instante)) return false;
     const recebidoEm = Math.min(instante, Date.now());
     const anterior = ultimo;
-    const continua = haviaTelemetria && recebidoEm - anterior.recebidoEm < validadeMs
-      && dados.estadoArduino.porta === anterior.estadoArduino.porta;
-    const reinicio = anterior && dados.estadoArduino.porta === anterior.estadoArduino.porta
-      && (dados.tempoLigadoS < anterior.tempoLigadoS || dados.acionamentos < anterior.acionamentos);
+    const mesmaOrigem = anterior && anterior.versao === dados.versao && dados.estadoArduino.porta === anterior.estadoArduino.porta;
+    const continua = haviaTelemetria && mesmaOrigem && recebidoEm - anterior.recebidoEm < validadeMs;
+    const reinicio = mesmaOrigem && (dados.tempoLigadoS < anterior.tempoLigadoS
+      || (dados.versao !== "V6" && dados.acionamentos < anterior.acionamentos));
     ultimo = { ...dados, recebidoEm };
     totalLeituras++;
     portaConfirmada = dados.estadoArduino.porta;
-    conexao = { estado: "conectado", porta: portaConfirmada, mensagem: "Telemetria V5 recebida." };
+    conexao = { estado: "conectado", porta: portaConfirmada, mensagem: `Telemetria ${dados.versao ?? "V5"} recebida.` };
 
     if (reinicio) {
       registrar("Possível reinício do Arduino", recebidoEm);
     } else if (continua) {
       if (anterior.fase !== dados.fase) {
-        registrar(fases[dados.fase].titulo, recebidoEm, dados.estado === "ERRO" ? "atencao" : "sistema", tonsFase[dados.fase]);
-        if (!pausado) texto("anuncio-atividade", fases[dados.fase].titulo);
+        registrar(faseDe(dados).titulo, recebidoEm, dados.estado === "ERRO" ? "atencao" : "sistema", tonsFase[dados.fase]);
+        if (!pausado) texto("anuncio-atividade", faseDe(dados).titulo);
       }
       if (anterior.lcd !== dados.lcd) {
         registrar(dados.lcd === "OK" ? "LCD disponível" : "LCD indisponível", recebidoEm, "sistema", dados.lcd === "OK" ? "normal" : "falha");
@@ -316,8 +323,65 @@
     else detalhes.close();
   }
 
+  const ponteDiagnostico = escopo.ponteHorta?.serial;
+  if (ponteDiagnostico?.diagnostico && ponteDiagnostico?.selecionarPorta) {
+    const painelTransporte = elemento("diagnostico-transporte");
+    const campo = elemento("diagnostico-porta-manual");
+    let consultando = false;
+    let intervalo = null;
+    async function atualizarTransporte({ atualizarPorta = false } = {}) {
+      if (consultando || demonstracao || !detalhes.open || !painelTransporte.open) return;
+      consultando = true;
+      try {
+        const d = await ponteDiagnostico.diagnostico();
+        if (demonstracao || !detalhes.open || !painelTransporte.open) return;
+        if (atualizarPorta && document.activeElement !== campo) campo.value = d.modoManual;
+        texto("diagnostico-contadores", [
+          `Aplicativo ${d.aplicativo}${d.commit ? " · " + d.commit.slice(0, 12) : ""}`,
+          `COM disponíveis: ${d.portas.join(", ") || "nenhuma detectada"}`,
+          d.porta && `${d.porta} · ${d.baud} baud · ${d.versao ?? "protocolo ainda não confirmado"}`,
+          d.porta && `${d.bytes} bytes · ${d.linhas} linhas · ${d.validos} válidos · ${d.rejeitados} rejeitados`,
+          d.ultimosBytes && `Últimos bytes: ${horario.format(new Date(d.ultimosBytes))}`,
+          d.ultimoValido && `Último válido: ${horario.format(new Date(d.ultimoValido))}`,
+          d.ultimaRejeicao && `Última rejeição: ${d.ultimaRejeicao}`,
+        ].filter(Boolean).join("\n"));
+        texto("diagnostico-bruto", d.ultimoBruto ? `Última linha recebida\n${d.ultimoBruto}` : "Nenhuma linha recebida.");
+      } catch {
+        if (detalhes.open) texto("diagnostico-falha", "Não foi possível consultar a comunicação.");
+      } finally {
+        consultando = false;
+      }
+    }
+    painelTransporte.addEventListener("toggle", () => {
+      escopo.clearInterval(intervalo);
+      if (!painelTransporte.open || !detalhes.open || demonstracao) return;
+      void atualizarTransporte({ atualizarPorta: true });
+      intervalo = escopo.setInterval(atualizarTransporte, 1000);
+    });
+    detalhes.addEventListener("close", () => {
+      painelTransporte.open = false;
+      escopo.clearInterval(intervalo);
+    });
+    elemento("diagnostico-porta").addEventListener("submit", async evento => {
+      evento.preventDefault();
+      const botao = evento.currentTarget.querySelector("button");
+      if (demonstracao || botao.disabled) return;
+      botao.disabled = true;
+      texto("diagnostico-falha", "");
+      try {
+        await ponteDiagnostico.selecionarPorta(campo.value.trim().toUpperCase());
+        void atualizarTransporte();
+      } catch {
+        texto("diagnostico-falha", "Não foi possível selecionar a porta.");
+      } finally {
+        botao.disabled = false;
+      }
+    });
+  }
+
   function abrirDiagnostico(evento) {
     origemDetalhes = evento.currentTarget;
+    elemento("diagnostico-transporte").hidden = demonstracao || !ponteDiagnostico?.diagnostico;
     document.documentElement.classList.add("detalhes-abertos");
     detalhes.showModal();
     renderizar();

@@ -1,11 +1,19 @@
 const { FusesPlugin } = require('@electron-forge/plugin-fuses');
 const { FuseV1Options, FuseVersion } = require('@electron/fuses');
 const caminho = require('node:path');
+const fs = require('node:fs');
+const { spawnSync } = require('node:child_process');
 
 module.exports = {
   packagerConfig: {
     asar: true,
     icon: caminho.join(__dirname, 'recursos', 'icone-horta'),
+    afterCopy: [(pasta, _versao, _plataforma, _arquitetura, terminar) => {
+      const resultado = spawnSync('git', ['rev-parse', 'HEAD'], { cwd: __dirname, encoding: 'utf8', windowsHide: true });
+      const commit = resultado.stdout?.trim();
+      if (!/^[0-9a-f]{40}$/.test(commit ?? '')) return terminar();
+      fs.writeFile(caminho.join(pasta, 'checkpoint-build.json'), JSON.stringify({ commit }), terminar);
+    }],
     // Mantém builds, metadados do Git e músicas pessoais fora do ASAR. As
     // dependências de produção continuam sendo coletadas normalmente pelo Forge.
     ignore: [

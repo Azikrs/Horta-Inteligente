@@ -2,6 +2,8 @@
 
 const { SerialPort } = require("serialport");
 const { validar, validadeMs } = require("./telemetria-v5");
+const { interpretarV6 } = require("./parser-v6");
+const limiteLinha = 383;
 
 const camposV5 = new Set([
   "NIVEL", "BOMBA", "ESTADO", "ACIONAMENTOS", "TEMPO_LIGADO_S",
@@ -12,7 +14,18 @@ function numero(texto) {
   return /^\d+$/.test(texto) ? Number(texto) : NaN;
 }
 
+function adicionarOrigem(dados, porta) {
+  return {
+    ...dados, estadoArduino: { conexao: "conectado", porta },
+    ultimaAtualizacao: new Date().toISOString(), fonteDados: "arduino-serial",
+  };
+}
+
 function interpretarLinhaArduino(linha, porta) {
+  if (linha.startsWith("HORTA_V6;")) {
+    const { dados } = interpretarV6(linha);
+    return dados ? adicionarOrigem(dados, porta) : null;
+  }
   const campos = new Map();
   for (const parte of linha.trim().split(";")) {
     const campo = /^\s*([A-Z_]+)\s*=\s*(\S+)\s*$/i.exec(parte);
@@ -36,10 +49,7 @@ function interpretarLinhaArduino(linha, porta) {
     restanteS: opcional("RESTANTE_S"),
     lcd: campos.get("LCD"),
   };
-  return validar(dados) ? {
-    ...dados, estadoArduino: { conexao: "conectado", porta },
-    ultimaAtualizacao: new Date().toISOString(), fonteDados: "arduino-serial",
-  } : null;
+  return validar(dados) ? adicionarOrigem(dados, porta) : null;
 }
 
 function selecionarPortasUsb(portas, ultimaPorta) {
@@ -59,13 +69,17 @@ function criarServicoSerial({
   publicar, caminhoPorta = process.env.HORTA_PORTA_SERIAL, ClassePorta = SerialPort,
   intervaloReconexao = 3000, tempoSemLeitura = 12000, tempoDesatualizado = validadeMs,
 }) {
-  const portaFixa = caminhoPorta?.trim() || null;
+  let portaFixa = caminhoPorta?.trim() || null;
   let ativo = false;
   let tarefa = null;
   let cancelando = false;
   let cancelarTentativa = null;
   let cancelarEspera = null;
   let ultimaPorta = null;
+  let ultimaLista = [];
+  let mudancaPorta = Promise.resolve();
+  let geracaoPorta = 0;
+  let medicao = null;
   let estadoAtual = { estado: "aguardando", porta: portaFixa ?? "Busca automática" };
 
   function informar(estado, mensagem, porta = portaFixa ?? "Busca automática") {
@@ -77,7 +91,8 @@ function criarServicoSerial({
   function monitorar(candidata) {
     return new Promise((resolver) => {
       const caminho = candidata.path;
-      informar("procurando", `Procurando Arduino em ${caminho} a 9600 baud.`, caminho);
+      medicao = { porta: caminho, baud: 9600, bytes: 0, linhas: 0, validos: 0, rejeitados: 0, motivos: {} };
+      informar("detectado", `Porta ${caminho} detectada.`, caminho);
       let atual;
       let aberturaPendente = true;
       let fechamentoSolicitado = false;
@@ -127,12 +142,13 @@ function criarServicoSerial({
           }, tempoDesatualizado);
         }
         limite = setTimeout(() => {
-          if (!legado) informar("sem-telemetria", `Nenhuma telemetria V5 válida em ${caminho}. Retomando a busca.`, caminho);
+          if (!legado) informar("sem-telemetria", `Nenhuma telemetria válida em ${caminho}. Retomando a busca.`, caminho);
           fechar();
         }, tempoSemLeitura);
       }
 
       function processarLinha(texto) {
+        medicao.ultimoBruto = texto.replace(/\r$/, "").replace(/[^ -~]/g, "�");
         const diagnostico = texto.trim();
         if (diagnostico === "ERRO LCD" || diagnostico === "ERRO I2C") {
           publicar({ tipo: "diagnostico", dados: {
@@ -141,40 +157,58 @@ function criarServicoSerial({
           return;
         }
 
-        const dados = interpretarLinhaArduino(texto, caminho);
+        const v6 = texto.startsWith("HORTA_V6;") ? interpretarV6(texto) : null;
+        const dados = v6 ? (v6.dados && adicionarOrigem(v6.dados, caminho)) : interpretarLinhaArduino(texto, caminho);
         if (!dados) {
+          rejeitar(v6?.erro ?? "linha não reconhecida");
           // Reconhece a assinatura anterior sem aceitá-la como telemetria V5.
           if (!recebendo && !legado && /(?:^|;)\s*UMIDADE\s*=\s*\d+%\s*(?:;|$)/i.test(texto)
             && /(?:^|;)\s*BRUTO\s*=\s*\d+\s*(?:;|$)/i.test(texto)
             && /(?:^|;)\s*LEITURAS\s*=\s*-?\d+\s*(?:;|$)/i.test(texto)) {
             legado = true;
             recebendo = false;
-            informar("incompativel", `Protocolo anterior detectado em ${caminho}. O painel aguarda o firmware V5.`, caminho);
+            informar("incompativel", `Protocolo anterior detectado em ${caminho}. Esperado V6 ou V5.`, caminho);
+          } else if (!recebendo && !legado && /^HORTA_V\d+;/.test(texto) && !texto.startsWith("HORTA_V6;")) {
+            legado = true;
+            informar("incompativel", `Versão de protocolo incompatível em ${caminho}.`, caminho);
           }
           return;
         }
 
         legado = false;
+        medicao.validos++;
+        medicao.ultimoValido = dados.ultimaAtualizacao;
+        medicao.versao = dados.versao ?? "V5";
         if (!recebendo) {
           confirmado = true;
           recebendo = true;
           ultimaPorta = candidata;
-          informar("conectado", `Telemetria V5 recebida em ${caminho}.`, caminho);
+          informar("conectado", `Telemetria ${medicao.versao} recebida em ${caminho}.`, caminho);
         }
         armarLimites();
         publicar({ tipo: "leitura", dados });
       }
 
+      function rejeitar(motivo) {
+        medicao.rejeitados++;
+        medicao.ultimaRejeicao = motivo;
+        medicao.motivos[motivo] = (medicao.motivos[motivo] ?? 0) + 1;
+      }
+
       function receberBytes(trecho) {
         if (!ativo || concluido || fechamentoSolicitado) return;
+        medicao.bytes += trecho.length;
+        medicao.ultimosBytes = new Date().toISOString();
         for (const caractere of trecho.toString("latin1")) {
           if (caractere === "\n") {
+            medicao.linhas++;
             if (!descartando) processarLinha(linha);
+            else rejeitar("linha acima do limite");
             linha = "";
             descartando = false;
           } else if (!descartando) {
             linha += caractere;
-            if (linha.length > 256) {
+            if (linha.length > limiteLinha + 1 || (linha.length > limiteLinha && caractere !== "\r")) {
               linha = "";
               descartando = true;
             }
@@ -198,6 +232,7 @@ function criarServicoSerial({
 
       cancelarTentativa = fechar;
       try {
+        informar("abrindo", `Abrindo ${caminho} a 9600 baud.`, caminho);
         atual = new ClassePorta({ path: caminho, baudRate: 9600, autoOpen: false });
         atual.on("data", receberBytes);
         atual.on("error", erroDeLeitura);
@@ -216,7 +251,7 @@ function criarServicoSerial({
             concluir();
           } else if (!ativo || fechamentoSolicitado) fechar();
           else {
-            informar("sincronizando", `Porta ${caminho} aberta. Aguardando telemetria V5.`, caminho);
+            informar("sincronizando", `Porta ${caminho} aberta. Aguardando o Arduino iniciar e enviar telemetria.`, caminho);
             armarLimites();
           }
         });
@@ -231,7 +266,8 @@ function criarServicoSerial({
   async function procurar() {
     while (ativo) {
       try {
-        const candidatas = portaFixa ? [{ path: portaFixa }] : selecionarPortasUsb(await ClassePorta.list(), ultimaPorta);
+        if (!portaFixa) ultimaLista = await ClassePorta.list();
+        const candidatas = portaFixa ? [{ path: portaFixa }] : selecionarPortasUsb(ultimaLista, ultimaPorta);
         if (!ativo) return;
         if (!candidatas.length) informar("aguardando", "Nenhum Arduino USB encontrado. A busca continua automaticamente.");
         for (const candidata of candidatas) {
@@ -250,7 +286,37 @@ function criarServicoSerial({
     }
   }
 
-  return {
+  let encerramento = null;
+  function pararSessao() {
+    if (encerramento) return encerramento;
+    ativo = false;
+    cancelando = true;
+    cancelarEspera?.();
+    cancelarTentativa?.();
+    encerramento = Promise.resolve(tarefa).finally(() => {
+      cancelando = false;
+      encerramento = null;
+    });
+    return encerramento;
+  }
+
+  const servico = {
+    diagnostico() {
+      return { ...medicao, modoManual: portaFixa ?? "", portas: ultimaLista.map(p => p.path) };
+    },
+    selecionarPorta(porta) {
+      const geracao = geracaoPorta;
+      const operacao = mudancaPorta.then(async () => {
+        if (geracao !== geracaoPorta || (porta || null) === portaFixa) return;
+        await pararSessao();
+        if (geracao !== geracaoPorta) return;
+        portaFixa = porta || null;
+        medicao = null;
+        servico.iniciar();
+      });
+      mudancaPorta = operacao.catch(() => {});
+      return operacao;
+    },
     iniciar() {
       if (!ativo && !cancelando) {
         ativo = true;
@@ -259,15 +325,12 @@ function criarServicoSerial({
       }
       return estadoAtual;
     },
-    async finalizar() {
-      ativo = false;
-      cancelando = true;
-      cancelarEspera?.();
-      cancelarTentativa?.();
-      await tarefa;
-      cancelando = false;
+    finalizar() {
+      geracaoPorta++;
+      return pararSessao();
     },
   };
+  return servico;
 }
 
 module.exports = { interpretarLinhaArduino, criarServicoSerial };

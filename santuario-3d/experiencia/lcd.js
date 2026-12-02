@@ -7,7 +7,9 @@ const fixas = {
 };
 
 export function linhasDoVisor(dados={}) {
-  if(dados.atual!==true || dados.lcd!=="Disponível") return null;
+  if(dados.atual!==true) return null;
+  if(dados.linhasLCD) return dados.linhasLCD;
+  if(dados.lcd!=="Disponível") return null;
   const { fase, contagem, acionamentos }=dados.santuario ?? {};
   const segundos=Number.isInteger(contagem?.segundos) && contagem.segundos>=0
     ? String(contagem.segundos).padStart(2,"0") : "";

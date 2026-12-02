@@ -7,6 +7,8 @@ const { contextBridge, ipcRenderer } = require("electron");
 contextBridge.exposeInMainWorld("ponteHorta", {
   serial: {
     iniciar: () => ipcRenderer.invoke("serial:iniciar"),
+    diagnostico: () => ipcRenderer.invoke("serial:diagnostico"),
+    selecionarPorta: (porta) => ipcRenderer.invoke("serial:selecionar-porta", porta),
     aoEvento: (callback) => {
       if (typeof callback !== "function") throw new TypeError("A leitura serial precisa receber uma função.");
       const ouvinte = (_evento, dados) => callback(dados);

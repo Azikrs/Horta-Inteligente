@@ -19,6 +19,12 @@ const { criarServicoBiblioteca } = require("./biblioteca-musical");
 const { criarServicoSerial } = require("./serial-arduino");
 
 const ESQUEMA_APLICATIVO = "horta";
+let commitBuild = null;
+try {
+  commitBuild = require("./checkpoint-build.json").commit;
+} catch (erro) {
+  if (erro.code !== "MODULE_NOT_FOUND") throw erro;
+}
 const ORIGEM_APLICATIVO = `${ESQUEMA_APLICATIVO}://aplicativo`;
 const URL_PRINCIPAL = `${ORIGEM_APLICATIVO}/index.html`;
 const caminhoIcone = caminho.join(__dirname, "recursos", "icone-horta.ico");
@@ -41,6 +47,7 @@ const arquivosPrivados = new Set([
   "biblioteca-musical.js",
   "configuracoes-aplicativo.js",
   "serial-arduino.js",
+  "parser-v6.js",
   "forge.config.js",
 ]);
 
@@ -308,6 +315,16 @@ async function concluirEncerramentoSeguro() {
 
 function registrarComunicacaoInterna() {
   registrarManipuladorSeguro("serial:iniciar", () => servicoSerial.iniciar());
+  registrarManipuladorSeguro("serial:diagnostico", () => ({
+    ...servicoSerial.diagnostico(), aplicativo: app.getVersion(), commit: commitBuild,
+  }));
+  registrarManipuladorSeguro("serial:selecionar-porta", async (porta) => {
+    if (encerramentoSolicitado || process.platform !== "win32" || typeof porta !== "string"
+      || (porta !== "" && !/^COM[1-9]\d{0,7}$/.test(porta))) {
+      throw new TypeError("Porta Serial inválida.");
+    }
+    await servicoSerial.selecionarPorta(porta);
+  });
   registrarManipuladorSeguro("configuracoes:carregar", () => servicoConfiguracoes.carregar());
   registrarManipuladorSeguro("configuracoes:salvar", (estadoCompleto) => {
     if (!estadoCompleto || typeof estadoCompleto !== "object" || Array.isArray(estadoCompleto)) {

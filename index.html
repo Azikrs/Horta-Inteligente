@@ -308,6 +308,7 @@
             <div><dt>Tempo de operação</dt><dd id="uptime-v5">—</dd></div>
             <div><dt>Desde o último acionamento</dt><dd id="ultimo-acionamento-v5">—</dd></div>
           </dl>
+          <p id="metricas-v6" hidden><small id="tempos-v6"></small></p>
         </article>
 
         <article class="cartao cartao-fluxo">
@@ -360,7 +361,7 @@
             hidden
           >
             <div class="fluxo-resumo">
-              <span id="nome-fonte-fluxo">Arduino Serial · V5</span>
+              <span id="nome-fonte-fluxo">Arduino Serial</span>
               <strong id="estado-fluxo">Aguardando Arduino</strong>
             </div>
             <figure class="fluxo-mapa" id="instrumento-automacao" data-fase="" data-nivel="" data-atual="false">
@@ -446,7 +447,7 @@
                 </div>
               </section>
               <footer class="san3d-ficha-rodape">
-                <p class="san3d-nota">Montagem ilustrativa · V5</p>
+                <p class="san3d-nota">Montagem ilustrativa</p>
                 <button type="button" id="san3d-diagnostico" aria-haspopup="dialog" aria-controls="painel-detalhes">Diagnóstico <span aria-hidden="true">↗</span></button>
               </footer>
             </div>
@@ -772,7 +773,7 @@
           <section class="destaque-painel-detalhes">
             <span class="estado-painel-detalhes" id="estado-painel-detalhes">Monitorando</span>
             <p id="descricao-painel-detalhes"></p>
-            <small id="valor-painel-detalhes">Arduino Serial · V5</small>
+            <small id="valor-painel-detalhes">Arduino Serial</small>
           </section>
 
           <dl class="metricas-painel-detalhes">
@@ -794,6 +795,17 @@
             <h3 id="titulo-leitura-recente">Último diagnóstico</h3>
             <p id="diagnostico-v5">—</p>
           </section>
+          <details id="diagnostico-transporte" hidden>
+            <summary>Detalhes da comunicação</summary>
+            <p id="diagnostico-contadores"></p>
+            <pre id="diagnostico-bruto"></pre>
+            <form id="diagnostico-porta">
+              <label>Porta Serial <input id="diagnostico-porta-manual" placeholder="Busca automática" maxlength="12" pattern="[Cc][Oo][Mm][1-9][0-9]*" aria-describedby="diagnostico-porta-ajuda" /></label>
+              <button type="submit">Aplicar</button>
+              <small id="diagnostico-porta-ajuda">Exemplo: COM5. Deixe em branco para busca automática.</small>
+            </form>
+            <p id="diagnostico-falha" role="status"></p>
+          </details>
         </div>
       </div>
     </dialog>

@@ -198,9 +198,9 @@ body[data-edicao="living"] #ambiente-player {
 }
 .fluxo-mapa[data-atual="true"][data-nivel="BAIXO"]:not([data-fase="REPOSICAO"]) .fluxo-equipamentos li:nth-child(-n+2),
 .fluxo-mapa[data-fase="REPOSICAO"] .fluxo-equipamentos li:first-child { border-color: var(--amber-11); }
-.fluxo-mapa[data-fase="REPOSICAO"] .fluxo-equipamentos li:nth-child(n+2),
-.fluxo-mapa[data-fase="REPOSICAO"] .fluxo-equipamentos li:nth-child(n+2)::after,
-.fluxo-mapa[data-fase="REPOSICAO"] #fluxo-comando {
+.fluxo-mapa:is([data-fase="REPOSICAO"],[data-fase="REPONDO"]) .fluxo-equipamentos li:nth-child(n+2),
+.fluxo-mapa:is([data-fase="REPOSICAO"],[data-fase="REPONDO"]) .fluxo-equipamentos li:nth-child(n+2)::after,
+.fluxo-mapa:is([data-fase="REPOSICAO"],[data-fase="REPONDO"]) #fluxo-comando {
   border-color: var(--fluxo-reposicao);
   color: var(--fluxo-reposicao);
 }

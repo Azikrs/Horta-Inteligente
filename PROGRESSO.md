@@ -147,3 +147,9 @@ Base Experience Refinement `2979bad`, com retirada local da opção Contemplar i
 O documento pede o Horta_V6_Revisado.ino de SHA-256 9985a51801543f33aa61d12dc02721f1cd926e907b9806f3b8fea393b2a24a61. A cópia localizada em Downloads chama-se Horta_V6.ino, SHA-256 b6cd71d66058be5263a954214f07a390a19a1a46be320291cdd961d2890718d4. Seu contrato Serial é verificável, mas ela rearma imediatamente após nível normal fora da proteção, sem os 2 s normais contínuos descritos no documento. A integração desktop parte apenas do formato confirmado na cópia local e no documento. A revisão correta, a compilação do firmware e qualquer gravação em hardware ficam pendentes. A enumeração Windows local só encontrou COM1, sem evidência de Arduino conectado.
 
 Próxima ação: validar o contrato V6 byte a byte, manter suporte explícito ao V5 da release anterior, conectar o diagnóstico e gerar a candidata de uso no SENAC. A medição da base ocorrerá em worktree separado.
+
+## Core Solidification · B1
+
+O arquivo revisado entregue na retomada confere com o SHA-256 do documento e foi preservado byte a byte em `arduino/Horta_V6_Revisado`. Corrige o rearme, os contadores durante a volta de millis() e o tratamento de LCD ausente. Os campos do protocolo são os mesmos da cópia anterior. Acrescentados parser V6, recuperação de linhas grandes, diagnóstico de transporte, seleção manual e visor pelas linhas reais recebidas. A compatibilidade V5 foi mantida para o portátil anterior e placas já preparadas. A suíte passou com 52 testes. O Electron de desenvolvimento passou as cinco fases, rejeitou linha inválida sem atualizar o estado, mostrou as linhas do LCD e reconectou COM22 → COM23, com transporte simulado.
+
+Ação seguinte: gerar e provar o executável Windows desta referência, confirmar o commit embutido e publicar a candidata `v1.2.0-beta.1`. A compilação AVR corre separadamente. COM1 é a única porta encontrada localmente e a validação física segue pendente.
