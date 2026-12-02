@@ -129,3 +129,7 @@ O Electron verificou reposição pela COM simulada, dados antigos, desconexão, 
 ## Experience Refinement · C
 
 Sistema agrupa origem, descrição e diagnóstico. A ajuda de atalhos fica abaixo do grupo. O rodapé mantém a confirmação de redefinição e diferencia suas ações pelo preenchimento. O intervalo de 1 minuto passa pelas validações do renderer e do processo principal. O temporizador existente continua respeitando diálogos e reinicia após fechar o diagnóstico. Próximo lote: corrigir a troca da bancada e da inspeção.
+
+## Experience Refinement · D
+
+A imagem da próxima vista é decodificada antes da troca. A transição deixa de inserir uma segunda cópia do render sobre os controles antigos. A vista, os textos e a navegação são trocados juntos. O mesmo enquadramento serve do primeiro quadro ao repouso. As imagens de cenário e de inspeção não entram em seleção ou arraste. O botão Explorar montagem preserva posição e proporções com contraste reforçado. Próximo lote: regressão, comparativos, vídeo e medições.

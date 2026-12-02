@@ -81,7 +81,7 @@ html body[data-edicao="living"][data-pagina-ativa="santuario"] .painel-aplicacao
   opacity: 0;
   transition: opacity var(--lm-lente-tempo) var(--lm-ease);
 }
-html body[data-edicao="living"]:is([data-experiencia],[data-exp-troca]) .painel-aplicacao > .cabecalho-aplicacao::before {
+html body[data-edicao="living"]:is([data-experiencia],[data-exp-troca="entrada"]) .painel-aplicacao > .cabecalho-aplicacao::before {
   opacity: 1;
 }
 html body[data-edicao="living"] .cabecalho-aplicacao .cabecalho-conteudo {
@@ -261,8 +261,14 @@ html body[data-edicao="living"] #santuario #experiencia-entrar {
   border-radius: 32px;
   min-height: 52px;
   font-size: .94rem;
-  --lm-transmissao: #17241c91;
+  --lm-transmissao: #1b2f24bd;
+  justify-content: space-between;
 }
+html body[data-edicao="living"] #santuario #experiencia-entrar:is(:hover,:focus-visible) {
+  --lm-transmissao: #2b4435d9;
+}
+#santuario #experiencia-entrar:focus-visible { outline-offset: 4px; }
+.santuario-cena img { user-select: none; -webkit-user-drag: none; }
 .lm-seta {
   display: grid;
   place-items: center;

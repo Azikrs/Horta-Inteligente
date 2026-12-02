@@ -271,23 +271,19 @@ function cancelarAnimacao() {
   camada=null;
   document.body.removeAttribute("data-exp-troca");
 }
-async function transitar(img, duracao) {
-  if(!podeAnimar() || img===imagem) return;
+function animarCamada(de, para, duracao) {
+  animacao=camada.animate([{opacity:de},{opacity:para}],
+    {duration:duracao,easing:"cubic-bezier(.16,1,.3,1)",fill:"both"});
+  return animacao.finished.catch(()=>{});
+}
+function prepararTransicao(alvo) {
   camada=document.createElement("div");
   camada.className="experiencia-transicao";
   camada.setAttribute("aria-hidden","true");
   camada.style.setProperty("--exp-topo",Math.max(0,cabecalho.getBoundingClientRect().bottom)+"px");
-  if(img) {
-    const frame=document.createElement("div");
-    frame.className="experiencia-quadro";
-    frame.append(img);
-    camada.append(frame);
-  }
   document.body.append(camada);
-  document.body.toggleAttribute("data-exp-troca",true);
-  animacao=camada.animate([{opacity:0},{opacity:.54,offset:.38},{opacity:1}],
-    {duration:duracao,easing:"cubic-bezier(.16,1,.3,1)",fill:"both"});
-  await animacao.finished.catch(()=>{});
+  document.body.dataset.expTroca=estado.atual.tela==="santuario" ? "entrada"
+    : alvo.tela==="santuario" ? "saida" : "vista";
 }
 async function mover(evento) {
   const focoMenu=document.activeElement;
@@ -318,12 +314,20 @@ async function mover(evento) {
     if(alvo.tela!=="santuario" && !foto) throw Error("Vista indisponível");
     const img=foto ? await decodificar(foto) : null;
     if(!manter()) return;
-    await transitar(img,origem.tela==="santuario" || alvo.tela==="santuario" ? 310 : 250);
+    const animar=podeAnimar() && img!==imagem;
+    if(animar) {
+      prepararTransicao(alvo);
+      await animarCamada(0,1,110);
+    }
     if(!manter()) return;
     estado=mudarExperiencia(estado,{tipo:"pronto",revisao});
-    cancelarAnimacao();
     aplicar(img,foto,origem);
     escrever("experiencia-status","");
+    if(animar) {
+      animacao.cancel();
+      await animarCamada(1,0,180);
+    }
+    if(estado.revisao===revisao) cancelarAnimacao();
   } catch {
     if(!manter()) return;
     estado=mudarExperiencia(estado,{tipo:"falha",revisao});
