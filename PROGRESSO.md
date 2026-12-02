@@ -125,3 +125,7 @@ O widget usa a mesma sessão e o mesmo controle de posição da Estação. A pro
 O Fluxo reúne três trajetos separados: comando elétrico, telemetria e caminho da água. Os quatro renders de peças são locais. Somente dados atuais realçam o trajeto; sem leitura recente o comando fica indeterminado. O seletor identifica a aba por forma e sublinhado.
 
 O Electron verificou reposição pela COM simulada, dados antigos, desconexão, demonstração e troca por seta. Próximo lote: Configurações e inatividade.
+
+## Experience Refinement · C
+
+Sistema agrupa origem, descrição e diagnóstico. A ajuda de atalhos fica abaixo do grupo. O rodapé mantém a confirmação de redefinição e diferencia suas ações pelo preenchimento. O intervalo de 1 minuto passa pelas validações do renderer e do processo principal. O temporizador existente continua respeitando diálogos e reinicia após fechar o diagnóstico. Próximo lote: corrigir a troca da bancada e da inspeção.

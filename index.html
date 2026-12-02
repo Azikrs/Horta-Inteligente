@@ -899,9 +899,11 @@
               </details>
             </section>
             <section class="painel-configuracao" id="ajustes-sistema" role="tabpanel" aria-labelledby="aba-ajustes-sistema" data-painel-configuracao="sistema" hidden>
-              <label class="item-configuracao"><span><strong>Fonte de dados</strong></span><select id="seletor-fonte-dados" aria-label="Fonte de dados"><option value="arduino">Arduino Serial</option><option value="simulador">Demonstração</option></select></label>
-              <label class="item-configuracao" data-termos="modo ambiente screensaver"><span><strong>Abrir Ambiente após inatividade</strong></span><select data-tipo-configuracao="numero" data-configuracao="interface.modoAmbienteMinutos"><option value="0">Nunca</option><option value="2">2 minutos</option><option value="5">5 minutos</option><option value="10">10 minutos</option><option value="20">20 minutos</option></select></label>
-              <div class="item-configuracao"><span><strong>Comunicação com o Arduino</strong></span><button id="diagnostico-configuracoes" type="button" aria-haspopup="dialog" aria-controls="painel-detalhes">Diagnóstico</button></div>
+              <label class="item-configuracao" data-termos="modo ambiente screensaver"><span><strong>Abrir Ambiente após inatividade</strong></span><select data-tipo-configuracao="numero" data-configuracao="interface.modoAmbienteMinutos"><option value="0">Nunca</option><option value="1">1 minuto</option><option value="2">2 minutos</option><option value="5">5 minutos</option><option value="10">10 minutos</option><option value="20">20 minutos</option></select></label>
+              <section class="grupo-comunicacao" aria-labelledby="ajustes-comunicacao">
+                <div class="item-configuracao"><span><strong id="ajustes-comunicacao">Comunicação com o Arduino</strong><small>Consulte a porta Serial e a última leitura da horta.</small></span><button id="diagnostico-configuracoes" type="button" aria-haspopup="dialog" aria-controls="painel-detalhes">Diagnóstico</button></div>
+                <label class="item-configuracao"><span><strong>Fonte de dados</strong></span><select id="seletor-fonte-dados" aria-label="Fonte de dados"><option value="arduino">Arduino Serial</option><option value="simulador">Demonstração</option></select></label>
+              </section>
               <p class="ajustes-atalho"><kbd>Ctrl</kbd> <kbd>K</kbd> abre a paleta de comandos. <kbd>Esc</kbd> volta ou fecha o diálogo ativo.</p>
             </section>
           </div>

@@ -111,7 +111,7 @@ const esquemaConfiguracoes = {
     modoAmbienteMinutos: {
       tipo: "enumNumero",
       padrao: 0,
-      valores: [0, 2, 5, 10, 20],
+      valores: [0, 1, 2, 5, 10, 20],
     },
   },
   horta: {

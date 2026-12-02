@@ -1943,6 +1943,9 @@
       atualizarInformacoesSistema();
     });
     documento.addEventListener("configuracoesprontas", conectarConfiguracoes);
+    documento.addEventListener("eventohorta", ({ detail }) => {
+      if (detail.tipo === "detalhes" && detail.acao === "fechou") agendarModoAmbiente();
+    });
     documento.addEventListener("visibilitychange", () => {
       if (documento.hidden) sairModoAmbiente({ restaurarFoco: false });
       else agendarModoAmbiente();
