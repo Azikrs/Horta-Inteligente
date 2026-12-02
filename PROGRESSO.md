@@ -167,3 +167,11 @@ Primeira candidata publicada em `v1.2.0-beta.1` (`049d79d`), incluindo o portát
 A auditoria está em `CORE_AUDITORIA.md`. Este lote traz Electron 43.8.13, music-metadata 11.16.1, restrições de diretórios no protocolo e instância única por perfil. Não houve exclusão de material histórico. O ensaio curto com música, V6 fragmentado e fechamento passou. A avaliação comparável faz cinco aberturas por versão antes do ensaio de 60 min.
 
 Próxima ação: validar uma clonagem remota limpa e publicar o próximo portátil após confirmar as provas deste lote. Preservar a série de desempenho e esperar a duração real do ensaio longo antes de fechar o gate técnico.
+
+## Core Solidification · D1
+
+Portátil `v1.2.0-beta.2` publicado a partir de `1f748e7`. Clone remoto limpo em caminho com espaços, npm ci, suíte, build e extração em outro diretório passaram. Hash do sketch oficial também conferiu no clone. O pacote passou pelas quatro rotas offline, diagnóstico, instância única e enumeração nativa. Os novos testes de persistência elevam a suíte de fonte a 54. As duas integrações V5 e V6 passaram com Serial simulada. [Evidências](documentacao-visual/27-core-solidification/INDEX.md).
+
+Ensaio real de 3.600 s em execução no Electron. Log local em AppData\Local\Temp\horta-core\sessao-60min.jsonl e PID em sessao-60min.pid. Não reiniciar a prova se esse processo estiver ativo. Se for preciso executá-la em outro computador, abra Electron com `ferramentas/validar-sessao.cjs`, passando o caminho do JSONL e 3600. O procedimento usa perfil isolado e não toca na porta física.
+
+Próxima ação: recolher a série final e conferir duração, contagens, evolução de CPU e memória e fechamento da porta simulada. A validação física no laboratório segue pendente. A autorização de desligamento foi revogada e o computador fica ligado.

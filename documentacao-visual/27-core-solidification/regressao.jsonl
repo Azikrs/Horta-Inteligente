@@ -1,0 +1,5 @@
+{"etapa":"fases, contagens, pausa, fila de transições, LCD, Fluxo e COM17","fases":["NORMAL","CONFIRMACAO","REPOSICAO","REARME","AGUARDA_NIVEL","PROTECAO","REARME_PROTECAO"]}
+{"modal":498,"estrutura":496,"altura":"498.047px","min":"0px"}
+{"teste":"cores do cabeçalho Claro","fundo":"rgba(0, 0, 0, 0)","texto":"rgb(246, 248, 242)","apoio":"rgb(72, 98, 81)"}
+{"etapa":"dez trocas com música","antesDasTrocas":3.824,"depoisDasTrocas":9.907834,"mesmaFaixa":true}
+{"concluido":true,"offline":true,"webgl":0,"rotas":4,"faixaContinua":true}

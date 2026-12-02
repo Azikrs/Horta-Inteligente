@@ -9,7 +9,7 @@
 | `serial-arduino.js`, `parser-v6.js`, `telemetria-v5.js` | Abrem uma porta por vez. Delimitam e validam a linha antes de enviar dados. Separam estado USB, atualidade e a fase física. O contrato V5 é mantido explicitamente para o parque existente. |
 | `fonte-serial.js`, `principal.js` | Entregam eventos ao renderer, descartam gerações antigas e recebem estado sem depender da demonstração. O Painel e as outras rotas derivam do mesmo evento normalizado. |
 | `configuracoes-aplicativo.js`, `configuracoes.js` | Validam versão e preferências. O processo principal grava com arquivo temporário e rename. A recuperação preserva o arquivo corrompido quando o SO permite. |
-| `biblioteca-musical.js`, `estacao.js`, `sons.js` | Indexação local e cancelável. As capas e faixas são resolvidas por ID, com verificação de caminho real abaixo da pasta autorizada. Estação, miniplayer e Ambiente partilham um elemento de mídia. |
+| `biblioteca-musical.js`, `estacao.js`, `sons.js` | Indexação local serializada. As capas e faixas são resolvidas por ID, com verificação de caminho real abaixo da pasta autorizada. Estação, miniplayer e Ambiente partilham um elemento de mídia. |
 | `interface-sistema.js`, `santuario-3d/experiencia`, `recursos` | Navegação, foco, temas e temporizadores no renderer. O caminho padrão usa renders locais, com cache de vistas limitado. O LCD exibe as linhas recebidas. |
 | `forge.config.js`, `ferramentas/portatil` | Forge empacota Electron e dependências de produção. O módulo SerialPort usa Node-API e fica fora do ASAR. O inicializador extrai por versão no perfil do Windows. |
 
@@ -25,6 +25,8 @@
 | P3 | O mesmo redimensionamento calculava o visor duas vezes e repetia a escrita da mesma matriz. | Uma passagem por redimensionamento e escrita do transform apenas quando muda. A calibração dos visores permanece a mesma. |
 
 O serviço do Electron aceita somente o remetente da janela principal. Argumentos com efeitos são validados e o renderer recebe apenas o contexto necessário. A seleção manual no Windows aceita a forma `COMn`. O aplicativo filtra controles da última linha bruta e mostra o texto com `textContent`. A telemetria fica em memória. A janela não concede permissões, não abre pop-ups de navegação e não expõe comandos de atuação. [Checklist Electron](https://www.electronjs.org/docs/latest/tutorial/security) · [IPC Electron](https://www.electronjs.org/docs/latest/tutorial/ipc)
+
+O fechamento aguarda por tempo limitado as escritas já iniciadas. Uma leitura individual de metadados em disco lento pode continuar até a saída do processo. Solicitou-se uma janela curta de encerramento para que uma biblioteca indisponível não impeça fechar o aplicativo. As preferências e o índice já gravados usam substituição atômica.
 
 ## Dependências e arquivos preservados
 
