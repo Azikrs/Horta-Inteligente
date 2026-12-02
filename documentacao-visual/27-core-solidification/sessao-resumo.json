@@ -1,0 +1,14 @@
+﻿{
+    "duracaoMs":  3600125,
+    "trocas":  60,
+    "amostras":  61,
+    "enviados":  3570,
+    "validos":  3570,
+    "rejeitados":  0,
+    "externos":  0,
+    "memInicioMiB":  656.9,
+    "memFimMiB":  514.9,
+    "memMinApos5m":  509.3,
+    "memMaxApos5m":  550,
+    "cpuNucleoPercentual":  41.2
+}

@@ -37,4 +37,10 @@ Nas três primeiras entradas por rota com Electron 43.8.13 nas duas versões, a 
 
 ## Sessão prolongada
 
-Ensaio de 60 minutos iniciado com música sintética, Serial V6 fragmentada a cada segundo e uma troca de rota por minuto. A série de encerramento permanece pendente neste checkpoint.
+O Electron completou **60 min e 0,125 s**, 60 trocas de rota e 61 amostras. A música permaneceu em reprodução nas amostras. O backend aceitou os **3.570 pacotes V6 simulados enviados**, sem rejeições. A janela fechou e a porta simulada foi liberada antes do fim do ensaio. Foram registradas zero requisições externas.
+
+A memória terminou em **514,9 MiB**, ante 656,9 MiB na primeira amostra. Depois dos primeiros cinco minutos ficou entre 509,3 e 550,0 MiB. A CPU acumulada equivaleu a 41,2% de um núcleo, em média. [Série completa](sessao-60min.jsonl) · [Resumo](sessao-resumo.json)
+
+A suíte final passou com **54 testes** na cópia de trabalho e no clone separado atualizado pelo GitHub. O portátil mantém o commit de runtime informado em [release.json](release.json). Os checkpoints posteriores acrescentaram testes e evidências.
+
+**Status** · candidata para uso assistido no SENAC. A certificação Beyond Beta ainda depende da validação presencial com o Arduino, a montagem e o ambiente do laboratório.

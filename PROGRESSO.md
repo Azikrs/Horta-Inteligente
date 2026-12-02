@@ -179,3 +179,9 @@ Próxima ação: recolher a série final e conferir duração, contagens, evolu�
 ## Core Solidification · D2
 
 A regressão do player confirmou erro de arquivo inválido, troca para a próxima faixa válida, pausa, volume e busca. Validação adicional mediu primeiras entradas por rota e confirmou composição acelerada nesta máquina. O ensaio sem aceleração segue sendo a referência para o SENAC. Nenhuma alteração de runtime após o build da beta.2. Próxima ação é aguardar as 60 amostras e registrar o fechamento. A certificação física permanece pendente.
+
+## Core Solidification · D3
+
+Encerrada a validação de software. O ensaio completou 60 minutos e 60 trocas de rota, aceitou 3.570 de 3.570 pacotes simulados e liberou a porta simulada ao fechar. A música permaneceu ativa e não houve requisições externas. A memória terminou em 514,9 MiB. Os 54 testes passaram no workspace e no clone separado atualizado pelo GitHub. [Resultados e série](documentacao-visual/27-core-solidification/INDEX.md)
+
+O portátil publicado é a candidata `v1.2.0-beta.2`, com runtime `1f748e7`. Os commits posteriores reúnem evidências e testes. A próxima ação é a validação presencial com o Arduino no laboratório, seguindo o [guia SENAC](GUIA_SENAC.md). O marco Beyond Beta permanece aberto. O computador fica ligado conforme a instrução atual.
