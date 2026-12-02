@@ -1,0 +1,107 @@
+body[data-edicao="living"] #modo-ambiente {
+  --ambiente-margem: clamp(32px, 5.2vw, 104px);
+  display: grid;
+  grid-template: minmax(0, 1fr) auto minmax(26px, .16fr) auto minmax(0, 1fr) / minmax(0, clamp(365px, 27vw, 445px)) 1fr;
+  padding: 82px var(--ambiente-margem) 106px;
+  overflow: auto;
+  cursor: default;
+  background:
+    linear-gradient(90deg, #08150fe8 0%, #09160ed2 23%, #0a18106c 38%, transparent 56%),
+    linear-gradient(0deg, #08150fb0, transparent 31%),
+    var(--san-cena, url("recursos/apresentacao/santuario.webp")) center / cover no-repeat #0d1b14;
+}
+#modo-ambiente[hidden] { display: none !important; }
+body[data-edicao="living"] #modo-ambiente .centro-modo-ambiente {
+  grid-area: 2 / 1;
+  margin: 0;
+}
+#modo-ambiente:focus { outline: none; }
+body[data-edicao="living"] #modo-ambiente .centro-modo-ambiente > time {
+  color: var(--lm-claro);
+  font: 340 clamp(5rem, 9.5vw, 10rem)/.9 "Segoe UI", system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -.072em;
+}
+#modo-ambiente .data-modo-ambiente {
+  margin: 16px 0 0;
+  color: var(--lm-meta);
+  font-size: clamp(.98rem, 1.35vw, 1.25rem);
+}
+
+body[data-edicao="living"] #ambiente-player {
+  grid-area: 4 / 1;
+  align-self: start;
+  position: relative;
+  display: grid;
+  grid-template-columns: clamp(110px, 8.5vw, 144px) minmax(0, 1fr);
+  align-items: center;
+  gap: 16px;
+  padding: 15px;
+  border-radius: 24px;
+  color: var(--lm-claro);
+  --lm-transmissao: #14231bce;
+}
+.ambiente-capa {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  position: relative;
+  overflow: hidden;
+  border-radius: 13px;
+  color: #cbdec7;
+  background: linear-gradient(145deg,#3a5845,#23372c);
+  box-shadow: inset 0 1px #eaf5e83a;
+}
+.ambiente-capa > svg { width: 34%; }
+.ambiente-capa img { position: absolute; width: 100%; height: 100%; object-fit: cover; }
+#ambiente-player [hidden] { display: none !important; }
+.ambiente-musica { min-width: 0; }
+.ambiente-faixa { max-height: 7.5em; overflow: auto; overflow-wrap: anywhere; }
+.ambiente-faixa h2 { margin: 0; font-size: 1.12em; line-height: 1.2; font-weight: 650; }
+.ambiente-faixa p { margin: 5px 0 0; color: var(--lm-meta); font-size: .86em; line-height: 1.35; }
+.ambiente-reproducao { margin-top: 8px; }
+.ambiente-progresso input {
+  width: 100%;
+  margin: 0;
+  accent-color: #c4dfb7;
+  cursor: pointer;
+}
+.ambiente-progresso > div {
+  display: flex;
+  justify-content: space-between;
+  color: var(--lm-meta);
+  font-size: .75em;
+  font-variant-numeric: tabular-nums;
+}
+.ambiente-controles { display: flex; gap: 5px; margin-top: 5px; }
+.ambiente-controles button, .ambiente-abrir {
+  color: inherit;
+  background: #ffffff0c;
+  border: 1px solid transparent;
+  border-radius: 21px;
+  font: inherit;
+  cursor: pointer;
+  transition: background-color var(--lm-soltar), transform var(--lm-pressionar);
+}
+.ambiente-controles button { display: grid; place-items: center; width: 42px; height: 42px; }
+.ambiente-controles button[data-acao-player="alternar"] { background: #bdd6b42e; border-color: #d4edcc42; }
+.ambiente-controles button:is(:hover,:focus-visible), .ambiente-abrir:is(:hover,:focus-visible) { background: #d9ead83b; }
+.ambiente-controles button:active, .ambiente-abrir:active { transform: scale(var(--lm-press-escala)); }
+.ambiente-controles svg { width: 19px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linejoin: round; stroke-linecap: round; }
+.ambiente-pausa, #ambiente-player[data-reproduzindo="true"] .ambiente-play { display: none; }
+#ambiente-player[data-reproduzindo="true"] .ambiente-pausa { display: block; }
+.ambiente-abrir { margin-top: 12px; padding: 7px 11px; font-size: .86em; }
+.ambiente-abrir span { margin-inline-start: 4px; }
+
+@media (max-width: 820px) {
+  body[data-edicao="living"] #modo-ambiente {
+    --ambiente-margem: clamp(16px, 5vw, 36px);
+    grid-template-columns: minmax(0, 340px) 1fr;
+    background:
+      linear-gradient(0deg,#08160fe6 0%,#08160fb5 33%,#08160f36 68%,transparent 86%),
+      var(--san-cena, url("recursos/apresentacao/santuario.webp")) 61% center / cover no-repeat #0d1b14;
+    grid-template-rows: minmax(45px, 1fr) auto 20px auto;
+  }
+  body[data-edicao="living"] #ambiente-player { grid-template-columns: 80px minmax(0, 1fr); padding: 12px; gap: 12px; }
+  body[data-edicao="living"] #modo-ambiente .centro-modo-ambiente > time { font-size: clamp(3.7rem, 13vw, 6.5rem); }
+}

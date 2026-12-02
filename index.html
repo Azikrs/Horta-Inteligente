@@ -29,6 +29,7 @@
     <link rel="stylesheet" href="living-edition.css" />
     <link rel="stylesheet" href="interface-edition.css" />
     <link rel="stylesheet" href="liquid-motion.css" />
+    <link rel="stylesheet" href="experience-refinement.css" />
   </head>
 
   <body data-edicao="living" class="inicializacao-ativa" data-painel-santuario="true" data-pagina-ativa="santuario">
@@ -923,16 +924,35 @@
     </footer>
     </div>
 
-    <section class="modo-ambiente" id="modo-ambiente" hidden inert aria-label="Modo ambiente da Horta Inteligente">
-      <div class="san-folhagem" aria-hidden="true"></div>
+    <section class="modo-ambiente" id="modo-ambiente" hidden inert tabindex="-1" aria-label="Modo ambiente da Horta Inteligente">
       <div class="centro-modo-ambiente">
-        <p class="san-rotulo-ambiente">Ambiente</p>
         <time data-dado-ambiente="hora">--:--</time>
         <p class="data-modo-ambiente" data-dado-ambiente="data">--</p>
       </div>
-      <footer>
-        <button class="botao-controle lm-vidro" id="voltar-ambiente" type="button">Voltar</button>
-      </footer>
+      <section class="ambiente-player lm-vidro" id="ambiente-player" aria-label="Música">
+        <div class="ambiente-capa" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.45"><path d="M9 18V6l11-2v12M9 18a3 2 0 1 1-3-2 3 2 0 0 1 3 2Zm11-2a3 2 0 1 1-3-2 3 2 0 0 1 3 2Z"/></svg>
+          <img alt="" draggable="false" hidden />
+        </div>
+        <div class="ambiente-musica">
+          <div class="ambiente-faixa">
+            <h2 id="ambiente-musica-titulo">Música na estufa</h2>
+            <p id="ambiente-musica-artista">Escolha uma faixa da sua coleção local.</p>
+          </div>
+          <button class="ambiente-abrir" type="button" data-abrir-estacao>Abrir Estação <span aria-hidden="true">↗</span></button>
+          <div class="ambiente-reproducao" hidden>
+            <div class="ambiente-progresso">
+              <input id="ambiente-progresso" type="range" min="0" max="1000" value="0" aria-label="Posição da faixa" />
+              <div><span id="ambiente-tempo">0:00</span><span id="ambiente-duracao">—</span></div>
+            </div>
+            <div class="ambiente-controles">
+              <button data-acao-player="anterior" type="button" aria-label="Faixa anterior"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 5 8 12l10 7ZM5 5v14"/></svg></button>
+              <button data-acao-player="alternar" type="button" aria-label="Reproduzir"><svg class="ambiente-play" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 11 7-11 7Z"/></svg><svg class="ambiente-pausa" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5v14m6-14v14"/></svg></button>
+              <button data-acao-player="proxima" type="button" aria-label="Próxima faixa"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 5 10 7-10 7ZM19 5v14"/></svg></button>
+            </div>
+          </div>
+        </div>
+      </section>
     </section>
 
     <dialog class="central-configuracoes" id="central-configuracoes" aria-labelledby="titulo-central-configuracoes">

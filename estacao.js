@@ -42,6 +42,10 @@
     miniCapa: document.querySelector("#mini-player-capa"),
     miniImagem: document.querySelector("#mini-player-imagem"),
     miniBarra: document.querySelector("#mini-player-barra"),
+    ambiente: document.querySelector("#ambiente-player"),
+    ambienteProgresso: document.querySelector("#ambiente-progresso"),
+    ambienteTempo: document.querySelector("#ambiente-tempo"),
+    ambienteDuracao: document.querySelector("#ambiente-duracao"),
     listaFila: document.querySelector("#lista-fila-estacao"),
     filaVazia: document.querySelector("#fila-vazia-estacao"),
     quantidadeFila: document.querySelector("#quantidade-fila-estacao"),
@@ -563,6 +567,16 @@
     elementos.miniTitulo.title = elementos.miniTitulo.textContent;
     elementos.miniArtista.title = elementos.miniArtista.textContent;
     aplicarCapa(faixa);
+    const widget = elementos.ambiente;
+    widget.querySelector("h2").textContent = faixa?.titulo ?? "Música na estufa";
+    widget.querySelector("#ambiente-musica-artista").textContent = faixa?.artista ?? "Escolha uma faixa da sua coleção local.";
+    widget.querySelector(".ambiente-reproducao").hidden = !faixa;
+    widget.querySelector(".ambiente-abrir").hidden = Boolean(faixa);
+    const imagem = widget.querySelector("img");
+    const capa = faixa ? obterUrlCapa(faixa) : "";
+    if (capa) imagem.src = capa;
+    else imagem.removeAttribute("src");
+    imagem.hidden = !capa;
     atualizarFavorito();
     renderizarBiblioteca();
   }
@@ -620,6 +634,7 @@
     const tocando = !elementos.audio.paused && !elementos.audio.ended;
     elementos.pagina.dataset.reproduzindo = String(tocando);
     elementos.miniPlayer.dataset.reproduzindo = String(tocando);
+    elementos.ambiente.dataset.reproduzindo = String(tocando);
     document.querySelectorAll('[data-acao-player="alternar"]').forEach((botao) => {
       botao.setAttribute("aria-label", tocando ? "Pausar" : "Reproduzir");
     });
@@ -881,6 +896,13 @@
       ? `−${formatarTempo(Math.max(duracao - (proporcao * duracao), 0))}`
       : "−–:––";
     elementos.miniBarra.style.width = `${progresso / 10}%`;
+    if (document.body.classList.contains("modo-ambiente-ativo")) {
+      elementos.ambienteProgresso.value = elementos.progressoMusica.value;
+      elementos.ambienteProgresso.style.setProperty("--progresso", `${progresso / 10}%`);
+      elementos.ambienteProgresso.disabled = !duracao;
+      elementos.ambienteTempo.textContent = elementos.tempoAtual.textContent;
+      elementos.ambienteDuracao.textContent = duracao ? formatarTempo(duracao) : "—";
+    }
   }
 
   function atualizarProgresso() {
@@ -914,8 +936,8 @@
     emitirEstadoMusica();
   }
 
-  function previsualizarProgresso() {
-    const proporcao = Math.max(0, Math.min(Number(elementos.progressoMusica.value) / 1000, 1));
+  function previsualizarProgresso(evento) {
+    const proporcao = Math.max(0, Math.min(Number(evento.currentTarget.value) / 1000, 1));
     estado.ajustandoProgresso = true;
     estado.proporcaoProgressoPendente = proporcao;
     elementos.pagina.dataset.ajustandoProgresso = "true";
@@ -1561,6 +1583,16 @@
     elementos.progressoMusica.addEventListener("change", confirmarProgresso);
     elementos.progressoMusica.addEventListener("pointerup", confirmarProgresso);
     elementos.progressoMusica.addEventListener("pointercancel", confirmarProgresso);
+    elementos.ambienteProgresso.addEventListener("input", previsualizarProgresso);
+    for (const evento of ["change", "pointerup", "pointercancel"]) {
+      elementos.ambienteProgresso.addEventListener(evento, confirmarProgresso);
+    }
+    elementos.ambiente.querySelector("img").addEventListener("error", evento => {
+      evento.currentTarget.hidden = true;
+    });
+    document.addEventListener("mudancamodoambiente", evento => {
+      if (evento.detail.ativo) atualizarProgresso();
+    });
     elementos.volume.addEventListener("input", () => {
       const volume = Number(elementos.volume.value) / 100;
       alterarConfiguracao("audio.musica.volume", volume);

@@ -1042,11 +1042,13 @@
     corpoDocumento.classList.add("modo-ambiente-ativo");
     documento.querySelector("#conteudo-principal").inert = true;
     atualizarBotoesNavegacao();
-    focarComSeguranca(documento.querySelector("#voltar-ambiente"));
+    focarComSeguranca(elementos.modoAmbiente);
     atualizarRelogioAmbiente();
     escopoAplicacao.clearInterval(estado.relogioModoAmbiente);
     estado.relogioModoAmbiente = escopoAplicacao.setInterval(atualizarRelogioAmbiente, 1000);
-    escopoAplicacao.requestAnimationFrame(() => elementos.modoAmbiente.classList.add("esta-visivel"));
+    escopoAplicacao.requestAnimationFrame(() => {
+      if (estado.modoAmbienteAtivo) elementos.modoAmbiente.classList.add("esta-visivel");
+    });
     emitirEvento("mudancamodoambiente", { ativo: true });
     return true;
   }
@@ -1097,7 +1099,8 @@
       `#${identificador}-modo-ambiente`,
     ];
     documento.querySelectorAll(seletores.join(",")).forEach((elemento) => {
-      elemento.textContent = String(valor ?? "--");
+      const texto = String(valor ?? "--");
+      if (elemento.textContent !== texto) elemento.textContent = texto;
     });
   }
 
@@ -1832,7 +1835,7 @@
     } else if (elementos.centralConfiguracoes?.open) {
       evento.preventDefault();
       fecharConfiguracoes();
-    } else if (estado.modoAmbienteAtivo) {
+    } else if (estado.modoAmbienteAtivo && !documento.querySelector("dialog[open], :popover-open")) {
       evento.preventDefault();
       sairModoAmbiente();
     } else if (!documento.querySelector("dialog[open], :popover-open")
@@ -1917,9 +1920,9 @@
     }
     documento.querySelector("#nav-santuario-ambiente")?.addEventListener("click", () => {
       invalidarNavegacao();
-      entrarModoAmbiente();
+      if (estado.modoAmbienteAtivo) sairModoAmbiente();
+      else entrarModoAmbiente();
     });
-    documento.querySelector("#voltar-ambiente")?.addEventListener("click", () => sairModoAmbiente());
     documento.addEventListener("input", tratarEntradaDocumento);
     documento.addEventListener("change", tratarEntradaDocumento);
     documento.addEventListener("keydown", tratarTecladoGlobal, true);

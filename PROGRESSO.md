@@ -113,3 +113,9 @@ Base `ddc3114`. As quatro rotas foram comparadas com a Interface Edition, e o Sa
 Os 48 testes passaram antes e depois. A regressão no Electron manteve a mesma faixa em dez trocas, percorreu as sete fases V5 e verificou teclado, movimento reduzido, temas e quatro tamanhos de janela. A medição com aceleração desativada registrou abertura mediana de 2,67 s, p95 quente de 331 ms e pico de 671,8 MiB. A primeira entrada na Estação ficou 81 ms mais lenta e a CPU agregada subiu nas janelas curtas do ensaio. [Resultados e limitações](documentacao-visual/25-liquid-motion/medicoes.md).
 
 Etapa concluída em checkpoint local. A próxima validação é presencial no computador, projetor e Arduino do SENAC.
+
+## Experience Refinement · A
+
+Base `58abe1a`, branch `horta-experience-refinement`. As oito figuras do documento e as referências de Sonoma, Tahoe e Needle foram conferidas. Dois arranjos foram executados no Electron. O relógio e o player ficaram agrupados na margem esquerda para preservar a bancada e a relação entre os dois módulos.
+
+O widget usa a mesma sessão e o mesmo controle de posição da Estação. A prova offline verificou estado vazio, capa, pausa, busca na faixa, retorno por Escape e continuidade da sessão. Foram capturadas as três condições de luz. Próximo lote: reconstruir o Fluxo.

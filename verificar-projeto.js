@@ -10,6 +10,7 @@ const arquivosObrigatorios = [
   "estilos.css",
   "interface-edition.css",
   "liquid-motion.css",
+  "experience-refinement.css",
   "aplicativo.js",
   "precarregamento.js",
   "configuracoes-aplicativo.js",
