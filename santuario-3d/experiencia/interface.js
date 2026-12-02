@@ -87,7 +87,6 @@ function alinhar() {
   raiz.style.setProperty("--exp-topo",limite);
   utilidades.style.setProperty("--exp-topo",limite);
   posicionar();
-  atualizarVisores();
 }
 const observar=new ResizeObserver(alinhar);
 observar.observe(cabecalho);

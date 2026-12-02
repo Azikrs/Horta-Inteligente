@@ -41,6 +41,7 @@ const extensoesPublicas = new Set([
   ".woff",
   ".woff2",
 ]);
+const diretoriosPublicos = new Set(["recursos", "santuario-3d"]);
 const arquivosPrivados = new Set([
   "aplicativo.js",
   "precarregamento.js",
@@ -107,10 +108,12 @@ function resolverRecursoDoAplicativo(nomeUrl) {
 
   const caminhoResolvido = caminho.resolve(__dirname, `.${nomeDecodificado}`);
   const relativo = caminho.relative(__dirname, caminhoResolvido).replaceAll("\\", "/");
+  const diretorio = relativo.includes("/") ? relativo.split("/", 1)[0].toLowerCase() : null;
 
   if (
     !relativo ||
     !caminhoEstaDentro(__dirname, caminhoResolvido) ||
+    (diretorio !== null && !diretoriosPublicos.has(diretorio)) ||
     !extensoesPublicas.has(caminho.extname(caminhoResolvido).toLowerCase()) ||
     arquivosPrivados.has(relativo.toLowerCase())
   ) {
@@ -381,6 +384,7 @@ function criarJanelaPrincipal() {
 
   encerramentoSolicitado = false;
   encerramentoLiberado = false;
+  encerramentoEmAndamento = false;
   janelaPrincipal = new BrowserWindow({
     width: Math.min(1440, larguraDisponivel),
     height: Math.min(960, alturaDisponivel),
@@ -470,6 +474,11 @@ async function prepararServicos() {
 // Registra o ciclo de vida usado somente quando o usuário abre o aplicativo normalmente.
 function iniciarAplicativo() {
   app.setAppUserModelId("com.squirrel.HortaInteligente.HortaInteligente");
+  app.on("second-instance", () => {
+    if (!janelaPrincipal || janelaPrincipal.isDestroyed() || encerramentoSolicitado) return;
+    if (janelaPrincipal.isMinimized()) janelaPrincipal.restore();
+    janelaPrincipal.focus();
+  });
 
   app.whenReady()
     .then(async () => {
@@ -504,7 +513,7 @@ function iniciarAplicativo() {
 
 // Durante instalação, atualização ou remoção, o Squirrel chama o aplicativo com
 // argumentos especiais. Nesses casos, ele deve encerrar antes de criar a janela normal.
-if (iniciouPorEventoSquirrel) {
+if (iniciouPorEventoSquirrel || !app.requestSingleInstanceLock()) {
   app.quit();
 } else {
   iniciarAplicativo();

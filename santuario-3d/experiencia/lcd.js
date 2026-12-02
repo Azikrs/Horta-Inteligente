@@ -49,7 +49,7 @@ export function criarVisor(superficie) {
   pixels.width=192;
   pixels.height=44;
   pixels.setAttribute("aria-hidden","true");
-  let anterior="";
+  let anterior="", transformacao="";
   visor.append(pixels,...linhas);
   superficie.append(visor);
 
@@ -66,7 +66,11 @@ export function criarVisor(superficie) {
     const matriz=matrizDoVisor(pontos,160,44);
     visor.hidden=!matriz;
     if(!matriz) return;
-    visor.style.transform=`matrix3d(${matriz.join(",")})`;
+    const resultado=`matrix3d(${matriz.join(",")})`;
+    if(resultado!==transformacao) {
+      visor.style.transform=resultado;
+      transformacao=resultado;
+    }
     for(let i=0;i<linhas.length;i++) {
       if(linhas[i].textContent!==texto[i]) linhas[i].textContent=texto[i];
     }

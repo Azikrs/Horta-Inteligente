@@ -159,3 +159,11 @@ Ação seguinte: gerar e provar o executável Windows desta referência, confirm
 Base publicada `66f4951`. O V6 oficial compilou para Uno com Arduino CLI 1.6.0, arduino:avr 1.8.8 e LiquidCrystal I2C 1.1.2: 9.932 bytes de Flash e 979 bytes de SRAM global. Nenhuma placa foi gravada. A prova do primeiro pacote encontrou erro no Ambiente: um ResizeObserver do Santuário ainda esperava a camada de folhagem removida do Ambiente. Retirado o registro residual. O artefato com esse erro não foi publicado.
 
 Próxima ação: repetir a validação offline do portátil desta revisão, publicar a candidata e iniciar o ensaio prolongado. A auditoria técnica continua após o primeiro marco.
+
+## Core Solidification · C
+
+Primeira candidata publicada em `v1.2.0-beta.1` (`049d79d`), incluindo o portátil verificado a partir da extração, as quatro rotas offline, diagnóstico IPC, commit embutido e enumeração nativa de COM1. A placa física segue pendente. O pacote inicial pesa 181.437.440 bytes e tem SHA-256 da912eec32e1fd96d9b4e44a828786670d3627a7f39bf4a92028232e8bffbdc9.
+
+A auditoria está em `CORE_AUDITORIA.md`. Este lote traz Electron 43.8.13, music-metadata 11.16.1, restrições de diretórios no protocolo e instância única por perfil. Não houve exclusão de material histórico. O ensaio curto com música, V6 fragmentado e fechamento passou. A avaliação comparável faz cinco aberturas por versão antes do ensaio de 60 min.
+
+Próxima ação: validar uma clonagem remota limpa e publicar o próximo portátil após confirmar as provas deste lote. Preservar a série de desempenho e esperar a duração real do ensaio longo antes de fechar o gate técnico.

@@ -4,7 +4,7 @@ Software desktop local para acompanhar uma horta automatizada no CaseMod. No Ele
 
 ## Executar ou retomar o projeto
 
-- Para usar no laboratório, baixe o portátil Windows x64 na [release Core Solidification](https://github.com/Azikrs/Horta-Inteligente/releases/tag/v1.2.0-beta.1). Veja o [guia rápido SENAC](GUIA_SENAC.md).
+- Para usar no laboratório, baixe o portátil Windows x64 na [release Core Solidification](https://github.com/Azikrs/Horta-Inteligente/releases/tag/v1.2.0-beta.2). Veja o [guia rápido SENAC](GUIA_SENAC.md).
 - Para desenvolver em outro computador, peça ao Codex que clone a referência abaixo. Use Node.js 22.12 ou superior e Git no ambiente de desenvolvimento. Um Node portátil atende quando o computador já dispõe dele.
 
 ```powershell
@@ -15,7 +15,7 @@ npm.cmd test
 npm.cmd start
 ```
 
-`npm.cmd ci` precisa de rede na preparação inicial. O app abre no Electron e funciona offline. Use Alt+F4 para sair. Leia [PROGRESSO.md](PROGRESSO.md) para o checkpoint e a próxima ação. Atualize clones existentes preservando alterações locais.
+`npm.cmd ci` precisa de rede na preparação inicial, assim como a primeira inicialização caso o binário Electron ainda não esteja no cache. Após a preparação, o app funciona offline. Use Alt+F4 para sair. Leia [PROGRESSO.md](PROGRESSO.md) para o checkpoint e a próxima ação. Atualize clones existentes preservando alterações locais.
 
 ## Música local
 

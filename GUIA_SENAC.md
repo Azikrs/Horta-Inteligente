@@ -2,7 +2,7 @@
 
 ## Abrir no Windows
 
-1. Na seção **Assets** da release, baixe **Horta-Inteligente-Windows-x64-Portatil.exe**. [Release SENAC](https://github.com/Azikrs/Horta-Inteligente/releases/tag/v1.2.0-beta.1)
+1. Na seção **Assets** da release, baixe **Horta-Inteligente-Windows-x64-Portatil.exe**. [Release SENAC](https://github.com/Azikrs/Horta-Inteligente/releases/tag/v1.2.0-beta.2)
 2. Abra o arquivo no Windows 10 ou 11 de 64 bits. Na primeira execução, aguarde a extração dos arquivos no seu perfil do Windows. Depois de baixar, o aplicativo funciona offline e dispensa Node.js, npm e Git.
 3. Conecte o Arduino Uno com o firmware V6 revisado ou V5 por USB, usando um **cabo de dados**. Feche o Monitor Serial, o Plotter Serial e qualquer outra instância da Horta. No **Painel → Diagnóstico**, aguarde **Telemetria recebida**. A busca é automática a 9600 baud.
 

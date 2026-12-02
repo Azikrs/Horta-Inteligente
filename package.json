@@ -1,7 +1,7 @@
 {
   "name": "horta-inteligente",
   "productName": "Horta Inteligente",
-  "version": "1.2.0-beta.1",
+  "version": "1.2.0-beta.2",
   "description": "Aplicativo desktop para monitoramento da Horta Inteligente.",
   "main": "aplicativo.js",
   "scripts": {
@@ -34,13 +34,13 @@
     "@electron-forge/plugin-auto-unpack-natives": "^7.11.2",
     "@electron-forge/plugin-fuses": "^7.11.2",
     "@electron/fuses": "^1.8.0",
-    "electron": "^43.4.1",
+    "electron": "43.8.13",
     "esbuild": "0.25.12",
     "three": "0.180.0"
   },
   "dependencies": {
     "electron-squirrel-startup": "^1.0.1",
-    "music-metadata": "^11.15.0",
+    "music-metadata": "11.16.1",
     "serialport": "^13.0.0"
   }
 }
