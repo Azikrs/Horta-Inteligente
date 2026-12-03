@@ -314,3 +314,7 @@ O portátil publicado é a candidata `v1.2.0-beta.2`, com runtime `1f748e7`. Os 
 ### Centralização na contemplação
 - Base `58639cf`. A espera caiu para 5 s. O recolhimento do dock libera a margem inferior e o relógio desliza para o centro, com espaço para o player e a lista rolável. Em telas baixas, o espaço dos controles tem prioridade.
 - Conferido no Electron em 1440 × 810 e 820 × 590, com e sem notificações. Os 65 testes passaram.
+
+## Crystal Dynamics
+
+1. **Elastic Dock.** Base `5d749c5`. Magnificação localizada de 27% no centro e 5,4% nos vizinhos em Suave, com cápsula elástica e a prévia acompanhando sua borda. A conferência no Electron mediu eixo e base estáveis e ausência de força com o cursor afastado. Próximo capítulo: Crystal Labels.

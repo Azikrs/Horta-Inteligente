@@ -4,12 +4,13 @@ html body[data-edicao="living"] nav.dock-principal.lm-vidro {
   --dock-inset: 8px;
   --dock-letra: .95rem;
   --dock-icone: 20px;
-  width: min(var(--dock-largura), var(--dock-limite, 100%), calc(100% - 28px));
+  width: min(calc(var(--dock-largura) + var(--dock-dilata-x, 0px)), var(--dock-limite, 100%), calc(100% - 28px));
   grid-template-columns: var(--dock-colunas, repeat(4, minmax(0, 1fr)));
-  height: var(--dock-altura);
+  height: calc(var(--dock-altura) + var(--dock-dilata-y, 0px));
   bottom: max(16px, env(safe-area-inset-bottom));
-  padding: var(--dock-inset);
-  border-radius: calc(var(--dock-altura) / 2);
+  padding-block: calc(var(--dock-inset) + var(--dock-dilata-y, 0px) / 2);
+  padding-inline: calc(var(--dock-inset) + var(--dock-dilata-x, 0px) / 2);
+  border-radius: calc((var(--dock-altura) + var(--dock-dilata-y, 0px)) / 2);
   contain: none;
   translate: 0 var(--dock-recolhimento, 0px);
   transition: translate 235ms var(--lm-ease);
@@ -41,7 +42,9 @@ html body[data-edicao="living"][data-horario-estufa="dia"] nav.dock-principal.lm
 }
 
 .dock-principal > .lm-lente {
-  inset: var(--dock-inset) auto var(--dock-inset) var(--dock-inset);
+  inset: calc(var(--dock-inset) + var(--dock-dilata-y, 0px) / 2) auto
+    calc(var(--dock-inset) + var(--dock-dilata-y, 0px) / 2)
+    calc(var(--dock-inset) + var(--dock-dilata-x, 0px) / 2);
   width: var(--dock-lente-largura, calc((100% - 2 * var(--dock-inset)) / 4));
   border-radius: calc(var(--dock-altura) / 2 - var(--dock-inset));
   transform: translateX(var(--dock-lente-x, calc(var(--lm-slot) * 100%)));

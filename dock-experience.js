@@ -15,7 +15,8 @@
   const ajustes = [...document.querySelectorAll("[data-ajuste-dock]")];
   const preferenciasPadrao = { tamanho: "padrao", ampliacao: "suave", previas: true, ocultar: false };
   const tamanhos = ["compacto", "padrao", "grande"];
-  const ganhos = { desligada: 0, suave: .12, intensa: .14 };
+  const ganhos = { desligada: 0, suave: .27, intensa: .30 };
+  const margemMagnetica = 8;
   const chaveAjustes = "horta-inteligente.dock";
   const movimentoReduzido = matchMedia("(prefers-reduced-motion: reduce)");
   const horarios = new Intl.DateTimeFormat("pt-BR", { hour: "2-digit", minute: "2-digit" });
@@ -91,8 +92,8 @@
     const larguraTela = document.documentElement.clientWidth;
     const centro = larguraTela / 2;
     const caixaMini = mini.getBoundingClientRect();
-    const altura = dock.offsetHeight;
     const estilo = getComputedStyle(dock);
+    const altura = parseFloat(estilo.getPropertyValue("--dock-altura"));
     const base = window.innerHeight - parseFloat(estilo.bottom);
     const aoLadoDoMini = caixaMini.width && caixaMini.left > centro &&
       caixaMini.bottom > base - altura && caixaMini.top < base;
@@ -102,19 +103,21 @@
     if (dock.style.getPropertyValue("--dock-limite") !== novoLimite) {
       dock.style.setProperty("--dock-limite", novoLimite);
     }
-    const largura = dock.getBoundingClientRect().width;
-    if (!largura || !altura) {
+    const largura = Math.min(parseFloat(estilo.getPropertyValue("--dock-largura")), limite);
+    if (!dock.offsetWidth || !largura || !altura) {
       medidas = null;
       perto = false;
       revelar();
       fecharContexto();
       return;
     }
-    const margem = parseFloat(estilo.paddingLeft) + parseFloat(estilo.borderLeftWidth);
+    const margem = parseFloat(estilo.getPropertyValue("--dock-inset")) + parseFloat(estilo.borderLeftWidth);
     const extra = Math.min(88, Math.max(0, largura - 2 * margem - itens.length * 40));
     const larguraIcone = (largura - 2 * margem - extra) / itens.length;
     medidas = {
-      largura, centro, topo: base - altura, base, altura, margem, larguraIcone, extra,
+      largura, centro, topo: base - altura, base, altura, margem, larguraIcone, extra, limite,
+      nomes: itens.map(item => item.querySelector(".dock-destino > span").scrollWidth),
+      iconesEmColuna: getComputedStyle(itens[0].querySelector(".dock-destino")).flexDirection === "column",
     };
     desenhar();
     if (aberto) posicionarContexto();
@@ -142,7 +145,11 @@
 
   function desenhar() {
     if (!medidas) return;
-    const { largura, centro, margem, larguraIcone, extra } = medidas;
+    const { largura, centro, margem, larguraIcone, extra, limite } = medidas;
+    const pico = Math.max(...magnetismo.map(mola => mola.valor));
+    medidas.dilatacao = Math.max(0, pico * 27);
+    dock.style.setProperty("--dock-dilata-x", `${Math.min(limite - largura, Math.max(0, pico * 52)).toFixed(2)}px`);
+    dock.style.setProperty("--dock-dilata-y", `${medidas.dilatacao.toFixed(2)}px`);
     const inicio = centro - largura / 2 + margem;
     const pesos = expansoes.map(mola => Math.max(0, mola.valor));
     const soma = pesos.reduce((total, peso) => total + peso, 0);
@@ -158,7 +165,7 @@
     dock.style.setProperty("--dock-colunas", caixas.map(caixa => `${caixa.largura.toFixed(3)}px`).join(" "));
     for (const [i, item] of itens.entries()) {
       const caixa = caixas[i];
-      const ganho = Math.max(0, Math.min(.143, magnetismo[i].valor));
+      const ganho = Math.max(0, Math.min(.31, magnetismo[i].valor));
       item.style.setProperty("--dock-magnetismo", (1 + ganho).toFixed(4));
       item.style.setProperty("--dock-elevacao", `${(-ganho * 21).toFixed(2)}px`);
       item.style.setProperty("--dock-nome-espaco", `${(caixa.fracao * (extra + 5)).toFixed(2)}px`);
@@ -185,20 +192,31 @@
     lente.style.setProperty("--dock-lente-largura", `${larguraLente.toFixed(3)}px`);
   }
 
+  function distanciaDoDock() {
+    const { centro, largura, altura, topo } = medidas;
+    const raio = altura / 2;
+    const x = Math.max(0, Math.abs(ponteiro.x - centro) - Math.max(0, largura / 2 - raio));
+    return Math.max(0, Math.hypot(x, ponteiro.y - topo - raio) - raio);
+  }
+
   function alvosDeProximidade() {
     if (!medidas || !ponteiro || !perto || !podeMover() || aberto?.tipo === "menu" || dock.hasAttribute("data-recolhido")) {
       return itens.map(() => 0);
     }
-    const ganho = ganhos[preferencias.ampliacao];
-    const distanciaVertical = Math.max(0, medidas.topo - ponteiro.y, ponteiro.y - medidas.base);
-    const intensidade = ganho * (1 - Math.min(1, distanciaVertical / 34)) ** 1.5;
-    const inicio = medidas.centro - medidas.largura / 2 + medidas.margem;
-    return medidas.caixas.map((caixa, i, caixas) => {
-      const centro = caixa.x + caixa.largura / 2;
-      const distancia = ponteiro.x - inicio - centro;
-      const vizinho = caixas[i + (distancia < 0 ? -1 : 1)];
-      const sigma = .69 * (vizinho ? (vizinho.largura + caixa.largura) / 2 : caixa.largura);
-      return intensidade * Math.exp(-.5 * (distancia / sigma) ** 2);
+    const suave = valor => valor * valor * (3 - 2 * valor);
+    const intensidade = ganhos[preferencias.ampliacao] * (1 - suave(Math.min(1, distanciaDoDock() / margemMagnetica)));
+    const { centro, largura, margem, caixas, nomes, iconesEmColuna, extra, larguraIcone } = medidas;
+    const inicio = centro - largura / 2 + margem;
+    const centros = caixas.map(({ x, largura, fracao }, i) => {
+      const texto = Math.min(nomes[i], fracao * (extra + 5)) + 8 * fracao;
+      return inicio + x + largura / 2 - (iconesEmColuna ? 0 : texto / 2);
+    });
+    return centros.map((referencia, i) => {
+      const distancia = ponteiro.x - referencia;
+      const vizinho = centros[i + Math.sign(distancia)];
+      const alcance = vizinho == null || vizinho === referencia ? larguraIcone : Math.abs(vizinho - referencia);
+      const t = Math.abs(distancia) / Math.max(1, alcance);
+      return intensidade * (t <= 1 ? 1 - .8 * suave(t) : .2 * (1 - suave(Math.min(1, (t - 1) / .32))));
     });
   }
 
@@ -217,8 +235,8 @@
     }
     const caixaAnterior = aberto && medidas.caixas[aberto.indice];
     desenhar();
-    if (aberto && (caixaAnterior.x !== medidas.caixas[aberto.indice].x ||
-                   caixaAnterior.largura !== medidas.caixas[aberto.indice].largura || aberto.tipo === "rotulo")) {
+    if (aberto && (animando || caixaAnterior.x !== medidas.caixas[aberto.indice].x ||
+                   caixaAnterior.largura !== medidas.caixas[aberto.indice].largura)) {
       ancorarContexto();
     }
     if (animando) solicitarQuadro();
@@ -495,7 +513,7 @@
     const centro = medidas.centro - medidas.largura / 2 + medidas.margem + caixa.x + caixa.largura / 2;
     const inicio = Math.max(12, Math.min(centro - largura / 2, medidas.centro * 2 - largura - 12));
     const elevacao = tipo === "rotulo" ? Math.max(0, magnetismo[indice].valor) * 21 : 0;
-    const base = medidas.topo - 9 - elevacao;
+    const base = medidas.topo - medidas.dilatacao - 9 - elevacao;
     contexto.style.setProperty("--dock-contexto-base", `${window.innerHeight - base}px`);
     contexto.style.setProperty("--dock-contexto-x", `${inicio}px`);
     contexto.style.setProperty("--dock-contexto-origem", `${centro - inicio}px`);
@@ -674,12 +692,10 @@
     if (!medidas || !["mouse", "pen"].includes(evento.pointerType)) return;
     const estavaPerto = perto;
     ponteiro = { x: evento.clientX, y: evento.clientY };
-    const { centro, largura, topo, base } = medidas;
-    const tolerancia = estavaPerto ? 9 : 0;
+    const { centro } = medidas;
     const distanciaX = Math.abs(ponteiro.x - centro);
     const sobreBorda = preferencias.ocultar && ponteiro.y >= window.innerHeight - 12 && distanciaX <= Math.min(245, centro);
-    const juntoAoDock = distanciaX <= largura / 2 + 8 + tolerancia &&
-      ponteiro.y >= topo - 31 - tolerancia && ponteiro.y <= base + 8 + tolerancia;
+    const juntoAoDock = distanciaDoDock() < margemMagnetica;
     perto = !dock.hasAttribute("data-recolhido") && (sobreBorda || juntoAoDock);
     const indice = itens.indexOf(evento.target.closest(".dock-principal > button"));
     const mudouItem = indice !== indiceSobPonteiro;
@@ -903,6 +919,7 @@
     medir();
     agendarRecolhimento();
   });
+  // A dilatação altera apenas o preenchimento do dock. As colunas preservam a caixa de conteúdo.
   for (const elemento of [dock, mini]) redimensionar.observe(elemento);
   new ResizeObserver(posicionarContexto).observe(conteudoContexto);
   window.addEventListener("resize", medir);
