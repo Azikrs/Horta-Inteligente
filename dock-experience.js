@@ -6,6 +6,7 @@
   const lente = dock.querySelector(".lm-lente");
   const itens = [...dock.querySelectorAll(":scope > button")];
   const contexto = porId("dock-contexto");
+  const rotuloFlutuante = porId("dock-rotulo-flutuante");
   const conteudoContexto = contexto.querySelector(".dock-contexto-conteudo");
   const dadosContexto = porId("dock-contexto-dados");
   const acoesContexto = porId("dock-contexto-acoes");
@@ -13,8 +14,8 @@
   const mini = porId("mini-player");
   const ajustes = [...document.querySelectorAll("[data-ajuste-dock]")];
   const preferenciasPadrao = { tamanho: "padrao", ampliacao: "suave", previas: true, ocultar: false };
-  const tamanhos = { compacto: 490, padrao: 588, grande: 613 };
-  const ganhos = { desligada: 0, suave: .065, intensa: .08 };
+  const tamanhos = ["compacto", "padrao", "grande"];
+  const ganhos = { desligada: 0, suave: .12, intensa: .14 };
   const chaveAjustes = "horta-inteligente.dock";
   const movimentoReduzido = matchMedia("(prefers-reduced-motion: reduce)");
   const horarios = new Intl.DateTimeFormat("pt-BR", { hour: "2-digit", minute: "2-digit" });
@@ -36,8 +37,11 @@
 
   let preferencias = lerAjustes();
   let medidas, ponteiro, perto = false, quadro = 0, ultimoQuadro = 0;
-  let indiceAtivo = 0, posicaoLente = 0;
-  let influencia = itens.map(() => 0);
+  let indiceAtivo = itens.findIndex(item => item.getAttribute("aria-current") === "page");
+  if (indiceAtivo < 0) indiceAtivo = 0;
+  const expansoes = itens.map((_, i) => ({ valor: Number(i === indiceAtivo), velocidade: 0 }));
+  const magnetismo = itens.map(() => ({ valor: 0, velocidade: 0 }));
+  const posicaoLente = { valor: indiceAtivo, velocidade: 0 };
   let aberto = null, indiceSobPonteiro = -1, esperaRecolher, esperaRelogio, trocaConteudo;
   let pressao, esperaToque, cliqueCancelado, arrastando = false;
   let musica = {}, leitura = {};
@@ -47,7 +51,7 @@
     try {
       const salvo = JSON.parse(localStorage.getItem(chaveAjustes)) ?? {};
       return {
-        tamanho: Object.hasOwn(tamanhos, salvo.tamanho) ? salvo.tamanho : preferenciasPadrao.tamanho,
+        tamanho: tamanhos.includes(salvo.tamanho) ? salvo.tamanho : preferenciasPadrao.tamanho,
         ampliacao: Object.hasOwn(ganhos, salvo.ampliacao) ? salvo.ampliacao : preferenciasPadrao.ampliacao,
         previas: typeof salvo.previas === "boolean" ? salvo.previas : preferenciasPadrao.previas,
         ocultar: typeof salvo.ocultar === "boolean" ? salvo.ocultar : preferenciasPadrao.ocultar,
@@ -74,6 +78,7 @@
     }
     if (!preferencias.ocultar) revelar();
     medir();
+    solicitarQuadro();
     agendarRecolhimento();
   }
 
@@ -87,7 +92,8 @@
     const centro = larguraTela / 2;
     const caixaMini = mini.getBoundingClientRect();
     const altura = dock.offsetHeight;
-    const base = window.innerHeight - parseFloat(getComputedStyle(dock).bottom);
+    const estilo = getComputedStyle(dock);
+    const base = window.innerHeight - parseFloat(estilo.bottom);
     const aoLadoDoMini = caixaMini.width && caixaMini.left > centro &&
       caixaMini.bottom > base - altura && caixaMini.top < base;
     const larguraLivre = aoLadoDoMini ? (caixaMini.left - centro - 12) * 2 : larguraTela - 28;
@@ -96,7 +102,7 @@
     if (dock.style.getPropertyValue("--dock-limite") !== novoLimite) {
       dock.style.setProperty("--dock-limite", novoLimite);
     }
-    const largura = dock.offsetWidth;
+    const largura = dock.getBoundingClientRect().width;
     if (!largura || !altura) {
       medidas = null;
       perto = false;
@@ -104,69 +110,118 @@
       fecharContexto();
       return;
     }
-    const tamanhosItens = itens.map(item => ({ x: item.offsetLeft, largura: item.offsetWidth }));
-    const meio = tamanhosItens.map(item => item.x + item.largura / 2);
+    const margem = parseFloat(estilo.paddingLeft) + parseFloat(estilo.borderLeftWidth);
+    const extra = Math.min(88, Math.max(0, largura - 2 * margem - itens.length * 40));
+    const larguraIcone = (largura - 2 * margem - extra) / itens.length;
     medidas = {
-      largura, centro, topo: base - altura, base, altura, meio, tamanhosItens,
-      inicioLente: lente.offsetLeft, larguraLente: lente.offsetWidth,
-      sigma: (meio[1] - meio[0]) * .65,
+      largura, centro, topo: base - altura, base, altura, margem, larguraIcone, extra,
     };
     desenhar();
     if (aberto) posicionarContexto();
   }
 
-  function interpolar(valor, alvo, fator) {
-    return Math.abs(valor - alvo) < .001 ? alvo : valor + (alvo - valor) * fator;
+  function moverMola(mola, alvo, tempo, frequencia, amortecimento) {
+    const delta = mola.valor - alvo;
+    if (!tempo || Math.abs(delta) < .001 && Math.abs(mola.velocidade) < .03) {
+      mola.valor = alvo;
+      mola.velocidade = 0;
+      return false;
+    }
+    // Solução por intervalo: a velocidade é mantida ao trocar o alvo.
+    const decaimento = amortecimento * frequencia;
+    const oscilacao = frequencia * Math.sqrt(1 - amortecimento ** 2);
+    const fase = oscilacao * tempo;
+    const seno = Math.sin(fase) / oscilacao;
+    const cosseno = Math.cos(fase);
+    const amortecido = Math.exp(-decaimento * tempo);
+    const impulso = mola.velocidade + decaimento * delta;
+    mola.valor = alvo + amortecido * (delta * cosseno + impulso * seno);
+    mola.velocidade = amortecido * (mola.velocidade * cosseno - (frequencia ** 2 * delta + decaimento * mola.velocidade) * seno);
+    return true;
   }
 
   function desenhar() {
     if (!medidas) return;
-    const { largura, centro, tamanhosItens, inicioLente, larguraLente } = medidas;
-    const inicio = centro - largura / 2;
+    const { largura, centro, margem, larguraIcone, extra } = medidas;
+    const inicio = centro - largura / 2 + margem;
+    const pesos = expansoes.map(mola => Math.max(0, mola.valor));
+    const soma = pesos.reduce((total, peso) => total + peso, 0);
+    let x = 0;
+    const caixas = pesos.map(peso => {
+      const fracao = peso / soma;
+      const largura = larguraIcone + fracao * extra;
+      const caixa = { x, largura, fracao };
+      x += largura;
+      return caixa;
+    });
+    medidas.caixas = caixas;
+    dock.style.setProperty("--dock-colunas", caixas.map(caixa => `${caixa.largura.toFixed(3)}px`).join(" "));
     for (const [i, item] of itens.entries()) {
-      item.style.setProperty("--dock-magnetismo", (1 + influencia[i]).toFixed(4));
-      item.style.setProperty("--dock-elevacao", `${(-influencia[i] * 12).toFixed(2)}px`);
+      const caixa = caixas[i];
+      const ganho = Math.max(0, Math.min(.143, magnetismo[i].valor));
+      item.style.setProperty("--dock-magnetismo", (1 + ganho).toFixed(4));
+      item.style.setProperty("--dock-elevacao", `${(-ganho * 21).toFixed(2)}px`);
+      item.style.setProperty("--dock-nome-espaco", `${(caixa.fracao * (extra + 5)).toFixed(2)}px`);
+      item.style.setProperty("--dock-nome-visibilidade", Math.max(0, Math.min(1, (caixa.fracao - .25) / .55)).toFixed(3));
+      item.style.setProperty("--dock-nome-gap", `${(8 * caixa.fracao).toFixed(2)}px`);
+      item.style.setProperty("--dock-nome-fim", Math.max(0, Math.min(1, (caixa.fracao - .82) / .15)).toFixed(3));
       if (ponteiro && perto && !pressao) {
-        const caixa = tamanhosItens[i];
         item.style.setProperty("--lm-luz-x", `${Math.round(Math.max(0, Math.min(1, (ponteiro.x - inicio - caixa.x) / caixa.largura)) * 100)}%`);
         item.style.setProperty("--lm-luz-y", `${Math.round(Math.max(0, Math.min(1, (ponteiro.y - medidas.topo) / medidas.altura)) * 100)}%`);
       }
     }
 
-    const esquerda = Math.floor(posicaoLente);
-    const origem = tamanhosItens[esquerda];
-    const destino = tamanhosItens[Math.min(esquerda + 1, tamanhosItens.length - 1)];
-    const mistura = posicaoLente - esquerda;
-    const x = origem.x + (destino.x - origem.x) * mistura;
-    const larguraAtiva = origem.largura + (destino.largura - origem.largura) * mistura;
-    lente.style.setProperty("--dock-lente-x", `${(x - inicioLente).toFixed(3)}px`);
-    lente.style.setProperty("--dock-lente-largura", (larguraAtiva / larguraLente).toFixed(5));
+    const indice = Math.max(0, Math.min(itens.length - 1, posicaoLente.valor));
+    const esquerda = Math.floor(indice);
+    const origem = caixas[esquerda];
+    const destino = caixas[Math.min(esquerda + 1, caixas.length - 1)];
+    const mistura = indice - esquerda;
+    const meioOrigem = origem.x + origem.largura / 2;
+    const meioDestino = destino.x + destino.largura / 2;
+    const meioLente = meioOrigem + (meioDestino - meioOrigem) * mistura;
+    const larguraLente = larguraIcone + extra * (1 - .24 * Math.min(1, Math.abs(indice - indiceAtivo)));
+    const xLente = Math.max(0, Math.min(x - larguraLente, meioLente - larguraLente / 2));
+    lente.style.setProperty("--dock-lente-x", `${xLente.toFixed(3)}px`);
+    lente.style.setProperty("--dock-lente-largura", `${larguraLente.toFixed(3)}px`);
   }
 
   function alvosDeProximidade() {
     if (!medidas || !ponteiro || !perto || !podeMover() || aberto?.tipo === "menu" || dock.hasAttribute("data-recolhido")) {
-      return influencia.map(() => 0);
+      return itens.map(() => 0);
     }
     const ganho = ganhos[preferencias.ampliacao];
     const distanciaVertical = Math.max(0, medidas.topo - ponteiro.y, ponteiro.y - medidas.base);
     const intensidade = ganho * (1 - Math.min(1, distanciaVertical / 34)) ** 1.5;
-    return medidas.meio.map(centro => {
-      const distancia = ponteiro.x - (medidas.centro - medidas.largura / 2 + centro);
-      return intensidade * Math.exp(-.5 * (distancia / medidas.sigma) ** 2);
+    const inicio = medidas.centro - medidas.largura / 2 + medidas.margem;
+    return medidas.caixas.map((caixa, i, caixas) => {
+      const centro = caixa.x + caixa.largura / 2;
+      const distancia = ponteiro.x - inicio - centro;
+      const vizinho = caixas[i + (distancia < 0 ? -1 : 1)];
+      const sigma = .69 * (vizinho ? (vizinho.largura + caixa.largura) / 2 : caixa.largura);
+      return intensidade * Math.exp(-.5 * (distancia / sigma) ** 2);
     });
   }
 
   function animar(agora) {
     quadro = 0;
     if (!medidas || document.hidden) return;
-    const dt = ultimoQuadro ? Math.min(40, agora - ultimoQuadro) : 16;
+    const dt = ultimoQuadro ? Math.min(48, agora - ultimoQuadro) / 1000 : .016;
     ultimoQuadro = agora;
     const move = podeMover();
-    const alvos = pressao && move ? influencia : alvosDeProximidade();
-    influencia = influencia.map((valor, i) => interpolar(valor, alvos[i], move ? 1 - Math.exp(-dt / 32) : 1));
-    posicaoLente = interpolar(posicaoLente, indiceAtivo, move ? 1 - Math.exp(-dt / 47) : 1);
+    const tempo = move ? dt : 0;
+    const alvos = alvosDeProximidade();
+    let animando = moverMola(posicaoLente, indiceAtivo, tempo, 23, .98);
+    for (const [i, expansao] of expansoes.entries()) {
+      animando = moverMola(expansao, Number(i === indiceAtivo), tempo, 24, .98) || animando;
+      if (!pressao || !move) animando = moverMola(magnetismo[i], alvos[i], tempo, 24, .82) || animando;
+    }
+    const caixaAnterior = aberto && medidas.caixas[aberto.indice];
     desenhar();
-    if (posicaoLente !== indiceAtivo || influencia.some((valor, i) => valor !== alvos[i])) solicitarQuadro();
+    if (aberto && (caixaAnterior.x !== medidas.caixas[aberto.indice].x ||
+                   caixaAnterior.largura !== medidas.caixas[aberto.indice].largura || aberto.tipo === "rotulo")) {
+      ancorarContexto();
+    }
+    if (animando) solicitarQuadro();
     else ultimoQuadro = 0;
   }
 
@@ -293,7 +348,7 @@
       marca.className = "dock-previa-simbolo";
       marca.innerHTML = icone;
     };
-    if (tipo === "menu") return;
+    if (tipo !== "previa") return;
     if (indice === 0) {
       const linha = escrever("div", "");
       linha.className = "dock-previa-destaque";
@@ -333,6 +388,7 @@
       estado.append(document.createTextNode(musica.carregando ? "Carregando" : musica.tocando ? "Reproduzindo" : "Pausada"));
       const progresso = escrever("progress", "");
       progresso.id = "dock-progresso-musica";
+      progresso.className = "dock-progresso-musica";
       progresso.setAttribute("aria-label", "Progresso da faixa");
       atualizarProgressoMusica();
     } else if (indice === 2) {
@@ -405,7 +461,7 @@
       dadosContexto.replaceChildren();
       exibirDadosContexto(indice, tipo);
     }
-    const disponibilidades = acoes(indice, tipo);
+    const disponibilidades = tipo === "rotulo" ? [] : acoes(indice, tipo);
     if (construir) acoesContexto.replaceChildren();
     disponibilidades.forEach(([icone, rotulo, acao, desativado], posicao) => {
       const botao = acoesContexto.children[posicao] ?? document.createElement("button");
@@ -432,24 +488,79 @@
     });
   }
 
+  function ancorarContexto() {
+    if (!aberto || !medidas) return;
+    const { indice, tipo, largura, altura } = aberto;
+    const caixa = medidas.caixas[indice];
+    const centro = medidas.centro - medidas.largura / 2 + medidas.margem + caixa.x + caixa.largura / 2;
+    const inicio = Math.max(12, Math.min(centro - largura / 2, medidas.centro * 2 - largura - 12));
+    const elevacao = tipo === "rotulo" ? Math.max(0, magnetismo[indice].valor) * 21 : 0;
+    const base = medidas.topo - 9 - elevacao;
+    contexto.style.setProperty("--dock-contexto-base", `${window.innerHeight - base}px`);
+    contexto.style.setProperty("--dock-contexto-x", `${inicio}px`);
+    contexto.style.setProperty("--dock-contexto-origem", `${centro - inicio}px`);
+    aberto.area = { inicio, fim: inicio + largura, topo: base - altura, base };
+  }
+
+  function larguraRotulo() {
+    return Math.ceil(rotuloFlutuante.getBoundingClientRect().width);
+  }
+
   function posicionarContexto() {
     if (!aberto || !medidas) return;
     const { indice, tipo } = aberto;
-    const item = itens[indice].getBoundingClientRect();
-    const centro = item.left + item.width / 2;
-    const larguraTela = document.documentElement.clientWidth;
     const larguraPrevia = [244, 304, leitura.atual ? 292 : 248, 222];
-    const largura = Math.min(tipo === "menu" ? 272 : larguraPrevia[indice], larguraTela - 24);
-    const inicio = Math.max(12, Math.min(centro - largura / 2, larguraTela - largura - 12));
-    const base = medidas.topo - 9;
-    contexto.style.setProperty("--dock-contexto-base", `${window.innerHeight - base}px`);
-    contexto.style.setProperty("--dock-contexto-x", `${inicio}px`);
+    const largura = Math.min(tipo === "rotulo" ? larguraRotulo() : tipo === "menu" ? 272 : larguraPrevia[indice],
+      medidas.centro * 2 - 24);
+    contexto.style.setProperty("--dock-conteudo-largura", `${largura}px`);
+    const altura = tipo === "rotulo" ? rotuloFlutuante.offsetHeight : conteudoContexto.offsetHeight;
     contexto.style.setProperty("--dock-contexto-largura", `${largura}px`);
-    contexto.style.setProperty("--dock-contexto-origem", `${centro - inicio}px`);
-    const altura = conteudoContexto.offsetHeight;
     contexto.style.setProperty("--dock-contexto-altura", `${altura}px`);
-    aberto.area = { inicio, fim: inicio + largura, topo: base - altura, base };
+    contexto.style.setProperty("--dock-contexto-raio", tipo === "rotulo" ? `${altura / 2}px` : "22px");
+    Object.assign(aberto, { largura, altura });
+    ancorarContexto();
     document.dispatchEvent(new CustomEvent("geometriadockcontexto", { detail: { largura, altura } }));
+  }
+
+  function guardarConteudo(anterior) {
+    const camada = contexto.querySelector(".dock-contexto-saindo");
+    const opacidadeAtual = Number(getComputedStyle(conteudoContexto).opacity);
+    const preservarCamada = camada && Number(getComputedStyle(camada).opacity) > opacidadeAtual;
+    const origem = preservarCamada ? camada
+      : anterior?.tipo === "rotulo" ? rotuloFlutuante
+        : anterior ? conteudoContexto : null;
+    const opacidade = origem === rotuloFlutuante ? 1 : origem ? Number(getComputedStyle(origem).opacity) : 0;
+    camada?.remove();
+    trocaConteudo?.cancel();
+    if (!origem || opacidade < .02) return null;
+    const copia = origem.cloneNode(true);
+    copia.removeAttribute("id");
+    for (const elemento of copia.querySelectorAll("[id]")) elemento.removeAttribute("id");
+    copia.inert = true;
+    copia.setAttribute("aria-hidden", "true");
+    copia.classList.add("dock-contexto-saindo");
+    if (origem !== camada) copia.dataset.tipoAnterior = anterior.tipo;
+    copia.style.width = origem === camada ? camada.style.width : `${anterior.largura}px`;
+    contexto.append(copia);
+    return { copia, opacidade };
+  }
+
+  function animarConteudo(saida, tipo, nasceuDoRotulo) {
+    if (!podeMover()) return;
+    const entrada = tipo === "rotulo" ? rotuloFlutuante : conteudoContexto;
+    trocaConteudo = entrada.animate([
+      { opacity: tipo === "rotulo" ? .8 : 0, transform: tipo === "rotulo" ? "none" : "translateY(4px)" },
+      { opacity: tipo === "rotulo" ? 1 : .16, offset: .33 },
+      { opacity: 1, transform: "none" },
+    ], { duration: tipo === "rotulo" ? 150 : 245, easing: "cubic-bezier(.34,0,.23,1)" });
+    if (!saida) return;
+    const { copia, opacidade } = saida;
+    const animacao = copia.animate([
+      { opacity: opacidade, transform: "none" },
+      { opacity: opacidade * (nasceuDoRotulo ? .83 : .44), offset: .39 },
+      { opacity: 0, transform: nasceuDoRotulo ? "none" : "translateY(-3px)" },
+    ], { duration: nasceuDoRotulo ? 145 : 150, easing: "cubic-bezier(.18,.53,.32,1)" });
+    animacao.finished.then(() => copia.remove(), () => copia.remove());
   }
 
   function abrirContexto(indice, tipo, peloTeclado = false) {
@@ -460,6 +571,7 @@
     }
     const anterior = aberto;
     const focoAnterior = focoDeTecladoNaPrevia() || anterior?.tipo === "menu" && contexto.contains(document.activeElement);
+    let saida = podeMover() ? guardarConteudo(anterior) : null;
     if (anterior) {
       itens[anterior.indice].setAttribute("aria-expanded", "false");
       itens[anterior.indice].setAttribute("aria-controls", "dock-contexto-acoes");
@@ -467,35 +579,37 @@
     clearTimeout(esperaRelogio);
     aberto = { indice, tipo };
     const origem = itens[indice];
-    porId("dock-contexto-titulo").textContent = origem.querySelector(".dock-destino span").textContent;
+    const nome = origem.querySelector(".dock-destino > span").textContent;
+    porId("dock-contexto-titulo").textContent = nome;
+    rotuloFlutuante.textContent = nome;
     contexto.dataset.tipo = tipo;
     contexto.dataset.area = indice;
-    origem.setAttribute("aria-expanded", "true");
-    origem.setAttribute("aria-controls", tipo === "menu" ? "dock-contexto-acoes" : contexto.id);
+    if (tipo !== "rotulo") {
+      origem.setAttribute("aria-expanded", "true");
+      origem.setAttribute("aria-controls", tipo === "menu" ? "dock-contexto-acoes" : contexto.id);
+    }
     contexto.setAttribute("role", tipo === "menu" ? "region" : "group");
     if (tipo === "menu") {
       acoesContexto.setAttribute("role", "menu");
       acoesContexto.setAttribute("aria-labelledby", "dock-contexto-titulo");
     } else acoesContexto.removeAttribute("role");
     atualizarContexto(true);
-    if (!anterior && !contexto.getAnimations().length) {
+    const primeiraAbertura = !anterior && getComputedStyle(contexto).visibility === "hidden";
+    const nasceDoRotulo = primeiraAbertura && tipo === "previa" && indice !== indiceAtivo && !peloTeclado && podeMover();
+    if (primeiraAbertura) {
       contexto.style.setProperty("--dock-contexto-posicao-tempo", "0ms");
-    }
-    posicionarContexto();
-    contexto.inert = false;
-    // A primeira face nasce na âncora nova. Trocas abertas interpolam da geometria visível.
-    if (!anterior) {
+      if (nasceDoRotulo) aberto.tipo = "rotulo";
+      posicionarContexto();
+      if (nasceDoRotulo) saida = guardarConteudo(aberto);
       contexto.getBoundingClientRect();
       contexto.style.removeProperty("--dock-contexto-posicao-tempo");
+      aberto.tipo = tipo;
     }
+    posicionarContexto();
+    contexto.inert = tipo === "rotulo";
     contexto.dataset.aberto = "";
     revelar();
-    if (anterior && podeMover()) {
-      trocaConteudo?.cancel();
-      trocaConteudo = conteudoContexto.animate([{ opacity: .68 }, { opacity: 1 }], {
-        duration: 105, easing: "ease-out",
-      });
-    }
+    animarConteudo(saida, tipo, nasceDoRotulo);
     if (tipo === "menu" || peloTeclado || focoAnterior) focarContexto();
   }
 
@@ -527,8 +641,10 @@
     if (aberto?.tipo !== "previa" || !aberto.area) return false;
     const { x, y } = ponteiro;
     const { inicio, fim, topo } = aberto.area;
-    return contexto.contains(evento.target) ||
-      (x >= inicio - 5 && x <= fim + 5 && y >= topo && y <= medidas.topo + 4);
+    if (contexto.contains(evento.target)) return true;
+    const visivel = contexto.getBoundingClientRect();
+    return x >= Math.min(inicio, visivel.left) - 5 && x <= Math.max(fim, visivel.right) + 5 &&
+      y >= Math.min(topo, visivel.top) && y <= medidas.topo + 4;
   }
 
   function revelar() {
@@ -568,10 +684,13 @@
     const mudouItem = indice !== indiceSobPonteiro;
     indiceSobPonteiro = indice;
     const areaDoContexto = sobrePrevia(evento);
-    if (preferencias.previas && indice >= 0 && mudouItem && !pressao && !arrastando && aberto?.tipo !== "menu") {
-      abrirContexto(indice, "previa");
-    } else if (aberto?.tipo === "previa" && indice !== aberto.indice && !areaDoContexto &&
-               !focoDeTecladoNaPrevia()) {
+    if (indice >= 0 && mudouItem && !pressao && !arrastando && aberto?.tipo !== "menu") {
+      if (preferencias.previas) abrirContexto(indice, "previa");
+      else if (indice !== indiceAtivo) abrirContexto(indice, "rotulo");
+      else fecharContexto();
+    } else if ((aberto?.tipo === "previa" || aberto?.tipo === "rotulo") && indice !== aberto.indice &&
+               !areaDoContexto && !focoDeTecladoNaPrevia() &&
+               !(aberto.tipo === "rotulo" && itens[aberto.indice].matches(":focus-visible"))) {
       fecharContexto();
     }
     if (perto || areaDoContexto || pressao) revelar();
@@ -638,8 +757,18 @@
     }, true);
   });
 
-  dock.addEventListener("focusin", revelar);
-  dock.addEventListener("focusout", () => queueMicrotask(agendarRecolhimento));
+  dock.addEventListener("focusin", evento => {
+    revelar();
+    const indice = itens.indexOf(evento.target);
+    if (indice < 0 || !evento.target.matches(":focus-visible") || aberto?.tipo === "menu") return;
+    if (indice !== indiceAtivo && (!aberto || aberto.tipo === "rotulo")) abrirContexto(indice, "rotulo");
+    else if (aberto?.tipo === "rotulo") fecharContexto();
+  });
+  dock.addEventListener("focusout", () => queueMicrotask(() => {
+    if (aberto?.tipo === "rotulo" && itens[aberto.indice] !== document.activeElement &&
+        indiceSobPonteiro !== aberto.indice) fecharContexto();
+    agendarRecolhimento();
+  }));
   borda.addEventListener("pointerenter", () => {
     if (!medidas) return;
     perto = true;
@@ -686,7 +815,8 @@
     perto = false;
     ponteiro = null;
     indiceSobPonteiro = -1;
-    if (aberto?.tipo === "previa" && !focoDeTecladoNaPrevia()) fecharContexto();
+    if (aberto && aberto.tipo !== "menu" && !focoDeTecladoNaPrevia() &&
+        !itens[aberto.indice].matches(":focus-visible")) fecharContexto();
     solicitarQuadro();
     agendarRecolhimento();
   }
@@ -770,7 +900,7 @@
     medir();
     agendarRecolhimento();
   });
-  for (const elemento of [dock, mini, ...itens]) redimensionar.observe(elemento);
+  for (const elemento of [dock, mini]) redimensionar.observe(elemento);
   new ResizeObserver(posicionarContexto).observe(conteudoContexto);
   window.addEventListener("resize", medir);
   document.fonts.ready.then(medir);

@@ -286,3 +286,8 @@ O portátil publicado é a candidata `v1.2.0-beta.2`, com runtime `1f748e7`. Os 
 - Base `224cefa`. Cápsula estável de 588 × 74 px. Medidos até 8% de ampliação no item central e 2,5% no vizinho. Uma única superfície de vidro muda de posição e tamanho em 115 ms. A Estação usa o progresso do player, e o Painel adapta a prévia à disponibilidade de telemetria.
 - Revisão no Electron em 1366 × 768 e 1920 × 1080, com música local de teste e Arduino simulado. Conferidos ponteiro, teclado, foco, reprodução, conexão e movimento reduzido. Os 62 testes passaram. Captura local em `Documents/Horta-Inteligente-Evidencias/dock-precision-pass.png`.
 - Próxima ação: aguardar avaliação do refinamento.
+
+## Dock Experience — Motion & Identity
+- Base `409944c`. Ícones nas abas inativas e nome na lente ativa. O dock continua centrado enquanto as abas mudam de largura. Magnetismo medido de 14% no item central e 4,9% no vizinho no modo Intensa.
+- Legendas e prévias compartilham o vidro, com transição de geometria de 285 ms. Revisão no Electron com música local e Arduino simulado, incluindo trocas rápidas, teclado, menus e movimento reduzido. Os 62 testes passaram.
+- Próxima ação: aguardar avaliação do movimento. Vídeo local em `Documents/Horta-Inteligente-Evidencias/dock-motion-identity.mp4`.
