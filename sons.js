@@ -647,6 +647,7 @@
           contextoAudio, nosAudio.analisadorMusica, nosAudio.corpoMusicaInicializacao,
           nosAudio.biblioteca, paisagem().rampa,
         );
+        if (obterConfiguracoesCentrais()?.obter("audio.musica.ambientacao", true)) nosAudio.salaMusical.preparar();
       } catch (erroAudio) {
         informarErro(erroAudio, "camadas acústicas");
       }
