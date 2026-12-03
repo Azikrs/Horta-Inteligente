@@ -166,10 +166,10 @@ html body[data-edicao="living"] .dock-principal {
 html body[data-edicao="living"] nav.dock-principal.lm-vidro:where(:not([hidden])) {
   --lm-backdrop: blur(2.6px) saturate(110%);
   --lm-cima: #f7fff580;
-  --lm-transmissao: rgb(11 19 16 / .43);
+  --lm-transmissao: rgb(26 34 32 / .43);
 }
 html[data-modo-cor="claro"] body[data-edicao="living"][data-pagina-ativa="dashboard"] nav.dock-principal.lm-vidro {
-  --lm-transmissao: rgb(11 19 16 / .70);
+  --lm-transmissao: rgb(21 29 27 / .70);
 }
 html body[data-edicao="living"] :is(#experiencia-mais, #santuario #experiencia-entrar).lm-vidro {
   --lm-backdrop: blur(1.8px) saturate(122%);
@@ -460,7 +460,7 @@ body[data-edicao="living"] :is(.pagina-dashboard #titulo-painel,.pagina-estacao 
 body[data-edicao="living"] .pagina-dashboard :is(.subtitulo-painel,.descricao-painel) { color: var(--lm-meta); }
 body[data-edicao][data-painel-santuario="true"] .pagina-dashboard .grade-painel { gap: 14px 16px; }
 html body[data-edicao="living"] .pagina-dashboard :is(.grade-painel > .cartao, #aviso-sistema) {
-  --lm-painel: rgb(13 25 21 / .72);
+  --lm-painel: rgb(34 44 40 / .72);
   position: relative;
   margin-block-start: 0;
   border: 1px solid transparent;
@@ -470,7 +470,7 @@ html body[data-edicao="living"] .pagina-dashboard :is(.grade-painel > .cartao, #
   backdrop-filter: var(--lm-refracao, ) blur(10px) saturate(105%);
 }
 html body[data-edicao="living"] .pagina-dashboard #aviso-sistema {
-  --lm-painel: rgb(12 23 19 / .78);
+  --lm-painel: rgb(29 39 35 / .78);
   border-radius: 14px;
 }
 html[data-modo-cor="claro"] body[data-edicao="living"] .pagina-dashboard :is(.grade-painel > .cartao, #aviso-sistema) {
