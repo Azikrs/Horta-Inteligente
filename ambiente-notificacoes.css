@@ -5,11 +5,23 @@ html:has(body.modo-ambiente-ativo) {
 html body[data-edicao="living"] #modo-ambiente {
   --ambiente-coluna: min(608px, 93vh, 100%);
   --ambiente-intervalo: clamp(12px, 1.9vh, 18px);
+  --ambiente-rodape-interativo: calc(var(--equilibrio-dock) + 89px);
+  --ambiente-rodape-livre: 16px;
+  --ambiente-tempo-espaco: var(--ambiente-tempo-config, 920ms);
+  --ambiente-curva-espaco: cubic-bezier(.19,.67,.29,1.06);
   display: block;
   padding: clamp(59px, 9vh, 88px) clamp(14px, 4vw, 56px)
-    calc(var(--equilibrio-dock) + 89px);
+    var(--ambiente-rodape-interativo);
   overflow: auto;
   scrollbar-width: none;
+  transition: opacity 360ms ease,
+    padding-bottom var(--ambiente-tempo-espaco) var(--ambiente-curva-espaco);
+}
+
+html body[data-edicao="living"].modo-ambiente-ativo[data-ambiente-contemplativo] #modo-ambiente {
+  --ambiente-tempo-espaco: var(--ambiente-tempo-config, 980ms);
+  --ambiente-curva-espaco: cubic-bezier(.42,.05,.27,1.04);
+  padding-bottom: var(--ambiente-rodape-livre);
 }
 
 #modo-ambiente .ambiente-cena::after {
@@ -63,6 +75,17 @@ body.modo-ambiente-ativo #modo-ambiente .ambiente-cena::before {
   transition: none;
 }
 
+@media (prefers-reduced-motion: reduce) {
+  #modo-ambiente {
+    --ambiente-tempo-config: 0ms;
+  }
+}
+
+html:is([data-movimento-reduzido="true"],[data-animacoes-ativas="false"])
+#modo-ambiente {
+  --ambiente-tempo-config: 0ms;
+}
+
 #modo-ambiente .ambiente-composicao {
   display: flex;
   flex-direction: column;
@@ -72,6 +95,11 @@ body.modo-ambiente-ativo #modo-ambiente .ambiente-cena::before {
   min-height: 0;
   box-sizing: border-box;
   gap: var(--ambiente-intervalo);
+  transition: padding-top var(--ambiente-tempo-espaco) var(--ambiente-curva-espaco);
+}
+
+body.modo-ambiente-ativo[data-ambiente-contemplativo] #modo-ambiente .ambiente-composicao {
+  padding-top: var(--ambiente-recuo-relogio, 0px);
 }
 
 #modo-ambiente .ambiente-composicao:has(#central-notificacoes[hidden]) {
@@ -329,8 +357,8 @@ html body[data-edicao="living"] #modo-ambiente #ambiente-player:has(.ambiente-re
 @media (max-height: 620px) {
   html body[data-edicao="living"] #modo-ambiente {
     --ambiente-intervalo: 10px;
+    --ambiente-rodape-interativo: calc(var(--equilibrio-dock) + 76px);
     padding-top: 57px;
-    padding-bottom: calc(var(--equilibrio-dock) + 76px);
   }
   html body[data-edicao="living"] #modo-ambiente .centro-modo-ambiente { margin-bottom: 2px; }
 }

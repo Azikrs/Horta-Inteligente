@@ -310,3 +310,7 @@ O portátil publicado é a candidata `v1.2.0-beta.2`, com runtime `1f748e7`. Os 
 ## Ambiente — Adaptive Lock Screen
 - Base `334f7db`. Relógio branco sólido com as proporções existentes. Depois de 10 s sem interação, o dock recolhe em 980 ms, o gradiente inferior se dissolve em 1160 ms e o cursor some. Mouse e teclado restauram o estado interativo.
 - Revisão no Electron com música local e notificações simuladas. Confirmados os widgets na mesma posição, a proteção durante o uso dos controles e a chegada de notificações sem sair da contemplação. Os 65 testes passaram. Próxima ação: aguardar avaliação.
+
+### Centralização na contemplação
+- Base `58639cf`. A espera caiu para 5 s. O recolhimento do dock libera a margem inferior e o relógio desliza para o centro, com espaço para o player e a lista rolável. Em telas baixas, o espaço dos controles tem prioridade.
+- Conferido no Electron em 1440 × 810 e 820 × 590, com e sem notificações. Os 65 testes passaram.
