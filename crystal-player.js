@@ -23,7 +23,8 @@
   const reduzido = matchMedia("(prefers-reduced-motion: reduce)");
   const chave = "horta-inteligente.crystal-player.canto";
   const cantos = ["inferior-esquerdo", "inferior-direito"];
-  const curva = "linear(0, .09 13%, .47 35%, .88 61%, 1.004 82%, 1)";
+  const curvaAbrir = "linear(0, .052 14%, .22 28%, .63 46%, .955 68%, 1.009 84%, 1)";
+  const curvaRecolher = "linear(0, .09 14%, .38 33%, .8 58%, .98 81%, 1)";
   const efeitos = new Map();
   let canto = "inferior-direito", quadro = 0, esperaVidro, arraste;
 
@@ -37,6 +38,8 @@
     const { movimentoReduzido, animacoesAtivas } = document.documentElement.dataset;
     return !reduzido.matches && movimentoReduzido !== "true" && animacoesAtivas !== "false";
   }
+
+  const animacoesAtivas = () => document.documentElement.dataset.animacoesAtivas !== "false";
 
   function limitar(valor, minimo, maximo) {
     return Math.max(minimo, Math.min(valor, maximo));
@@ -138,7 +141,7 @@
       if (Math.abs(antes.x - depois.x) + Math.abs(antes.y - depois.y) +
           Math.abs(antes.width - depois.width) + Math.abs(antes.height - depois.height) < 1) return;
       cancelar();
-      transformar(origem, 280);
+      transformar(origem, { duracao: 280, curva: curvaRecolher });
     });
   }
 
@@ -148,7 +151,10 @@
       const caixa = parte.getBoundingClientRect();
       if (caixa.width && caixa.height) {
         const estilo = getComputedStyle(parte);
-        resultado.set(parte, { caixa, opacidade: Number(estilo.opacity), raio: estilo.borderRadius });
+        resultado.set(parte, {
+          caixa, opacidade: Number(estilo.opacity), raio: estilo.borderRadius,
+          larguraLayout: parte.offsetWidth, sombra: estilo.boxShadow,
+        });
       }
     }
     return resultado;
@@ -178,8 +184,10 @@
     void animacao.finished.then(limpar, limpar);
   }
 
-  function transformar(origem, duracao = 420) {
-    if (!origem.has(vidro) || !podeMover()) return;
+  function transformar(origem, { duracao = 520, curva = curvaAbrir } = {}) {
+    if (!origem.has(vidro) || !animacoesAtivas()) return;
+    const reduzida = !podeMover();
+    if (reduzida) { duracao = 120; curva = "ease-out"; }
     const destino = capturar();
     const base = destino.get(vidro);
     if (!base) return;
@@ -188,8 +196,8 @@
     const a = inicio.caixa;
     const px = valor => `${valor}px`;
     animar(vidro, [
-      { left: px(a.x - b.x), top: px(a.y - b.y), width: px(a.width), height: px(a.height), borderRadius: inicio.raio },
-      { left: "0px", top: "0px", width: px(b.width), height: px(b.height), borderRadius: base.raio },
+      { left: px(a.x - b.x), top: px(a.y - b.y), width: px(a.width), height: px(a.height), borderRadius: inicio.raio, boxShadow: inicio.sombra },
+      { left: "0px", top: "0px", width: px(b.width), height: px(b.height), borderRadius: base.raio, boxShadow: base.sombra },
     ], { duration: duracao, easing: curva });
 
     const l = layout.getBoundingClientRect();
@@ -197,13 +205,32 @@
     for (const [no, antes, depois] of quadros) {
       if (antes && depois) {
         const p = antes.caixa, q = depois.caixa;
-        const escala = no.dataset.crystalMover === "escala" ? ` scale(${p.width / q.width}, ${p.height / q.height})` : "";
-        animar(no, [
-          { transform: `translate(${p.x - q.x}px, ${p.y - q.y}px)${escala}`, borderRadius: antes.raio, opacity: antes.opacidade },
-          { transform: "none", borderRadius: depois.raio, opacity: 1 },
-        ], { duration: duracao, easing: curva });
+        const escalar = no.dataset.crystalMover === "escala";
+        const rx = escalar ? p.width / q.width : 1;
+        const ry = escalar ? p.height / q.height : 1;
+        const raioInicial = no === arte ? parseFloat(antes.raio) * p.width / antes.larguraLayout : 0;
+        const raioFinal = no === arte ? parseFloat(depois.raio) : 0;
+        const cruzamento = no === metadados && !reduzida;
+        const passos = no === arte ? [0, .3, .65, 1] : cruzamento ? [0, .22, .5, .76, 1] : [0, 1];
+        animar(no, passos.map(t => {
+          const restante = 1 - t;
+          const escalaX = 1 + (rx - 1) * restante;
+          const quadro = {
+            offset: t,
+            transform: `translate(${(p.x - q.x) * restante}px, ${(p.y - q.y) * restante}px) scale(${escalaX}, ${1 + (ry - 1) * restante})`,
+            opacity: (antes.opacidade * restante + t) * (cruzamento && t > 0 && t < 1
+              ? 1 - .86 * Math.sin(Math.PI * t) ** 2 : 1),
+          };
+          if (no === arte) quadro.borderRadius = px((raioInicial * restante + raioFinal * t) / escalaX);
+          return quadro;
+        }), { duration: duracao, easing: curva });
       } else if (depois) {
-        animar(no, [{ opacity: 0 }, { opacity: 1 }], { duration: duracao - 90, delay: 90, easing: "ease-out", fill: "backwards" });
+        const atraso = reduzida ? 0 : Math.round(duracao * .64);
+        animar(no, [
+          { opacity: 0, translate: reduzida ? "none" : "0 6px", visibility: "hidden" },
+          { opacity: 0, translate: reduzida ? "none" : "0 6px", visibility: "visible", offset: .025 },
+          { opacity: 1, translate: "none", visibility: "visible" },
+        ], { duration: duracao - atraso, delay: atraso, easing: "ease-out", fill: "backwards" });
       } else if (antes?.opacidade > .02) {
         const p = antes.caixa;
         no.dataset.saindo = "";
@@ -215,7 +242,7 @@
 
   function definirExpandido(ativo, peloUsuario = false) {
     if (ativo === (player.dataset.expandido === "true")) return;
-    const origem = peloUsuario && podeMover() ? capturar() : new Map();
+    const origem = peloUsuario && animacoesAtivas() ? capturar() : new Map();
     const focoNosDetalhes = extras.contains(document.activeElement);
     cancelar();
     player.dataset.expandido = String(ativo);
@@ -226,7 +253,7 @@
       botao.setAttribute("aria-expanded", String(ativo));
       botao.setAttribute("aria-label", ativo ? "Recolher player" : "Expandir player");
     }
-    if (posicionar()) transformar(origem);
+    if (posicionar()) transformar(origem, ativo ? undefined : { duracao: 405, curva: curvaRecolher });
     if (!ativo && focoNosDetalhes && player.offsetWidth) arte.focus({ preventScroll: true });
     if (peloUsuario) document.dispatchEvent(new CustomEvent("eventohorta", { detail: {
       tipo: "mini-player", acao: ativo ? "expandiu" : "recolheu",
@@ -296,10 +323,31 @@
       canto = caixa.x + caixa.width / 2 < innerWidth / 2 ? "inferior-esquerdo" : "inferior-direito";
       try { localStorage.setItem(chave, canto); } catch {}
     }
-    if (posicionar()) transformar(origem, 340);
+    if (posicionar()) transformar(origem, { duracao: 340, curva: curvaRecolher });
   }
   window.addEventListener("pointerup", soltar);
   window.addEventListener("pointercancel", soltar);
+  player.addEventListener("transicaofaixacrystal", ({ target: area }) => {
+    if (!podeMover() || !player.offsetWidth || player.hasAttribute("data-sem-espaco")) return;
+    const nova = area.querySelector(area === arte ? "img" : ".crystal-player-ficha");
+    const anterior = area.querySelector(".crystal-fantasma");
+    anterior?.remove();
+    if (!nova || nova.hidden || area === arte && !nova.naturalWidth) return;
+    const opacidade = Number(getComputedStyle(nova).opacity);
+    const copia = nova.cloneNode(true);
+    copia.classList.add("crystal-fantasma");
+    for (const no of [copia, ...copia.querySelectorAll("[id], [aria-live]")]) {
+      no.removeAttribute("id");
+      no.removeAttribute("aria-live");
+    }
+    copia.setAttribute("aria-hidden", "true");
+    copia.inert = true;
+    area.append(copia);
+    nova.getAnimations().forEach(efeito => efeito.cancel());
+    nova.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 230, easing: "ease-out" });
+    const saida = copia.animate([{ opacity: opacidade }, { opacity: 0 }], { duration: 230, easing: "ease-out" });
+    void saida.finished.then(() => copia.remove(), () => copia.remove());
+  });
   window.addEventListener("resize", () => {
     if (arraste) soltar({ pointerId: arraste.id, type: "pointercancel" });
     if (menu.matches(":popover-open")) menu.hidePopover();

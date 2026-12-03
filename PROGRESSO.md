@@ -333,3 +333,4 @@ O portátil publicado é a candidata `v1.2.0-beta.2`, com runtime `1f748e7`. Os 
 ## Crystal Player 2.0
 
 1. Art Direction. Base `979b200`. Conferidos no Electron o vão de 24 px, a base comum, a altura de 74 px, a capa de 54 px no compacto e de 282 px no expandido. A face e a sombra usam os valores do dock. Próximo passe: Fluid Motion.
+2. Fluid Motion. Expansão em 520 ms, recolhimento em 405 ms e cobertura com raio interpolado. O Electron confirmou a base fixa e reversões sem salto na superfície ou na capa, inclusive com uma troca de faixa no movimento. Próximo passe: Interaction & Stability.

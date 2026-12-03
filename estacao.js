@@ -339,18 +339,13 @@
       });
       animacao.onfinish = () => transicao.remove();
     }
+    elementos.miniCapa.dispatchEvent(new Event("transicaofaixacrystal", { bubbles: true }));
     elementos.capa.dataset.temCapa = String(Boolean(url));
     elementos.miniCapa.dataset.temCapa = String(Boolean(url));
     for (const img of [elementos.imagemCapa, elementos.miniImagem, imagemAmbiente]) {
       img.hidden = !url;
       if (url) img.src = url;
       else img.removeAttribute("src");
-    }
-    if (url && elementos.miniPlayer.offsetWidth && !matchMedia("(prefers-reduced-motion: reduce)").matches &&
-        document.documentElement.dataset.animacoesAtivas !== "false" &&
-        document.documentElement.dataset.movimentoReduzido !== "true") {
-      elementos.miniImagem.getAnimations().forEach(efeito => efeito.cancel());
-      elementos.miniImagem.animate([{ opacity: .7 }, { opacity: 1 }], { duration: 220, easing: "ease-out" });
     }
   }
 
@@ -701,6 +696,9 @@
     elementos.titulo.textContent = faixa?.titulo ?? "Escolha uma música";
     elementos.artista.textContent = faixa?.artista ?? "Sua biblioteca aparecerá abaixo";
     elementos.album.textContent = faixa?.album ?? "";
+    if (elementos.miniTitulo.textContent !== faixa?.titulo || elementos.miniArtista.textContent !== faixa?.artista) {
+      elementos.miniTitulo.closest("button").dispatchEvent(new Event("transicaofaixacrystal", { bubbles: true }));
+    }
     elementos.miniTitulo.textContent = faixa?.titulo ?? "Nenhuma música";
     elementos.miniArtista.textContent = faixa?.artista ?? "Estação";
     elementos.miniTitulo.title = elementos.miniTitulo.textContent;
