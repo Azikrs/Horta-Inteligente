@@ -683,7 +683,7 @@ body[data-edicao="living"][data-painel-santuario="true"][data-pagina-ativa="esta
     grid-area: controles;
   }
   & .capa-estacao {
-    width: min(100%, var(--galeria-arte));
+    width: 100%;
     max-width: none;
     margin: 0;
     border-color: #f5fff02c;
@@ -691,12 +691,10 @@ body[data-edicao="living"][data-painel-santuario="true"][data-pagina-ativa="esta
     box-shadow: 0 2px 5px #0309079c, 0 14px 31px #030a0870;
   }
   & .capa-estacao:not([data-tem-capa="true"]) { background: #1a2b23; }
-  & .identificacao-musica { align-items: start; margin: 0 0 6px; }
+  & .identificacao-musica { align-items: start; margin: 0 0 12px; }
   & .identificacao-musica > div {
     min-width: 0;
-    overflow: hidden;
-    white-space: nowrap;
-    text-overflow: ellipsis;
+    overflow-wrap: anywhere;
     color: var(--galeria-meta);
   }
   & .identificacao-musica h3,
@@ -717,12 +715,12 @@ body[data-edicao="living"][data-painel-santuario="true"][data-pagina-ativa="esta
     display: inline;
     font-size: clamp(.875rem, 1vw, 1rem);
     color: var(--galeria-meta);
-    line-height: 1.35;
-    white-space: nowrap;
+    line-height: 1.48;
+    white-space: normal;
   }
+  & .identificacao-musica h3 { margin-block-end: 6px; }
   & .identificacao-musica #artista-musica-estacao:has(+ #album-musica-estacao:not(:empty))::after { content: " · "; }
   & .identificacao-musica #album-musica-estacao:empty { display: none; }
-  & .identificacao-musica > div { overflow-wrap: anywhere; }
   & #botao-favorito-estacao:not([aria-pressed="true"]) { color: var(--galeria-tinta); }
   & .palco-estacao .san-instrumento-musica {
     position: relative;
@@ -839,7 +837,7 @@ body[data-edicao="living"][data-painel-santuario="true"][data-pagina-ativa="esta
     background: transparent;
     box-shadow: none;
   }
-  & .capa-estacao-vazia { display: block; margin-bottom: 5px; }
+  & .capa-estacao-vazia { display: block; width: min(100%, var(--galeria-arte)); margin-bottom: 5px; }
   & .estado-vazio-estacao :is(p, small) { color: var(--galeria-meta); margin: 0; }
   & .estado-vazio-estacao small { font-size: .75rem; }
   & :is(.acoes-estacao,.acoes-reproducao-estacao,.volume-estacao) button {
