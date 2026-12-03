@@ -216,3 +216,8 @@ O portátil publicado é a candidata `v1.2.0-beta.2`, com runtime `1f748e7`. Os 
 - A primeira validação do portátil Music passou fora da árvore de desenvolvimento, com PATH sem Node, npm ou Git. Serial nativa enumerou COM1, sem Arduino conectado. O executável definitivo será reconstruído para incluir ambas as operações de fila. Os testes com comunicação física e com o computador do SENAC continuam pendentes.
 - Evidências serão centralizadas em %USERPROFILE%/Documents/Horta-Inteligente-Evidencias/Music-Experience. Próxima ação: confirmar o pacote no checkpoint de código final e o término do ensaio de 30 minutos; registrar os dois resultados.
 
+
+### Fechamento do lote E
+- Ensaio contínuo com música e Serial V6 simulada completou 30 min e 30 trocas programadas. Foram aceitos 1.786 de 1.786 pacotes, com zero rejeições, zero pedidos HTTP/HTTPS e liberação da porta ao fechar. O ensaio longo começou antes do ajuste final das duas ações da fila; o Electron e o portátil de 7f2925b foram validados separadamente após esse ajuste.
+- Revisão 7f2925b empacotada em Windows x64. Extração e execução com PATH sem as ferramentas de desenvolvimento, navegação offline, reprodução WAV local, fila, demonstração com LCD e enumeração Serial nativa da COM1 interna aprovadas. SHA-256: 5e8f0de80994efc2ab9a2119586a1bc5f7498ab756fbe82c5664078c9eff5ddd.
+- Entrega local em %USERPROFILE%/Documents/Horta-Inteligente-Evidencias/Music-Experience/INDEX.md. Inclui cinco comparações, cenas LCD e vídeo contínuo de aproximadamente 24 s. Próxima ação quando autorizada: validação independente com Arduino e no computador do SENAC. Nenhuma etapa posterior foi iniciada.
