@@ -10,6 +10,8 @@
   const conteudoContexto = contexto.querySelector(".dock-contexto-conteudo");
   const dadosContexto = porId("dock-contexto-dados");
   const acoesContexto = porId("dock-contexto-acoes");
+  const avisosContexto = porId("dock-contexto-avisos");
+  const horta = window.HortaInteligente;
   const borda = porId("dock-borda");
   const mini = porId("mini-player");
   const ajustes = [...document.querySelectorAll("[data-ajuste-dock]")];
@@ -21,6 +23,8 @@
   const movimentoReduzido = matchMedia("(prefers-reduced-motion: reduce)");
   const horarios = new Intl.DateTimeFormat("pt-BR", { hour: "2-digit", minute: "2-digit" });
   const nomesPeriodo = { dia: "Dia", entardecer: "Entardecer", noite: "Noite" };
+  const origens = ["santuario", "estacao", "painel", "ambiente"];
+  const prioridades = { informacao: "informação", atencao: "atenção", critica: "crítica" };
   const icones = {
     abrir: '<path d="M5 12h14m-6-6 6 6-6 6"/>',
     explorar: '<path d="m12 3 8 4.5v9L12 21 4 16.5v-9L12 3Zm-8 4.5 8 5 8-5m-8 5V21"/>',
@@ -265,13 +269,8 @@
     return "";
   }
 
-  function atualizarSinais() {
-    const sinais = [null, musica.tocando ? "musica" : "", alertaDaHorta(), document.body.dataset.horarioEstufa ?? ""];
-    sinais.forEach((sinal, i) => {
-      if (sinal && itens[i].dataset.sinal !== sinal) itens[i].dataset.sinal = sinal;
-      else if (!sinal) itens[i].removeAttribute("data-sinal");
-    });
-    const estadoPainel = sinais[2] === "protecao" ? "Proteção da bomba" : leitura.conexao ?? "Aguardando Arduino";
+  function atualizarDescricoes() {
+    const estadoPainel = alertaDaHorta() === "protecao" ? "Proteção da bomba" : leitura.conexao ?? "Aguardando Arduino";
     const descricoes = [
       ["dock-estado-estacao", musica.tocando ? "Faixa em reprodução" : "Nenhuma faixa em reprodução"],
       ["dock-estado-dashboard", estadoPainel],
@@ -281,6 +280,26 @@
       const rotulo = porId(id);
       if (rotulo.textContent !== texto) rotulo.textContent = texto;
     }
+  }
+
+  function atualizarAvisosContexto() {
+    const texto = aberto?.tipo === "previa" ? porId(`dock-notificacoes-${aberto.indice}`).textContent : "";
+    avisosContexto.hidden = !texto;
+    if (avisosContexto.textContent !== texto) avisosContexto.textContent = texto;
+  }
+
+  function atualizarPerolas() {
+    const resumo = horta.notificacoes.resumo();
+    itens.forEach((item, indice) => {
+      const { naoLidas = 0, prioridade } = resumo[origens[indice]] ?? {};
+      const rotulo = porId(`dock-notificacoes-${indice}`);
+      const quantidade = naoLidas === 1 ? "1 notificação não lida" : `${naoLidas} notificações não lidas`;
+      const texto = naoLidas ? `${quantidade}, prioridade ${prioridades[prioridade]}` : "";
+      if (rotulo.textContent !== texto) rotulo.textContent = texto;
+      if (naoLidas && item.dataset.perola !== prioridade) item.dataset.perola = prioridade;
+      else if (!naoLidas) item.removeAttribute("data-perola");
+    });
+    atualizarAvisosContexto();
   }
 
   function ativarDestino(indice) {
@@ -612,6 +631,7 @@
       acoesContexto.setAttribute("aria-labelledby", "dock-contexto-titulo");
     } else acoesContexto.removeAttribute("role");
     atualizarContexto(true);
+    atualizarAvisosContexto();
     const primeiraAbertura = !anterior && getComputedStyle(contexto).visibility === "hidden";
     const nasceDoRotulo = primeiraAbertura && tipo === "previa" && indice !== indiceAtivo && !peloTeclado && podeMover();
     if (primeiraAbertura) {
@@ -732,6 +752,11 @@
     legenda.setAttribute("aria-hidden", "true");
     legenda.textContent = item.querySelector(".dock-destino > span").textContent;
     item.append(legenda);
+    const aviso = document.createElement("span");
+    aviso.id = `dock-notificacoes-${indice}`;
+    aviso.className = "rotulo-oculto";
+    item.append(aviso);
+    item.setAttribute("aria-describedby", [item.getAttribute("aria-describedby"), aviso.id].filter(Boolean).join(" "));
     item.setAttribute("aria-haspopup", "menu");
     item.setAttribute("aria-controls", "dock-contexto-acoes");
     item.setAttribute("aria-expanded", "false");
@@ -872,14 +897,14 @@
   document.addEventListener("dadoshortaatualizados", ({ detail }) => {
     const mudouDisponibilidade = leitura.atual !== detail.atual;
     leitura = detail;
-    atualizarSinais();
+    atualizarDescricoes();
     if (aberto?.indice === 0 || aberto?.indice === 2) atualizarContexto();
     if (mudouDisponibilidade && aberto?.indice === 2 && aberto.tipo === "previa") posicionarContexto();
   });
   document.addEventListener("estadomusicaatualizado", ({ detail }) => {
     const anterior = musica;
     musica = detail;
-    if (musica.tocando !== anterior.tocando) atualizarSinais();
+    if (musica.tocando !== anterior.tocando) atualizarDescricoes();
     if (aberto?.indice === 1 && aberto.tipo === "previa") atualizarProgressoMusica();
     if (aberto?.indice === 1 &&
         ["tocando", "capa", "titulo", "artista", "carregando", "duracao"].some(chave => musica[chave] !== anterior[chave])) {
@@ -887,7 +912,7 @@
     }
   });
   document.addEventListener("horariodaestufa", () => {
-    atualizarSinais();
+    atualizarDescricoes();
     if (aberto?.indice === 3) atualizarContexto();
   });
 
@@ -916,7 +941,9 @@
   new ResizeObserver(posicionarContexto).observe(conteudoContexto);
   window.addEventListener("resize", medir);
   document.fonts.ready.then(medir);
-  atualizarSinais();
+  horta.configuracoes.assinar("notificacoes.historico", atualizarPerolas);
+  void horta.configuracoes.pronto.then(atualizarPerolas);
+  atualizarDescricoes();
   aplicarAjustes();
   atualizarSelecao();
 })();

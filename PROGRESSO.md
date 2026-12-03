@@ -319,3 +319,4 @@ O portátil publicado é a candidata `v1.2.0-beta.2`, com runtime `1f748e7`. Os 
 
 1. **Elastic Dock.** Base `5d749c5`. Magnificação localizada de 27% no centro e 5,4% nos vizinhos em Suave, com cápsula elástica e a prévia acompanhando sua borda. A conferência no Electron mediu eixo e base estáveis e ausência de força com o cursor afastado. Próximo capítulo: Crystal Labels.
 2. **Crystal Labels.** Legenda inferior com seta, independente da prévia superior. Conferida no Electron por ponteiro e teclado, inclusive em 820 × 590. Próximo capítulo: Notification Pearls.
+3. **Notification Pearls.** Esferas de 6 px vinculadas a origem, quantidade e maior prioridade do histórico não lido. Conferidas na demonstração no Electron, incluindo leitura, limpeza e retorno do Ambiente. Próximo capítulo: Crystal Player.
