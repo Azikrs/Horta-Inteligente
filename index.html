@@ -588,12 +588,17 @@
             </div>
 
             <aside class="fila-estacao" aria-labelledby="titulo-fila-estacao">
+              <div class="fila-faixa-atual" id="fila-faixa-atual" hidden>
+                <span>Faixa atual</span>
+                <strong></strong>
+                <small></small>
+              </div>
               <header>
                 <h3 id="titulo-fila-estacao">A seguir</h3>
                 <span id="quantidade-fila-estacao">0 faixas</span>
               </header>
               <ol id="lista-fila-estacao" class="lista-fila-estacao"></ol>
-              <p class="fila-vazia-estacao" id="fila-vazia-estacao">A fila acompanha a ordem da biblioteca.</p>
+              <p class="fila-vazia-estacao" id="fila-vazia-estacao">Nenhuma faixa a seguir.</p>
             </aside>
 
           </section>
@@ -602,7 +607,7 @@
             <header class="cabecalho-biblioteca-estacao">
               <div>
                 <h3 id="titulo-biblioteca-estacao">Biblioteca</h3>
-                <p id="resumo-biblioteca-estacao">0 músicas encontradas</p>
+                <p id="resumo-biblioteca-estacao" aria-live="polite">0 músicas encontradas</p>
               </div>
               <label class="busca-estacao" for="busca-biblioteca-estacao">
                 <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8" /> <path d="m21 21-4.3-4.3" /></svg>
@@ -611,11 +616,15 @@
             </header>
             <div class="abas-biblioteca" role="tablist" aria-label="Filtros da biblioteca">
               <button type="button" role="tab" data-filtro-biblioteca="todas" aria-selected="true">Todas</button>
-              <button type="button" role="tab" data-filtro-biblioteca="artistas" aria-selected="false">Artistas</button>
-              <button type="button" role="tab" data-filtro-biblioteca="albuns" aria-selected="false">Álbuns</button>
-              <button type="button" role="tab" data-filtro-biblioteca="favoritas" aria-selected="false">Favoritas</button>
-              <button type="button" role="tab" data-filtro-biblioteca="recentes" aria-selected="false">Recentes</button>
+              <button type="button" role="tab" data-filtro-biblioteca="artistas" aria-selected="false" tabindex="-1">Artistas</button>
+              <button type="button" role="tab" data-filtro-biblioteca="albuns" aria-selected="false" tabindex="-1">Álbuns</button>
+              <button type="button" role="tab" data-filtro-biblioteca="favoritas" aria-selected="false" tabindex="-1">Favoritas</button>
+              <button type="button" role="tab" data-filtro-biblioteca="recentes" aria-selected="false" tabindex="-1">Recentes</button>
             </div>
+            <header class="cabecalho-grupo-biblioteca" id="cabecalho-grupo-biblioteca" hidden>
+              <button type="button" id="biblioteca-voltar-grupos">Voltar</button>
+              <h4 id="titulo-grupo-biblioteca" tabindex="-1"></h4>
+            </header>
             <div class="lista-biblioteca" id="lista-biblioteca" role="list"></div>
             <div class="sem-resultados-biblioteca" id="sem-resultados-biblioteca" hidden>
               <span aria-hidden="true">⌁</span>

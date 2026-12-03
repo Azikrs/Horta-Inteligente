@@ -196,3 +196,9 @@ O portátil publicado é a candidata `v1.2.0-beta.2`, com runtime `1f748e7`. Os 
 - Duas composições executadas no Electron a 1366×768: uma mesa de escuta com arte e controles lado a lado e uma composição vertical integrada diretamente à estufa. Escolhida a mesa de escuta: mantém a bancada íntegra, encurta o movimento entre capa e transporte e oferece contraste mesmo com cenas claras. A primeira captura detectou um recorte no limite da cena, corrigido antes de selecionar a composição.
 - Apple Music e Liquid Glass orientam a hierarquia e a camada de controles; Needle, a escala da arte. Nenhum recurso de terceiros é utilizado em execução. As capas preservam proporções e a leitura cromática usa uma miniatura 24×24, 32 registros e descarte de pedidos obsoletos.
 - Próxima ação: completar coleção e fila, testar navegação por teclado e preservar a sessão de áudio.
+
+## Music Experience — lote C
+- Álbuns e artistas abrem um índice visual da coleção local, com detalhe em faixas e retorno ao último grupo. Busca com debounce de 120 ms, filtros por teclado, favoritos e recentes mantidos. Metadados e formatos continuam sob o índice autorizado da Core.
+- A fila contextual distingue a faixa atual das próximas, permite tocar a seguir, remover, arrastar e mover por Alt + setas. O limite visual anterior de 30 próximas é indicado quando aplicável. Abrir a gaveta ou pesquisar mantém a reprodução.
+- Suíte: 54 aprovados. Smoke do Electron: importação local, Estação, biblioteca, fila, retorno ao Ambiente e miniplayer, sem erros de console.
+- Próxima ação: finalizar as duas superfícies compactas e conferir os limites do dock, painel e LCD.

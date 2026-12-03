@@ -19,6 +19,9 @@
     tituloVazio: document.querySelector("#titulo-estado-vazio"),
     descricaoVazio: document.querySelector("#descricao-estado-vazio"),
     listaBiblioteca: document.querySelector("#lista-biblioteca"),
+    cabecalhoGrupo: document.querySelector("#cabecalho-grupo-biblioteca"),
+    tituloGrupo: document.querySelector("#titulo-grupo-biblioteca"),
+    voltarGrupos: document.querySelector("#biblioteca-voltar-grupos"),
     resumoBiblioteca: document.querySelector("#resumo-biblioteca-estacao"),
     busca: document.querySelector("#busca-biblioteca-estacao"),
     semResultados: document.querySelector("#sem-resultados-biblioteca"),
@@ -47,6 +50,7 @@
     ambienteTempo: document.querySelector("#ambiente-tempo"),
     ambienteDuracao: document.querySelector("#ambiente-duracao"),
     listaFila: document.querySelector("#lista-fila-estacao"),
+    faixaAtualFila: document.querySelector("#fila-faixa-atual"),
     filaVazia: document.querySelector("#fila-vazia-estacao"),
     quantidadeFila: document.querySelector("#quantidade-fila-estacao"),
     imersivo: document.querySelector("#botao-modo-imersivo"),
@@ -69,6 +73,7 @@
     recentes: [],
     filtro: "todas",
     busca: "",
+    grupoBiblioteca: null,
     aleatorio: false,
     repeticao: "biblioteca",
     iniciouFaixaAtual: false,
@@ -110,6 +115,7 @@
   };
 
   const extensaoTexto = new Intl.Collator("pt-BR", { sensitivity: "base", numeric: true });
+  let temporizadorBusca = 0;
 
   function obterConfiguracao(caminho, padrao) {
     return configuracoes?.obter?.(caminho, padrao) ?? padrao;
@@ -172,6 +178,7 @@
       numeroFaixa: Number(faixa?.numeroFaixa ?? faixa?.faixa) || null,
       urlAudio: obterUrlAudio(faixa),
       urlCapa: obterUrlCapa(faixa),
+      termosDeBusca: normalizarTexto([faixa?.titulo || tituloFallback, faixa?.artista, faixa?.album].join(" ")),
     };
   }
 
@@ -191,6 +198,7 @@
   function atualizarEstadoBiblioteca(resposta = {}, { publicarResumo = true } = {}) {
     const musicaAnteriorId = estado.musicaAtualId;
     const faixas = extrairBiblioteca(resposta);
+    estado.grupoBiblioteca = null;
     estado.biblioteca = faixas;
     estado.faixasPorId = new Map(faixas.map((faixa) => [faixa.id, faixa]));
     estado.favoritas = new Set(
@@ -407,29 +415,72 @@
     }
 
     if (estado.busca) {
-      faixas = faixas.filter((faixa) => normalizarTexto(`${faixa.titulo} ${faixa.artista} ${faixa.album}`).includes(estado.busca));
+      faixas = faixas.filter((faixa) => faixa.termosDeBusca.includes(estado.busca));
     }
     return faixas;
+  }
+
+  function miniaturaBiblioteca(faixa) {
+    const capa = document.createElement("span");
+    capa.className = "miniatura-faixa-biblioteca";
+    capa.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="18" r="4" /><path d="M12 18V2l7 4" /></svg>';
+    if (faixa?.urlCapa) {
+      const img = new Image();
+      img.alt = "";
+      img.loading = "lazy";
+      img.decoding = "async";
+      img.addEventListener("error", () => img.remove(), { once: true });
+      img.src = faixa.urlCapa;
+      capa.append(img);
+    }
+    return capa;
+  }
+
+  function agruparBiblioteca(faixas) {
+    const porAlbum = estado.filtro === "albuns";
+    const grupos = new Map();
+    for (const faixa of faixas) {
+      const nome = porAlbum ? faixa.album : faixa.artista;
+      const subtitulo = porAlbum ? faixa.artista : "";
+      const chave = JSON.stringify([nome, subtitulo]);
+      if (!grupos.has(chave)) grupos.set(chave, { nome, subtitulo, faixas: [] });
+      grupos.get(chave).faixas.push(faixa);
+    }
+    return grupos;
   }
 
   function renderizarBiblioteca() {
     const faixas = faixasFiltradas();
     const fragmento = document.createDocumentFragment();
-    elementos.listaBiblioteca.replaceChildren();
-    let grupoAnterior = "";
+    const agrupada = ["artistas", "albuns"].includes(estado.filtro);
+    const grupos = agrupada ? agruparBiblioteca(faixas) : new Map();
+    const atual = grupos.get(estado.grupoBiblioteca);
+    const indexada = agrupada && !atual;
+    const lista = atual?.faixas ?? faixas;
+    elementos.listaBiblioteca.classList.toggle("biblioteca-grupos", indexada);
+    elementos.cabecalhoGrupo.hidden = !atual;
+    elementos.tituloGrupo.textContent = atual?.nome ?? "";
+    const resumo = `${lista.length} ${lista.length === 1 ? "faixa" : "faixas"}`;
+    if (elementos.resumoBiblioteca.textContent !== resumo) elementos.resumoBiblioteca.textContent = resumo;
 
-    faixas.forEach((faixa, indice) => {
-      if (estado.filtro === "artistas" || estado.filtro === "albuns") {
-        const grupo = estado.filtro === "artistas" ? faixa.artista : faixa.album;
-        if (grupo !== grupoAnterior) {
-          const tituloGrupo = document.createElement("h4");
-          tituloGrupo.className = "titulo-grupo-biblioteca";
-          tituloGrupo.textContent = grupo;
-          fragmento.append(tituloGrupo);
-          grupoAnterior = grupo;
-        }
+    if (indexada) {
+      for (const [chave, grupo] of grupos) {
+        const item = document.createElement("div");
+        item.setAttribute("role", "listitem");
+        const botao = document.createElement("button");
+        botao.type = "button";
+        botao.className = "biblioteca-grupo";
+        botao.dataset.grupoMusical = chave;
+        const nome = document.createElement("strong");
+        nome.textContent = botao.title = grupo.nome;
+        const detalhe = document.createElement("small");
+        const contagem = `${grupo.faixas.length} ${grupo.faixas.length === 1 ? "faixa" : "faixas"}`;
+        detalhe.textContent = [grupo.subtitulo, contagem].filter(Boolean).join(" · ");
+        botao.append(miniaturaBiblioteca(grupo.faixas.find(faixa => faixa.urlCapa)), nome, detalhe);
+        item.append(botao);
+        fragmento.append(item);
       }
-
+    } else lista.forEach((faixa, indice) => {
       const item = document.createElement("article");
       item.className = "faixa-biblioteca";
       item.dataset.idFaixa = faixa.id;
@@ -440,24 +491,12 @@
       numero.className = "numero-faixa-biblioteca";
       numero.textContent = String(indice + 1).padStart(2, "0");
 
-      const capa = document.createElement("span");
-      capa.className = "miniatura-faixa-biblioteca";
-      const urlCapa = obterUrlCapa(faixa);
-      if (urlCapa) {
-        const imagem = document.createElement("img");
-        imagem.src = urlCapa;
-        imagem.alt = "";
-        capa.append(imagem);
-      } else {
-        capa.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="18" r="4" /><path d="M12 18V2l7 4" /></svg>';
-      }
-
       const identificacao = document.createElement("button");
       identificacao.type = "button";
       identificacao.className = "identificacao-faixa-biblioteca";
       identificacao.dataset.tocarFaixa = faixa.id;
       const titulo = document.createElement("strong");
-      titulo.textContent = faixa.titulo;
+      titulo.textContent = titulo.title = faixa.titulo;
       const artista = document.createElement("small");
       artista.textContent = faixa.artista;
       const album = document.createElement("small");
@@ -466,7 +505,7 @@
 
       const duracao = document.createElement("span");
       duracao.className = "duracao-faixa-biblioteca";
-      duracao.textContent = formatarTempo(faixa.duracao);
+      duracao.textContent = faixa.duracao > 0 ? formatarTempo(faixa.duracao) : "—";
 
       const favorito = criarBotaoIcone(
         estado.favoritas.has(faixa.id) ? "Remover das favoritas" : "Adicionar às favoritas",
@@ -476,14 +515,16 @@
       favorito.dataset.favoritarFaixa = faixa.id;
       favorito.setAttribute("aria-pressed", String(estado.favoritas.has(faixa.id)));
 
-      const fila = criarBotaoIcone("Adicionar à fila", "M5 6h14M5 12h9M5 18h9M18 15v6M15 18h6", "acao-faixa-biblioteca");
+      const fila = criarBotaoIcone("Tocar a seguir", "M4 6h16M4 12h10M4 18h7m5-5 5 4-5 4z", "acao-faixa-biblioteca");
       fila.dataset.adicionarFila = faixa.id;
-      item.append(numero, capa, identificacao, duracao, favorito, fila);
+      fila.disabled = faixa.id === estado.musicaAtualId;
+      fila.title = fila.disabled ? "Faixa atual" : "Tocar a seguir";
+      item.append(numero, miniaturaBiblioteca(faixa), identificacao, duracao, favorito, fila);
       fragmento.append(item);
     });
 
-    elementos.listaBiblioteca.append(fragmento);
-    elementos.semResultados.hidden = faixas.length > 0;
+    elementos.listaBiblioteca.replaceChildren(fragmento);
+    elementos.semResultados.hidden = lista.length > 0;
   }
 
   function atualizarFila() {
@@ -491,7 +532,13 @@
       .filter((id) => estado.faixasPorId.has(id) && id !== estado.musicaAtualId);
     elementos.listaFila.replaceChildren();
     const proximas = estado.fila.slice(0, 30);
-    elementos.quantidadeFila.textContent = `${estado.fila.length} ${estado.fila.length === 1 ? "faixa" : "faixas"}`;
+    const atual = estado.faixasPorId.get(estado.musicaAtualId);
+    elementos.faixaAtualFila.hidden = !atual;
+    elementos.faixaAtualFila.querySelector("strong").textContent = atual?.titulo ?? "";
+    elementos.faixaAtualFila.querySelector("small").textContent = atual?.artista ?? "";
+    const total = estado.fila.length;
+    elementos.quantidadeFila.textContent = total > proximas.length ? `${proximas.length} de ${total} faixas`
+      : `${total} ${total === 1 ? "faixa" : "faixas"}`;
     elementos.filaVazia.hidden = proximas.length > 0;
 
     proximas.forEach((id, indice) => {
@@ -523,19 +570,10 @@
 
   function adicionarAListaDeEspera(id) {
     const faixa = estado.faixasPorId.get(id);
-    if (!faixa || id === estado.musicaAtualId || estado.fila.includes(id)) {
-      notificar(
-        "Fila mantida organizada",
-        id === estado.musicaAtualId
-          ? "Esta música já está tocando."
-          : "A música já está na fila.",
-        "informacao",
-      );
-      return false;
-    }
-    estado.fila.push(id);
+    if (!faixa || id === estado.musicaAtualId) return false;
+    estado.fila = [id, ...estado.fila.filter(item => item !== id)];
     atualizarFila();
-    notificar("Adicionada à fila", faixa.titulo);
+    notificar("Vai tocar a seguir", faixa.titulo);
     return true;
   }
 
@@ -1518,20 +1556,37 @@
     });
 
     elementos.listaBiblioteca.addEventListener("click", (evento) => {
+      const grupo = evento.target.closest("[data-grupo-musical]");
+      if (grupo) {
+        estado.grupoBiblioteca = grupo.dataset.grupoMusical;
+        renderizarBiblioteca();
+        elementos.listaBiblioteca.scrollTop = 0;
+        elementos.tituloGrupo.focus();
+        return;
+      }
       const tocar = evento.target.closest("[data-tocar-faixa]");
       const favoritar = evento.target.closest("[data-favoritar-faixa]");
       const fila = evento.target.closest("[data-adicionar-fila]");
-      const item = evento.target.closest("[data-id-faixa]");
       if (favoritar) {
-        alternarFavorito(favoritar.dataset.favoritarFaixa);
+        const id = favoritar.dataset.favoritarFaixa;
+        alternarFavorito(id);
+        (elementos.listaBiblioteca.querySelector(`[data-favoritar-faixa="${CSS.escape(id)}"]`) ?? elementos.busca).focus();
         return;
       }
       if (fila) {
         adicionarAListaDeEspera(fila.dataset.adicionarFila);
         return;
       }
-      const id = tocar?.dataset.tocarFaixa ?? item?.dataset.idFaixa;
-      if (id) trocarComTransicao(id, { reconstruirFila: true, reproduzir: true });
+      const id = tocar?.dataset.tocarFaixa;
+      if (id && id !== estado.musicaAtualId) trocarComTransicao(id, { reconstruirFila: true, reproduzir: true });
+      else if (id && elementos.audio.paused) tratarAcaoPlayer("alternar");
+    });
+    elementos.voltarGrupos.addEventListener("click", () => {
+      const chave = estado.grupoBiblioteca;
+      estado.grupoBiblioteca = null;
+      renderizarBiblioteca();
+      const origem = elementos.listaBiblioteca.querySelector(`[data-grupo-musical="${CSS.escape(chave)}"]`);
+      (origem ?? elementos.busca).focus();
     });
 
     elementos.listaFila.addEventListener("click", (evento) => {
@@ -1541,9 +1596,25 @@
         trocarComTransicao(tocar.dataset.tocarFila, { reproduzir: true });
       }
       if (remover) {
-        estado.fila.splice(Number(remover.dataset.removerFila), 1);
+        const indice = Number(remover.dataset.removerFila);
+        estado.fila.splice(indice, 1);
         atualizarFila();
+        const botoes = elementos.listaFila.querySelectorAll("[data-remover-fila]");
+        (botoes[Math.min(indice, botoes.length - 1)] ?? document.querySelector("#san-fechar-gaveta-musica")).focus();
       }
+    });
+
+    elementos.listaFila.addEventListener("keydown", evento => {
+      if (!evento.altKey || !["ArrowUp", "ArrowDown"].includes(evento.key)) return;
+      const id = evento.target.closest("[data-id-fila]")?.dataset.idFila;
+      const origem = estado.fila.indexOf(id);
+      const destino = origem + (evento.key === "ArrowUp" ? -1 : 1);
+      if (origem < 0 || destino < 0 || destino >= estado.fila.length) return;
+      evento.preventDefault();
+      estado.fila.splice(origem, 1);
+      estado.fila.splice(destino, 0, id);
+      atualizarFila();
+      elementos.listaFila.querySelector(`[data-tocar-fila="${CSS.escape(id)}"]`)?.focus();
     });
 
     elementos.listaFila.addEventListener("dragstart", (evento) => {
@@ -1561,15 +1632,34 @@
       atualizarFila();
     });
 
-    elementos.busca.addEventListener("input", () => {
+    function atualizarBusca() {
+      window.clearTimeout(temporizadorBusca);
       estado.busca = normalizarTexto(elementos.busca.value.trim());
+      estado.grupoBiblioteca = null;
       renderizarBiblioteca();
+    }
+    elementos.busca.addEventListener("input", () => {
+      window.clearTimeout(temporizadorBusca);
+      temporizadorBusca = window.setTimeout(atualizarBusca, 120);
     });
-    document.querySelectorAll("[data-filtro-biblioteca]").forEach((botao) => {
+    const abasBiblioteca = [...document.querySelectorAll("[data-filtro-biblioteca]")];
+    abasBiblioteca.forEach((botao, indice) => {
       botao.addEventListener("click", () => {
         estado.filtro = botao.dataset.filtroBiblioteca;
-        document.querySelectorAll("[data-filtro-biblioteca]").forEach((item) => item.setAttribute("aria-selected", String(item === botao)));
-        renderizarBiblioteca();
+        for (const item of abasBiblioteca) {
+          item.setAttribute("aria-selected", String(item === botao));
+          item.tabIndex = item === botao ? 0 : -1;
+        }
+        atualizarBusca();
+      });
+      botao.addEventListener("keydown", evento => {
+        const n = abasBiblioteca.length;
+        const destinos = { Home: 0, End: n - 1, ArrowLeft: (indice + n - 1) % n, ArrowRight: (indice + 1) % n };
+        if (!Object.hasOwn(destinos, evento.key)) return;
+        evento.preventDefault();
+        const destino = abasBiblioteca[destinos[evento.key]];
+        destino.focus();
+        destino.click();
       });
     });
 
