@@ -266,3 +266,8 @@ O portátil publicado é a candidata `v1.2.0-beta.2`, com runtime `1f748e7`. Os 
 ## Liquid Glass — Fidelity Pass
 - Base 508e913. Refração do fundo por mapa SVG nas lentes do dock e dos botões principais, seleção contínua no dock e nos segmentos, reflexo no ponto de contato e menu ancorado ao botão. O modo com transparência desativada usa acabamento fosco.
 - Cinco recortes CC0 de vidro integrados ao barramento de efeitos. O som do dock permanece navegacao.wav na mixagem anterior. A revisão direcionada no Electron verificou a lente em renderização por software, foco e Esc, toggle por teclado, silenciamento, tema Claro, movimento reduzido e continuidade da sessão musical. A escuta comparativa em equipamento físico permanece pendente.
+
+## Station Experience — Listening Gallery, Passe 01
+- Base 86cc339. Capa livre e ficha alinhada à régua, transporte em cápsula e ações abaixo, com a bancada em plano aberto. Visualizador permanece no modo imersivo.
+- Electron: 1366 × 768 e 1920 × 1080 sem rolagem no palco, capa de 288 e 405 px, estado vazio, play/pause, fila e continuidade da faixa na ida e volta. Comparativo em Documents/Horta-Inteligente-Evidencias/station-experience-passe-01.png.
+- Próximo passo após aprovação: Passe 02, materialidade da capa e iluminação localizada.
