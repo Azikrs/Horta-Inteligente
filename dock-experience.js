@@ -11,7 +11,6 @@
   const dadosContexto = porId("dock-contexto-dados");
   const acoesContexto = porId("dock-contexto-acoes");
   const borda = porId("dock-borda");
-  const mini = porId("mini-player");
   const indicadorAmbiente = porId("nav-santuario-ambiente");
   const horta = window.HortaInteligente;
   const ajustes = [...document.querySelectorAll("[data-ajuste-dock]")];
@@ -93,14 +92,10 @@
   function medir() {
     const larguraTela = document.documentElement.clientWidth;
     const centro = larguraTela / 2;
-    const caixaMini = mini.getBoundingClientRect();
     const altura = dock.offsetHeight;
     const estilo = getComputedStyle(dock);
     const base = window.innerHeight - parseFloat(estilo.bottom);
-    const aoLadoDoMini = caixaMini.width && caixaMini.left > centro &&
-      caixaMini.bottom > base - altura && caixaMini.top < base;
-    const larguraLivre = aoLadoDoMini ? (caixaMini.left - centro - 12) * 2 : larguraTela - 28;
-    const limite = Math.max(0, Math.min(larguraLivre, larguraTela - 28));
+    const limite = Math.max(0, larguraTela - 28);
     const novoLimite = `${limite}px`;
     if (dock.style.getPropertyValue("--dock-limite") !== novoLimite) {
       dock.style.setProperty("--dock-limite", novoLimite);
@@ -955,7 +950,7 @@
     medir();
     agendarRecolhimento();
   });
-  for (const elemento of [dock, mini]) redimensionar.observe(elemento);
+  redimensionar.observe(dock);
   new ResizeObserver(posicionarContexto).observe(conteudoContexto);
   window.addEventListener("resize", medir);
   document.fonts.ready.then(medir);

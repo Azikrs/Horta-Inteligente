@@ -45,8 +45,11 @@
     miniCapa: document.querySelector("#mini-player-capa"),
     miniImagem: document.querySelector("#mini-player-imagem"),
     miniBarra: document.querySelector("#mini-player-barra"),
-    miniExpandir: document.querySelector("#mini-player-expandir"),
-    miniExtras: document.querySelector("#mini-player-extras"),
+    miniFavorito: document.querySelector("#mini-player-favorito"),
+    miniPosicao: document.querySelector("#mini-player-posicao"),
+    miniTempo: document.querySelector("#mini-player-tempo"),
+    miniDuracao: document.querySelector("#mini-player-duracao"),
+    miniVolume: document.querySelector("#mini-player-volume"),
     ambiente: document.querySelector("#ambiente-player"),
     ambienteProgresso: document.querySelector("#ambiente-progresso"),
     ambienteTempo: document.querySelector("#ambiente-tempo"),
@@ -342,6 +345,12 @@
       img.hidden = !url;
       if (url) img.src = url;
       else img.removeAttribute("src");
+    }
+    if (url && elementos.miniPlayer.offsetWidth && !matchMedia("(prefers-reduced-motion: reduce)").matches &&
+        document.documentElement.dataset.animacoesAtivas !== "false" &&
+        document.documentElement.dataset.movimentoReduzido !== "true") {
+      elementos.miniImagem.getAnimations().forEach(efeito => efeito.cancel());
+      elementos.miniImagem.animate([{ opacity: .7 }, { opacity: 1 }], { duration: 220, easing: "ease-out" });
     }
   }
 
@@ -752,8 +761,11 @@
 
   function atualizarFavorito() {
     const ativo = Boolean(estado.musicaAtualId && estado.favoritas.has(estado.musicaAtualId));
-    elementos.favorito.setAttribute("aria-pressed", String(ativo));
-    elementos.favorito.setAttribute("aria-label", ativo ? "Remover música das favoritas" : "Adicionar música às favoritas");
+    for (const botao of [elementos.favorito, elementos.miniFavorito]) {
+      botao.setAttribute("aria-pressed", String(ativo));
+      botao.setAttribute("aria-label", ativo ? "Remover música das favoritas" : "Adicionar música às favoritas");
+      botao.disabled = !estado.musicaAtualId;
+    }
   }
 
   function atualizarBotoesReproducao() {
@@ -1021,6 +1033,10 @@
     );
     elementos.duracaoMusica.textContent = duracao ? formatarTempo(duracao) : "—";
     elementos.miniBarra.style.width = `${progresso / 10}%`;
+    elementos.miniPosicao.value = elementos.progressoMusica.value;
+    elementos.miniPosicao.disabled = !duracao;
+    elementos.miniTempo.textContent = elementos.tempoAtual.textContent;
+    elementos.miniDuracao.textContent = elementos.duracaoMusica.textContent;
     if (document.body.classList.contains("modo-ambiente-ativo")) {
       elementos.ambienteProgresso.value = elementos.progressoMusica.value;
       elementos.ambienteProgresso.disabled = !duracao;
@@ -1130,13 +1146,12 @@
   function atualizarMiniPlayer() {
     const mostrar = Boolean(estado.musicaAtualId && obterConfiguracao("estacao.mostrarMiniPlayer", true));
     elementos.miniPlayer.hidden = !mostrar;
-    if (!mostrar) expandirMini(false);
+    if (!mostrar) recolherMiniPlayer();
     document.body.classList.toggle("tem-mini-player", mostrar);
   }
 
-  function expandirMini(visivel) {
-    elementos.miniExtras.hidden = !visivel;
-    elementos.miniExpandir.setAttribute("aria-expanded", String(visivel));
+  function recolherMiniPlayer() {
+    document.dispatchEvent(new Event("recolhercrystalplayer"));
   }
 
   function persistirSessao() {
@@ -1483,6 +1498,8 @@
   function atualizarVolume(valor = obterConfiguracao("audio.musica.volume", 0.62)) {
     const volume = Math.max(0, Math.min(Number(valor) || 0, 1));
     elementos.volume.value = String(Math.round(volume * 100));
+    elementos.miniVolume.value = elementos.volume.value;
+    elementos.miniVolume.style.setProperty("--crystal-volume", `${volume * 100}%`);
     elementos.valorVolume.textContent = `${Math.round(volume * 100)}%`;
     elementos.volume.style.setProperty("--progresso", `${volume * 100}%`);
     raiz.sons?.definirVolumeMusica?.(volume);
@@ -1629,25 +1646,8 @@
     });
     elementos.imersivo?.addEventListener("click", () => alternarImersivo());
     elementos.favorito?.addEventListener("click", () => alternarFavorito());
+    elementos.miniFavorito.addEventListener("click", () => alternarFavorito());
     elementos.mute?.addEventListener("click", alternarMute);
-    elementos.miniExpandir.addEventListener("click", () => {
-      const abrir = elementos.miniExtras.hidden;
-      expandirMini(abrir);
-      document.dispatchEvent(new CustomEvent("eventohorta", {
-        detail: { tipo: "mini-player", acao: abrir ? "expandiu" : "recolheu" },
-      }));
-      if (abrir && elementos.miniExpandir.matches(":focus-visible")) {
-        elementos.miniExtras.querySelector("button").focus({ preventScroll: true });
-      }
-    });
-    elementos.miniPlayer.addEventListener("keydown", evento => {
-      if (evento.key !== "Escape" || elementos.miniExtras.hidden) return;
-      evento.preventDefault();
-      evento.stopPropagation();
-      expandirMini(false);
-      elementos.miniExpandir.focus({ preventScroll: true });
-      document.dispatchEvent(new CustomEvent("eventohorta", { detail: { tipo: "mini-player", acao: "recolheu" } }));
-    });
 
     document.addEventListener("click", (evento) => {
       const alvo = evento.target.closest("button");
@@ -1826,21 +1826,23 @@
     elementos.progressoMusica.addEventListener("change", confirmarProgresso);
     elementos.progressoMusica.addEventListener("pointerup", confirmarProgresso);
     elementos.progressoMusica.addEventListener("pointercancel", confirmarProgresso);
-    elementos.ambienteProgresso.addEventListener("input", previsualizarProgresso);
-    for (const evento of ["change", "pointerup", "pointercancel"]) {
-      elementos.ambienteProgresso.addEventListener(evento, confirmarProgresso);
+    for (const controle of [elementos.ambienteProgresso, elementos.miniPosicao]) {
+      controle.addEventListener("input", previsualizarProgresso);
+      for (const evento of ["change", "pointerup", "pointercancel"]) controle.addEventListener(evento, confirmarProgresso);
     }
     document.addEventListener("mudancamodoambiente", evento => {
       if (evento.detail.ativo) {
-        expandirMini(false);
+        recolherMiniPlayer();
         atualizarProgresso();
       } else iniciarVisualizador();
     });
-    elementos.volume.addEventListener("input", () => {
-      const volume = Number(elementos.volume.value) / 100;
-      alterarConfiguracao("audio.musica.volume", volume);
-      atualizarVolume(volume);
-    });
+    for (const controle of [elementos.volume, elementos.miniVolume]) {
+      controle.addEventListener("input", () => {
+        const volume = Number(controle.value) / 100;
+        alterarConfiguracao("audio.musica.volume", volume);
+        atualizarVolume(volume);
+      });
+    }
 
     elementos.audio.addEventListener("loadstart", () => {
       estado.carregandoAudio = Boolean(estado.musicaAtualId);
@@ -1932,7 +1934,7 @@
     });
 
     document.addEventListener("mudancapaginaaplicacao", (evento) => {
-      expandirMini(false);
+      if (evento.detail?.pagina === "estacao") recolherMiniPlayer();
       estado.paginaVisivel = evento.detail?.pagina === "estacao";
       if (!estado.paginaVisivel && estado.imersivo) alternarImersivo(false, { imediato: true });
       if (estado.paginaVisivel) iniciarVisualizador();

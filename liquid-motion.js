@@ -85,6 +85,7 @@
   document.addEventListener("geometriadockcontexto", ({ detail }) => criarFiltro?.(contextoDock, detail));
   document.addEventListener("geometriabannerhorta", ({ detail }) => criarFiltro?.(bannerHorta, detail));
   document.addEventListener("geometriacristalambiente", ({ detail }) => criarFiltro?.(detail.alvo, detail));
+  document.addEventListener("geometriacrystalplayer", ({ detail }) => criarFiltro?.(detail.alvo, detail));
   function prepararFiltros() {
     const ns = "http://www.w3.org/2000/svg";
     const svg = document.createElementNS(ns, "svg");
