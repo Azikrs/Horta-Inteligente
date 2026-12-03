@@ -10,21 +10,16 @@
   const conteudoContexto = contexto.querySelector(".dock-contexto-conteudo");
   const dadosContexto = porId("dock-contexto-dados");
   const acoesContexto = porId("dock-contexto-acoes");
-  const avisosContexto = porId("dock-contexto-avisos");
-  const horta = window.HortaInteligente;
   const borda = porId("dock-borda");
   const mini = porId("mini-player");
   const ajustes = [...document.querySelectorAll("[data-ajuste-dock]")];
   const preferenciasPadrao = { tamanho: "padrao", ampliacao: "suave", previas: true, ocultar: false };
   const tamanhos = ["compacto", "padrao", "grande"];
-  const ganhos = { desligada: 0, suave: .27, intensa: .30 };
-  const margemMagnetica = 8;
+  const ganhos = { desligada: 0, suave: .12, intensa: .14 };
   const chaveAjustes = "horta-inteligente.dock";
   const movimentoReduzido = matchMedia("(prefers-reduced-motion: reduce)");
   const horarios = new Intl.DateTimeFormat("pt-BR", { hour: "2-digit", minute: "2-digit" });
   const nomesPeriodo = { dia: "Dia", entardecer: "Entardecer", noite: "Noite" };
-  const origens = ["santuario", "estacao", "painel", "ambiente"];
-  const prioridades = { informacao: "informação", atencao: "atenção", critica: "crítica" };
   const icones = {
     abrir: '<path d="M5 12h14m-6-6 6 6-6 6"/>',
     explorar: '<path d="m12 3 8 4.5v9L12 21 4 16.5v-9L12 3Zm-8 4.5 8 5 8-5m-8 5V21"/>',
@@ -96,8 +91,8 @@
     const larguraTela = document.documentElement.clientWidth;
     const centro = larguraTela / 2;
     const caixaMini = mini.getBoundingClientRect();
+    const altura = dock.offsetHeight;
     const estilo = getComputedStyle(dock);
-    const altura = parseFloat(estilo.getPropertyValue("--dock-altura"));
     const base = window.innerHeight - parseFloat(estilo.bottom);
     const aoLadoDoMini = caixaMini.width && caixaMini.left > centro &&
       caixaMini.bottom > base - altura && caixaMini.top < base;
@@ -107,21 +102,19 @@
     if (dock.style.getPropertyValue("--dock-limite") !== novoLimite) {
       dock.style.setProperty("--dock-limite", novoLimite);
     }
-    const largura = Math.min(parseFloat(estilo.getPropertyValue("--dock-largura")), limite);
-    if (!dock.offsetWidth || !largura || !altura) {
+    const largura = dock.getBoundingClientRect().width;
+    if (!largura || !altura) {
       medidas = null;
       perto = false;
       revelar();
       fecharContexto();
       return;
     }
-    const margem = parseFloat(estilo.getPropertyValue("--dock-inset")) + parseFloat(estilo.borderLeftWidth);
+    const margem = parseFloat(estilo.paddingLeft) + parseFloat(estilo.borderLeftWidth);
     const extra = Math.min(88, Math.max(0, largura - 2 * margem - itens.length * 40));
     const larguraIcone = (largura - 2 * margem - extra) / itens.length;
     medidas = {
-      largura, centro, topo: base - altura, base, altura, margem, larguraIcone, extra, limite,
-      nomes: itens.map(item => item.querySelector(".dock-destino > span").scrollWidth),
-      iconesEmColuna: getComputedStyle(itens[0].querySelector(".dock-destino")).flexDirection === "column",
+      largura, centro, topo: base - altura, base, altura, margem, larguraIcone, extra,
     };
     desenhar();
     if (aberto) posicionarContexto();
@@ -149,11 +142,7 @@
 
   function desenhar() {
     if (!medidas) return;
-    const { largura, centro, margem, larguraIcone, extra, limite } = medidas;
-    const pico = Math.max(...magnetismo.map(mola => mola.valor));
-    medidas.dilatacao = Math.max(0, pico * 27);
-    dock.style.setProperty("--dock-dilata-x", `${Math.min(limite - largura, Math.max(0, pico * 52)).toFixed(2)}px`);
-    dock.style.setProperty("--dock-dilata-y", `${medidas.dilatacao.toFixed(2)}px`);
+    const { largura, centro, margem, larguraIcone, extra } = medidas;
     const inicio = centro - largura / 2 + margem;
     const pesos = expansoes.map(mola => Math.max(0, mola.valor));
     const soma = pesos.reduce((total, peso) => total + peso, 0);
@@ -169,7 +158,7 @@
     dock.style.setProperty("--dock-colunas", caixas.map(caixa => `${caixa.largura.toFixed(3)}px`).join(" "));
     for (const [i, item] of itens.entries()) {
       const caixa = caixas[i];
-      const ganho = Math.max(0, Math.min(.31, magnetismo[i].valor));
+      const ganho = Math.max(0, Math.min(.143, magnetismo[i].valor));
       item.style.setProperty("--dock-magnetismo", (1 + ganho).toFixed(4));
       item.style.setProperty("--dock-elevacao", `${(-ganho * 21).toFixed(2)}px`);
       item.style.setProperty("--dock-nome-espaco", `${(caixa.fracao * (extra + 5)).toFixed(2)}px`);
@@ -196,31 +185,20 @@
     lente.style.setProperty("--dock-lente-largura", `${larguraLente.toFixed(3)}px`);
   }
 
-  function distanciaDoDock() {
-    const { centro, largura, altura, topo } = medidas;
-    const raio = altura / 2;
-    const x = Math.max(0, Math.abs(ponteiro.x - centro) - Math.max(0, largura / 2 - raio));
-    return Math.max(0, Math.hypot(x, ponteiro.y - topo - raio) - raio);
-  }
-
   function alvosDeProximidade() {
     if (!medidas || !ponteiro || !perto || !podeMover() || aberto?.tipo === "menu" || dock.hasAttribute("data-recolhido")) {
       return itens.map(() => 0);
     }
-    const suave = valor => valor * valor * (3 - 2 * valor);
-    const intensidade = ganhos[preferencias.ampliacao] * (1 - suave(Math.min(1, distanciaDoDock() / margemMagnetica)));
-    const { centro, largura, margem, caixas, nomes, iconesEmColuna, extra, larguraIcone } = medidas;
-    const inicio = centro - largura / 2 + margem;
-    const centros = caixas.map(({ x, largura, fracao }, i) => {
-      const texto = Math.min(nomes[i], fracao * (extra + 5)) + 8 * fracao;
-      return inicio + x + largura / 2 - (iconesEmColuna ? 0 : texto / 2);
-    });
-    return centros.map((referencia, i) => {
-      const distancia = ponteiro.x - referencia;
-      const vizinho = centros[i + Math.sign(distancia)];
-      const alcance = vizinho == null || vizinho === referencia ? larguraIcone : Math.abs(vizinho - referencia);
-      const t = Math.abs(distancia) / Math.max(1, alcance);
-      return intensidade * (t <= 1 ? 1 - .8 * suave(t) : .2 * (1 - suave(Math.min(1, (t - 1) / .32))));
+    const ganho = ganhos[preferencias.ampliacao];
+    const distanciaVertical = Math.max(0, medidas.topo - ponteiro.y, ponteiro.y - medidas.base);
+    const intensidade = ganho * (1 - Math.min(1, distanciaVertical / 34)) ** 1.5;
+    const inicio = medidas.centro - medidas.largura / 2 + medidas.margem;
+    return medidas.caixas.map((caixa, i, caixas) => {
+      const centro = caixa.x + caixa.largura / 2;
+      const distancia = ponteiro.x - inicio - centro;
+      const vizinho = caixas[i + (distancia < 0 ? -1 : 1)];
+      const sigma = .69 * (vizinho ? (vizinho.largura + caixa.largura) / 2 : caixa.largura);
+      return intensidade * Math.exp(-.5 * (distancia / sigma) ** 2);
     });
   }
 
@@ -239,8 +217,8 @@
     }
     const caixaAnterior = aberto && medidas.caixas[aberto.indice];
     desenhar();
-    if (aberto && (animando || caixaAnterior.x !== medidas.caixas[aberto.indice].x ||
-                   caixaAnterior.largura !== medidas.caixas[aberto.indice].largura)) {
+    if (aberto && (caixaAnterior.x !== medidas.caixas[aberto.indice].x ||
+                   caixaAnterior.largura !== medidas.caixas[aberto.indice].largura || aberto.tipo === "rotulo")) {
       ancorarContexto();
     }
     if (animando) solicitarQuadro();
@@ -269,8 +247,13 @@
     return "";
   }
 
-  function atualizarDescricoes() {
-    const estadoPainel = alertaDaHorta() === "protecao" ? "Proteção da bomba" : leitura.conexao ?? "Aguardando Arduino";
+  function atualizarSinais() {
+    const sinais = [null, musica.tocando ? "musica" : "", alertaDaHorta(), document.body.dataset.horarioEstufa ?? ""];
+    sinais.forEach((sinal, i) => {
+      if (sinal && itens[i].dataset.sinal !== sinal) itens[i].dataset.sinal = sinal;
+      else if (!sinal) itens[i].removeAttribute("data-sinal");
+    });
+    const estadoPainel = sinais[2] === "protecao" ? "Proteção da bomba" : leitura.conexao ?? "Aguardando Arduino";
     const descricoes = [
       ["dock-estado-estacao", musica.tocando ? "Faixa em reprodução" : "Nenhuma faixa em reprodução"],
       ["dock-estado-dashboard", estadoPainel],
@@ -280,26 +263,6 @@
       const rotulo = porId(id);
       if (rotulo.textContent !== texto) rotulo.textContent = texto;
     }
-  }
-
-  function atualizarAvisosContexto() {
-    const texto = aberto?.tipo === "previa" ? porId(`dock-notificacoes-${aberto.indice}`).textContent : "";
-    avisosContexto.hidden = !texto;
-    if (avisosContexto.textContent !== texto) avisosContexto.textContent = texto;
-  }
-
-  function atualizarPerolas() {
-    const resumo = horta.notificacoes.resumo();
-    itens.forEach((item, indice) => {
-      const { naoLidas = 0, prioridade } = resumo[origens[indice]] ?? {};
-      const rotulo = porId(`dock-notificacoes-${indice}`);
-      const quantidade = naoLidas === 1 ? "1 notificação não lida" : `${naoLidas} notificações não lidas`;
-      const texto = naoLidas ? `${quantidade}, prioridade ${prioridades[prioridade]}` : "";
-      if (rotulo.textContent !== texto) rotulo.textContent = texto;
-      if (naoLidas && item.dataset.perola !== prioridade) item.dataset.perola = prioridade;
-      else if (!naoLidas) item.removeAttribute("data-perola");
-    });
-    atualizarAvisosContexto();
   }
 
   function ativarDestino(indice) {
@@ -532,7 +495,7 @@
     const centro = medidas.centro - medidas.largura / 2 + medidas.margem + caixa.x + caixa.largura / 2;
     const inicio = Math.max(12, Math.min(centro - largura / 2, medidas.centro * 2 - largura - 12));
     const elevacao = tipo === "rotulo" ? Math.max(0, magnetismo[indice].valor) * 21 : 0;
-    const base = medidas.topo - medidas.dilatacao - 9 - elevacao;
+    const base = medidas.topo - 9 - elevacao;
     contexto.style.setProperty("--dock-contexto-base", `${window.innerHeight - base}px`);
     contexto.style.setProperty("--dock-contexto-x", `${inicio}px`);
     contexto.style.setProperty("--dock-contexto-origem", `${centro - inicio}px`);
@@ -631,7 +594,6 @@
       acoesContexto.setAttribute("aria-labelledby", "dock-contexto-titulo");
     } else acoesContexto.removeAttribute("role");
     atualizarContexto(true);
-    atualizarAvisosContexto();
     const primeiraAbertura = !anterior && getComputedStyle(contexto).visibility === "hidden";
     const nasceDoRotulo = primeiraAbertura && tipo === "previa" && indice !== indiceAtivo && !peloTeclado && podeMover();
     if (primeiraAbertura) {
@@ -712,10 +674,12 @@
     if (!medidas || !["mouse", "pen"].includes(evento.pointerType)) return;
     const estavaPerto = perto;
     ponteiro = { x: evento.clientX, y: evento.clientY };
-    const { centro } = medidas;
+    const { centro, largura, topo, base } = medidas;
+    const tolerancia = estavaPerto ? 9 : 0;
     const distanciaX = Math.abs(ponteiro.x - centro);
     const sobreBorda = preferencias.ocultar && ponteiro.y >= window.innerHeight - 12 && distanciaX <= Math.min(245, centro);
-    const juntoAoDock = distanciaDoDock() < margemMagnetica;
+    const juntoAoDock = distanciaX <= largura / 2 + 8 + tolerancia &&
+      ponteiro.y >= topo - 31 - tolerancia && ponteiro.y <= base + 8 + tolerancia;
     perto = !dock.hasAttribute("data-recolhido") && (sobreBorda || juntoAoDock);
     const indice = itens.indexOf(evento.target.closest(".dock-principal > button"));
     const mudouItem = indice !== indiceSobPonteiro;
@@ -723,8 +687,11 @@
     const areaDoContexto = sobrePrevia(evento);
     if (indice >= 0 && mudouItem && !pressao && !arrastando && aberto?.tipo !== "menu") {
       if (preferencias.previas) abrirContexto(indice, "previa");
+      else if (indice !== indiceAtivo) abrirContexto(indice, "rotulo");
       else fecharContexto();
-    } else if (aberto?.tipo === "previa" && indice !== aberto.indice && !areaDoContexto && !focoDeTecladoNaPrevia()) {
+    } else if ((aberto?.tipo === "previa" || aberto?.tipo === "rotulo") && indice !== aberto.indice &&
+               !areaDoContexto && !focoDeTecladoNaPrevia() &&
+               !(aberto.tipo === "rotulo" && itens[aberto.indice].matches(":focus-visible"))) {
       fecharContexto();
     }
     if (perto || areaDoContexto || pressao) revelar();
@@ -747,16 +714,6 @@
   }
 
   itens.forEach((item, indice) => {
-    const legenda = document.createElement("span");
-    legenda.className = "dock-legenda";
-    legenda.setAttribute("aria-hidden", "true");
-    legenda.textContent = item.querySelector(".dock-destino > span").textContent;
-    item.append(legenda);
-    const aviso = document.createElement("span");
-    aviso.id = `dock-notificacoes-${indice}`;
-    aviso.className = "rotulo-oculto";
-    item.append(aviso);
-    item.setAttribute("aria-describedby", [item.getAttribute("aria-describedby"), aviso.id].filter(Boolean).join(" "));
     item.setAttribute("aria-haspopup", "menu");
     item.setAttribute("aria-controls", "dock-contexto-acoes");
     item.setAttribute("aria-expanded", "false");
@@ -801,8 +758,18 @@
     }, true);
   });
 
-  dock.addEventListener("focusin", revelar);
-  dock.addEventListener("focusout", () => queueMicrotask(agendarRecolhimento));
+  dock.addEventListener("focusin", evento => {
+    revelar();
+    const indice = itens.indexOf(evento.target);
+    if (indice < 0 || !evento.target.matches(":focus-visible") || aberto?.tipo === "menu") return;
+    if (indice !== indiceAtivo && (!aberto || aberto.tipo === "rotulo")) abrirContexto(indice, "rotulo");
+    else if (aberto?.tipo === "rotulo") fecharContexto();
+  });
+  dock.addEventListener("focusout", () => queueMicrotask(() => {
+    if (aberto?.tipo === "rotulo" && itens[aberto.indice] !== document.activeElement &&
+        indiceSobPonteiro !== aberto.indice) fecharContexto();
+    agendarRecolhimento();
+  }));
   borda.addEventListener("pointerenter", () => {
     if (!medidas) return;
     perto = true;
@@ -897,14 +864,14 @@
   document.addEventListener("dadoshortaatualizados", ({ detail }) => {
     const mudouDisponibilidade = leitura.atual !== detail.atual;
     leitura = detail;
-    atualizarDescricoes();
+    atualizarSinais();
     if (aberto?.indice === 0 || aberto?.indice === 2) atualizarContexto();
     if (mudouDisponibilidade && aberto?.indice === 2 && aberto.tipo === "previa") posicionarContexto();
   });
   document.addEventListener("estadomusicaatualizado", ({ detail }) => {
     const anterior = musica;
     musica = detail;
-    if (musica.tocando !== anterior.tocando) atualizarDescricoes();
+    if (musica.tocando !== anterior.tocando) atualizarSinais();
     if (aberto?.indice === 1 && aberto.tipo === "previa") atualizarProgressoMusica();
     if (aberto?.indice === 1 &&
         ["tocando", "capa", "titulo", "artista", "carregando", "duracao"].some(chave => musica[chave] !== anterior[chave])) {
@@ -912,7 +879,7 @@
     }
   });
   document.addEventListener("horariodaestufa", () => {
-    atualizarDescricoes();
+    atualizarSinais();
     if (aberto?.indice === 3) atualizarContexto();
   });
 
@@ -936,14 +903,11 @@
     medir();
     agendarRecolhimento();
   });
-  // A dilatação altera apenas o preenchimento do dock. As colunas preservam a caixa de conteúdo.
   for (const elemento of [dock, mini]) redimensionar.observe(elemento);
   new ResizeObserver(posicionarContexto).observe(conteudoContexto);
   window.addEventListener("resize", medir);
   document.fonts.ready.then(medir);
-  horta.configuracoes.assinar("notificacoes.historico", atualizarPerolas);
-  void horta.configuracoes.pronto.then(atualizarPerolas);
-  atualizarDescricoes();
+  atualizarSinais();
   aplicarAjustes();
   atualizarSelecao();
 })();
