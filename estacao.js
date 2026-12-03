@@ -293,93 +293,96 @@
     }
   }
 
-  function definirCorAlternativa(faixa) {
-    const semente = [...`${faixa?.album ?? ""}${faixa?.artista ?? ""}${faixa?.titulo ?? "HI"}`]
-      .reduce((total, caractere) => ((total * 31) + caractere.charCodeAt(0)) >>> 0, 2166136261);
-    elementos.pagina.style.setProperty("--cor-capa-rgb", `${70 + (semente % 35)}, ${150 + (semente % 70)}, ${125 + (semente % 50)}`);
+  const coresDeCapa = new Map();
+  const imagemAmbiente = elementos.ambiente.querySelector("img");
+  let arteAtual = null;
+
+  function aplicarPaleta(paleta) {
+    for (const vista of [elementos.pagina, elementos.ambiente, elementos.miniPlayer]) {
+      const nomes = ["--musica-capa", "--musica-apoio", "--musica-acento-fonte"];
+      for (const [indice, nome] of nomes.entries()) {
+        if (paleta) vista.style.setProperty(nome, `rgb(${paleta[indice].join(" ")})`);
+        else vista.style.removeProperty(nome);
+      }
+    }
   }
 
-  const coresDeCapa = new Map();
-
-  function aplicarCapa(faixa) {
-    const imagem = elementos.imagemCapa;
-    const url = faixa ? obterUrlCapa(faixa) : "";
-    const anterior = imagem.getAttribute("src") ?? "";
-    if (anterior === url && url) return;
-
-    elementos.capa.querySelector(".capa-saindo")?.remove();
-    const animar = estado.paginaVisivel && anterior && url && imagem.naturalWidth
-      && !consultaMovimentoReduzido.matches
-      && document.documentElement.dataset.movimentoReduzido !== "true";
-    const saida = animar ? imagem.cloneNode(false) : null;
-    if (saida) {
-      saida.removeAttribute("id");
-      saida.className = "capa-saindo";
-      saida.setAttribute("aria-hidden", "true");
-      elementos.capa.append(saida);
-    }
-
-    const cor = coresDeCapa.get(faixa?.id);
-    if (cor) elementos.pagina.style.setProperty("--cor-capa-rgb", cor);
-    else definirCorAlternativa(faixa);
+  function exibirArte(url) {
     elementos.capa.dataset.temCapa = String(Boolean(url));
     elementos.miniCapa.dataset.temCapa = String(Boolean(url));
-
-    const aplicar = (figura, origem) => {
-      figura.hidden = !origem;
-      if (origem) figura.src = origem;
-      else figura.removeAttribute("src");
-    };
-    imagem.onload = () => {
-      if (!cor) extrairCorDaCapa(imagem, faixa);
-      if (saida?.isConnected) {
-        const movimento = saida.animate([{ opacity: 1 }, { opacity: 0 }], {
-          duration: 230, easing: "ease-out",
-        });
-        void movimento.finished.then(() => saida.remove(), () => saida.remove());
-      }
-    };
-    imagem.onerror = () => {
-      saida?.remove();
-      aplicar(imagem, "");
-      aplicar(elementos.miniImagem, "");
-      elementos.capa.dataset.temCapa = "false";
-      elementos.miniCapa.dataset.temCapa = "false";
-    };
-    aplicar(imagem,url);
-    aplicar(elementos.miniImagem,url);
+    for (const img of [elementos.imagemCapa, elementos.miniImagem, imagemAmbiente]) {
+      img.hidden = !url;
+      if (url) img.src = url;
+      else img.removeAttribute("src");
+    }
   }
 
-  function extrairCorDaCapa(imagem, faixa) {
-    try {
-      const canvas = document.createElement("canvas");
-      canvas.width = 24;
-      canvas.height = 24;
-      const contexto = canvas.getContext("2d", { willReadFrequently: true });
-      contexto.drawImage(imagem, 0, 0, 24, 24);
-      const pixels = contexto.getImageData(0, 0, 24, 24).data;
-      let vermelho = 0;
-      let verde = 0;
-      let azul = 0;
-      let amostras = 0;
-      for (let indice = 0; indice < pixels.length; indice += 20) {
-        const brilho = pixels[indice] + pixels[indice + 1] + pixels[indice + 2];
-        if (pixels[indice + 3] < 180 || brilho < 70 || brilho > 700) continue;
-        vermelho += pixels[indice];
-        verde += pixels[indice + 1];
-        azul += pixels[indice + 2];
-        amostras += 1;
-      }
-      if (!amostras) return definirCorAlternativa(faixa);
-      const tom = [vermelho, verde, azul].map(canal => Math.round(canal / amostras)).join(", ");
-      if (faixa?.id) {
-        coresDeCapa.set(faixa.id, tom);
-        if (coresDeCapa.size > 32) coresDeCapa.delete(coresDeCapa.keys().next().value);
-      }
-      elementos.pagina.style.setProperty("--cor-capa-rgb", tom);
-    } catch {
-      definirCorAlternativa(faixa);
+  async function aplicarCapa(faixa) {
+    const url = obterUrlCapa(faixa);
+    if (arteAtual?.url === url) return;
+    const pedido = { url };
+    arteAtual = pedido;
+    if (!url || coresDeCapa.get(url) === false) {
+      exibirArte("");
+      aplicarPaleta(null);
+      return;
     }
+
+    const imagem = new Image();
+    imagem.src = url;
+    try {
+      await imagem.decode();
+    } catch {
+      guardarPaleta(url, false);
+      if (arteAtual === pedido) {
+        exibirArte("");
+        aplicarPaleta(null);
+      }
+      return;
+    }
+    if (arteAtual !== pedido) return;
+
+    let paleta = coresDeCapa.get(url);
+    if (paleta === undefined) {
+      try { paleta = extrairPaleta(imagem); }
+      catch { paleta = null; }
+    }
+    guardarPaleta(url, paleta);
+    exibirArte(url);
+    aplicarPaleta(paleta);
+  }
+
+  function guardarPaleta(url, paleta) {
+    coresDeCapa.delete(url);
+    coresDeCapa.set(url, paleta);
+    if (coresDeCapa.size > 32) coresDeCapa.delete(coresDeCapa.keys().next().value);
+  }
+
+  function extrairPaleta(imagem) {
+    const canvas = document.createElement("canvas");
+    canvas.width = canvas.height = 24;
+    const contexto = canvas.getContext("2d");
+    if (!contexto) return null;
+    contexto.drawImage(imagem, 0, 0, 24, 24);
+    const pixels = contexto.getImageData(0, 0, 24, 24).data;
+    const grupos = new Map();
+    for (let i = 0; i < pixels.length; i += 4) {
+      if (pixels[i + 3] < 180) continue;
+      const rgb = [pixels[i], pixels[i + 1], pixels[i + 2]];
+      const chave = rgb.map(canal => canal >> 5).join(",");
+      const grupo = grupos.get(chave) ?? { total: 0, rgb: [0, 0, 0] };
+      grupo.total += 1;
+      rgb.forEach((canal, indice) => { grupo.rgb[indice] += canal; });
+      grupos.set(chave, grupo);
+    }
+    const tons = [...grupos.values()].sort((a, b) => b.total - a.total)
+      .map(({ total, rgb }) => rgb.map(canal => Math.round(canal / total)));
+    const dominante = tons[0];
+    if (!dominante) return null;
+    const apoio = tons.find(tom => tom.some((canal, i) => Math.abs(canal - dominante[i]) >= 51)) ?? dominante;
+    const croma = tom => Math.max(...tom) - Math.min(...tom);
+    const acento = croma(apoio) > croma(dominante) ? apoio : dominante;
+    return [dominante, apoio, acento];
   }
 
   function criarBotaoIcone(rotulo, caminho, classe = "") {
@@ -566,17 +569,13 @@
     elementos.miniArtista.textContent = faixa?.artista ?? "Estação";
     elementos.miniTitulo.title = elementos.miniTitulo.textContent;
     elementos.miniArtista.title = elementos.miniArtista.textContent;
-    aplicarCapa(faixa);
+    elementos.titulo.title = elementos.titulo.textContent;
+    void aplicarCapa(faixa);
     const widget = elementos.ambiente;
     widget.querySelector("h2").textContent = faixa?.titulo ?? "Música na estufa";
     widget.querySelector("#ambiente-musica-artista").textContent = faixa?.artista ?? "Escolha uma faixa da sua coleção local.";
     widget.querySelector(".ambiente-reproducao").hidden = !faixa;
     widget.querySelector(".ambiente-abrir").hidden = Boolean(faixa);
-    const imagem = widget.querySelector("img");
-    const capa = faixa ? obterUrlCapa(faixa) : "";
-    if (capa) imagem.src = capa;
-    else imagem.removeAttribute("src");
-    imagem.hidden = !capa;
     atualizarFavorito();
     renderizarBiblioteca();
   }

@@ -191,3 +191,8 @@ O portátil publicado é a candidata `v1.2.0-beta.2`, com runtime `1f748e7`. Os 
 - Baseline em Electron 43.8.13, GPU desativada: três execuções × 20 ciclos, com 0 pedidos externos. Inicialização 2,666–2,753 s e pico das somas de memória 641–681 MiB. Capturas e dados brutos fora do Git, em %LOCALAPPDATA%/Temp/horta-music.
 - Reprodução confirmada: V6 atual e sem camada de LCD na rota Ambiente. A foto calibrada e o visor compartilhado agora usam a mesma geometria. O teste no Electron confirmou V6 com linhas íntegras e V5 com reconstrução, além de desconexão e reconexão simuladas.
 - Próxima ação: implementar e comparar duas composições da Estação e validar a paleta local.
+
+## Music Experience — lote B
+- Duas composições executadas no Electron a 1366×768: uma mesa de escuta com arte e controles lado a lado e uma composição vertical integrada diretamente à estufa. Escolhida a mesa de escuta: mantém a bancada íntegra, encurta o movimento entre capa e transporte e oferece contraste mesmo com cenas claras. A primeira captura detectou um recorte no limite da cena, corrigido antes de selecionar a composição.
+- Apple Music e Liquid Glass orientam a hierarquia e a camada de controles; Needle, a escala da arte. Nenhum recurso de terceiros é utilizado em execução. As capas preservam proporções e a leitura cromática usa uma miniatura 24×24, 32 registros e descarte de pedidos obsoletos.
+- Próxima ação: completar coleção e fila, testar navegação por teclado e preservar a sessão de áudio.
