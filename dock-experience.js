@@ -655,7 +655,8 @@
 
   function podeRecolher() {
     return preferencias.ocultar && medidas && !perto && !aberto && !pressao && !arrastando &&
-      !dock.querySelector(":focus-visible") && !document.hidden;
+      !dock.querySelector(":focus-visible") && !document.hidden &&
+      !document.body.classList.contains("modo-ambiente-ativo");
   }
 
   function agendarRecolhimento() {
@@ -852,9 +853,11 @@
     }
   });
   for (const nome of ["mudancapaginaaplicacao", "mudancamodoambiente"]) {
-    document.addEventListener(nome, () => {
+    document.addEventListener(nome, evento => {
       fecharContexto();
+      if (evento.type === "mudancamodoambiente" && evento.detail.ativo) revelar();
       medir();
+      if (evento.type === "mudancamodoambiente") agendarRecolhimento();
     });
   }
 

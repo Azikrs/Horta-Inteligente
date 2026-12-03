@@ -15,7 +15,52 @@ html body[data-edicao="living"] #modo-ambiente {
 #modo-ambiente .ambiente-cena::after {
   background:
     radial-gradient(ellipse 42% 43% at 50% 25%, #0718128f, transparent 95%),
-    linear-gradient(180deg, #07151160, transparent 48%, #07151132 69%, #071511a6);
+    linear-gradient(180deg, #07151160, transparent 48%);
+}
+
+#modo-ambiente .ambiente-cena::before {
+  content: "";
+  position: absolute;
+  inset: 48% 0 0;
+  z-index: 1;
+  background: linear-gradient(0deg, #000b, #0006 30%, #0002 65%, transparent);
+  transition: opacity 1080ms cubic-bezier(.22,.66,.32,1);
+}
+
+html body.modo-ambiente-ativo[data-ambiente-contemplativo] #modo-ambiente .ambiente-cena::before {
+  opacity: 0;
+  transition-duration: 1160ms;
+  transition-timing-function: cubic-bezier(.38,.14,.28,1);
+}
+
+html body[data-edicao="living"].modo-ambiente-ativo nav.dock-principal.lm-vidro {
+  transition: translate 920ms cubic-bezier(.19,.67,.29,1.06), visibility 0s;
+}
+
+html body[data-edicao="living"].modo-ambiente-ativo[data-ambiente-contemplativo] nav.dock-principal.lm-vidro {
+  --dock-recolhimento: calc(var(--dock-altura) + max(16px, env(safe-area-inset-bottom)) + 16px);
+  visibility: hidden;
+  pointer-events: none;
+  transition: translate 980ms cubic-bezier(.42,.05,.27,1.04), visibility 0s 980ms;
+}
+
+body.modo-ambiente-ativo[data-ambiente-contemplativo],
+body.modo-ambiente-ativo[data-ambiente-contemplativo] :where(*) {
+  cursor: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html body[data-edicao="living"]:is(.modo-ambiente-ativo, .modo-ambiente-ativo[data-ambiente-contemplativo]) nav.dock-principal.lm-vidro,
+  html body:is(.modo-ambiente-ativo, .modo-ambiente-ativo[data-ambiente-contemplativo]) #modo-ambiente .ambiente-cena::before {
+    transition: none;
+  }
+}
+
+html:is([data-movimento-reduzido="true"],[data-animacoes-ativas="false"])
+body[data-edicao="living"].modo-ambiente-ativo nav.dock-principal.lm-vidro,
+html:is([data-movimento-reduzido="true"],[data-animacoes-ativas="false"])
+body.modo-ambiente-ativo #modo-ambiente .ambiente-cena::before {
+  transition: none;
 }
 
 #modo-ambiente .ambiente-composicao {
@@ -60,35 +105,12 @@ html body[data-edicao="living"] #modo-ambiente .ambiente-relogio > time {
   font: 520 var(--ambiente-hora)/.94 "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif;
   font-variant-numeric: tabular-nums;
   letter-spacing: -.052em;
-  color: #f5fff7;
-  text-shadow: 0 1px 6px #0d1c17;
+  color: #f6f5f1;
+  text-shadow: none;
 }
 
 html body[data-edicao="living"] #modo-ambiente:has(#central-notificacoes:not([hidden]))
 .ambiente-relogio { --ambiente-hora: clamp(3.35rem, min(9.3vw, 16vh), 7.6rem); }
-
-#ambiente-relogio-cristal {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  display: none;
-  pointer-events: none;
-}
-
-html:not([data-alto-contraste="true"],[data-transparencias-ativas="false"],[data-efeitos-fundo-ativos="false"])
-body[data-edicao="living"] #modo-ambiente .ambiente-relogio[data-cristal] {
-  & > time { color: transparent; text-shadow: none; }
-  & > canvas { display: block; }
-}
-
-@media (prefers-reduced-transparency: reduce) {
-  html body[data-edicao="living"] #modo-ambiente .ambiente-relogio[data-cristal] > time {
-    color: #f5fff7;
-    text-shadow: 0 1px 6px #0d1c17;
-  }
-  html body[data-edicao="living"] #modo-ambiente .ambiente-relogio[data-cristal] > canvas { display: none; }
-}
 
 #modo-ambiente .centro-modo-ambiente > .data-modo-ambiente {
   margin: 0 0 clamp(7px, 1.5vh, 12px);

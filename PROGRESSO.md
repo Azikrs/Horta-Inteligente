@@ -306,3 +306,7 @@ O portátil publicado é a candidata `v1.2.0-beta.2`, com runtime `1f748e7`. Os 
 ## Ambiente — Refinamento óptico e notificações
 - Base `77c7b7c`. Relógio com pigmento e bisel mais suaves. Lista permanente em ordem cronológica inversa, com rolagem interna, máscara inferior e limpeza escalonada. O banner cresceu para 444 px em desktop e evolui de 7 px de desfoque até o foco em 1120 ms.
 - Revisão no Electron com simulação e reprodução local. Conferidos rolagem, inserções consecutivas, dispensa, leitura por teclado, limpeza e movimento reduzido. Os 65 testes passaram. Próxima ação: aguardar avaliação.
+
+## Ambiente — Adaptive Lock Screen
+- Base `334f7db`. Relógio branco sólido com as proporções existentes. Depois de 10 s sem interação, o dock recolhe em 980 ms, o gradiente inferior se dissolve em 1160 ms e o cursor some. Mouse e teclado restauram o estado interativo.
+- Revisão no Electron com música local e notificações simuladas. Confirmados os widgets na mesma posição, a proteção durante o uso dos controles e a chegada de notificações sem sair da contemplação. Os 65 testes passaram. Próxima ação: aguardar avaliação.
