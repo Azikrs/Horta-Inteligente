@@ -1076,7 +1076,7 @@
 
     if (restaurarFoco) focarComSeguranca(estado.elementoAnteriorModoAmbiente);
     estado.elementoAnteriorModoAmbiente = null;
-    emitirEvento("mudancamodoambiente", { ativo: false });
+    emitirEvento("mudancamodoambiente", { ativo: false, porNavegacao: !restaurarFoco });
     agendarModoAmbiente();
     return true;
   }

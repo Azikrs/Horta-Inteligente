@@ -40,6 +40,11 @@ function prepararFoto(foto, camera) {
 }
 function sincronizarCenario() {
   if (document.hidden) return;
+  const horario = periodoDaEstufa();
+  if (document.body.dataset.horarioEstufa !== horario) {
+    document.body.dataset.horarioEstufa = horario;
+    document.dispatchEvent(new Event("horariodaestufa"));
+  }
   if (document.body.classList.contains("modo-ambiente-ativo")) prepararFoto(fotoAmbiente,"santuario");
   else if(document.body.dataset.paginaAtiva==="estacao") prepararFoto(fotoEstacao,"estacao");
   else if(document.body.dataset.paginaAtiva==="santuario") prepararFoto(fotoEstufa,"santuario");
@@ -233,6 +238,7 @@ function aplicar(img, novaVista, origem) {
     raiz.removeAttribute("data-sem-hud");
     no("experiencia-mostrar").hidden=true;
     delete document.body.dataset.experiencia;
+    document.dispatchEvent(new Event("mudancainspecao"));
     document.body.removeAttribute("data-exp-sem-hud");
     imagem=vista=null;
     quadro.replaceChildren();
@@ -246,7 +252,9 @@ function aplicar(img, novaVista, origem) {
   const peca=pecas.get(atual.id);
   raiz.hidden=false;
   santuario.inert=true;
+  const entrouNaInspecao = !document.body.dataset.experiencia;
   document.body.dataset.experiencia=atual.tela;
+  if (entrouNaInspecao) document.dispatchEvent(new Event("mudancainspecao"));
   imagem=img;
   vista=novaVista;
   imagem.alt=peca?.titulo ?? "Bancada completa da Horta Inteligente";

@@ -14,14 +14,14 @@ const esquemaConfiguracoes = {
     somGeralAtivo: { tipo: "booleano", padrao: true },
     efeitos: {
       ativo: { tipo: "booleano", padrao: true },
-      volume: { tipo: "numero", padrao: 1, minimo: 0, maximo: 1 },
+      volume: { tipo: "numero", padrao: .32, minimo: 0, maximo: 1 },
     },
     ambiente: {
       ativo: { tipo: "booleano", padrao: true },
-      volume: { tipo: "numero", padrao: 1, minimo: 0, maximo: 1 },
+      volume: { tipo: "numero", padrao: .16, minimo: 0, maximo: 1 },
     },
     musica: {
-      ambientacao: { tipo: "booleano", padrao: false },
+      ambientacao: { tipo: "booleano", padrao: true },
       ativo: { tipo: "booleano", padrao: true },
       volume: { tipo: "numero", padrao: 0.72, minimo: 0, maximo: 1 },
     },

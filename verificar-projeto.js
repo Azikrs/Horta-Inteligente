@@ -23,6 +23,7 @@ const arquivosObrigatorios = [
   "telemetria-v5.js",
   "parser-v6.js",
   "sons.js",
+  "paisagem-sonora.js",
   "interface-sistema.js",
   "estacao.js",
   "inicializacao.js",

@@ -1,0 +1,139 @@
+const test = require("node:test");
+const assert = require("node:assert/strict");
+const { readFileSync } = require("node:fs");
+const { createHash } = require("node:crypto");
+const { resolve } = require("node:path");
+const { perfilDaSala, criarMistura } = require("../ambiente-musical");
+const { criarBiblioteca, criarPaisagem, escolherArea, leituraSonora, rampa } = require("../paisagem-sonora");
+const { arquivos } = require("../audio-assets.json");
+
+const parametro = (value = 1) => ({
+  value,
+  cancelAndHoldAtTime() {},
+  setValueAtTime(valor) { this.value = valor; },
+  linearRampToValueAtTime(valor) { this.value = valor; },
+});
+const no = () => ({
+  gain: parametro(), frequency: parametro(), Q: parametro(), pan: parametro(),
+  connect() {}, disconnect() {},
+});
+const contexto = () => ({
+  sampleRate: 48000, currentTime: 5, state: "running",
+  createGain: no, createBiquadFilter: no, createStereoPanner: no, createConvolver: no,
+  createBufferSource() {
+    return { ...no(), start() {}, stop() { this.onended(); } };
+  },
+});
+const opcoes = (extras = {}) => ({
+  horario: "dia", perspectiva: "ambiente", ambienteLigado: false, efeitosLigados: true,
+  musica: true, volume: .16, ativo: true, ...extras,
+});
+const esperar = () => new Promise(resolver => setImmediate(resolver));
+
+test("os recortes distribuídos correspondem ao manifesto", () => {
+  assert.ok(arquivos.length >= 16);
+  for (const { arquivo, distribuicao } of arquivos) {
+    const dados = readFileSync(resolve(__dirname, "..", arquivo));
+    assert.equal(dados.length, distribuicao.bytes, arquivo);
+    assert.equal(createHash("sha256").update(dados).digest("hex"), distribuicao.sha256, arquivo);
+  }
+});
+
+test("os perfis seguem área, inspeção e bypass", () => {
+  assert.equal(escolherArea({ pagina: "estacao", ambiente: true }), "ambiente");
+  assert.equal(escolherArea({ pagina: "santuario", inspecao: true }), "inspecao");
+  assert.equal(perfilDaSala({ ativa: true, area: "estacao" }).decibeis, 0);
+  assert.equal(perfilDaSala({ ativa: true, area: "ambiente" }).corte, 7900);
+  assert.equal(perfilDaSala({ ativa: false, area: "ambiente" }).wet, 0);
+});
+
+test("convolução indisponível preserva o ramo seco com ganho e filtro de perspectiva", async () => {
+  const ctx = contexto();
+  ctx.createConvolver = () => { throw Error("sem convolver"); };
+  const mistura = criarMistura(ctx, no(), no(), { obter: async () => ({}) }, rampa);
+  mistura.ajustar(perfilDaSala({ ativa: true, area: "ambiente" }));
+  await esperar();
+  assert.deepEqual(mistura.obterEstado(), {
+    proporcao: 0, indisponivel: true, corte: 7900, decibeis: -2.4, direto: false,
+  });
+  mistura.ajustar(perfilDaSala({ ativa: false, area: "ambiente" }));
+  assert.ok(mistura.obterEstado().direto);
+  mistura.encerrar();
+});
+
+test("o carregamento tardio da resposta de impulso respeita o último pedido", async () => {
+  let liberar;
+  const dados = new Promise(resolver => { liberar = resolver; });
+  const mistura = criarMistura(contexto(), no(), no(), { obter: () => dados }, rampa);
+  mistura.ajustar(perfilDaSala({ ativa: true, area: "ambiente" }));
+  mistura.ajustar(perfilDaSala({ ativa: false, area: "ambiente" }));
+  liberar({});
+  await esperar();
+  assert.equal(mistura.obterEstado().proporcao, 0);
+  mistura.ajustar(perfilDaSala({ ativa: true, area: "santuario" }));
+  assert.equal(mistura.obterEstado().proporcao, .085);
+  mistura.encerrar();
+});
+
+test("cache dos recortes compartilha o mesmo pedido e aborta no encerramento", async () => {
+  let chamadas = 0, sinal;
+  const biblioteca = criarBiblioteca({ decodeAudioData: async data => data }, assert.fail, async (url, opcoes) => {
+    chamadas++;
+    sinal = opcoes.signal;
+    assert.equal(url, "recursos/acustica/abrir.wav");
+    return { ok: true, arrayBuffer: async () => new ArrayBuffer(12) };
+  });
+  const primeira = biblioteca.obter("abrir.wav");
+  assert.equal(biblioteca.obter("abrir.wav"), primeira);
+  assert.equal((await primeira).byteLength, 12);
+  assert.equal(chamadas, 1);
+  biblioteca.encerrar();
+  assert.ok(sinal.aborted);
+});
+
+test("hardware só recebe reposição validada da fonte ativa", () => {
+  const reposicao = { atual: true, bomba: "Ligada", santuario: { fase: "REPONDO" } };
+  assert.ok(leituraSonora(reposicao, "arduino").reposicao);
+  assert.ok(leituraSonora(reposicao, "simulador").reposicao);
+  assert.equal(leituraSonora(reposicao, "historico").reposicao, false);
+  assert.equal(leituraSonora({ ...reposicao, atual: false }, "arduino").reposicao, false);
+  assert.equal(leituraSonora({ ...reposicao, bomba: "Desligada" }, "arduino").reposicao, false);
+  for (const fase of ["AGUARDANDO", "PAUSA", "PROTECAO", "NORMAL"]) {
+    assert.equal(leituraSonora({ ...reposicao, santuario: { fase } }, "arduino").reposicao, false);
+  }
+});
+
+test("foley limita repetição e não reproduz pedidos pendentes depois do mute", async () => {
+  const ctx = contexto();
+  let liberar;
+  const amostra = new Promise(resolver => { liberar = resolver; });
+  const mixer = criarPaisagem(ctx, { interface: no(), ambiente: no(), hardware: no() }, {
+    obter: () => amostra,
+  }, assert.fail);
+  mixer.ajustar(opcoes());
+  const tocando = mixer.tocar("confirmar");
+  assert.equal(await mixer.tocar("confirmar"), false);
+  mixer.ajustar(opcoes({ efeitosLigados: false }));
+  liberar({});
+  assert.equal(await tocando, false);
+  assert.equal(mixer.obterEstado().vozes, 0);
+  mixer.encerrar();
+});
+
+test("uma amostra pendente perde validade se a fonte mudar ou a telemetria ficar antiga", async () => {
+  const ctx = contexto();
+  let liberar;
+  const amostra = new Promise(resolver => { liberar = resolver; });
+  const mixer = criarPaisagem(ctx, { interface: no(), ambiente: no(), hardware: no() }, {
+    obter: () => amostra,
+  }, assert.fail);
+  mixer.ajustar(opcoes());
+  mixer.definirLeitura(leituraSonora({ atual: true, santuario: { fase: "NORMAL" } }, "arduino"));
+  mixer.definirLeitura(leituraSonora({ atual: true, santuario: { fase: "PROTECAO" } }, "arduino"));
+  mixer.definirLeitura(leituraSonora({}, "simulador"));
+  liberar({});
+  await esperar();
+  assert.equal(mixer.obterEstado().vozes, 0);
+  assert.equal(mixer.obterEstado().fonte, "simulador");
+  mixer.encerrar();
+});

@@ -1,0 +1,330 @@
+(function publicarPaisagemSonora(escopo) {
+  "use strict";
+
+  const pasta = "recursos/acustica/";
+  const bases = Object.freeze({ dia: "dia.ogg", entardecer: "entardecer.ogg", noite: "noite.ogg" });
+  const perspectivas = Object.freeze({
+    santuario: [1, 14500], estacao: [.51, 11000], ambiente: [.7, 10500],
+    dashboard: [.46, 6200], inspecao: [.36, 9200],
+  });
+  const efeitos = Object.freeze({
+    toque: ["toque-1.wav", "toque-2.wav"],
+    navegacao: ["navegacao.wav"],
+    abrir: ["abrir.wav"],
+    fechar: ["fechar.wav"],
+    ligar: ["ligar.wav"],
+    desligar: ["desligar.wav"],
+    confirmar: ["confirmar.wav"],
+    alerta: ["atencao.wav"],
+  });
+  const detalhes = Object.freeze({
+    dia: ["ave-1.wav", "ave-2.wav", "folha-1.wav"],
+    entardecer: ["folha-1.wav", "folha-2.wav", "fauna-entardecer.wav"],
+    noite: ["folha-2.wav"],
+  });
+
+  function escolherArea({ pagina, ambiente, inspecao }) {
+    return ambiente ? "ambiente" : inspecao ? "inspecao"
+      : Object.hasOwn(perspectivas, pagina) ? pagina : "santuario";
+  }
+
+  function leituraSonora(leitura = {}, fonte) {
+    const fase = leitura.santuario?.fase;
+    const ativa = leitura.atual === true && (fonte === "arduino" || fonte === "simulador");
+    return {
+      fonte, ativa,
+      reposicao: ativa && leitura.bomba === "Ligada" && ["REPONDO", "REPOSICAO"].includes(fase),
+      protecao: ativa && fase === "PROTECAO",
+    };
+  }
+
+  function criarBiblioteca(contexto, aoFalhar, carregar = fetch) {
+    const cache = new Map();
+    const abortar = new AbortController();
+    async function buscar(arquivo) {
+      try {
+        const resposta = await carregar(pasta + arquivo, { signal: abortar.signal });
+        if (!resposta.ok) throw new Error(`HTTP ${resposta.status}`);
+        return await contexto.decodeAudioData(await resposta.arrayBuffer());
+      } catch (erro) {
+        if (!abortar.signal.aborted) aoFalhar(erro, arquivo);
+        return null;
+      }
+    }
+    return {
+      obter(arquivo) {
+        if (!cache.has(arquivo)) cache.set(arquivo, buscar(arquivo));
+        return cache.get(arquivo);
+      },
+      encerrar() { abortar.abort(); cache.clear(); },
+    };
+  }
+
+  function rampa(contexto, parametro, valor, tempo) {
+    const agora = contexto.currentTime;
+    if (typeof parametro.cancelAndHoldAtTime === "function") parametro.cancelAndHoldAtTime(agora);
+    else {
+      const atual = parametro.value;
+      parametro.cancelScheduledValues(agora);
+      parametro.setValueAtTime(atual, agora);
+    }
+    if (tempo > 0) parametro.linearRampToValueAtTime(valor, agora + tempo);
+    else parametro.setValueAtTime(valor, agora);
+  }
+
+  function criarPaisagem(contexto, saidas, biblioteca, aoFalhar) {
+    const { interface: saidaInterface, ambiente, hardware } = saidas;
+    const filtro = contexto.createBiquadFilter();
+    filtro.type = "lowpass";
+    filtro.frequency.value = 14500;
+    filtro.Q.value = .64;
+    filtro.connect(ambiente);
+    const campo = contexto.createGain();
+    campo.gain.value = 1;
+    campo.connect(filtro);
+    const posicaoAgua = contexto.createStereoPanner();
+    posicaoAgua.pan.value = .32;
+    posicaoAgua.connect(hardware);
+
+    const trilhas = new Map();
+    const basesIndisponiveis = new Set();
+    const vozes = new Set();
+    const ultimoEfeito = new Map();
+    const ultimosArquivos = new Map();
+    let periodo, area, horaSons, leitura = leituraSonora(), agua, sessaoAgua = 0;
+    let ambienteAtivo = false, efeitosAtivos = false, fechado = false;
+    let volumes = {};
+    let ciclo = 0;
+    let geracaoFonte = 0;
+    let pedidos = 0;
+
+    function escolherVariante(chave, conjunto) {
+      const anterior = ultimosArquivos.get(chave);
+      const elegiveis = conjunto.length > 1 ? conjunto.filter(item => item !== anterior) : conjunto;
+      const arquivo = elegiveis[Math.floor(Math.random() * elegiveis.length)];
+      ultimosArquivos.set(chave, arquivo);
+      return arquivo;
+    }
+
+    function pararVoz(voz, segundos = .018) {
+      if (voz.parando) return;
+      voz.parando = true;
+      rampa(contexto, voz.ganho.gain, 0, segundos);
+      voz.fonte.stop(contexto.currentTime + segundos);
+    }
+
+    function criarVoz(buffer, destino, volume, pan, familia, loop = false) {
+      const fonte = contexto.createBufferSource();
+      const ganho = contexto.createGain();
+      const panorama = contexto.createStereoPanner();
+      const voz = { fonte, ganho, familia, parando: false };
+      fonte.buffer = buffer;
+      fonte.loop = loop;
+      ganho.gain.value = loop ? 0 : volume;
+      panorama.pan.value = pan;
+      fonte.connect(ganho);
+      ganho.connect(panorama);
+      panorama.connect(destino);
+      vozes.add(voz);
+      fonte.onended = () => {
+        vozes.delete(voz);
+        fonte.disconnect();
+        ganho.disconnect();
+        panorama.disconnect();
+      };
+      fonte.start();
+      if (loop) rampa(contexto, ganho.gain, volume, .22);
+      return voz;
+    }
+
+    async function tocar(familia, valido = () => true) {
+      if (fechado || !efeitosAtivos || !efeitos[familia] || contexto.state !== "running") return false;
+      const agora = contexto.currentTime;
+      if (agora - (ultimoEfeito.get(familia) ?? -1) < .11 || pedidos >= 3) return false;
+      ultimoEfeito.set(familia, agora);
+      const geracao = ciclo;
+      pedidos++;
+      try {
+        const buffer = await biblioteca.obter(escolherVariante(familia, efeitos[familia]));
+        if (!buffer || fechado || ciclo !== geracao || !efeitosAtivos || !valido()
+          || contexto.state !== "running" || contexto.currentTime - agora > .3) return false;
+        const ativas = [...vozes].filter(voz => voz.familia === "interface" && !voz.parando);
+        if (ativas.length >= 3) {
+          if (familia !== "alerta" && familia !== "confirmar") return false;
+          pararVoz(ativas[0]);
+        }
+        criarVoz(buffer, saidaInterface, familia === "alerta" ? .88 : 1, 0, "interface");
+        return true;
+      } finally {
+        pedidos--;
+      }
+    }
+
+    function retirarTrilha(chave, trilha) {
+      if (!trilha) return;
+      clearTimeout(trilha.retirar);
+      if (trilhas.get(chave) === trilha) trilhas.delete(chave);
+      trilha.audio.pause();
+      trilha.audio.removeAttribute("src");
+      trilha.audio.load();
+      trilha.fonte.disconnect();
+      trilha.ganho.disconnect();
+    }
+
+    function mudarBase(proxima, segundos = 8) {
+      if (proxima === periodo && (proxima === undefined || trilhas.has(proxima))) return;
+      periodo = proxima;
+      for (const [chave, trilha] of trilhas) {
+        clearTimeout(trilha.retirar);
+        rampa(contexto, trilha.ganho.gain, chave === proxima ? 1 : 0, segundos);
+        if (chave !== proxima) {
+          trilha.retirar = setTimeout(() => retirarTrilha(chave, trilha), segundos * 1000 + 80);
+        }
+      }
+      if (!proxima || trilhas.has(proxima) || basesIndisponiveis.has(proxima)) return;
+      // Leitos locais independentes da fila e do elemento da Estação.
+      const audio = new Audio();
+      audio.loop = true;
+      audio.preload = "auto";
+      const fonte = contexto.createMediaElementSource(audio);
+      const ganho = contexto.createGain();
+      ganho.gain.value = 0;
+      fonte.connect(ganho);
+      ganho.connect(campo);
+      const trilha = { audio, fonte, ganho, retirar: 0 };
+      trilhas.set(proxima, trilha);
+      audio.addEventListener("error", () => {
+        if (!fechado && trilhas.get(proxima) === trilha && audio.hasAttribute("src")) {
+          basesIndisponiveis.add(proxima);
+          aoFalhar(audio.error, bases[proxima]);
+          retirarTrilha(proxima, trilha);
+        }
+      });
+      audio.src = pasta + bases[proxima];
+      void audio.play().then(() => {
+        if (trilhas.get(proxima) === trilha && periodo === proxima) {
+          rampa(contexto, ganho.gain, 1, segundos);
+        }
+      }, erro => {
+        if (trilhas.get(proxima) !== trilha) return;
+        if (erro.name !== "NotAllowedError" && erro.name !== "AbortError") {
+          basesIndisponiveis.add(proxima);
+          aoFalhar(erro, bases[proxima]);
+        }
+        retirarTrilha(proxima, trilha);
+      });
+    }
+
+    function cancelarDetalhe() {
+      clearTimeout(horaSons);
+      horaSons = undefined;
+    }
+
+    function agendarDetalhe(horario) {
+      if (horaSons !== undefined || !detalhes[horario]) return;
+      const espera = horario === "noite" ? 36000 : horario === "dia" ? 18000 : 27000;
+      const agendado = setTimeout(async () => {
+        const arquivo = escolherVariante(horario, detalhes[horario]);
+        const buffer = await biblioteca.obter(arquivo);
+        if (horaSons !== agendado) return;
+        horaSons = undefined;
+        if (fechado || !ambienteAtivo || periodo !== horario) return;
+        if (buffer && contexto.state === "running") {
+          const folha = arquivo.startsWith("folha");
+          criarVoz(buffer, campo, folha ? .52 : .45, folha ? -.31 : .22, "detalhe");
+        }
+        agendarDetalhe(horario);
+      }, espera + Math.random() * espera * .85);
+      horaSons = agendado;
+    }
+
+    function pararAgua() {
+      sessaoAgua++;
+      if (agua) pararVoz(agua, .22);
+      agua = null;
+    }
+
+    async function conciliarAgua() {
+      if (!ambienteAtivo || !leitura.reposicao || fechado) {
+        pararAgua();
+        return;
+      }
+      if (agua) return;
+      const pedido = ++sessaoAgua;
+      const buffer = await biblioteca.obter("agua.ogg");
+      if (pedido === sessaoAgua && buffer && !fechado && contexto.state === "running") {
+        agua = criarVoz(buffer, posicaoAgua, .68, 0, "hardware", true);
+      }
+    }
+
+    function definirLeitura(proxima) {
+      const mesmaFonte = leitura.fonte === proxima.fonte;
+      if (mesmaFonte && leitura.ativa === proxima.ativa && leitura.reposicao === proxima.reposicao
+        && leitura.protecao === proxima.protecao) return;
+      const entradaEmProtecao = mesmaFonte && leitura.ativa && proxima.protecao && !leitura.protecao;
+      if (!mesmaFonte || !proxima.ativa) geracaoFonte++;
+      if (!mesmaFonte) pararAgua();
+      leitura = proxima;
+      if (entradaEmProtecao) {
+        const fonteAtual = geracaoFonte;
+        void tocar("alerta", () => fonteAtual === geracaoFonte && leitura.protecao);
+      }
+      void conciliarAgua();
+    }
+
+    function ajustar({ horario, perspectiva, ambienteLigado, efeitosLigados, musica, volume, ativo }) {
+      if (fechado) return;
+      const permitirAmbiente = ativo && ambienteLigado && volume > 0;
+      const permitirEfeitos = ativo && efeitosLigados;
+      if (efeitosAtivos !== permitirEfeitos) {
+        ciclo++;
+        efeitosAtivos = permitirEfeitos;
+        if (!efeitosAtivos) for (const voz of vozes) if (voz.familia === "interface") pararVoz(voz);
+      }
+      const chave = Object.hasOwn(perspectivas, perspectiva) ? perspectiva : "santuario";
+      if (area !== chave || volumes.musica !== musica || volumes.volume !== volume || ambienteAtivo !== permitirAmbiente) {
+        const [ganho, corte] = perspectivas[chave];
+        rampa(contexto, ambiente.gain, permitirAmbiente ? ganho * volume * (musica ? .33 : 1) : 0, .47);
+        rampa(contexto, hardware.gain, permitirAmbiente ? ganho * volume * (musica ? .48 : 1) : 0, .36);
+        rampa(contexto, filtro.frequency, corte, .55);
+        rampa(contexto, posicaoAgua.pan, chave === "inspecao" ? .18 : .32, .55);
+        area = chave;
+        volumes = { musica, volume };
+      }
+      const antiga = ambienteAtivo;
+      ambienteAtivo = permitirAmbiente;
+      const proximo = permitirAmbiente && Object.hasOwn(bases, horario) ? horario : undefined;
+      if (proximo !== periodo) {
+        cancelarDetalhe();
+        for (const voz of vozes) if (voz.familia === "detalhe") pararVoz(voz, .25);
+      }
+      mudarBase(proximo, !proximo ? .24 : antiga ? 8 : .7);
+      if (proximo) agendarDetalhe(proximo);
+      if (antiga !== permitirAmbiente) void conciliarAgua();
+    }
+
+    function encerrar() {
+      fechado = true;
+      cancelarDetalhe();
+      pararAgua();
+      for (const [chave, trilha] of trilhas) retirarTrilha(chave, trilha);
+      for (const voz of vozes) pararVoz(voz);
+      campo.disconnect();
+      filtro.disconnect();
+      posicaoAgua.disconnect();
+    }
+
+    return Object.freeze({
+      ajustar, tocar, definirLeitura, encerrar,
+      preparar: () => Object.values(efeitos).flat().forEach(arquivo => void biblioteca.obter(arquivo)),
+      obterEstado: () => ({
+        periodo, area, transicoes: trilhas.size, vozes: vozes.size, agua: Boolean(agua),
+        fonte: leitura.fonte, efeitosAtivos, ambienteAtivo,
+      }),
+    });
+  }
+
+  const api = Object.freeze({ criarBiblioteca, criarPaisagem, escolherArea, leituraSonora, rampa });
+  if (typeof module !== "undefined" && module.exports) module.exports = api;
+  else (escopo.HortaInteligente ??= {}).paisagemSonora = api;
+})(typeof window === "undefined" ? globalThis : window);

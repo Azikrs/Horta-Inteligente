@@ -267,10 +267,12 @@
       atualizarEstadoBiblioteca(resposta ?? {});
       if (estado.biblioteca.length) {
         notificar("Biblioteca conectada", `${estado.biblioteca.length} músicas prontas para a Estação.`);
+        document.dispatchEvent(new CustomEvent("eventohorta", { detail: { tipo: "biblioteca", acao: "importou" } }));
       }
     } catch (erro) {
       console.error("Falha ao selecionar a biblioteca.", erro);
       notificar("Não foi possível ler a pasta", "Confira se os arquivos continuam acessíveis.", "erro");
+      document.dispatchEvent(new CustomEvent("eventohorta", { detail: { tipo: "biblioteca", acao: "falhou" } }));
     } finally {
       definirLeituraBiblioteca(false);
     }
@@ -1559,6 +1561,9 @@
     elementos.miniExpandir.addEventListener("click", () => {
       const abrir = elementos.miniExtras.hidden;
       expandirMini(abrir);
+      document.dispatchEvent(new CustomEvent("eventohorta", {
+        detail: { tipo: "mini-player", acao: abrir ? "expandiu" : "recolheu" },
+      }));
       if (abrir && elementos.miniExpandir.matches(":focus-visible")) {
         elementos.miniExtras.querySelector("button").focus({ preventScroll: true });
       }
@@ -1569,6 +1574,7 @@
       evento.stopPropagation();
       expandirMini(false);
       elementos.miniExpandir.focus({ preventScroll: true });
+      document.dispatchEvent(new CustomEvent("eventohorta", { detail: { tipo: "mini-player", acao: "recolheu" } }));
     });
 
     document.addEventListener("click", (evento) => {

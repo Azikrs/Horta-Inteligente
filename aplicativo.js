@@ -42,6 +42,12 @@ const extensoesPublicas = new Set([
   ".woff2",
 ]);
 const diretoriosPublicos = new Set(["recursos", "santuario-3d"]);
+const tiposAudioAcustica = { ".ogg": "audio/ogg", ".wav": "audio/wav" };
+const amostrasAcusticas = new Map(
+  require("./audio-assets.json").arquivos.map(({ arquivo }) => [
+    "/" + arquivo, tiposAudioAcustica[caminho.extname(arquivo)],
+  ]),
+);
 const arquivosPrivados = new Set([
   "aplicativo.js",
   "precarregamento.js",
@@ -251,6 +257,10 @@ function registrarProtocoloLocal() {
         : criarResposta("Mídia não encontrada", 404);
     }
 
+    const tipoAcustica = amostrasAcusticas.get(url.pathname);
+    if (tipoAcustica) {
+      return buscarArquivoLocal(requisicao, caminho.join(__dirname, url.pathname), tipoAcustica);
+    }
     const recurso = resolverRecursoDoAplicativo(url.pathname);
     return recurso
       ? buscarArquivoLocal(requisicao, recurso)

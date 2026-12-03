@@ -35,14 +35,14 @@
       somGeralAtivo: true,
       efeitos: {
         ativo: true,
-        volume: 1,
+        volume: .32,
       },
       ambiente: {
         ativo: true,
-        volume: 1,
+        volume: .16,
       },
       musica: {
-        ambientacao: false,
+        ambientacao: true,
         ativo: true,
         volume: 0.72,
       },

@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta
       http-equiv="Content-Security-Policy"
-      content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; media-src 'self'; font-src 'self'; connect-src 'none'; frame-src 'none'; worker-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'"
+      content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; media-src 'self'; font-src 'self'; connect-src 'self'; frame-src 'none'; worker-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'"
     />
     <meta
       name="description"
@@ -886,9 +886,12 @@
             </section>
             <section class="painel-configuracao" id="ajustes-audio" role="tabpanel" aria-labelledby="aba-ajustes-audio" data-painel-configuracao="audio" hidden>
               <label class="item-configuracao item-configuracao--mestre" data-termos="som geral mute"><span><strong>Som do aplicativo</strong></span><input class="interruptor" type="checkbox" checked data-configuracao="audio.somGeralAtivo" /></label>
-              <label class="item-configuracao item-configuracao--volume" data-termos="volume efeitos"><span><strong>Volume dos efeitos</strong></span><div><input type="range" min="0" max="100" value="72" data-tipo-configuracao="percentual" data-configuracao="audio.efeitos.volume" /><output>72%</output></div></label>
+              <label class="item-configuracao item-configuracao--volume" data-termos="volume música"><span><strong>Volume da música</strong></span><div><input type="range" min="0" max="100" value="72" data-tipo-configuracao="percentual" data-configuracao="audio.musica.volume" /><output>72%</output></div></label>
+              <label class="item-configuracao item-configuracao--volume" data-termos="volume efeitos"><span><strong>Efeitos de interface</strong></span><div><input type="range" min="0" max="100" value="32" data-tipo-configuracao="percentual" data-configuracao="audio.efeitos.volume" /><output>32%</output></div></label>
+              <label class="item-configuracao item-configuracao--volume" data-termos="volume ambiente estufa"><span><strong>Sons ambientais</strong></span><div><input type="range" min="0" max="100" value="16" data-tipo-configuracao="percentual" data-configuracao="audio.ambiente.volume" /><output>16%</output></div></label>
+              <div class="item-configuracao" data-termos="testar amostra"><span><strong>Prévia dos efeitos</strong></span><button type="button" data-acao-configuracao="testar-sfx">Ouvir</button></div>
               <label class="item-configuracao" data-termos="iniciar música autoplay inicialização abertura"><span><strong>Iniciar com música</strong></span><input class="interruptor" type="checkbox" data-configuracao="estacao.autoplayInicializacao" /></label>
-              <label class="item-configuracao"><span><strong>Acústica da estufa</strong><small>Reflexões suaves na Estação e no imersivo.</small></span><input class="interruptor" type="checkbox" data-configuracao="audio.musica.ambientacao" /></label>
+              <label class="item-configuracao"><span><strong>Acústica imersiva</strong><small>A perspectiva da música acompanha a área em que você está.</small></span><input class="interruptor" type="checkbox" checked data-configuracao="audio.musica.ambientacao" /></label>
               <details class="ajustes-musica-detalhes">
                 <summary>Biblioteca e músicas de abertura</summary>
                 <article class="cartao-pasta-configuracoes item-configuracao" data-termos="biblioteca pasta música alterar reescanear">
@@ -916,7 +919,7 @@
               <details class="ajustes-musica-detalhes">
                 <summary>Preferências de áudio e reprodução</summary>
                 <label class="item-configuracao"><span><strong>Efeitos sonoros</strong></span><input class="interruptor" type="checkbox" checked data-configuracao="audio.efeitos.ativo" /></label>
-                <label class="item-configuracao" data-termos="som ambiente respiração"><span><strong>Som da abertura</strong></span><input class="interruptor" type="checkbox" checked data-configuracao="audio.ambiente.ativo" /></label>
+                <label class="item-configuracao" data-termos="som ambiente estufa"><span><strong>Ativar sons ambientais</strong></span><input class="interruptor" type="checkbox" checked data-configuracao="audio.ambiente.ativo" /></label>
               <label class="item-configuracao" data-termos="música estação"><span><strong>Música da Estação</strong></span><input class="interruptor" type="checkbox" checked data-configuracao="audio.musica.ativo" /></label>
               <label class="item-configuracao" data-termos="retomar sessão"><span><strong>Restaurar faixa e fila ao abrir</strong></span><input class="interruptor" type="checkbox" checked data-configuracao="estacao.retomarSessao" /></label>
               <label class="item-configuracao" data-termos="mini player"><span><strong>Mostrar mini-player</strong></span><input class="interruptor" type="checkbox" checked data-configuracao="estacao.mostrarMiniPlayer" /></label>
@@ -962,6 +965,7 @@
     <script src="simulador.js"></script>
     <script src="fonte-serial.js"></script>
     <script src="ambiente-musical.js"></script>
+    <script src="paisagem-sonora.js"></script>
     <script src="sons.js"></script>
     <script src="interface-sistema.js"></script>
     <script src="estacao.js"></script>

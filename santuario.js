@@ -122,6 +122,7 @@
       if (origem.checkVisibility()) origem.focus();
     };
     gavetaMusica.showModal();
+    document.dispatchEvent(new CustomEvent("eventohorta", { detail: { tipo: "gaveta-musical", acao: "abriu" } }));
     (secao.querySelector("input") ?? obter("san-fechar-gaveta-musica")).focus();
   }
   function restaurarSecaoMusica() {
@@ -145,7 +146,10 @@
   }
   obter("san-fechar-gaveta-musica").addEventListener("click", fecharGavetaMusica);
   gavetaMusica.addEventListener("close", () => {
-    if (!gavetaMusica.open) restaurarSecaoMusica();
+    if (!gavetaMusica.open) {
+      restaurarSecaoMusica();
+      document.dispatchEvent(new CustomEvent("eventohorta", { detail: { tipo: "gaveta-musical", acao: "fechou" } }));
+    }
   });
   gavetaMusica.addEventListener("keydown", evento => {
     if (evento.key !== "Escape") return;

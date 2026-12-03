@@ -1,11 +1,4 @@
-/*
- * Identidade sonora global da Horta Inteligente.
- *
- * Os efeitos são sintetizados localmente com a Web Audio API; a Estação entra
- * no mesmo grafo por um elemento de mídia. A interface publica apenas eventos
- * semânticos, e a futura fonte Serial não precisará conhecer síntese, volumes
- * nem a técnica de ducking.
- */
+/* Sessão musical, barramentos e ciclo de vida do áudio da Horta Inteligente. */
 (function prepararSistemaSonoro(escopoAplicacao) {
   "use strict";
 
@@ -16,24 +9,11 @@
     "(prefers-reduced-motion: reduce)",
   );
 
-  // Esta é a calibração técnica dos timbres. Os volumes escolhidos pelo
-  // usuário vivem em `configuracoes.js` e multiplicam estes valores em runtime.
   const configuracaoAudio = Object.freeze({
-    volumeMestre: 0.78,
-    volumeInterface: 0.43,
-    volumeAtuadores: 0.46,
-    volumeAmbiente: 0.14,
-    volumeMusica: 0.92,
-    volumeReverberacao: 0.13,
-    limiteFontes: 48,
-  });
-
-  const configuracaoAmbiente = Object.freeze({
-    iniciando: { volume: 0.52, filtro: 760, pulso: 0.155, base: 98 },
-    aguardando: { volume: 0.74, filtro: 980, pulso: 0.18, base: 100 },
-    sincronizando: { volume: 0.88, filtro: 1450, pulso: 0.27, base: 104 },
-    conectado: { volume: 0.36, filtro: 1900, pulso: 0.13, base: 108 },
-    erro: { volume: 0.42, filtro: 560, pulso: 0.1, base: 92 },
+    volumeMestre: .78,
+    volumeInterface: .25,
+    volumeAmbiente: 1,
+    volumeMusica: .92,
   });
 
   /*
@@ -93,9 +73,9 @@
   const estadoAudioUsuario = {
     somGeralAtivo: true,
     efeitosAtivos: true,
-    volumeEfeitos: 1,
+    volumeEfeitos: .32,
     ambienteAtivo: true,
-    volumeAmbiente: 1,
+    volumeAmbiente: .16,
     musicaAtiva: true,
     volumeMusica: 0.72,
     duckingAtivo: true,
@@ -109,35 +89,27 @@
   let nosAudio = {};
   let sistemaIniciado = false;
   let sistemaEncerrado = false;
-  let ambienteCriado = false;
   let introducaoEncerrada = Boolean(
     telaInicializacao?.hidden || document.body.classList.contains("painel-visivel"),
   );
   let estadoInicializacao = telaInicializacao?.dataset.estado || "iniciando";
-  let temporizadorParticula = null;
   let temporizadorSuspensao = null;
   let desbloqueioRegistrado = false;
   let geracaoOperacao = 0;
   let ultimoErro = "";
   let erroJaInformado = false;
-  let ultimoAlertaEm = 0;
-  const instanteUltimoEfeito = new Map();
-  let ladoNavegacao = -1;
   let musicaEmReproducao = false;
   let tratamentoMusicaInicializacaoAtivo = false;
   let faseTratamentoMusicaInicializacao = "normal";
   let temporizadorBypassMusicaInicializacao = null;
   let geracaoTratamentoMusicaInicializacao = 0;
   let elementoMusicaPrincipal = null;
-  let temporizadorParadaAmbiente = null;
   let temporizadorDucking = null;
   let geracaoDucking = 0;
   let removerAssinaturaAudio = null;
   let removerAssinaturaAcessibilidade = null;
   let fontesMusicaPorElemento = new WeakMap();
   let promessasConexaoPorElemento = new WeakMap();
-  const fontesAtivas = new Set();
-  const fontesAmbiente = new Set();
   const elementosMusicaConectados = new Set();
 
   function informarErro(erro, contexto) {
@@ -159,40 +131,30 @@
     return escopoAplicacao.HortaInteligente?.configuracoes || null;
   }
 
+  const paisagem = () => escopoAplicacao.HortaInteligente.paisagemSonora;
+
   function atualizarAmbientacaoMusical() {
-    const mistura = nosAudio.salaMusical;
-    if (!mistura) return;
-    const sala = escopoAplicacao.HortaInteligente.ambienteMusical;
-    mistura.ajustar(sala.proporcaoDaSala({
-      ativa: obterConfiguracoesCentrais()?.obter("audio.musica.ambientacao", false),
+    if (!nosAudio.paisagem) return;
+    const area = paisagem().escolherArea({
       pagina: document.body.dataset.paginaAtiva,
-      imersivo: document.querySelector("#botao-modo-imersivo")?.getAttribute("aria-pressed") === "true",
       ambiente: document.body.classList.contains("modo-ambiente-ativo"),
+      inspecao: Boolean(document.body.dataset.experiencia),
+    });
+    const sala = escopoAplicacao.HortaInteligente.ambienteMusical;
+    nosAudio.salaMusical?.ajustar(sala.perfilDaSala({
+      ativa: introducaoEncerrada && obterConfiguracoesCentrais()?.obter("audio.musica.ambientacao", true),
+      area,
     }));
-  }
-
-  function ambienteDeveFicarSilencioso() {
-    return Boolean(
-      musicaEmReproducao
-      && !elementoMusicaPrincipal?.muted
-      && estadoAudioUsuario.musicaAtiva
-      && estadoAudioUsuario.volumeMusica > 0,
-    );
-  }
-
-  function calcularVolumeAmbiente(estado = estadoInicializacao) {
-    const configuracaoEstado = configuracaoAmbiente[estado];
-    if (
-      !configuracaoEstado
-      || !estadoAudioUsuario.ambienteAtivo
-      || ambienteDeveFicarSilencioso()
-    ) {
-      return 0;
-    }
-
-    return configuracaoEstado.volume
-      * configuracaoAudio.volumeAmbiente
-      * estadoAudioUsuario.volumeAmbiente;
+    nosAudio.paisagem.ajustar({
+      horario: document.body.dataset.horarioEstufa,
+      perspectiva: area,
+      ambienteLigado: estadoAudioUsuario.ambienteAtivo,
+      efeitosLigados: estadoAudioUsuario.efeitosAtivos && estadoAudioUsuario.volumeEfeitos > 0,
+      musica: musicaEmReproducao && !elementoMusicaPrincipal?.muted && estadoAudioUsuario.musicaAtiva
+        && estadoAudioUsuario.volumeMusica > 0,
+      volume: estadoAudioUsuario.volumeAmbiente,
+      ativo: introducaoEncerrada && somAtivado && contextoAudio?.state === "running" && !document.hidden,
+    });
   }
 
   function textoDoControle(controle, ligado) {
@@ -253,22 +215,6 @@
     }
   }
 
-  function cancelarParadaAmbiente() {
-    if (temporizadorParadaAmbiente === null) return;
-    escopoAplicacao.clearTimeout(temporizadorParadaAmbiente);
-    temporizadorParadaAmbiente = null;
-  }
-
-  function silenciarAmbienteComFade(duracao = 0.35) {
-    limparParticulasAmbiente();
-    if (nosAudio.ambiente) animarParametro(nosAudio.ambiente.gain, 0, duracao);
-    cancelarParadaAmbiente();
-    temporizadorParadaAmbiente = escopoAplicacao.setTimeout(() => {
-      temporizadorParadaAmbiente = null;
-      pararFontesDoAmbiente();
-    }, Math.max(40, duracao * 1000 + 45));
-  }
-
   function atualizarGanhosDasCategorias(duracao = 0.16) {
     if (!contextoAudio) return;
 
@@ -293,29 +239,7 @@
       animarParametro(nosAudio.duckingMusica.gain, 1, duracao);
     }
 
-    if (ambienteCriado) {
-      animarParametro(
-        nosAudio.ambiente?.gain,
-        calcularVolumeAmbiente(),
-        duracao,
-      );
-    }
-
-    if (
-      ambienteCriado
-      && (!estadoAudioUsuario.ambienteAtivo || ambienteDeveFicarSilencioso())
-    ) {
-      silenciarAmbienteComFade(Math.max(0.12, duracao));
-    } else if (
-      estadoAudioUsuario.ambienteAtivo
-      && !ambienteDeveFicarSilencioso()
-      && !introducaoEncerrada
-      && !document.hidden
-      && somAtivado
-    ) {
-      cancelarParadaAmbiente();
-      iniciarAmbiente().catch((erroAudio) => informarErro(erroAudio, "retomada do ambiente"));
-    }
+    atualizarAmbientacaoMusical();
   }
 
   function obterTempoMusicaInicializacao(nomeTempo) {
@@ -613,67 +537,6 @@
     return true;
   }
 
-  function criarBufferAr(contexto) {
-    const duracao = 7.2;
-    const buffer = contexto.createBuffer(2, contexto.sampleRate * duracao, contexto.sampleRate);
-
-    for (let canal = 0; canal < buffer.numberOfChannels; canal += 1) {
-      const amostras = buffer.getChannelData(canal);
-      let memoria = 0;
-      for (let indice = 0; indice < amostras.length; indice += 1) {
-        const branco = Math.random() * 2 - 1;
-        memoria = memoria * 0.72 + branco * 0.28;
-        amostras[indice] = memoria * 0.72 + branco * 0.18;
-      }
-
-      // Iguala os extremos do ruído de forma distribuída. O loop fica mais longo
-      // e não produz um pequeno clique ao voltar para a primeira amostra.
-      const diferencaExtremos = amostras.at(-1) - amostras[0];
-      for (let indice = 1; indice < amostras.length; indice += 1) {
-        const progresso = indice / (amostras.length - 1);
-        amostras[indice] -= diferencaExtremos * progresso;
-      }
-    }
-
-    return buffer;
-  }
-
-  // A reverberação curta dá profundidade sem depender de arquivos de áudio.
-  // Os agudos desaparecem progressivamente para a cauda não soar metálica.
-  function criarImpulsoReverberacao(contexto) {
-    const duracao = prefereMovimentoReduzido.matches ? 0.36 : 0.52;
-    const comprimento = Math.floor(contexto.sampleRate * duracao);
-    const impulso = contexto.createBuffer(2, comprimento, contexto.sampleRate);
-
-    for (let canal = 0; canal < 2; canal += 1) {
-      const amostras = impulso.getChannelData(canal);
-      let memoria = 0;
-      for (let indice = 0; indice < comprimento; indice += 1) {
-        const progresso = indice / comprimento;
-        const ruido = Math.random() * 2 - 1;
-        memoria = memoria * 0.36 + ruido * 0.64;
-        const envoltoria = (1 - progresso) ** 3.4;
-        amostras[indice] = memoria * envoltoria * (canal === 0 ? 0.82 : 0.78);
-      }
-    }
-
-    return impulso;
-  }
-
-  function criarPanorama(valorInicial = 0, valorFinal = valorInicial, inicio = 0, fim = 0) {
-    if (typeof contextoAudio.createStereoPanner === "function") {
-      const panorama = contextoAudio.createStereoPanner();
-      panorama.pan.setValueAtTime(valorInicial, inicio);
-      if (fim > inicio && valorFinal !== valorInicial) {
-        panorama.pan.linearRampToValueAtTime(valorFinal, fim);
-      }
-      return panorama;
-    }
-
-    // Navegadores antigos continuam em mono sem perder nenhuma interação.
-    return contextoAudio.createGain();
-  }
-
   function criarGrafoAudio() {
     if (!ConstrutorContextoAudio || sistemaEncerrado) return null;
     if (contextoAudio?.state === "closed") {
@@ -681,9 +544,9 @@
         escopoAplicacao.clearTimeout(temporizadorBypassMusicaInicializacao);
         temporizadorBypassMusicaInicializacao = null;
       }
+      encerrarCamadas();
       contextoAudio = null;
       nosAudio = {};
-      ambienteCriado = false;
       tratamentoMusicaInicializacaoAtivo = false;
       faseTratamentoMusicaInicializacao = "normal";
     }
@@ -701,10 +564,9 @@
       const agora = contextoAudio.currentTime;
       nosAudio.mestre = contextoAudio.createGain();
       nosAudio.interface = contextoAudio.createGain();
-      nosAudio.atuadores = contextoAudio.createGain();
+      nosAudio.hardware = contextoAudio.createGain();
       nosAudio.efeitos = contextoAudio.createGain();
       nosAudio.ambiente = contextoAudio.createGain();
-      nosAudio.compressor = contextoAudio.createDynamicsCompressor();
       nosAudio.limitador = contextoAudio.createDynamicsCompressor();
       nosAudio.analisador = contextoAudio.createAnalyser();
       nosAudio.analisadorMusica = contextoAudio.createAnalyser();
@@ -714,20 +576,14 @@
       nosAudio.ganhoMusicaInicializacao = contextoAudio.createGain();
       nosAudio.musica = contextoAudio.createGain();
       nosAudio.duckingMusica = contextoAudio.createGain();
-      nosAudio.reverberadorEfeitos = contextoAudio.createConvolver();
-      nosAudio.retornoReverberacaoEfeitos = contextoAudio.createGain();
-      nosAudio.reverberadorAmbiente = contextoAudio.createConvolver();
-      nosAudio.retornoReverberacaoAmbiente = contextoAudio.createGain();
-      nosAudio.bufferAr = criarBufferAr(contextoAudio);
-
       nosAudio.mestre.gain.setValueAtTime(0, agora);
       nosAudio.interface.gain.setValueAtTime(configuracaoAudio.volumeInterface, agora);
-      nosAudio.atuadores.gain.setValueAtTime(configuracaoAudio.volumeAtuadores, agora);
       nosAudio.efeitos.gain.setValueAtTime(
         estadoAudioUsuario.efeitosAtivos ? estadoAudioUsuario.volumeEfeitos : 0,
         agora,
       );
       nosAudio.ambiente.gain.setValueAtTime(0, agora);
+      nosAudio.hardware.gain.setValueAtTime(0, agora);
       nosAudio.musica.gain.setValueAtTime(
         estadoAudioUsuario.musicaAtiva
           ? estadoAudioUsuario.volumeMusica * configuracaoAudio.volumeMusica
@@ -735,22 +591,6 @@
         agora,
       );
       nosAudio.duckingMusica.gain.setValueAtTime(1, agora);
-      nosAudio.retornoReverberacaoEfeitos.gain.setValueAtTime(
-        configuracaoAudio.volumeReverberacao,
-        agora,
-      );
-      nosAudio.retornoReverberacaoAmbiente.gain.setValueAtTime(
-        configuracaoAudio.volumeReverberacao * 0.72,
-        agora,
-      );
-      const impulsoReverberacao = criarImpulsoReverberacao(contextoAudio);
-      nosAudio.reverberadorEfeitos.buffer = impulsoReverberacao;
-      nosAudio.reverberadorAmbiente.buffer = impulsoReverberacao;
-      nosAudio.compressor.threshold.setValueAtTime(-15, agora);
-      nosAudio.compressor.knee.setValueAtTime(9, agora);
-      nosAudio.compressor.ratio.setValueAtTime(7, agora);
-      nosAudio.compressor.attack.setValueAtTime(0.004, agora);
-      nosAudio.compressor.release.setValueAtTime(0.16, agora);
       nosAudio.limitador.threshold.setValueAtTime(-2, agora);
       nosAudio.limitador.knee.setValueAtTime(1, agora);
       nosAudio.limitador.ratio.setValueAtTime(16, agora);
@@ -781,23 +621,21 @@
       nosAudio.ganhoMusicaInicializacao.gain.setValueAtTime(1, agora);
 
       nosAudio.interface.connect(nosAudio.efeitos);
-      nosAudio.atuadores.connect(nosAudio.efeitos);
-      nosAudio.efeitos.connect(nosAudio.compressor);
-      nosAudio.ambiente.connect(nosAudio.compressor);
-      nosAudio.reverberadorEfeitos.connect(nosAudio.retornoReverberacaoEfeitos);
-      nosAudio.retornoReverberacaoEfeitos.connect(nosAudio.efeitos);
-      nosAudio.reverberadorAmbiente.connect(nosAudio.retornoReverberacaoAmbiente);
-      nosAudio.retornoReverberacaoAmbiente.connect(nosAudio.ambiente);
-      nosAudio.compressor.connect(nosAudio.mestre);
-      const sala = escopoAplicacao.HortaInteligente?.ambienteMusical;
-      if (sala) {
-        try {
-          nosAudio.salaMusical = sala.criarMistura(
-            contextoAudio, nosAudio.analisadorMusica, nosAudio.corpoMusicaInicializacao,
-          );
-        } catch {
-          // A saída direta continua disponível se o novo ramo falhar.
-        }
+      nosAudio.efeitos.connect(nosAudio.mestre);
+      nosAudio.ambiente.connect(nosAudio.mestre);
+      nosAudio.hardware.connect(nosAudio.mestre);
+      const sala = escopoAplicacao.HortaInteligente.ambienteMusical;
+      try {
+        nosAudio.biblioteca = paisagem().criarBiblioteca(contextoAudio, informarErro);
+        nosAudio.paisagem = paisagem().criarPaisagem(contextoAudio, nosAudio, nosAudio.biblioteca, informarErro);
+        if (ultimaLeituraSonora) nosAudio.paisagem.definirLeitura(ultimaLeituraSonora);
+        if (estadoAudioUsuario.efeitosAtivos) nosAudio.paisagem.preparar();
+        nosAudio.salaMusical = sala.criarMistura(
+          contextoAudio, nosAudio.analisadorMusica, nosAudio.corpoMusicaInicializacao,
+          nosAudio.biblioteca, paisagem().rampa,
+        );
+      } catch (erroAudio) {
+        informarErro(erroAudio, "camadas acústicas");
       }
       if (!nosAudio.salaMusical) nosAudio.analisadorMusica.connect(nosAudio.corpoMusicaInicializacao);
       atualizarAmbientacaoMusical();
@@ -811,7 +649,10 @@
       nosAudio.limitador.connect(nosAudio.analisador);
       nosAudio.analisador.connect(contextoAudio.destination);
 
-      contextoAudio.onstatechange = atualizarControlesSom;
+      contextoAudio.onstatechange = () => {
+        atualizarControlesSom();
+        atualizarAmbientacaoMusical();
+      };
       return contextoAudio;
     } catch (erroAudio) {
       informarErro(erroAudio, "criação do grafo");
@@ -840,7 +681,7 @@
 
   function desbloquearPorGesto(evento) {
     if (evento.target instanceof Element && evento.target.closest("[data-controle-som]")) return;
-    garantirContexto().then(() => iniciarAmbiente()).catch(() => {});
+    garantirContexto().catch(() => {});
   }
 
   async function garantirContexto() {
@@ -855,6 +696,7 @@
 
     try {
       if (["suspended", "interrupted"].includes(contexto.state)) {
+        registrarDesbloqueioPorGesto();
         await contexto.resume();
       }
       if (contexto !== contextoAudio || !somAtivado || sistemaEncerrado) return null;
@@ -862,6 +704,7 @@
       if (contexto.state === "running") {
         removerDesbloqueioPorGesto();
         animarParametro(nosAudio.mestre.gain, configuracaoAudio.volumeMestre, 0.08);
+        atualizarAmbientacaoMusical();
       } else {
         registrarDesbloqueioPorGesto();
       }
@@ -872,401 +715,6 @@
 
     atualizarControlesSom();
     return contexto.state === "running" ? contexto : null;
-  }
-
-  function conectarVoz(saida, barramento, panoramica, reverberacao, inicio, fim) {
-    const panorama = criarPanorama(
-      panoramica?.[0] ?? 0,
-      panoramica?.[1] ?? panoramica?.[0] ?? 0,
-      inicio,
-      fim,
-    );
-    const envioReverberacao = contextoAudio.createGain();
-    const reverberador = barramento === nosAudio.ambiente
-      ? nosAudio.reverberadorAmbiente
-      : nosAudio.reverberadorEfeitos;
-    envioReverberacao.gain.setValueAtTime(reverberacao, inicio);
-    saida.connect(panorama);
-    panorama.connect(barramento);
-    panorama.connect(envioReverberacao);
-    envioReverberacao.connect(reverberador);
-    return [panorama, envioReverberacao];
-  }
-
-  function registrarFonte(fonte, nosDaVoz = [], pertenceAoAmbiente = false) {
-    fontesAtivas.add(fonte);
-    if (pertenceAoAmbiente) fontesAmbiente.add(fonte);
-
-    fonte.onended = () => {
-      fontesAtivas.delete(fonte);
-      fontesAmbiente.delete(fonte);
-      try {
-        fonte.disconnect();
-        nosDaVoz.forEach((no) => no.disconnect());
-      } catch (erroDesconexao) {
-        // Os nós podem ter sido desconectados pelo encerramento da janela.
-      }
-    };
-  }
-
-  function podeCriarFonte() {
-    return Boolean(
-      contextoAudio?.state === "running"
-      && somAtivado
-      && !document.hidden
-      && fontesAtivas.size < configuracaoAudio.limiteFontes,
-    );
-  }
-
-  function criarOsciladorComEnvelope({
-    frequenciaInicial,
-    frequenciaFinal = frequenciaInicial,
-    volume,
-    duracao,
-    atraso = 0,
-    ataque = 0.018,
-    tipo = "sine",
-    barramento = nosAudio.interface,
-    panoramica = [0, 0],
-    reverberacao = 0.08,
-    pertenceAoAmbiente = false,
-    variacaoAfinacao = 0,
-  }) {
-    if (!podeCriarFonte()) return null;
-
-    const inicio = contextoAudio.currentTime + atraso;
-    const fim = inicio + duracao;
-    const oscilador = contextoAudio.createOscillator();
-    const ganho = contextoAudio.createGain();
-    const frequenciaFimSegura = Math.max(1, frequenciaFinal);
-    oscilador.type = tipo;
-    oscilador.frequency.setValueAtTime(Math.max(1, frequenciaInicial), inicio);
-    oscilador.frequency.exponentialRampToValueAtTime(frequenciaFimSegura, fim);
-    oscilador.detune.setValueAtTime(variacaoAfinacao, inicio);
-
-    ganho.gain.setValueAtTime(0.0001, inicio);
-    ganho.gain.exponentialRampToValueAtTime(
-      Math.max(0.0002, volume),
-      inicio + Math.min(ataque, duracao * 0.42),
-    );
-    ganho.gain.exponentialRampToValueAtTime(0.0001, fim);
-    oscilador.connect(ganho);
-    const nosEspaciais = conectarVoz(
-      ganho,
-      barramento,
-      panoramica,
-      reverberacao,
-      inicio,
-      fim,
-    );
-
-    registrarFonte(oscilador, [ganho, ...nosEspaciais], pertenceAoAmbiente);
-    oscilador.start(inicio);
-    oscilador.stop(fim + 0.025);
-    return oscilador;
-  }
-
-  function criarRuidoComEnvelope({
-    volume,
-    duracao,
-    frequenciaInicial,
-    frequenciaFinal = frequenciaInicial,
-    atraso = 0,
-    ataque = 0.03,
-    tipoFiltro = "bandpass",
-    qualidade = 0.72,
-    barramento = nosAudio.interface,
-    panoramica = [0, 0],
-    reverberacao = 0.08,
-    pertenceAoAmbiente = false,
-  }) {
-    if (!podeCriarFonte() || !nosAudio.bufferAr) return null;
-
-    const inicio = contextoAudio.currentTime + atraso;
-    const fim = inicio + duracao;
-    const fonte = contextoAudio.createBufferSource();
-    const filtro = contextoAudio.createBiquadFilter();
-    const ganho = contextoAudio.createGain();
-    fonte.buffer = nosAudio.bufferAr;
-    filtro.type = tipoFiltro;
-    filtro.Q.setValueAtTime(qualidade, inicio);
-    filtro.frequency.setValueAtTime(frequenciaInicial, inicio);
-    filtro.frequency.exponentialRampToValueAtTime(
-      Math.max(20, frequenciaFinal),
-      fim,
-    );
-    ganho.gain.setValueAtTime(0.0001, inicio);
-    ganho.gain.exponentialRampToValueAtTime(
-      Math.max(0.0002, volume),
-      inicio + Math.min(ataque, duracao * 0.4),
-    );
-    ganho.gain.exponentialRampToValueAtTime(0.0001, fim);
-    fonte.connect(filtro);
-    filtro.connect(ganho);
-    const nosEspaciais = conectarVoz(
-      ganho,
-      barramento,
-      panoramica,
-      reverberacao,
-      inicio,
-      fim,
-    );
-    registrarFonte(
-      fonte,
-      [filtro, ganho, ...nosEspaciais],
-      pertenceAoAmbiente,
-    );
-
-    const limiteInicio = Math.max(0, nosAudio.bufferAr.duration - duracao - 0.05);
-    fonte.start(inicio, Math.random() * limiteInicio);
-    fonte.stop(fim + 0.025);
-    return fonte;
-  }
-
-  /*
-   * Material “vidro”: quatro modos levemente inarmônicos compartilham a mesma
-   * raiz, mas cada parcial perde energia mais cedo. Isso evita o timbre de um
-   * seno de teste e mantém todos os efeitos dentro da mesma família.
-   */
-  function criarCristal({
-    base,
-    baseFinal = base,
-    volume,
-    duracao,
-    atraso = 0,
-    barramento = nosAudio.interface,
-    panoramica = [0, 0],
-    reverberacao = 0.1,
-  }) {
-    const relacoes = [1, 1.61, 2.37, 3.91];
-    const energias = [1, 0.38, 0.2, 0.09];
-    const quantidade = prefereMovimentoReduzido.matches ? 3 : relacoes.length;
-
-    relacoes.slice(0, quantidade).forEach((relacao, indice) => {
-      criarOsciladorComEnvelope({
-        frequenciaInicial: base * relacao,
-        frequenciaFinal: baseFinal * relacao,
-        volume: volume * energias[indice],
-        duracao: duracao * (1 - indice * 0.09),
-        atraso: atraso + indice * 0.004,
-        ataque: 0.012 + indice * 0.004,
-        tipo: indice === 0 ? "sine" : "triangle",
-        barramento,
-        panoramica,
-        reverberacao,
-        variacaoAfinacao: (Math.random() * 8 - 4),
-      });
-    });
-  }
-
-  // Pulso e grave incluem uma harmônica audível para continuarem presentes em
-  // caixas pequenas, sem depender de subgrave que o notebook não reproduz.
-  function criarPulso({
-    base,
-    baseFinal,
-    volume,
-    duracao,
-    atraso = 0,
-    barramento = nosAudio.interface,
-    reverberacao = 0.04,
-  }) {
-    criarOsciladorComEnvelope({
-      frequenciaInicial: base,
-      frequenciaFinal: baseFinal,
-      volume,
-      duracao,
-      atraso,
-      ataque: Math.min(0.022, duracao * 0.24),
-      tipo: "sine",
-      barramento,
-      reverberacao,
-    });
-    criarOsciladorComEnvelope({
-      frequenciaInicial: base * 2.02,
-      frequenciaFinal: baseFinal * 2.02,
-      volume: volume * 0.25,
-      duracao: duracao * 0.76,
-      atraso: atraso + 0.004,
-      ataque: 0.009,
-      tipo: "triangle",
-      barramento,
-      reverberacao: reverberacao * 0.7,
-    });
-  }
-
-  function pararFontesDoAmbiente() {
-    fontesAmbiente.forEach((fonte) => {
-      try {
-        fonte.stop();
-      } catch (erroParada) {
-        // Uma partícula que já terminou não precisa ser parada novamente.
-      }
-    });
-    fontesAmbiente.clear();
-
-    [
-      "fundamentalAmbiente",
-      "harmonicaAmbiente",
-      "moduladorAmbiente",
-      "arAmbiente",
-      "filtroAmbiente",
-      "ganhoRespiracao",
-      "ganhoHarmonicaAmbiente",
-      "ganhoArAmbiente",
-      "profundidadeRespiracao",
-      "profundidadeHarmonica",
-    ].forEach((nomeNo) => {
-      try {
-        nosAudio[nomeNo]?.disconnect();
-      } catch (erroDesconexao) {
-        // A fonte pode ter sido desconectada pelo próprio evento `ended`.
-      }
-      delete nosAudio[nomeNo];
-    });
-    ambienteCriado = false;
-  }
-
-  function pararFontesTemporarias() {
-    fontesAtivas.forEach((fonte) => {
-      if (fontesAmbiente.has(fonte)) return;
-      try {
-        fonte.stop();
-      } catch (erroParada) {
-        // A voz pode ter terminado durante o fade do ganho mestre.
-      }
-    });
-  }
-
-  function limparParticulasAmbiente() {
-    if (temporizadorParticula !== null) {
-      escopoAplicacao.clearTimeout(temporizadorParticula);
-      temporizadorParticula = null;
-    }
-  }
-
-  function agendarParticulaAmbiente() {
-    limparParticulasAmbiente();
-    if (
-      !somAtivado
-      || !estadoAudioUsuario.ambienteAtivo
-      || ambienteDeveFicarSilencioso()
-      || introducaoEncerrada
-      || document.hidden
-    ) return;
-
-    const espera = 8000 + Math.random() * 6000;
-    temporizadorParticula = escopoAplicacao.setTimeout(() => {
-      temporizadorParticula = null;
-      if (
-        !somAtivado
-        || !estadoAudioUsuario.ambienteAtivo
-        || ambienteDeveFicarSilencioso()
-        || introducaoEncerrada
-        || contextoAudio?.state !== "running"
-      ) return;
-
-      // Algumas janelas ficam intencionalmente em silêncio para o ambiente não
-      // revelar um loop curto durante uma espera longa pelo Arduino.
-      if (Math.random() > 0.22) {
-        const lado = Math.random() * 0.2 - 0.1;
-        criarCristal({
-          base: 510 + Math.random() * 120,
-          baseFinal: 528 + Math.random() * 135,
-          volume: 0.028,
-          duracao: 0.54,
-          barramento: nosAudio.ambiente,
-          panoramica: [lado, -lado * 0.45],
-          reverberacao: 0.14,
-        });
-      }
-      agendarParticulaAmbiente();
-    }, espera);
-  }
-
-  function criarCamadaAmbiente() {
-    if (
-      ambienteCriado
-      || !estadoAudioUsuario.ambienteAtivo
-      || ambienteDeveFicarSilencioso()
-      || introducaoEncerrada
-      || !podeCriarFonte()
-    ) return;
-    cancelarParadaAmbiente();
-    ambienteCriado = true;
-    const agora = contextoAudio.currentTime;
-
-    nosAudio.filtroAmbiente = contextoAudio.createBiquadFilter();
-    nosAudio.filtroAmbiente.type = "lowpass";
-    nosAudio.filtroAmbiente.frequency.setValueAtTime(760, agora);
-    nosAudio.filtroAmbiente.Q.setValueAtTime(0.48, agora);
-    nosAudio.ganhoRespiracao = contextoAudio.createGain();
-    nosAudio.ganhoHarmonicaAmbiente = contextoAudio.createGain();
-    nosAudio.ganhoArAmbiente = contextoAudio.createGain();
-    nosAudio.profundidadeRespiracao = contextoAudio.createGain();
-    nosAudio.profundidadeHarmonica = contextoAudio.createGain();
-
-    nosAudio.ganhoRespiracao.gain.setValueAtTime(0.105, agora);
-    nosAudio.ganhoHarmonicaAmbiente.gain.setValueAtTime(0.035, agora);
-    nosAudio.ganhoArAmbiente.gain.setValueAtTime(0.038, agora);
-    nosAudio.profundidadeRespiracao.gain.setValueAtTime(0.042, agora);
-    nosAudio.profundidadeHarmonica.gain.setValueAtTime(0.011, agora);
-
-    nosAudio.ganhoRespiracao.connect(nosAudio.filtroAmbiente);
-    nosAudio.ganhoHarmonicaAmbiente.connect(nosAudio.filtroAmbiente);
-    nosAudio.ganhoArAmbiente.connect(nosAudio.filtroAmbiente);
-    nosAudio.filtroAmbiente.connect(nosAudio.ambiente);
-
-    const fundamental = contextoAudio.createOscillator();
-    const harmonica = contextoAudio.createOscillator();
-    const modulador = contextoAudio.createOscillator();
-    const ar = contextoAudio.createBufferSource();
-    const filtroAr = contextoAudio.createBiquadFilter();
-    fundamental.type = "sine";
-    harmonica.type = "sine";
-    modulador.type = "sine";
-    fundamental.frequency.setValueAtTime(98, agora);
-    harmonica.frequency.setValueAtTime(196.7, agora);
-    modulador.frequency.setValueAtTime(0.155, agora);
-    ar.buffer = nosAudio.bufferAr;
-    ar.loop = true;
-    filtroAr.type = "bandpass";
-    filtroAr.frequency.setValueAtTime(1250, agora);
-    filtroAr.Q.setValueAtTime(0.34, agora);
-
-    fundamental.connect(nosAudio.ganhoRespiracao);
-    harmonica.connect(nosAudio.ganhoHarmonicaAmbiente);
-    modulador.connect(nosAudio.profundidadeRespiracao);
-    modulador.connect(nosAudio.profundidadeHarmonica);
-    nosAudio.profundidadeRespiracao.connect(nosAudio.ganhoRespiracao.gain);
-    nosAudio.profundidadeHarmonica.connect(nosAudio.ganhoHarmonicaAmbiente.gain);
-    ar.connect(filtroAr);
-    filtroAr.connect(nosAudio.ganhoArAmbiente);
-
-    nosAudio.fundamentalAmbiente = fundamental;
-    nosAudio.harmonicaAmbiente = harmonica;
-    nosAudio.moduladorAmbiente = modulador;
-    nosAudio.arAmbiente = ar;
-    [fundamental, harmonica, modulador, ar].forEach((fonte) => {
-      registrarFonte(fonte, [], true);
-      fonte.start(agora);
-    });
-
-    aplicarEstadoAmbiente(estadoInicializacao, false);
-    agendarParticulaAmbiente();
-  }
-
-  async function iniciarAmbiente() {
-    if (
-      !somAtivado
-      || !estadoAudioUsuario.ambienteAtivo
-      || ambienteDeveFicarSilencioso()
-      || introducaoEncerrada
-      || document.hidden
-    ) return;
-    const contexto = await garantirContexto();
-    if (!contexto || introducaoEncerrada) return;
-    criarCamadaAmbiente();
-    if (temporizadorParticula === null) agendarParticulaAmbiente();
   }
 
   function solicitarDucking(duracaoMs = 640) {
@@ -1300,359 +748,73 @@
     }, Math.max(80, duracaoMs));
   }
 
-  function executarEfeito(acao, opcoes = {}) {
-    if (
-      !somAtivado
-      || !estadoAudioUsuario.efeitosAtivos
-      || estadoAudioUsuario.volumeEfeitos <= 0
-      || sistemaEncerrado
-      || document.hidden
-    ) return false;
-
-    const executarAcao = () => {
-      if (opcoes.importante) solicitarDucking(opcoes.duracaoDuckingMs);
-      acao();
+  function tocarEfeito(familia) {
+    if (!somAtivado || !estadoAudioUsuario.efeitosAtivos || estadoAudioUsuario.volumeEfeitos <= 0
+      || sistemaEncerrado || document.hidden || !introducaoEncerrada) return false;
+    const inicio = performance.now();
+    const tocar = () => {
+      if (performance.now() - inicio > 250) return;
+      void nosAudio.paisagem?.tocar(familia).then(tocou => {
+        if (tocou && familia === "alerta") solicitarDucking(260);
+      });
     };
-
-    if (contextoAudio?.state === "running") {
-      executarAcao();
-      return true;
-    }
-
-    garantirContexto()
-      .then((contexto) => {
-        if (
-          contexto
-          && somAtivado
-          && estadoAudioUsuario.efeitosAtivos
-          && estadoAudioUsuario.volumeEfeitos > 0
-          && !document.hidden
-        ) executarAcao();
-      })
-      .catch((erroAudio) => informarErro(erroAudio, "reprodução do efeito"));
+    if (contextoAudio?.state === "running") tocar();
+    else garantirContexto().then(tocar).catch(() => {});
     return true;
   }
 
-  function permitirEfeito(nome, intervaloMs) {
-    const agora = performance.now();
-    const anterior = instanteUltimoEfeito.get(nome) ?? -Infinity;
-    if (agora - anterior < intervaloMs) return false;
-    instanteUltimoEfeito.set(nome, agora);
-    return true;
+  const tocarNavegacao = () => tocarEfeito("navegacao");
+  const tocarAberturaPainel = () => tocarEfeito("abrir");
+  const tocarFechamentoPainel = () => tocarEfeito("fechar");
+  const tocarConfirmacao = () => tocarEfeito("confirmar");
+  const tocarAlertaSuave = () => tocarEfeito("alerta");
+
+  function aoMudarEstadoInicializacao({ detail }) {
+    if (introducaoEncerrada || !detail?.estado) return;
+    estadoInicializacao = detail.estado;
+    acompanharEstadoMusicaInicializacao(estadoInicializacao);
   }
 
-  function tocarNavegacao(direcao = 0) {
-    if (!permitirEfeito("navegacao", 72)) return false;
-    return executarEfeito(() => {
-      ladoNavegacao = direcao || ladoNavegacao * -1;
-      const duracao = prefereMovimentoReduzido.matches ? 0.09 : 0.125;
-      criarCristal({
-        base: 820,
-        baseFinal: 862,
-        volume: 0.058,
-        duracao,
-        panoramica: [ladoNavegacao * 0.055, ladoNavegacao * 0.025],
-        reverberacao: 0.055,
-      });
-      criarRuidoComEnvelope({
-        volume: 0.025,
-        duracao: 0.052,
-        frequenciaInicial: 1700,
-        frequenciaFinal: 3100,
-        ataque: 0.012,
-        panoramica: [ladoNavegacao * 0.035, 0],
-        reverberacao: 0.025,
-      });
-    });
-  }
-
-  function tocarAberturaPainel() {
-    return executarEfeito(() => {
-      const duracao = prefereMovimentoReduzido.matches ? 0.24 : 0.36;
-      criarPulso({ base: 145, baseFinal: 161, volume: 0.048, duracao: 0.22 });
-      criarRuidoComEnvelope({
-        volume: 0.105,
-        duracao,
-        frequenciaInicial: 1250,
-        frequenciaFinal: 4300,
-        ataque: 0.052,
-        panoramica: [-0.035, 0.11],
-        reverberacao: 0.11,
-      });
-      criarCristal({
-        base: 470,
-        baseFinal: 610,
-        volume: 0.105,
-        duracao,
-        atraso: 0.025,
-        panoramica: [-0.025, 0.09],
-        reverberacao: 0.13,
-      });
-    });
-  }
-
-  function tocarFechamentoPainel() {
-    return executarEfeito(() => {
-      const duracao = prefereMovimentoReduzido.matches ? 0.15 : 0.225;
-      criarCristal({
-        base: 590,
-        baseFinal: 445,
-        volume: 0.078,
-        duracao,
-        panoramica: [0.065, 0],
-        reverberacao: 0.07,
-      });
-      criarRuidoComEnvelope({
-        volume: 0.065,
-        duracao: duracao * 0.86,
-        frequenciaInicial: 3200,
-        frequenciaFinal: 1450,
-        ataque: 0.014,
-        panoramica: [-0.045, 0],
-        reverberacao: 0.055,
-      });
-    });
-  }
-
-  function tocarConfirmacao() {
-    if (!permitirEfeito("confirmacao", 90)) return false;
-    return executarEfeito(() => {
-      const duracao = prefereMovimentoReduzido.matches ? 0.065 : 0.09;
-      criarPulso({
-        base: 430,
-        baseFinal: 392,
-        volume: 0.078,
-        duracao,
-        reverberacao: 0.025,
-      });
-      criarRuidoComEnvelope({
-        volume: 0.032,
-        duracao: 0.052,
-        frequenciaInicial: 2100,
-        frequenciaFinal: 1500,
-        ataque: 0.008,
-        reverberacao: 0.018,
-      });
-    });
-  }
-
-  function tocarSincronizacao() {
-    return executarEfeito(() => {
-      const quantidade = prefereMovimentoReduzido.matches ? 2 : 3;
-      const bases = [610, 720, 845];
-      const lados = [-0.075, 0, 0.075];
-      for (let indice = 0; indice < quantidade; indice += 1) {
-        criarCristal({
-          base: bases[indice],
-          baseFinal: bases[indice] * 1.035,
-          volume: 0.047,
-          duracao: 0.19,
-          atraso: indice * 0.15,
-          panoramica: [lados[indice], lados[indice] * 0.45],
-          reverberacao: 0.11,
-        });
-      }
-    });
-  }
-
-  function tocarConexaoArduino() {
-    return executarEfeito(() => {
-      const fator = prefereMovimentoReduzido.matches ? 0.72 : 1;
-      criarPulso({
-        base: 110,
-        baseFinal: 123,
-        volume: 0.13,
-        duracao: 0.56 * fator,
-        barramento: nosAudio.atuadores,
-        reverberacao: 0.09,
-      });
-      [
-        { base: 220, atraso: 0.06, volume: 0.095, lado: -0.055 },
-        { base: 321, atraso: 0.16, volume: 0.072, lado: 0.025 },
-        { base: 480, atraso: 0.27, volume: 0.052, lado: 0.08 },
-      ].forEach((voz, indice) => {
-        if (prefereMovimentoReduzido.matches && indice === 2) return;
-        criarCristal({
-          base: voz.base,
-          baseFinal: voz.base * 1.055,
-          volume: voz.volume,
-          duracao: (0.66 - indice * 0.07) * fator,
-          atraso: voz.atraso * fator,
-          panoramica: [voz.lado, voz.lado * 0.45],
-          reverberacao: 0.15,
-        });
-      });
-      criarRuidoComEnvelope({
-        volume: 0.07,
-        duracao: 0.58 * fator,
-        frequenciaInicial: 950,
-        frequenciaFinal: 4100,
-        atraso: 0.05,
-        ataque: 0.09,
-        panoramica: [-0.08, 0.08],
-        reverberacao: 0.13,
-      });
-    }, { importante: true, duracaoDuckingMs: 760 });
-  }
-
-  function tocarBombaLigada() {
-    return executarEfeito(() => {
-      criarPulso({
-        base: 118,
-        baseFinal: 104,
-        volume: 0.145,
-        duracao: 0.42,
-        barramento: nosAudio.atuadores,
-        reverberacao: 0.055,
-      });
-      criarRuidoComEnvelope({
-        volume: 0.14,
-        duracao: prefereMovimentoReduzido.matches ? 0.3 : 0.46,
-        frequenciaInicial: 430,
-        frequenciaFinal: 880,
-        ataque: 0.065,
-        qualidade: 1.05,
-        barramento: nosAudio.atuadores,
-        panoramica: [-0.08, 0.08],
-        reverberacao: 0.085,
-      });
-      criarCristal({
-        base: 350,
-        baseFinal: 405,
-        volume: 0.032,
-        duracao: 0.26,
-        atraso: 0.08,
-        barramento: nosAudio.atuadores,
-        panoramica: [-0.025, 0.035],
-        reverberacao: 0.08,
-      });
-    });
-  }
-
-  function tocarBombaDesligada() {
-    return executarEfeito(() => {
-      criarPulso({
-        base: 170,
-        baseFinal: 115,
-        volume: 0.095,
-        duracao: 0.25,
-        barramento: nosAudio.atuadores,
-        reverberacao: 0.075,
-      });
-      criarRuidoComEnvelope({
-        volume: 0.08,
-        duracao: 0.24,
-        frequenciaInicial: 760,
-        frequenciaFinal: 390,
-        ataque: 0.014,
-        barramento: nosAudio.atuadores,
-        panoramica: [0.06, 0],
-        reverberacao: 0.1,
-      });
-    });
-  }
-
-  function tocarAlertaSuave() {
-    const agora = Date.now();
-    if (agora - ultimoAlertaEm < 1800) return false;
-    ultimoAlertaEm = agora;
-
-    return executarEfeito(() => {
-      criarPulso({
-        base: 185,
-        baseFinal: 162,
-        volume: 0.09,
-        duracao: 0.34,
-        barramento: nosAudio.atuadores,
-        reverberacao: 0.08,
-      });
-      criarOsciladorComEnvelope({
-        frequenciaInicial: 287,
-        frequenciaFinal: 263,
-        volume: 0.045,
-        duracao: 0.3,
-        atraso: 0.065,
-        tipo: "triangle",
-        barramento: nosAudio.atuadores,
-        panoramica: [-0.025, 0.025],
-        reverberacao: 0.1,
-      });
-    }, { importante: true, duracaoDuckingMs: 540 });
-  }
-
-  function aplicarEstadoAmbiente(novoEstado, tocarMarco = true) {
-    const configuracao = configuracaoAmbiente[novoEstado];
-    if (!configuracao || introducaoEncerrada) return;
-    const estadoAnterior = estadoInicializacao;
-    estadoInicializacao = novoEstado;
-
-    if (ambienteCriado && contextoAudio) {
-      animarParametro(nosAudio.ambiente.gain, calcularVolumeAmbiente(novoEstado), 0.5);
-      animarParametro(nosAudio.filtroAmbiente?.frequency, configuracao.filtro, 0.55);
-      animarParametro(nosAudio.fundamentalAmbiente?.frequency, configuracao.base, 0.55);
-      animarParametro(nosAudio.harmonicaAmbiente?.frequency, configuracao.base * 2.007, 0.55);
-      animarParametro(nosAudio.moduladorAmbiente?.frequency, configuracao.pulso, 0.55);
-    }
-
-    if (!tocarMarco || novoEstado === estadoAnterior) return;
-    if (novoEstado === "sincronizando") tocarSincronizacao();
-    if (novoEstado === "conectado") tocarConexaoArduino();
-    if (novoEstado === "erro") tocarAlertaSuave();
-  }
-
-  function aoMudarEstadoInicializacao(evento) {
-    const novoEstado = evento.detail?.estado;
-    if (!configuracaoAmbiente[novoEstado] || introducaoEncerrada) return;
-    aplicarEstadoAmbiente(novoEstado, true);
-    acompanharEstadoMusicaInicializacao(novoEstado);
-    if (somAtivado) iniciarAmbiente();
-  }
-
-  // A saída visual da abertura silencia somente a atmosfera. O barramento de
-  // efeitos e o AudioContext permanecem prontos para o dashboard.
   function encerrarAmbienteDaIntroducao() {
     if (introducaoEncerrada) return;
     introducaoEncerrada = true;
     removerTratamentoMusicaInicializacao();
-    silenciarAmbienteComFade(prefereMovimentoReduzido.matches ? 0.08 : 1.05);
+    atualizarAmbientacaoMusical();
   }
 
-  function aoEventoDaHorta(evento) {
-    // Durante a introdução, somente a sequência de conexão possui áudio. Isso
-    // evita que uma segunda leitura rápida sobreponha atuadores ao despertar.
+  let ultimaLeituraSonora;
+  function aoReceberLeitura({ detail }) {
+    ultimaLeituraSonora = paisagem().leituraSonora(detail, document.body.dataset.origemTelemetria);
+    nosAudio.paisagem?.definirLeitura(ultimaLeituraSonora);
+  }
+
+  function aoEventoDaHorta({ detail = {} }) {
     if (!document.body.classList.contains("painel-visivel")) return;
-    const detalhes = evento.detail || {};
+    if (detail.tipo === "pagina" && detail.acao === "navegou") tocarNavegacao();
+    else if (detail.tipo === "aba" && detail.acao === "ativou") tocarEfeito("toque");
+    else if (detail.tipo === "monitoramento") tocarEfeito(detail.acao === "pausou" ? "desligar" : "ligar");
+    else if (["detalhes", "configuracoes", "gaveta-musical"].includes(detail.tipo)) {
+      if (detail.acao === "abriu") tocarAberturaPainel();
+      if (detail.acao === "fechou") tocarFechamentoPainel();
+    } else if (detail.tipo === "biblioteca" && detail.acao === "importou") tocarConfirmacao();
+    else if (detail.tipo === "biblioteca" && detail.acao === "falhou") tocarAlertaSuave();
+    else if (detail.tipo === "mini-player") tocarEfeito(detail.acao === "expandiu" ? "abrir" : "fechar");
+  }
 
-    if (detalhes.tipo === "detalhes") {
-      if (detalhes.acao === "abriu") tocarAberturaPainel();
-      if (detalhes.acao === "fechou") tocarFechamentoPainel();
-      return;
-    }
+  function aoMudarModoAmbiente({ detail }) {
+    atualizarAmbientacaoMusical();
+    if (!detail?.porNavegacao) tocarNavegacao();
+  }
 
-    if (detalhes.tipo === "aba" && detalhes.acao === "ativou") {
-      tocarNavegacao();
-      return;
-    }
+  function aoMudarInspecao() {
+    atualizarAmbientacaoMusical();
+    tocarNavegacao();
+  }
 
-    if (detalhes.tipo === "monitoramento") {
-      tocarConfirmacao();
-      return;
-    }
-
-    if (detalhes.tipo === "atuador") {
-      if (detalhes.alvo === "bomba") {
-        detalhes.ligado ? tocarBombaLigada() : tocarBombaDesligada();
-      }
-      return;
-    }
-
-    if (detalhes.tipo === "conexao") {
-      if (detalhes.estado === "conectado") tocarConexaoArduino();
-      else if (["sincronizando", "aguardando"].includes(detalhes.estado)) tocarSincronizacao();
-      else tocarAlertaSuave();
-      return;
-    }
-
+  function encerrarCamadas() {
+    nosAudio.paisagem?.encerrar();
+    nosAudio.biblioteca?.encerrar();
+    nosAudio.salaMusical?.encerrar();
   }
 
   async function aplicarAtivacaoEfetiva(ativo, tocarTeste = false) {
@@ -1669,7 +831,7 @@
     const operacaoAtual = geracaoOperacao;
 
     if (!somAtivado) {
-      limparParticulasAmbiente();
+      atualizarAmbientacaoMusical();
       removerDesbloqueioPorGesto();
       if (temporizadorSuspensao !== null) {
         escopoAplicacao.clearTimeout(temporizadorSuspensao);
@@ -1680,7 +842,6 @@
         temporizadorSuspensao = escopoAplicacao.setTimeout(async () => {
           temporizadorSuspensao = null;
           if (somAtivado || operacaoAtual !== geracaoOperacao) return;
-          pararFontesTemporarias();
           try {
             if (contextoAudio?.state === "running") await contextoAudio.suspend();
           } catch (erroAudio) {
@@ -1703,11 +864,7 @@
       return somAtivado;
     }
 
-    if (!introducaoEncerrada) {
-      criarCamadaAmbiente();
-      aplicarEstadoAmbiente(estadoInicializacao, false);
-      if (temporizadorParticula === null) agendarParticulaAmbiente();
-    }
+    atualizarAmbientacaoMusical();
 
     // A confirmação imediata permite verificar alto-falante e volume sem
     // aguardar uma mudança futura de sensor.
@@ -1889,17 +1046,8 @@
       : Boolean(estado?.tocando ?? estado?.reproduzindo);
     musicaEmReproducao = novoEstado;
 
-    if (musicaEmReproducao && ambienteDeveFicarSilencioso()) {
-      silenciarAmbienteComFade(0.42);
-      if (somAtivado && !document.hidden) {
-        garantirContexto().catch((erroAudio) => {
-          informarErro(erroAudio, "início da reprodução musical");
-        });
-      }
-    } else if (!introducaoEncerrada && estadoAudioUsuario.ambienteAtivo) {
-      iniciarAmbiente().catch((erroAudio) => {
-        informarErro(erroAudio, "retomada do ambiente sem música");
-      });
+    if (musicaEmReproducao && somAtivado && !document.hidden && contextoAudio?.state !== "running") {
+      garantirContexto().catch((erroAudio) => informarErro(erroAudio, "início da reprodução musical"));
     }
 
     if (!musicaEmReproducao && nosAudio.duckingMusica) {
@@ -2059,14 +1207,12 @@
 
   async function suspenderEnquantoOculto() {
     geracaoOperacao += 1;
-    limparParticulasAmbiente();
+    atualizarAmbientacaoMusical();
     if (!contextoAudio || contextoAudio.state !== "running") return;
 
     // Um player deve continuar audível ao minimizar. Só o ambiente e vozes
     // temporárias param; a Estação interrompe separadamente seu visualizador.
     if (musicaEmReproducao && estadoAudioUsuario.musicaAtiva && somAtivado) {
-      silenciarAmbienteComFade(0.08);
-      pararFontesTemporarias();
       atualizarControlesSom();
       return;
     }
@@ -2075,7 +1221,6 @@
       animarParametro(nosAudio.mestre.gain, 0, 0.055);
       await new Promise((resolver) => escopoAplicacao.setTimeout(resolver, 70));
       if (document.hidden && contextoAudio?.state === "running") {
-        pararFontesTemporarias();
         await contextoAudio.suspend();
       }
     } catch (erroAudio) {
@@ -2092,7 +1237,6 @@
 
     if (!somAtivado || sistemaEncerrado) return;
     garantirContexto()
-      .then(() => iniciarAmbiente())
       .catch((erroAudio) => informarErro(erroAudio, "retomada da janela"));
   }
 
@@ -2121,7 +1265,8 @@
       estadoContexto: contextoAudio?.state || (ConstrutorContextoAudio ? "nao-criado" : "indisponivel"),
       estadoInicializacao,
       introducaoEncerrada,
-      ambienteAtivo: ambienteCriado,
+      ambienteAtivo: Boolean(nosAudio.paisagem?.obterEstado().ambienteAtivo),
+      paisagem: nosAudio.paisagem?.obterEstado(),
       musicaEmReproducao,
       tratamentoMusicaInicializacao: {
         ativo: tratamentoMusicaInicializacaoAtivo,
@@ -2142,7 +1287,7 @@
       },
       elementoMusicaConectado: Boolean(elementoMusicaPrincipal),
       ambientacaoMusical: nosAudio.salaMusical?.obterEstado() ?? { proporcao: 0, indisponivel: true },
-      fontesAtivas: fontesAtivas.size,
+      fontesAtivas: nosAudio.paisagem?.obterEstado().vozes ?? 0,
       nivelSaida: obterNivelSaida(),
       ultimoErro,
       volumes: {
@@ -2193,9 +1338,8 @@
     sistemaEncerrado = true;
     somAtivado = false;
     geracaoOperacao += 1;
-    limparParticulasAmbiente();
+    atualizarAmbientacaoMusical();
     removerDesbloqueioPorGesto();
-    cancelarParadaAmbiente();
     geracaoDucking += 1;
     if (temporizadorDucking !== null) {
       escopoAplicacao.clearTimeout(temporizadorDucking);
@@ -2221,20 +1365,16 @@
       encerrarAmbienteDaIntroducao,
     );
     document.removeEventListener("eventohorta", aoEventoDaHorta);
+    document.removeEventListener("mudancapaginaaplicacao", atualizarAmbientacaoMusical);
+    document.removeEventListener("mudancamodoambiente", aoMudarModoAmbiente);
+    document.removeEventListener("mudancainspecao", aoMudarInspecao);
+    document.removeEventListener("horariodaestufa", atualizarAmbientacaoMusical);
+    document.removeEventListener("dadoshortaatualizados", aoReceberLeitura);
     document.removeEventListener("visibilitychange", aoMudarVisibilidade);
     escopoAplicacao.removeEventListener("focus", aoMudarVisibilidade);
     escopoAplicacao.removeEventListener("pagehide", encerrarSistemaSonoro);
 
-    fontesAtivas.forEach((fonte) => {
-      try {
-        fonte.stop();
-        fonte.disconnect();
-      } catch (erroParada) {
-        // A fonte pode ter terminado no mesmo quadro do encerramento.
-      }
-    });
-    fontesAtivas.clear();
-    fontesAmbiente.clear();
+    encerrarCamadas();
 
     elementosMusicaConectados.forEach((elemento) => {
       const registro = fontesMusicaPorElemento.get(elemento);
@@ -2288,8 +1428,10 @@
     );
     document.addEventListener("eventohorta", aoEventoDaHorta);
     document.addEventListener("mudancapaginaaplicacao", atualizarAmbientacaoMusical);
-    document.addEventListener("mudancaimersivoestacao", atualizarAmbientacaoMusical);
-    document.addEventListener("mudancamodoambiente", atualizarAmbientacaoMusical);
+    document.addEventListener("mudancamodoambiente", aoMudarModoAmbiente);
+    document.addEventListener("mudancainspecao", aoMudarInspecao);
+    document.addEventListener("horariodaestufa", atualizarAmbientacaoMusical);
+    document.addEventListener("dadoshortaatualizados", aoReceberLeitura);
     document.addEventListener("visibilitychange", aoMudarVisibilidade);
     // O foco apenas solicita uma reconciliação; ele nunca é requisito para som.
     escopoAplicacao.addEventListener("focus", aoMudarVisibilidade);
@@ -2306,8 +1448,7 @@
       criarGrafoAudio();
       if (!document.hidden) {
         garantirContexto()
-          .then(() => iniciarAmbiente())
-          .catch((erroAudio) => informarErro(erroAudio, "inicialização do som"));
+              .catch((erroAudio) => informarErro(erroAudio, "inicialização do som"));
       }
     };
 
@@ -2333,9 +1474,6 @@
     tocarAberturaPainel,
     tocarFechamentoPainel,
     tocarConfirmacao,
-    tocarConexaoArduino,
-    tocarBombaLigada,
-    tocarBombaDesligada,
     tocarAlertaSuave,
     testarEfeito,
     sincronizarConfiguracoesAudio,
