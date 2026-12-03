@@ -19,6 +19,7 @@ const arquivosObrigatorios = [
   "configuracoes.js",
   "notificacoes.js",
   "notificacoes-interface.js",
+  "ambiente-notificacoes.js",
   "simulador.js",
   "serial-arduino.js",
   "fonte-serial.js",

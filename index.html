@@ -33,6 +33,7 @@
     <link rel="stylesheet" href="music-experience.css" />
     <link rel="stylesheet" href="dock-experience.css" />
     <link rel="stylesheet" href="notificacoes.css" />
+    <link rel="stylesheet" href="ambiente-notificacoes.css" />
   </head>
 
   <body data-edicao="living" class="inicializacao-ativa" data-painel-santuario="true" data-pagina-ativa="santuario">
@@ -863,9 +864,10 @@
 
     <section class="modo-ambiente" id="modo-ambiente" hidden inert tabindex="-1" aria-label="Modo ambiente da Horta Inteligente">
       <div class="ambiente-cena" aria-hidden="true"><img alt="" width="1600" height="1000" draggable="false" /></div>
+      <div class="ambiente-composicao">
       <div class="centro-modo-ambiente">
-        <time data-dado-ambiente="hora">--:--</time>
         <p class="data-modo-ambiente" data-dado-ambiente="data">--</p>
+        <time data-dado-ambiente="hora">--:--</time>
       </div>
       <section class="ambiente-player lm-vidro" id="ambiente-player" aria-label="Música">
         <div class="ambiente-capa" aria-hidden="true">
@@ -891,6 +893,18 @@
           </div>
         </div>
       </section>
+      <section id="central-notificacoes" aria-label="Notificações da horta" hidden>
+        <button class="central-contagem notificacao-vidro" id="central-contagem" type="button" aria-expanded="false" aria-controls="central-cartoes"></button>
+        <header class="central-acoes">
+          <button type="button" id="central-recolher" aria-expanded="true" aria-controls="central-cartoes">Recolher</button>
+          <button type="button" id="central-ler">Marcar como lidas</button>
+          <button type="button" id="central-limpar">Limpar Painel</button>
+        </header>
+        <div class="central-rolagem" id="central-cartoes">
+          <ol id="central-lista" aria-label="Painel"></ol>
+        </div>
+      </section>
+      </div>
     </section>
 
     <dialog class="central-configuracoes" id="central-configuracoes" aria-labelledby="titulo-central-configuracoes">
@@ -1027,6 +1041,7 @@
     <script src="principal.js"></script>
     <script src="liquid-motion.js"></script>
     <script src="notificacoes-interface.js"></script>
+    <script src="ambiente-notificacoes.js"></script>
     <script src="dock-experience.js"></script>
     <script type="module" src="santuario-3d/experiencia/interface.js"></script>
   </body>
