@@ -4,10 +4,11 @@ html body[data-edicao="living"] nav.dock-principal.lm-vidro {
   --dock-inset: 8px;
   --dock-letra: .95rem;
   --dock-icone: 20px;
+  --dock-base: max(24px, env(safe-area-inset-bottom));
   width: min(var(--dock-largura), var(--dock-limite, 100%), calc(100% - 28px));
   grid-template-columns: var(--dock-colunas, repeat(4, minmax(0, 1fr)));
   height: var(--dock-altura);
-  bottom: max(16px, env(safe-area-inset-bottom));
+  bottom: var(--dock-base);
   padding: var(--dock-inset);
   border-radius: calc(var(--dock-altura) / 2);
   contain: none;
@@ -32,7 +33,7 @@ html body[data-edicao="living"] nav.dock-principal[data-tamanho="grande"] {
 }
 
 html body[data-edicao="living"] nav.dock-principal.lm-vidro[data-recolhido] {
-  --dock-recolhimento: calc(var(--dock-altura) + var(--equilibrio-dock) + 8px);
+  --dock-recolhimento: calc(var(--dock-altura) + var(--dock-base) + 8px);
   pointer-events: none;
 }
 
@@ -96,6 +97,64 @@ html body[data-edicao="living"] .dock-principal .dock-destino svg {
 }
 
 .dock-principal button[data-pressionado]::before { opacity: 1; }
+
+.dock-legenda-cristal {
+  --dock-forma-legenda: shape(from 0 11px,
+    curve to 7px 4px with 0 7px / 3px 4px,
+    line to calc(50% - 4px) 4px, line to 50% 0, line to calc(50% + 4px) 4px,
+    line to calc(100% - 7px) 4px, curve to 100% 11px with calc(100% - 3px) 4px / 100% 7px,
+    curve to calc(100% - 7px) 100% with 100% calc(100% - 3px) / calc(100% - 3px) 100%,
+    line to 7px 100%, curve to 0 11px with 3px 100% / 0 calc(100% - 3px), close);
+  position: absolute;
+  z-index: 2;
+  inset: auto auto calc(-21px - var(--dock-inset)) 50%;
+  width: max-content;
+  min-height: 19px;
+  box-sizing: border-box;
+  padding: 5px 8px 2px;
+  color: #f6fcf8;
+  font-size: .69rem;
+  font-weight: 555;
+  line-height: 1;
+  white-space: nowrap;
+  text-shadow: 0 1px 2px #07110f99;
+  isolation: isolate;
+  translate: -50% -2px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 130ms ease-out, translate 155ms cubic-bezier(.2,.7,.3,1);
+}
+
+.dock-legenda-cristal::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  border-radius: 999px;
+  clip-path: var(--dock-forma-legenda);
+  background: linear-gradient(180deg, #edf6f22b, transparent 57%, #edf6f219), #12211e4d;
+  backdrop-filter: blur(4px) saturate(116%);
+}
+
+.dock-legenda-cristal::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  clip-path: var(--dock-forma-legenda);
+  background: linear-gradient(110deg, transparent 10%, #f1fff561 49%, transparent 87%) top / 100% 5px no-repeat;
+  opacity: .38;
+  pointer-events: none;
+}
+
+.dock-principal:not([data-recolhido]) > button:hover:not([aria-current="page"]) .dock-legenda-cristal,
+.dock-principal:not([data-recolhido], :has(> button:hover)) > button:focus-visible:not([aria-current="page"]) .dock-legenda-cristal {
+  opacity: 1;
+  translate: -50% 0;
+}
+
+html:is([data-transparencias-ativas="false"], [data-alto-contraste="true"], [data-efeitos-fundo-ativos="false"])
+.dock-legenda-cristal::before { background: #263332; backdrop-filter: none; }
 
 .dock-principal button[data-sinal]::after {
   content: "";
@@ -465,7 +524,7 @@ html:is([data-transparencias-ativas="false"],[data-efeitos-fundo-ativos="false"]
     --dock-inset: 6px;
     --dock-letra: clamp(.7rem, 2.25vw, .84rem);
     --dock-icone: 17px;
-    bottom: var(--equilibrio-dock);
+    --dock-base: max(24px, var(--equilibrio-dock));
   }
 }
 
@@ -475,6 +534,7 @@ html:is([data-transparencias-ativas="false"],[data-efeitos-fundo-ativos="false"]
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .dock-legenda-cristal { transition: none; }
   #dock-contexto {
     transform: none;
     transition: opacity 100ms ease-out, visibility 100ms allow-discrete;
@@ -483,6 +543,8 @@ html:is([data-transparencias-ativas="false"],[data-efeitos-fundo-ativos="false"]
   .dock-principal .dock-destino { scale: 1 !important; }
   #dock-contexto[data-aberto] .dock-reproducao-sinal i { animation: none; }
 }
+
+html:is([data-movimento-reduzido="true"], [data-animacoes-ativas="false"]) .dock-legenda-cristal { transition: none; }
 
 html:is([data-movimento-reduzido="true"],[data-animacoes-ativas="false"]) #dock-contexto {
   transform: none;
