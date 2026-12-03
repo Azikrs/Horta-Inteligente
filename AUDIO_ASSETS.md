@@ -12,6 +12,15 @@ O [manifesto](audio-assets.json) identifica cada gravação e informa o SHA-256 
 
 As bases partem de recortes contínuos de 106, 111 e 148 segundos, com sobreposição na junção e controle de ganho nos picos locais. A mudança de horário faz a transição em oito segundos. O mesmo leito acompanha as áreas. Eventos de proximidade usam gravações curtas e intervalos irregulares. A música conserva seu elemento, relógio e preferências. A convolução usa uma resposta gravada e recortada, com o caminho filtrado e seco disponível em caso de falha. 
 
+## Triagem da edição
+
+- **Dia.** A amostra de Melia Roger foi escolhida pela origem na Mata Atlântica e pela dinâmica mais espaçada do recorte. *Sunny Forest Ambience 1*, de deadrobotmusic, foi a alternativa diurna medida. [Trecho escolhido](https://freesound.org/people/MeliaRoger/sounds/586171/) · [Alternativa](https://freesound.org/people/deadrobotmusic/sounds/609952/)
+- **Entardecer.** Vento e fauna ficam em pistas separadas. A gravação de samwd entrou como detalhe de poucos segundos. *Spring Evening Park Ambience*, de Colonnades, foi medida como alternativa de base única. [Vento](https://freesound.org/people/Hear_it_use_it/sounds/849627/) · [Fauna](https://freesound.org/people/samwd/sounds/414411/) · [Alternativa](https://freesound.org/people/Colonnades/sounds/805344/)
+- **Noite.** O trecho de Melia Roger em Resende teve perda de cerca de 2,5 dB na soma mono na amostra analisada. *Night Crickets Ambience*, de Ashe Kirk, perdeu cerca de 8 dB no mesmo teste e tem origem australiana. A gravação de Félix Blume em Minas Gerais serviu como alternativa noturna de densidade maior. [Resende](https://freesound.org/people/MeliaRoger/sounds/586172/) · [Ashe Kirk](https://freesound.org/people/OwlStorm/sounds/320145/) · [Félix Blume](https://freesound.org/people/felix.blume/sounds/777702/)
+- **Foley.** Madeira e metal/vidro foram avaliados por picos, cauda e duração de cada recorte. O pacote Kenney foi referência de licença e o acervo da Sonniss foi referência de busca. As condições de redistribuição da Sonniss ficam fora da política desta biblioteca compartilhável. [Kenney](https://kenney.nl/assets/interface-sounds) · [Licença Sonniss](https://sonniss.com/gdc-bundle-license/)
+
+A perspectiva usa a resposta medida de um cômodo pequeno como aproximação. A estufa física não foi medida. Os registros de fauna são ambiência artística e não um inventário das espécies presentes no SENAC.
+
 ## Referências consultadas
 
 | Fonte consultada | Decisão aplicada |
