@@ -82,18 +82,21 @@ test("o carregamento tardio da resposta de impulso respeita o último pedido", a
 test("a perspectiva do Ambiente pode inverter a rampa sem recomeçar a sessão", async () => {
   const ctx = contexto();
   const rampas = [];
-  const mistura = criarMistura(ctx, no(), no(), { obter: async () => null }, (_, alvo, valor, duracao) => {
-    rampas.push({ alvo, valor, duracao });
+  const mistura = criarMistura(ctx, no(), no(), { obter: async () => null }, (_, alvo, valor, duracao, curva) => {
+    rampas.push({ alvo, valor, duracao, curva });
   });
   const celular = perfilDaSala({ ativa: true, area: "ambiente", contemplativo: true });
   mistura.ajustar(celular);
   const corte = rampas.find(rampa => rampa.valor === celular.graves);
-  assert.equal(corte.duracao, 2.5);
+  assert.equal(corte.duracao, 2.8);
+  assert.ok(corte.curva[0] < .01 && corte.curva.at(-2) > .99);
   const antes = rampas.length;
   mistura.ajustar(celular);
   assert.equal(rampas.length, antes);
   mistura.ajustar(perfilDaSala({ ativa: true, area: "ambiente" }));
-  assert.equal(rampas.filter(rampa => rampa.alvo === corte.alvo).at(-1).duracao, 2.5);
+  const retorno = rampas.filter(rampa => rampa.alvo === corte.alvo).at(-1);
+  assert.equal(retorno.duracao, 2.8);
+  assert.equal(retorno.curva, corte.curva);
   assert.ok(mistura.obterEstado().direto);
   await esperar();
   mistura.encerrar();

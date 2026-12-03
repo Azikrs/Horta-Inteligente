@@ -75,16 +75,21 @@
     };
   }
 
-  function rampa(contexto, parametro, valor, tempo) {
+  function rampa(contexto, parametro, valor, tempo, curva) {
     const agora = contexto.currentTime;
+    const atual = parametro.value;
     if (typeof parametro.cancelAndHoldAtTime === "function") parametro.cancelAndHoldAtTime(agora);
     else {
-      const atual = parametro.value;
       parametro.cancelScheduledValues(agora);
       parametro.setValueAtTime(atual, agora);
     }
-    if (tempo > 0) parametro.linearRampToValueAtTime(valor, agora + tempo);
-    else parametro.setValueAtTime(valor, agora);
+    if (tempo <= 0) parametro.setValueAtTime(valor, agora);
+    else if (!curva) parametro.linearRampToValueAtTime(valor, agora + tempo);
+    else {
+      for (const [indice, peso] of curva.entries()) {
+        parametro.linearRampToValueAtTime(atual + (valor - atual) * peso, agora + tempo * (indice + 1) / curva.length);
+      }
+    }
   }
 
   function criarPaisagem(contexto, saidas, biblioteca, aoFalhar) {

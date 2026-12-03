@@ -3,7 +3,17 @@
 
   const direto = Object.freeze({ decibeis: 0, corte: null, wet: 0, posicao: 0 });
   const transicao = .88;
-  const transicaoContemplativa = 2.5;
+  const transicaoContemplativa = 2.8;
+  // Entrada e saída arredondadas, com velocidade estável no miolo do percurso.
+  const curvaContemplativa = Array.from({ length: 24 }, (_, indice) => {
+    const t = (indice + 1) / 24;
+    const borda = .24;
+    const distancia = Math.min(t, 1 - t);
+    const u = distancia / borda;
+    const percurso = u < 1 ? borda * u ** 3 * (1 - u / 2) : distancia - borda / 2;
+    const peso = percurso / (1 - borda);
+    return t > .5 ? 1 - peso : peso;
+  });
   const contemplativo = Object.freeze({
     decibeis: -5.5, graves: 470, corte: 7550, presenca: 3.1, largura: .26, wet: .41, posicao: 0,
   });
@@ -58,14 +68,14 @@
     nivel.connect(saida);
     let reflexoes, retorno, tentouReflexoes;
 
-    function ajustar(ativa, tempo) {
-      rampa(contexto, nivel.gain, ativa ? 10 ** (contemplativo.decibeis / 20) : 0, tempo);
-      rampa(contexto, graves.frequency, ativa ? contemplativo.graves : 130, tempo);
-      rampa(contexto, agudos.frequency, Math.min(ativa ? contemplativo.corte : 14000, nyquist), tempo);
-      rampa(contexto, presenca.gain, ativa ? contemplativo.presenca : 0, tempo);
+    function ajustar(ativa, animar) {
+      animar(nivel.gain, ativa ? 10 ** (contemplativo.decibeis / 20) : 0);
+      animar(graves.frequency, ativa ? contemplativo.graves : 130);
+      animar(agudos.frequency, Math.min(ativa ? contemplativo.corte : 14000, nyquist));
+      animar(presenca.gain, ativa ? contemplativo.presenca : 0);
       const largura = ativa ? contemplativo.largura : 1;
-      rampa(contexto, abertura.gain, largura, tempo);
-      rampa(contexto, centro.gain, 1 - largura, tempo);
+      animar(abertura.gain, largura);
+      animar(centro.gain, 1 - largura);
     }
 
     function ligarReflexoes(impulso) {
@@ -136,10 +146,12 @@
     let proporcao = 0;
     let fechado = false;
 
-    function ajustarMolhado(tempo = transicao) {
+    const animarSala = (parametro, valor) => rampa(contexto, parametro, valor, transicao);
+
+    function ajustarMolhado(animar = animarSala) {
       proporcao = molhado && perfil !== contemplativo ? perfil.wet : 0;
-      rampa(contexto, seco.gain, 1 - proporcao * .42, tempo);
-      if (molhado) rampa(contexto, molhado.gain, proporcao, tempo);
+      animar(seco.gain, 1 - proporcao * .42);
+      if (molhado) animar(molhado.gain, proporcao);
     }
 
     async function carregarSala() {
@@ -178,21 +190,23 @@
 
     function ajustar(destino) {
       if (destino === perfil || fechado) return;
-      const tempo = destino === contemplativo || perfil === contemplativo ? transicaoContemplativa : transicao;
+      const animar = destino === contemplativo || perfil === contemplativo
+        ? (parametro, valor) => rampa(contexto, parametro, valor, transicaoContemplativa, curvaContemplativa)
+        : animarSala;
       perfil = destino;
       const ambiental = perfil !== direto && perfil !== contemplativo;
-      rampa(contexto, fonte.gain, ambiental ? 10 ** (perfil.decibeis / 20) : 0, tempo);
-      rampa(contexto, limpo.gain, perfil === direto ? 1 : 0, tempo);
+      animar(fonte.gain, ambiental ? 10 ** (perfil.decibeis / 20) : 0);
+      animar(limpo.gain, perfil === direto ? 1 : 0);
       if (ambiental) {
-        rampa(contexto, filtro.frequency, Math.min(perfil.corte, nyquist), tempo);
-        rampa(contexto, posicao.pan, perfil.posicao, tempo);
+        animar(filtro.frequency, Math.min(perfil.corte, nyquist));
+        animar(posicao.pan, perfil.posicao);
       }
       if (perfil === contemplativo && !telefone) {
         telefone = criarPerspectivaDoCelular(contexto, entrada, saida, rampa);
         telefone.ligarReflexoes(impulsoSala);
       }
-      telefone?.ajustar(perfil === contemplativo, tempo);
-      ajustarMolhado(tempo);
+      telefone?.ajustar(perfil === contemplativo, animar);
+      ajustarMolhado(animar);
       if (perfil.wet > 0 && !carregando) carregando = carregarSala();
     }
 
