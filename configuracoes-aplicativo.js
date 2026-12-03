@@ -1,5 +1,6 @@
 const arquivos = require("node:fs/promises");
 const caminho = require("node:path");
+const { preferencias: notificacoesPadrao, normalizarHistorico } = require("./notificacoes");
 
 const VERSAO_ESQUEMA = 2;
 
@@ -130,6 +131,16 @@ const esquemaConfiguracoes = {
     semVisualizador: { tipo: "booleano", padrao: false },
     silenciarTudo: { tipo: "booleano", padrao: false },
   },
+  notificacoes: {
+    banners: { tipo: "booleano", padrao: notificacoesPadrao.banners },
+    som: { tipo: "booleano", padrao: notificacoesPadrao.som },
+    volume: { tipo: "numero", padrao: notificacoesPadrao.volume, minimo: 0, maximo: 1 },
+    exibicao: { tipo: "enum", padrao: notificacoesPadrao.exibicao, valores: ["contagem", "pilha", "lista"] },
+    agrupar: { tipo: "booleano", padrao: notificacoesPadrao.agrupar },
+    naoPerturbe: { tipo: "booleano", padrao: notificacoesPadrao.naoPerturbe },
+    permitirCriticas: { tipo: "booleano", padrao: notificacoesPadrao.permitirCriticas },
+    historico: { tipo: "notificacoes", padrao: [] },
+  },
 };
 
 function clonar(valor) {
@@ -152,6 +163,8 @@ function normalizarFolha(descricao, valor, valorBase) {
   const padrao = valorBase === undefined ? descricao.padrao : valorBase;
 
   switch (descricao.tipo) {
+    case "notificacoes":
+      return normalizarHistorico(valor === undefined ? padrao : valor);
     case "booleano":
       return typeof valor === "boolean" ? valor : padrao;
     case "numero":

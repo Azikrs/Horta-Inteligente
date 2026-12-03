@@ -99,6 +99,7 @@
     const idade = ultimo ? Math.max(0, agora - ultimo.recebidoEm) : null;
     const desatualizado = conexao.estado === "conectado" && idade >= validadeMs;
     const estadoTransporte = desatualizado ? "desatualizado" : conexao.estado;
+    if (desatualizado) horta.notificacoes?.indisponivel(estadoTransporte);
     const atual = !pausado && estadoTransporte === "conectado" && Boolean(ultimo);
     const visto = pausado ? observacaoPausada : ultimo;
     const origem = demonstracao ? "Demonstração" : ultimo ? `Arduino Serial · ${ultimo.versao ?? "V5"}` : "Arduino Serial";
@@ -233,6 +234,7 @@
     totalLeituras++;
     portaConfirmada = dados.estadoArduino.porta;
     conexao = { estado: "conectado", porta: portaConfirmada, mensagem: `Telemetria ${dados.versao ?? "V5"} recebida.` };
+    horta.notificacoes?.receber(ultimo, continua, reinicio);
 
     if (reinicio) {
       registrar("Possível reinício do Arduino", recebidoEm);
@@ -265,6 +267,7 @@
     const anterior = haviaTelemetria;
     haviaTelemetria = false;
     conexao = dados;
+    horta.notificacoes?.indisponivel(dados.estado);
     horta.inicializacao?.informarEstadoDaFonte(dados);
     if (["incompativel", "acesso-porta", "erro", "sem-telemetria"].includes(dados.estado)) {
       ultimoDiagnostico = dados.mensagem;
@@ -428,6 +431,7 @@
       }
       fonte = criar();
       demonstracao = fonte.tipoFonte === "simulador";
+      horta.notificacoes?.mudarFonte(demonstracao);
       seletorFonte.value = demonstracao ? "simulador" : "arduino";
       conexao = { estado: "aguardando", mensagem: demonstracao ? "Aguardando dados da demonstração." : "Aguardando Arduino." };
       if (trocar) renderizar();

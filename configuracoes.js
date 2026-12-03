@@ -86,6 +86,7 @@
       posicao: 0,
     },
 
+    notificacoes: { ...escopoAplicacao.HortaInteligente?.notificacoes?.preferencias, historico: [] },
     interface: {
       animacoesAtivas: true,
       intensidadeAnimacoes: "normal",
@@ -313,8 +314,16 @@
     const interfaceUsuario = origem.interface || {};
     const horta = origem.horta || {};
     const acessibilidade = origem.acessibilidade || {};
+    const notificacoes = origem.notificacoes || {};
 
     return {
+      notificacoes: {
+        ...Object.fromEntries(["banners", "som", "agrupar", "naoPerturbe", "permitirCriticas"]
+          .map(chave => [chave, normalizarBooleano(notificacoes[chave], padrao.notificacoes[chave])])),
+        volume: normalizarNumero(notificacoes.volume, padrao.notificacoes.volume, 0, 1),
+        exibicao: normalizarOpcao(notificacoes.exibicao, ["contagem", "pilha", "lista"], padrao.notificacoes.exibicao),
+        historico: escopoAplicacao.HortaInteligente?.notificacoes?.normalizarHistorico(notificacoes.historico) ?? [],
+      },
       versaoEsquema: padrao.versaoEsquema,
       geral: {
         nomeSistema: normalizarTexto(
@@ -804,6 +813,7 @@
       geral: clonar(configuracoesPadrao.geral),
       audio: clonar(configuracoesPadrao.audio),
       aparencia: clonar(configuracoesPadrao.aparencia),
+      notificacoes: { ...clonar(configuracoesPadrao.notificacoes), historico: estadoConfiguracoes.notificacoes.historico },
       estacao: estacaoPadrao,
       interface: clonar(configuracoesPadrao.interface),
       acessibilidade: clonar(configuracoesPadrao.acessibilidade),

@@ -971,6 +971,16 @@
                 <label class="item-configuracao"><span><strong>Fonte de dados</strong></span><select id="seletor-fonte-dados" aria-label="Fonte de dados"><option value="arduino">Arduino Serial</option><option value="simulador">Demonstração</option></select></label>
               </section>
               <p class="ajustes-atalho"><kbd>Ctrl</kbd> <kbd>K</kbd> abre a paleta de comandos. <kbd>Esc</kbd> volta ou fecha o diálogo ativo.</p>
+              <details class="ajustes-musica-detalhes">
+                <summary>Notificações</summary>
+                <label class="item-configuracao"><span><strong>Banners</strong></span><input class="interruptor" type="checkbox" data-configuracao="notificacoes.banners" /></label>
+                <label class="item-configuracao"><span><strong>Som das notificações</strong></span><input class="interruptor" type="checkbox" data-configuracao="notificacoes.som" /></label>
+                <label class="item-configuracao item-configuracao--volume"><span><strong>Volume das notificações</strong></span><div><input type="range" min="0" max="100" data-tipo-configuracao="percentual" data-configuracao="notificacoes.volume" /><output></output></div></label>
+                <label class="item-configuracao"><span><strong>Visualização no Ambiente</strong></span><select data-configuracao="notificacoes.exibicao"><option value="contagem">Contagem</option><option value="pilha">Pilha</option><option value="lista">Lista</option></select></label>
+                <label class="item-configuracao"><span><strong>Agrupar notificações</strong></span><input class="interruptor" type="checkbox" data-configuracao="notificacoes.agrupar" /></label>
+                <label class="item-configuracao"><span><strong>Não Perturbe</strong></span><input class="interruptor" type="checkbox" data-configuracao="notificacoes.naoPerturbe" /></label>
+                <label class="item-configuracao"><span><strong>Permitir banners críticos no Não Perturbe</strong></span><input class="interruptor" type="checkbox" data-configuracao="notificacoes.permitirCriticas" /></label>
+              </details>
             </section>
           </div>
         </div>
@@ -997,6 +1007,7 @@
 
     <div class="regiao-notificacoes" id="regiao-notificacoes" popover="manual" aria-live="polite" aria-atomic="true"></div>
 
+    <script src="notificacoes.js"></script>
     <script src="configuracoes.js"></script>
     <script src="telemetria-v5.js"></script>
     <script src="simulador.js"></script>

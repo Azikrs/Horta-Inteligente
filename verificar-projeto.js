@@ -17,6 +17,7 @@ const arquivosObrigatorios = [
   "configuracoes-aplicativo.js",
   "biblioteca-musical.js",
   "configuracoes.js",
+  "notificacoes.js",
   "simulador.js",
   "serial-arduino.js",
   "fonte-serial.js",
