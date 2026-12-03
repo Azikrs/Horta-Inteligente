@@ -1,0 +1,145 @@
+(function prepararVidro() {
+  "use strict";
+
+  const dock = document.querySelector(".dock-principal");
+  const abas = document.querySelector(".abas-cartao");
+  const mais = document.querySelector("#experiencia-mais");
+  const menu = document.querySelector("#experiencia-utilidades");
+  const entrada = document.querySelector("#experiencia-entrar");
+
+  function alinharLente() {
+    for (const grupo of [dock, abas]) {
+      const lente = grupo.querySelector(".lm-lente");
+      const ativo = grupo.querySelector('button:is([aria-current="page"],[aria-selected="true"])');
+      if (!ativo?.offsetWidth) continue;
+      lente.style.setProperty("--lm-lente-x", `${ativo.offsetLeft - lente.offsetLeft}px`);
+      lente.style.setProperty("--lm-lente-largura", `${ativo.offsetWidth}px`);
+    }
+  }
+
+  const redimensionar = new ResizeObserver(alteracoes => {
+    alinharLente();
+    for (const { target } of alteracoes) {
+      if (target !== dock && target !== mais && target !== entrada) continue;
+      if (target === mais) {
+        menu.style.setProperty("--lm-origem-largura", `${mais.offsetWidth}px`);
+        menu.style.setProperty("--lm-origem-altura", `${mais.offsetHeight}px`);
+      }
+      if (criarFiltro) criarFiltro(target);
+    }
+  });
+  for (const elemento of [dock, mais, entrada, ...document.querySelectorAll(".dock-principal button, .abas-cartao button")]) {
+    redimensionar.observe(elemento, { box: "border-box" });
+  }
+  const observarSelecao = new MutationObserver(alinharLente);
+  observarSelecao.observe(dock, {
+    attributes: true, subtree: true, attributeFilter: ["aria-current"],
+  });
+  observarSelecao.observe(abas, {
+    attributes: true, subtree: true, attributeFilter: ["aria-selected"],
+  });
+
+  const controles = "button.lm-vidro, .dock-principal button, #experiencia-utilidades button";
+  let ultimo, ponto, quadro;
+  function iluminar() {
+    quadro = 0;
+    if (!ultimo || !ponto) return;
+    const caixa = ultimo.getBoundingClientRect();
+    if (!caixa.width || !caixa.height) return;
+    const x = (ponto.clientX - caixa.left) / caixa.width;
+    const y = (ponto.clientY - caixa.top) / caixa.height;
+    ultimo.style.setProperty("--lm-luz-x", `${Math.round(x * 100)}%`);
+    ultimo.style.setProperty("--lm-luz-y", `${Math.round(y * 100)}%`);
+  }
+
+  document.addEventListener("pointermove", evento => {
+    ultimo = evento.target.closest(controles);
+    if (!ultimo || ultimo.matches(":disabled, [aria-disabled=true]")) return;
+    ponto = evento;
+    if (!quadro) quadro = requestAnimationFrame(iluminar);
+  }, { passive: true });
+
+  function som(acao) {
+    document.dispatchEvent(new CustomEvent("eventohorta", { detail: { tipo: "vidro", acao } }));
+  }
+
+  menu.addEventListener("toggle", evento => {
+    if (evento.newState === "closed" && document.querySelector("#central-configuracoes").open) return;
+    som(evento.newState === "open" ? "abrir" : "fechar");
+  });
+  document.addEventListener("change", ({ target }) => {
+    if (target.matches(".central-configuracoes .interruptor:enabled")) {
+      som(target.checked ? "ligar" : "desligar");
+    }
+  });
+  document.addEventListener("click", evento => {
+    if (evento.defaultPrevented) return;
+    const alvo = evento.target.closest("#botao-modo-imersivo, .lm-vidro button[data-acao-player]");
+    if (alvo && !alvo.matches(":disabled, [aria-disabled=true]")) som("toque");
+  });
+
+  // O mapa guarda a normal do bisel. Só o fundo se desloca, e a face plana conserva a leitura.
+  const criarFiltro = CSS.supports("backdrop-filter", "url(#lm-refrao)") ? prepararFiltros() : null;
+  function prepararFiltros() {
+    const ns = "http://www.w3.org/2000/svg";
+    const svg = document.createElementNS(ns, "svg");
+    svg.setAttribute("width", "0");
+    svg.setAttribute("height", "0");
+    svg.setAttribute("aria-hidden", "true");
+    svg.style.position = "absolute";
+    document.body.prepend(svg);
+    const defs = document.createElementNS(ns, "defs");
+    svg.append(defs);
+    const canvas = document.createElement("canvas");
+    const contexto = canvas.getContext("2d");
+    if (!contexto) return null;
+    const filtros = new Map();
+
+    return (alvo) => {
+      const w = alvo.offsetWidth, h = alvo.offsetHeight;
+      if (!w || !h) return;
+      const anterior = filtros.get(alvo);
+      if (anterior?.largura === w && anterior.altura === h) return;
+      const raio = h / 2;
+      const escala = alvo === dock ? 12 : 10;
+      const faixa = alvo === dock ? 9 : 6;
+      canvas.width = w;
+      canvas.height = h;
+      const mapa = contexto.createImageData(w, h);
+      for (let y = 0; y < h; y++) {
+        for (let x = 0; x < w; x++) {
+          const dx = x + .5 - Math.max(raio, Math.min(w - raio, x + .5));
+          const dy = y + .5 - raio;
+          const distancia = Math.hypot(dx, dy);
+          const borda = raio - distancia;
+          const forca = borda >= 0 && borda < faixa ? (1 - borda / faixa) ** 1.7 : 0;
+          const indice = (y * w + x) * 4;
+          const deslocamento = distancia ? 127.5 * forca / distancia : 0;
+          mapa.data[indice] = 127.5 - dx * deslocamento;
+          mapa.data[indice + 1] = 127.5 - dy * deslocamento;
+          mapa.data[indice + 2] = 128;
+          mapa.data[indice + 3] = 255;
+        }
+      }
+      contexto.putImageData(mapa, 0, 0);
+      const id = anterior?.filtro.id ?? `lm-refrao-${filtros.size}`;
+      const filtro = document.createElementNS(ns, "filter");
+      filtro.id = id;
+      filtro.setAttribute("color-interpolation-filters", "sRGB");
+      const imagem = document.createElementNS(ns, "feImage");
+      for (const [nome, valor] of Object.entries({
+        x: "0%", y: "0%", width: "100%", height: "100%", preserveAspectRatio: "none",
+        href: canvas.toDataURL(), result: "bisel",
+      })) imagem.setAttribute(nome, valor);
+      const refracao = document.createElementNS(ns, "feDisplacementMap");
+      for (const [nome, valor] of Object.entries({
+        in: "SourceGraphic", in2: "bisel", xChannelSelector: "R", yChannelSelector: "G", scale: escala,
+      })) refracao.setAttribute(nome, valor);
+      filtro.append(imagem, refracao);
+      if (anterior) anterior.filtro.replaceWith(filtro);
+      else defs.append(filtro);
+      filtros.set(alvo, { filtro, largura: w, altura: h });
+      alvo.style.setProperty("--lm-refracao", `url("#${id}")`);
+    };
+  }
+})();

@@ -1331,6 +1331,196 @@
         "picoDbFS": -9.8,
         "rmsDbFS": -24.9
       }
+    },
+    {
+      "id": "ui.glass.toque",
+      "arquivo": "recursos/acustica/vidro-toque.wav",
+      "autor": "CJspellsfish",
+      "titulo": "Glass Tap 2",
+      "fonte": "https://freesound.org/people/CJspellsfish/sounds/668383/",
+      "licenca": "CC0-1.0",
+      "dataAcervo": "2026-12-03",
+      "adquirido": {
+        "url": "https://cdn.freesound.org/previews/668/668383_13355471-hq.mp3",
+        "sha256": "8ed6b725fbc5e2f6af2d3d583ef8d6c289dea956ecbe857d5568824807c9aaf1",
+        "bytes": 14351
+      },
+      "distribuicao": {
+        "sha256": "ee6a32ef2f31740c0263bfb87a36de45708c376e0b0dc2e2f88f73bed8246705",
+        "bytes": 11660,
+        "formato": "WAV PCM 16-bit",
+        "segundos": 0.121,
+        "canais": 1,
+        "amostragemHz": 48000,
+        "incluidoEm": [
+          "Git",
+          "Portátil Windows"
+        ]
+      },
+      "edicao": {
+        "inicioSegundos": 0.135,
+        "fimSegundos": 0.256,
+        "passaAltasHz": 165,
+        "passaBaixasHz": 7600,
+        "corpo920HzDb": 1.5,
+        "fadeEntradaSegundos": 0.002,
+        "fadeSaidaSegundos": 0.035,
+        "ganhoDb": -8.61,
+        "picoDbFS": -10,
+        "rmsDbFS": -28.19
+      }
+    },
+    {
+      "id": "ui.glass.ligar",
+      "arquivo": "recursos/acustica/vidro-ligar.wav",
+      "autor": "CJspellsfish",
+      "titulo": "Glass Tap 2",
+      "fonte": "https://freesound.org/people/CJspellsfish/sounds/668383/",
+      "licenca": "CC0-1.0",
+      "dataAcervo": "2026-12-03",
+      "adquirido": {
+        "url": "https://cdn.freesound.org/previews/668/668383_13355471-hq.mp3",
+        "sha256": "8ed6b725fbc5e2f6af2d3d583ef8d6c289dea956ecbe857d5568824807c9aaf1",
+        "bytes": 14351
+      },
+      "distribuicao": {
+        "sha256": "14598a626d5e868f6a4f7223663e4eef8a30c119239e39e39a29bab94f695202",
+        "bytes": 16654,
+        "formato": "WAV PCM 16-bit",
+        "segundos": 0.173,
+        "canais": 1,
+        "amostragemHz": 48000,
+        "incluidoEm": [
+          "Git",
+          "Portátil Windows"
+        ]
+      },
+      "edicao": {
+        "inicioSegundos": 0.134,
+        "fimSegundos": 0.307,
+        "passaAltasHz": 165,
+        "passaBaixasHz": 8300,
+        "corpo920HzDb": 2,
+        "fadeEntradaSegundos": 0.002,
+        "fadeSaidaSegundos": 0.072,
+        "ganhoDb": -9,
+        "picoDbFS": -10,
+        "rmsDbFS": -29.97
+      }
+    },
+    {
+      "id": "ui.glass.desligar",
+      "arquivo": "recursos/acustica/vidro-desligar.wav",
+      "autor": "CJspellsfish",
+      "titulo": "Glass Tap 2",
+      "fonte": "https://freesound.org/people/CJspellsfish/sounds/668383/",
+      "licenca": "CC0-1.0",
+      "dataAcervo": "2026-12-03",
+      "adquirido": {
+        "url": "https://cdn.freesound.org/previews/668/668383_13355471-hq.mp3",
+        "sha256": "8ed6b725fbc5e2f6af2d3d583ef8d6c289dea956ecbe857d5568824807c9aaf1",
+        "bytes": 14351
+      },
+      "distribuicao": {
+        "sha256": "7a48e83475f82d870c03d04950c55d03b0c3cbac8ecbf7e8ce9dd87aade9428d",
+        "bytes": 8012,
+        "formato": "WAV PCM 16-bit",
+        "segundos": 0.083,
+        "canais": 1,
+        "amostragemHz": 48000,
+        "incluidoEm": [
+          "Git",
+          "Portátil Windows"
+        ]
+      },
+      "edicao": {
+        "inicioSegundos": 0.048,
+        "fimSegundos": 0.131,
+        "passaAltasHz": 165,
+        "passaBaixasHz": 5550,
+        "corpo920HzDb": 2.5,
+        "fadeEntradaSegundos": 0.002,
+        "fadeSaidaSegundos": 0.022,
+        "ganhoDb": -0.31,
+        "picoDbFS": -12,
+        "rmsDbFS": -28.16
+      }
+    },
+    {
+      "id": "ui.glass.abrir",
+      "arquivo": "recursos/acustica/vidro-abrir.wav",
+      "autor": "zembacraftworks",
+      "titulo": "Glass Tap",
+      "fonte": "https://freesound.org/people/zembacraftworks/sounds/427389/",
+      "licenca": "CC0-1.0",
+      "dataAcervo": "2026-12-03",
+      "adquirido": {
+        "url": "https://cdn.freesound.org/previews/427/427389_8617763-hq.mp3",
+        "sha256": "4f6e687de00dba00a79ff4395e8cca80d2ab70644dc51f1a50774082706ab319",
+        "bytes": 13100
+      },
+      "distribuicao": {
+        "sha256": "0ec186a4a24e2bb448edf658b9adc3581d441d5046609f52c4cc43629f5078a4",
+        "bytes": 20878,
+        "formato": "WAV PCM 16-bit",
+        "segundos": 0.217,
+        "canais": 1,
+        "amostragemHz": 48000,
+        "incluidoEm": [
+          "Git",
+          "Portátil Windows"
+        ]
+      },
+      "edicao": {
+        "inicioSegundos": 0.079,
+        "fimSegundos": 0.296,
+        "passaAltasHz": 165,
+        "passaBaixasHz": 7900,
+        "corpo920HzDb": 2.5,
+        "fadeEntradaSegundos": 0.002,
+        "fadeSaidaSegundos": 0.082,
+        "ganhoDb": -7.45,
+        "picoDbFS": -9.7,
+        "rmsDbFS": -30.95
+      }
+    },
+    {
+      "id": "ui.glass.fechar",
+      "arquivo": "recursos/acustica/vidro-fechar.wav",
+      "autor": "zembacraftworks",
+      "titulo": "Glass Tap",
+      "fonte": "https://freesound.org/people/zembacraftworks/sounds/427389/",
+      "licenca": "CC0-1.0",
+      "dataAcervo": "2026-12-03",
+      "adquirido": {
+        "url": "https://cdn.freesound.org/previews/427/427389_8617763-hq.mp3",
+        "sha256": "4f6e687de00dba00a79ff4395e8cca80d2ab70644dc51f1a50774082706ab319",
+        "bytes": 13100
+      },
+      "distribuicao": {
+        "sha256": "a0929094130ef23d71cdacf593621dfc5acf815cb93704f9ac203faf7d348910",
+        "bytes": 11854,
+        "formato": "WAV PCM 16-bit",
+        "segundos": 0.123,
+        "canais": 1,
+        "amostragemHz": 48000,
+        "incluidoEm": [
+          "Git",
+          "Portátil Windows"
+        ]
+      },
+      "edicao": {
+        "inicioSegundos": 0.084,
+        "fimSegundos": 0.207,
+        "passaAltasHz": 165,
+        "passaBaixasHz": 4850,
+        "corpo920HzDb": 3,
+        "fadeEntradaSegundos": 0.002,
+        "fadeSaidaSegundos": 0.047,
+        "ganhoDb": -8.39,
+        "picoDbFS": -12,
+        "rmsDbFS": -30.08
+      }
     }
   ]
 }

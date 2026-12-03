@@ -262,3 +262,7 @@ O portátil publicado é a candidata `v1.2.0-beta.2`, com runtime `1f748e7`. Os 
 - Montagem: sete recortes de Foley CC0 e o mesmo fecho curto da interface no seletor. Interface: substituídos somente toque, navegação, abertura e fechamento. Ambiência natural e água preservadas byte a byte.
 - 62 testes passaram. A captura no Electron confirmou bypass, continuidade da faixa e oito gestos da montagem. Comparativo de 38 s com o áudio interno e pico de −21,3 dBTP em Documents/Horta-Inteligente-Evidencias/Acoustic-Experience/01-Audiovisual/refino-acustico-ab.mp4.
 - Próxima ação: avaliação auditiva do comparativo. A semelhança sonora com os jogos e a acústica física da estufa seguem sem confirmação.
+
+## Liquid Glass — Fidelity Pass
+- Base 508e913. Refração do fundo por mapa SVG nas lentes do dock e dos botões principais, seleção contínua no dock e nos segmentos, reflexo no ponto de contato e menu ancorado ao botão. O modo com transparência desativada usa acabamento fosco.
+- Cinco recortes CC0 de vidro integrados ao barramento de efeitos. O som do dock permanece navegacao.wav na mixagem anterior. A revisão direcionada no Electron verificou a lente em renderização por software, foco e Esc, toggle por teclado, silenciamento, tema Claro, movimento reduzido e continuidade da sessão musical. A escuta comparativa em equipamento físico permanece pendente.

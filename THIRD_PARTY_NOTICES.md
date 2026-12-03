@@ -8,6 +8,8 @@ Os arquivos de `recursos/acustica/` são edições de gravações existentes. Us
 
 ## CC0 1.0
 
+- **zembacraftworks** e **CJspellsfish**, toques gravados em vidro para botões, interruptores e aberturas. Os recursos distribuídos são recortes com ganho, equalização e fades. [Glass Tap](https://freesound.org/people/zembacraftworks/sounds/427389/) · [Glass Tap 2](https://freesound.org/people/CJspellsfish/sounds/668383/)
+
 - **Melia Roger**, gravações da Mata Atlântica em Serrinha do Alambari, Resende, RJ. Leitos de dia e noite e detalhes diurnos. [Manhã](https://freesound.org/people/MeliaRoger/sounds/586171/) · [Noite](https://freesound.org/people/MeliaRoger/sounds/586172/)
 - **samwd**, *Mineiros Brasil selva - 6.12.17 - dusk chorus - cicadas n birds.wav*. Detalhe esporádico de entardecer, gravado em Mineiros, GO. [Gravação e licença](https://freesound.org/people/samwd/sounds/414411/)
 - **Troube**, *wooden button*. Dois toques do mesmo objeto para estados de ativar e desativar. [Gravação e licença](https://freesound.org/people/Troube/sounds/686544/)

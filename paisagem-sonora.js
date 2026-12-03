@@ -16,6 +16,11 @@
     desligar: ["desligar.wav"],
     confirmar: ["confirmar.wav"],
     alerta: ["atencao.wav"],
+    "vidro-toque": ["vidro-toque.wav"],
+    "vidro-ligar": ["vidro-ligar.wav"],
+    "vidro-desligar": ["vidro-desligar.wav"],
+    "vidro-abrir": ["vidro-abrir.wav"],
+    "vidro-fechar": ["vidro-fechar.wav"],
     "montagem-entrada": ["montagem-entrada.wav"],
     "montagem-selecao": ["toque-1.wav"],
     "montagem-peca": ["montagem-peca.wav"],
@@ -105,6 +110,7 @@
     let ciclo = 0;
     let geracaoFonte = 0;
     let geracaoMontagem = 0;
+    let geracaoVidro = 0;
     let pedidos = 0;
 
     function escolherVariante(chave, conjunto) {
@@ -150,28 +156,32 @@
       if (fechado || !efeitosAtivos || !Object.hasOwn(efeitos, familia) || contexto.state !== "running") return false;
       const agora = contexto.currentTime;
       const montagem = familia.startsWith("montagem-");
+      const vidro = familia.startsWith("vidro-");
       const intervalo = familia === "montagem-zoom" ? .34 : .11;
       if (agora - (ultimoEfeito.get(familia) ?? -1) < intervalo || pedidos >= 3) return false;
       ultimoEfeito.set(familia, agora);
       const geracao = ciclo;
       const gesto = montagem ? ++geracaoMontagem : 0;
+      const contato = vidro ? ++geracaoVidro : 0;
       pedidos++;
       try {
         const buffer = await biblioteca.obter(escolherVariante(familia, efeitos[familia]));
         if (!buffer || fechado || ciclo !== geracao || !efeitosAtivos || !valido()
           || (montagem && gesto !== geracaoMontagem)
+          || (vidro && contato !== geracaoVidro)
           || contexto.state !== "running" || contexto.currentTime - agora > .3) return false;
         const ativas = [...vozes].filter(voz => voz.familia === "interface" && !voz.parando);
-        if (montagem) {
+        if (montagem || vidro) {
           for (const voz of vozes) {
-            if (voz.familia === "montagem") pararVoz(voz, .045);
+            if (montagem && voz.familia === "montagem") pararVoz(voz, .045);
+            if (vidro && voz.familia === "vidro") pararVoz(voz);
           }
         } else if (ativas.length >= 3) {
           if (familia !== "alerta" && familia !== "confirmar") return false;
           pararVoz(ativas[0]);
         }
         criarVoz(buffer, saidaInterface, familia === "alerta" ? .88 : 1, 0,
-          montagem ? "montagem" : "interface");
+          vidro ? "vidro" : montagem ? "montagem" : "interface");
         return true;
       } finally {
         pedidos--;
@@ -306,7 +316,7 @@
         ciclo++;
         efeitosAtivos = permitirEfeitos;
         if (!efeitosAtivos) for (const voz of vozes) {
-          if (voz.familia === "interface" || voz.familia === "montagem") pararVoz(voz);
+          if (voz.familia === "interface" || voz.familia === "montagem" || voz.familia === "vidro") pararVoz(voz);
         }
       }
       const chave = Object.hasOwn(perspectivas, perspectiva) ? perspectiva : "santuario";

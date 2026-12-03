@@ -791,14 +791,15 @@
   function aoEventoDaHorta({ detail = {} }) {
     if (!document.body.classList.contains("painel-visivel")) return;
     if (detail.tipo === "pagina" && detail.acao === "navegou") tocarNavegacao();
-    else if (detail.tipo === "aba" && detail.acao === "ativou") tocarEfeito("toque");
-    else if (detail.tipo === "monitoramento") tocarEfeito(detail.acao === "pausou" ? "desligar" : "ligar");
+    else if (detail.tipo === "aba" && detail.acao === "ativou") tocarEfeito("vidro-toque");
+    else if (detail.tipo === "monitoramento") tocarEfeito(detail.acao === "pausou" ? "vidro-desligar" : "vidro-ligar");
     else if (["detalhes", "configuracoes", "gaveta-musical"].includes(detail.tipo)) {
-      if (detail.acao === "abriu") tocarAberturaPainel();
-      if (detail.acao === "fechou") tocarFechamentoPainel();
+      if (detail.acao === "abriu") tocarEfeito("vidro-abrir");
+      if (detail.acao === "fechou") tocarEfeito("vidro-fechar");
     } else if (detail.tipo === "biblioteca" && detail.acao === "importou") tocarConfirmacao();
     else if (detail.tipo === "biblioteca" && detail.acao === "falhou") tocarAlertaSuave();
-    else if (detail.tipo === "mini-player") tocarEfeito(detail.acao === "expandiu" ? "abrir" : "fechar");
+    else if (detail.tipo === "mini-player") tocarEfeito(detail.acao === "expandiu" ? "vidro-abrir" : "vidro-fechar");
+    else if (detail.tipo === "vidro") tocarEfeito(`vidro-${detail.acao}`);
     else if (detail.tipo === "montagem") tocarEfeito(`montagem-${detail.acao}`);
   }
 
@@ -1183,7 +1184,7 @@
   }
 
   function testarEfeito() {
-    return tocarConfirmacao();
+    return tocarEfeito("vidro-toque");
   }
 
   function alternarSom() {
