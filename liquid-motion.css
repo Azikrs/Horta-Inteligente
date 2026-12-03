@@ -229,6 +229,7 @@ body[data-edicao="living"] #santuario {
 body[data-edicao="living"] #santuario .santuario-hud { width: min(100%, 445px); }
 body[data-edicao="living"] #santuario .santuario-intro .santuario-rotulo {
   display: flex;
+  visibility: hidden;
   align-items: center;
   gap: 11px;
   margin: 0 0 15px;

@@ -113,6 +113,10 @@ body .tela-inicializacao.esta-saindo {
 .pular-abertura span { margin-inline-start: 4px; color: var(--abertura-suave); }
 .pular-abertura:hover { border-color: #abb89c69; }
 
+.tela-inicializacao :is(.topo-inicializacao, .pular-abertura) {
+  visibility: hidden;
+}
+
 @keyframes luz-abertura {
   from { opacity: .12; transform: scale(1.045); }
   to { opacity: 1; transform: none; }
