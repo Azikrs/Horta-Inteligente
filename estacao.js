@@ -47,6 +47,11 @@
     miniBarra: document.querySelector("#mini-player-barra"),
     miniExpandir: document.querySelector("#mini-player-expandir"),
     miniExtras: document.querySelector("#mini-player-extras"),
+    miniFavorito: document.querySelector("#mini-player-favorito"),
+    miniPosicao: document.querySelector("#mini-player-posicao"),
+    miniTempo: document.querySelector("#mini-player-tempo"),
+    miniDuracao: document.querySelector("#mini-player-duracao"),
+    miniVolume: document.querySelector("#mini-player-volume"),
     ambiente: document.querySelector("#ambiente-player"),
     ambienteProgresso: document.querySelector("#ambiente-progresso"),
     ambienteTempo: document.querySelector("#ambiente-tempo"),
@@ -335,6 +340,18 @@
         duration: 340, easing: "cubic-bezier(.3,0,.2,1)",
       });
       animacao.onfinish = () => transicao.remove();
+    }
+    const mini = elementos.miniImagem;
+    elementos.miniCapa.querySelector(".mini-arte-anterior")?.remove();
+    if (mini.src !== url && !mini.hidden && mini.naturalWidth && podeAnimarMini()) {
+      const copia = mini.cloneNode();
+      copia.removeAttribute("id");
+      copia.classList.add("mini-arte-anterior");
+      elementos.miniCapa.append(copia);
+      const saida = copia.animate([{ opacity: 1 }, { opacity: 0 }], {
+        duration: 320, easing: "cubic-bezier(.24,.52,.29,1)",
+      });
+      void saida.finished.then(() => copia.remove(), () => copia.remove());
     }
     elementos.capa.dataset.temCapa = String(Boolean(url));
     elementos.miniCapa.dataset.temCapa = String(Boolean(url));
@@ -692,8 +709,18 @@
     elementos.titulo.textContent = faixa?.titulo ?? "Escolha uma música";
     elementos.artista.textContent = faixa?.artista ?? "Sua biblioteca aparecerá abaixo";
     elementos.album.textContent = faixa?.album ?? "";
-    elementos.miniTitulo.textContent = faixa?.titulo ?? "Nenhuma música";
-    elementos.miniArtista.textContent = faixa?.artista ?? "Estação";
+    const tituloMini = faixa?.titulo ?? "Nenhuma música";
+    const artistaMini = faixa?.artista ?? "Estação";
+    if ((elementos.miniTitulo.textContent !== tituloMini || elementos.miniArtista.textContent !== artistaMini) && podeAnimarMini()) {
+      const ficha = elementos.miniTitulo.parentElement;
+      ficha.getAnimations().forEach(animacao => animacao.cancel());
+      ficha.animate([
+        { filter: "blur(2px)", translate: "0 3px" },
+        { filter: "none", translate: "none" },
+      ], { duration: 320, easing: "cubic-bezier(.24,.52,.29,1)" });
+    }
+    elementos.miniTitulo.textContent = tituloMini;
+    elementos.miniArtista.textContent = artistaMini;
     elementos.miniTitulo.title = elementos.miniTitulo.textContent;
     elementos.miniArtista.title = elementos.miniArtista.textContent;
     elementos.titulo.title = elementos.titulo.textContent;
@@ -752,8 +779,11 @@
 
   function atualizarFavorito() {
     const ativo = Boolean(estado.musicaAtualId && estado.favoritas.has(estado.musicaAtualId));
-    elementos.favorito.setAttribute("aria-pressed", String(ativo));
-    elementos.favorito.setAttribute("aria-label", ativo ? "Remover música das favoritas" : "Adicionar música às favoritas");
+    for (const botao of [elementos.favorito, elementos.miniFavorito]) {
+      botao.setAttribute("aria-pressed", String(ativo));
+      botao.setAttribute("aria-label", ativo ? "Remover música das favoritas" : "Adicionar música às favoritas");
+      botao.disabled = !estado.musicaAtualId;
+    }
   }
 
   function atualizarBotoesReproducao() {
@@ -1021,6 +1051,10 @@
     );
     elementos.duracaoMusica.textContent = duracao ? formatarTempo(duracao) : "—";
     elementos.miniBarra.style.width = `${progresso / 10}%`;
+    elementos.miniPosicao.value = elementos.progressoMusica.value;
+    elementos.miniPosicao.disabled = !duracao;
+    elementos.miniTempo.textContent = elementos.tempoAtual.textContent;
+    elementos.miniDuracao.textContent = elementos.duracaoMusica.textContent;
     if (document.body.classList.contains("modo-ambiente-ativo")) {
       elementos.ambienteProgresso.value = elementos.progressoMusica.value;
       elementos.ambienteProgresso.disabled = !duracao;
@@ -1134,9 +1168,21 @@
     document.body.classList.toggle("tem-mini-player", mostrar);
   }
 
+  function podeAnimarMini() {
+    return elementos.miniPlayer.offsetWidth && !matchMedia("(prefers-reduced-motion: reduce)").matches &&
+      document.documentElement.dataset.animacoesAtivas !== "false" &&
+      document.documentElement.dataset.movimentoReduzido !== "true";
+  }
+
   function expandirMini(visivel) {
-    elementos.miniExtras.hidden = !visivel;
-    elementos.miniExpandir.setAttribute("aria-expanded", String(visivel));
+    elementos.miniPlayer.dataset.expandido = String(visivel);
+    elementos.miniExtras.inert = !visivel;
+    const rotulo = visivel ? "Recolher player" : "Expandir player";
+    for (const botao of [elementos.miniExpandir, elementos.miniCapa]) {
+      botao.setAttribute("aria-expanded", String(visivel));
+      botao.setAttribute("aria-label", rotulo);
+      botao.title = rotulo;
+    }
   }
 
   function persistirSessao() {
@@ -1483,6 +1529,8 @@
   function atualizarVolume(valor = obterConfiguracao("audio.musica.volume", 0.62)) {
     const volume = Math.max(0, Math.min(Number(valor) || 0, 1));
     elementos.volume.value = String(Math.round(volume * 100));
+    elementos.miniVolume.value = elementos.volume.value;
+    elementos.miniVolume.style.setProperty("--mini-volume", `${volume * 100}%`);
     elementos.valorVolume.textContent = `${Math.round(volume * 100)}%`;
     elementos.volume.style.setProperty("--progresso", `${volume * 100}%`);
     raiz.sons?.definirVolumeMusica?.(volume);
@@ -1630,18 +1678,18 @@
     elementos.imersivo?.addEventListener("click", () => alternarImersivo());
     elementos.favorito?.addEventListener("click", () => alternarFavorito());
     elementos.mute?.addEventListener("click", alternarMute);
-    elementos.miniExpandir.addEventListener("click", () => {
-      const abrir = elementos.miniExtras.hidden;
+    elementos.miniFavorito.addEventListener("click", () => alternarFavorito());
+    const alternarMini = () => {
+      const abrir = elementos.miniExtras.inert;
       expandirMini(abrir);
       document.dispatchEvent(new CustomEvent("eventohorta", {
         detail: { tipo: "mini-player", acao: abrir ? "expandiu" : "recolheu" },
       }));
-      if (abrir && elementos.miniExpandir.matches(":focus-visible")) {
-        elementos.miniExtras.querySelector("button").focus({ preventScroll: true });
-      }
-    });
+    };
+    elementos.miniExpandir.addEventListener("click", alternarMini);
+    elementos.miniCapa.addEventListener("click", alternarMini);
     elementos.miniPlayer.addEventListener("keydown", evento => {
-      if (evento.key !== "Escape" || elementos.miniExtras.hidden) return;
+      if (evento.key !== "Escape" || elementos.miniExtras.inert) return;
       evento.preventDefault();
       evento.stopPropagation();
       expandirMini(false);
@@ -1826,9 +1874,9 @@
     elementos.progressoMusica.addEventListener("change", confirmarProgresso);
     elementos.progressoMusica.addEventListener("pointerup", confirmarProgresso);
     elementos.progressoMusica.addEventListener("pointercancel", confirmarProgresso);
-    elementos.ambienteProgresso.addEventListener("input", previsualizarProgresso);
-    for (const evento of ["change", "pointerup", "pointercancel"]) {
-      elementos.ambienteProgresso.addEventListener(evento, confirmarProgresso);
+    for (const controle of [elementos.ambienteProgresso, elementos.miniPosicao]) {
+      controle.addEventListener("input", previsualizarProgresso);
+      for (const evento of ["change", "pointerup", "pointercancel"]) controle.addEventListener(evento, confirmarProgresso);
     }
     document.addEventListener("mudancamodoambiente", evento => {
       if (evento.detail.ativo) {
@@ -1836,11 +1884,13 @@
         atualizarProgresso();
       } else iniciarVisualizador();
     });
-    elementos.volume.addEventListener("input", () => {
-      const volume = Number(elementos.volume.value) / 100;
-      alterarConfiguracao("audio.musica.volume", volume);
-      atualizarVolume(volume);
-    });
+    for (const controle of [elementos.volume, elementos.miniVolume]) {
+      controle.addEventListener("input", () => {
+        const volume = Number(controle.value) / 100;
+        alterarConfiguracao("audio.musica.volume", volume);
+        atualizarVolume(volume);
+      });
+    }
 
     elementos.audio.addEventListener("loadstart", () => {
       estado.carregandoAudio = Boolean(estado.musicaAtualId);
