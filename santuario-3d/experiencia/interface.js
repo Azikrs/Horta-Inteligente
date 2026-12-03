@@ -16,10 +16,13 @@ const anterior=no("experiencia-anterior"), proxima=no("experiencia-proxima");
 const cenaEstufa=santuario.querySelector(".santuario-cena"), fotoEstufa=cenaEstufa.querySelector("img");
 const cenaEstacao=document.querySelector(".estacao-cena");
 const fotoEstacao=cenaEstacao.querySelector("img");
+const cenaAmbiente=document.querySelector(".ambiente-cena");
+const fotoAmbiente=cenaAmbiente.querySelector("img");
 const atualizarVisorEstufa=criarVisor(cenaEstufa), atualizarVisorPalco=criarVisor(palco);
 const atualizarVisorEstacao=criarVisor(cenaEstacao);
+const atualizarVisorAmbiente=criarVisor(cenaAmbiente);
 const ativos = new WeakMap();
-const caminhoDaCamera = new WeakMap([[fotoEstufa,"santuario"],[fotoEstacao,"estacao"]]);
+const caminhoDaCamera = new WeakMap([[fotoEstufa,"santuario"],[fotoEstacao,"estacao"],[fotoAmbiente,"santuario"]]);
 
 function prepararFoto(foto, camera) {
   const caminho=caminhoDaEstufa(camera,periodoDaEstufa());
@@ -37,7 +40,7 @@ function prepararFoto(foto, camera) {
 }
 function sincronizarCenario() {
   if (document.hidden) return;
-  if (document.body.classList.contains("modo-ambiente-ativo")) prepararFoto(fotoEstufa,"santuario");
+  if (document.body.classList.contains("modo-ambiente-ativo")) prepararFoto(fotoAmbiente,"santuario");
   else if(document.body.dataset.paginaAtiva==="estacao") prepararFoto(fotoEstacao,"estacao");
   else if(document.body.dataset.paginaAtiva==="santuario") prepararFoto(fotoEstufa,"santuario");
 }
@@ -93,8 +96,10 @@ observar.observe(cabecalho);
 observar.observe(palco);
 observar.observe(cenaEstufa);
 observar.observe(cenaEstacao);
+observar.observe(cenaAmbiente);
 fotoEstufa.addEventListener("load",atualizarVisores);
 fotoEstacao.addEventListener("load",atualizarVisores);
+fotoAmbiente.addEventListener("load",atualizarVisores);
 
 function atualizarVisores() {
   const texto=linhasDoVisor(dados);
@@ -102,8 +107,10 @@ function atualizarVisores() {
   const rota=document.body.dataset.paginaAtiva;
   const estufaAtual=raiz.hidden && rota==="santuario" && !ambiente && fotoCalibrada(fotoEstufa);
   const estacaoAtual=rota==="estacao" && !ambiente && fotoCalibrada(fotoEstacao);
+  const ambienteAtual=ambiente && fotoCalibrada(fotoAmbiente);
   atualizarVisorEstufa(fotoEstufa,visorEstufa,estufaAtual ? texto : null,true);
   atualizarVisorEstacao(fotoEstacao,visorEstacao,estacaoAtual ? texto : null,true);
+  atualizarVisorAmbiente(fotoAmbiente,visorEstufa,ambienteAtual ? texto : null);
   atualizarVisorPalco(imagem,vista?.visor,raiz.hidden ? null : texto);
   const bomba=pontos.querySelector('[data-peca="bomba"]');
   if(bomba) {

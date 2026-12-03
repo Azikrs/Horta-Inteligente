@@ -185,3 +185,9 @@ A regressão do player confirmou erro de arquivo inválido, troca para a próxim
 Encerrada a validação de software. O ensaio completou 60 minutos e 60 trocas de rota, aceitou 3.570 de 3.570 pacotes simulados e liberou a porta simulada ao fechar. A música permaneceu ativa e não houve requisições externas. A memória terminou em 514,9 MiB. Os 54 testes passaram no workspace e no clone separado atualizado pelo GitHub. [Resultados e série](documentacao-visual/27-core-solidification/INDEX.md)
 
 O portátil publicado é a candidata `v1.2.0-beta.2`, com runtime `1f748e7`. Os commits posteriores reúnem evidências e testes. A próxima ação é a validação presencial com o Arduino no laboratório, seguindo o [guia SENAC](GUIA_SENAC.md). O marco Beyond Beta permanece aberto. O computador fica ligado conforme a instrução atual.
+
+## Music Experience — lote A
+- Branch local: horta-music-experience, a partir de b40c1ed (Core Solidification / beta.3). Suíte inicial: 54 testes aprovados com Node 22.16.
+- Baseline em Electron 43.8.13, GPU desativada: três execuções × 20 ciclos, com 0 pedidos externos. Inicialização 2,666–2,753 s e pico das somas de memória 641–681 MiB. Capturas e dados brutos fora do Git, em %LOCALAPPDATA%/Temp/horta-music.
+- Reprodução confirmada: V6 atual e sem camada de LCD na rota Ambiente. A foto calibrada e o visor compartilhado agora usam a mesma geometria. O teste no Electron confirmou V6 com linhas íntegras e V5 com reconstrução, além de desconexão e reconexão simuladas.
+- Próxima ação: implementar e comparar duas composições da Estação e validar a paleta local.

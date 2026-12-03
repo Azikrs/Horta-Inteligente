@@ -5,10 +5,32 @@ body[data-edicao="living"] #modo-ambiente {
   padding: 82px var(--ambiente-margem) 106px;
   overflow: auto;
   cursor: default;
+  background: #0d1b14;
+}
+.ambiente-cena {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  z-index: -1;
+  pointer-events: none;
+}
+.ambiente-cena > img {
+  position: absolute;
+  width: max(100%, 160dvh);
+  height: auto;
+  max-width: none;
+  left: var(--ambiente-foto-x, 50%);
+  top: 50%;
+  transform: translate(calc(-1 * var(--ambiente-foto-x, 50%)), -50%);
+}
+.ambiente-cena::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
   background:
     linear-gradient(90deg, #08150fe8 0%, #09160ed2 23%, #0a18106c 38%, transparent 56%),
-    linear-gradient(0deg, #08150fb0, transparent 31%),
-    var(--san-cena, url("recursos/apresentacao/santuario.webp")) center / cover no-repeat #0d1b14;
+    linear-gradient(0deg, #08150fb0, transparent 31%);
 }
 #modo-ambiente[hidden] { display: none !important; }
 body[data-edicao="living"] #modo-ambiente .centro-modo-ambiente {
@@ -246,11 +268,10 @@ html body[data-edicao="living"] .central-configuracoes .rodape-configuracoes but
   body[data-edicao="living"] #modo-ambiente {
     --ambiente-margem: clamp(16px, 5vw, 36px);
     grid-template-columns: minmax(0, 340px) 1fr;
-    background:
-      linear-gradient(0deg,#08160fe6 0%,#08160fb5 33%,#08160f36 68%,transparent 86%),
-      var(--san-cena, url("recursos/apresentacao/santuario.webp")) 61% center / cover no-repeat #0d1b14;
     grid-template-rows: minmax(45px, 1fr) auto 20px auto;
   }
+  .ambiente-cena { --ambiente-foto-x: 61%; }
+  .ambiente-cena::after { background: linear-gradient(0deg,#08160fe6 0%,#08160fb5 33%,#08160f36 68%,transparent 86%); }
   body[data-edicao="living"] #ambiente-player { grid-template-columns: 80px minmax(0, 1fr); padding: 12px; gap: 12px; }
   body[data-edicao="living"] #modo-ambiente .centro-modo-ambiente > time { font-size: clamp(3.7rem, 13vw, 6.5rem); }
 }
