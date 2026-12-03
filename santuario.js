@@ -139,7 +139,7 @@
       return;
     }
     restaurarSecaoMusica();
-    const galeria = estacao.contains(origem) && estacao.dataset.imersiva !== "true";
+    const galeria = estacao.contains(origem);
     const controles = Object.values(vistasGaveta);
     const escolhida = vistasGaveta[vista];
     const secoes = galeria ? controles : [escolhida];

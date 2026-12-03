@@ -88,7 +88,6 @@ const esquemaConfiguracoes = {
     retomarPosicao: { tipo: "booleano", padrao: true },
     mostrarMiniPlayer: { tipo: "booleano", padrao: true },
     mostrarVisualizador: { tipo: "booleano", padrao: true },
-    modoImersivo: { tipo: "booleano", padrao: false },
     musicaSilenciada: { tipo: "booleano", padrao: false },
     favoritas: { tipo: "listaTextos", padrao: [], maximo: 10000 },
     recentes: { tipo: "listaTextos", padrao: [], maximo: 50 },

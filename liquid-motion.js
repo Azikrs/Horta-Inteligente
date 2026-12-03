@@ -23,7 +23,6 @@
     for (const { target } of alteracoes) {
       if (!superficies.has(target)) continue;
       if (target.id === "san-gaveta-musica" && target.dataset.visualUnity !== "true") continue;
-      if (target.matches(".pagina-estacao[data-imersiva='true'] .san-instrumento-musica")) continue;
       if (target === mais) {
         menu.style.setProperty("--lm-origem-largura", `${mais.offsetWidth}px`);
         menu.style.setProperty("--lm-origem-altura", `${mais.offsetHeight}px`);
@@ -74,7 +73,7 @@
   });
   document.addEventListener("click", evento => {
     if (evento.defaultPrevented) return;
-    const alvo = evento.target.closest("#botao-modo-imersivo, .lm-vidro button[data-acao-player]");
+    const alvo = evento.target.closest(".lm-vidro button[data-acao-player]");
     if (alvo && !alvo.matches(":disabled, [aria-disabled=true]")) som("toque");
   });
 

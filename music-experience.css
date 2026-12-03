@@ -645,7 +645,7 @@ body[data-edicao="living"][data-painel-santuario="true"][data-pagina-ativa="esta
     gap: 2px;
     padding: 0 4px;
     margin-inline-start: 0;
-    border: 1px solid #e7f6ed24;
+    border: 0;
     border-radius: 15px;
     background: transparent !important;
     box-shadow: none !important;
@@ -657,6 +657,8 @@ body[data-edicao="living"][data-painel-santuario="true"][data-pagina-ativa="esta
     min-height: 36px;
     padding-inline: 10px;
     border-radius: 12px;
+    background: transparent;
+    box-shadow: none;
     color: var(--galeria-meta);
     font-size: .82rem;
   }
@@ -860,7 +862,12 @@ body[data-edicao="living"][data-painel-santuario="true"][data-pagina-ativa="esta
     scale: .96;
     transition-duration: var(--lm-pressionar);
   }
-  & .acoes-estacao button:is(:hover,:focus-visible) { background: #f2fff120; color: var(--galeria-tinta); }
+  & .cabecalho-estacao .acoes-estacao button:is(:hover,:focus-visible) {
+    background: transparent;
+    color: var(--galeria-tinta);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
 }
 
 .capa-estacao .capa-estacao-anterior { pointer-events: none; position: absolute; inset: 0; }

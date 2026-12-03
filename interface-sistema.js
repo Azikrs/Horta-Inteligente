@@ -1004,8 +1004,7 @@
       elementos.modoAmbiente
       && corpoDocumento.classList.contains("painel-visivel")
       && !documento.hidden
-      && !documento.querySelector("dialog[open]")
-      && !raizDocumento.classList.contains("estacao-imersiva"),
+      && !documento.querySelector("dialog[open]"),
     );
   }
 

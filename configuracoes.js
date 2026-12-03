@@ -77,7 +77,6 @@
       retomarPosicao: true,
       mostrarMiniPlayer: true,
       mostrarVisualizador: true,
-      modoImersivo: false,
       musicaSilenciada: false,
       favoritas: [],
       recentes: [],
@@ -445,10 +444,6 @@
         mostrarVisualizador: normalizarBooleano(
           estacao.mostrarVisualizador,
           padrao.estacao.mostrarVisualizador,
-        ),
-        modoImersivo: normalizarBooleano(
-          estacao.modoImersivo,
-          padrao.estacao.modoImersivo,
         ),
         musicaSilenciada: normalizarBooleano(
           estacao.musicaSilenciada,

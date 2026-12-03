@@ -58,7 +58,6 @@
     faixaAtualFila: document.querySelector("#fila-faixa-atual"),
     filaVazia: document.querySelector("#fila-vazia-estacao"),
     quantidadeFila: document.querySelector("#quantidade-fila-estacao"),
-    imersivo: document.querySelector("#botao-modo-imersivo"),
     visualizador: document.querySelector("#visualizador-estacao"),
     nivelEsquerdo: document.querySelector("#nivel-estereo-esquerdo"),
     nivelDireito: document.querySelector("#nivel-estereo-direito"),
@@ -88,7 +87,6 @@
     dadosFrequencia: null,
     ultimoQuadro: 0,
     arrasteFilaId: null,
-    imersivo: false,
     historicoReproducao: [],
     tokenTroca: 0,
     versaoIntencaoReproducao: 0,
@@ -98,7 +96,6 @@
     proporcaoProgressoPendente: null,
     posicaoRestauracaoPendente: null,
     temporizadorErroAudio: 0,
-    tokenModoImersivo: 0,
     carregandoAudio: false,
     ultimoErroAudioId: null,
     idsComErro: new Set(),
@@ -325,7 +322,7 @@
   function exibirArte(url) {
     const anterior = elementos.imagemCapa;
     const galeriaVisivel = document.body.dataset.paginaAtiva === "estacao" &&
-      elementos.pagina.dataset.imersiva !== "true" && !anterior.hidden && anterior.naturalWidth;
+      !anterior.hidden && anterior.naturalWidth;
     elementos.capa.querySelector(".capa-estacao-anterior")?.remove();
     if (galeriaVisivel && anterior.src !== url && !window.matchMedia("(prefers-reduced-motion: reduce)").matches &&
         document.documentElement.dataset.animacoesAtivas !== "false" &&
@@ -1161,7 +1158,6 @@
       "estacao.aleatorio": estado.aleatorio,
       "estacao.repeticao": estado.repeticao,
       "estacao.musicaSilenciada": elementos.audio.muted,
-      "estacao.modoImersivo": estado.imersivo,
     }) ?? Promise.resolve();
   }
 
@@ -1510,40 +1506,6 @@
     atualizarBotoesReproducao();
   }
 
-  function alternarImersivo(forcar, { imediato = false } = {}) {
-    const destino = typeof forcar === "boolean" ? forcar : !estado.imersivo;
-    const token = ++estado.tokenModoImersivo;
-    estado.imersivo = destino;
-    elementos.imersivo.setAttribute("aria-pressed", String(destino));
-    document.dispatchEvent(new Event("mudancaimersivoestacao"));
-    elementos.imersivo.lastChild.textContent = destino ? " Sair do imersivo" : " Modo imersivo";
-    alterarConfiguracao("estacao.modoImersivo", destino);
-
-    if (destino) {
-      document.body.classList.remove("estacao-imersiva-saindo");
-      document.body.classList.add("estacao-imersiva");
-      elementos.pagina.dataset.imersiva = "true";
-      elementos.imersivo.focus();
-      return;
-    }
-
-    const finalizarSaida = () => {
-      if (token !== estado.tokenModoImersivo) return;
-      document.body.classList.remove("estacao-imersiva", "estacao-imersiva-saindo");
-      elementos.pagina.dataset.imersiva = "false";
-    };
-    const estaRenderizado = document.body.classList.contains("estacao-imersiva");
-    if (imediato || !estaRenderizado || consultaMovimentoReduzido.matches) {
-      finalizarSaida();
-      return;
-    }
-
-    // A classe principal permanece durante alguns milissegundos para que a saída
-    // tenha imagem final; somente depois a página volta ao fluxo normal do painel.
-    document.body.classList.add("estacao-imersiva-saindo");
-    window.setTimeout(finalizarSaida, 270);
-  }
-
   function obterAnalisador() {
     if (estado.analisador) return estado.analisador;
     estado.analisador = raiz.sons?.obterAnalisadorMusica?.() ?? raiz.sons?.obterDadosVisualizador?.()?.analisador ?? null;
@@ -1642,7 +1604,6 @@
         block: "start",
       });
     });
-    elementos.imersivo?.addEventListener("click", () => alternarImersivo());
     elementos.favorito?.addEventListener("click", () => alternarFavorito());
     elementos.miniFavorito.addEventListener("click", () => alternarFavorito());
     elementos.mute?.addEventListener("click", alternarMute);
@@ -1934,7 +1895,6 @@
     document.addEventListener("mudancapaginaaplicacao", (evento) => {
       if (evento.detail?.pagina === "estacao") recolherMiniPlayer();
       estado.paginaVisivel = evento.detail?.pagina === "estacao";
-      if (!estado.paginaVisivel && estado.imersivo) alternarImersivo(false, { imediato: true });
       if (estado.paginaVisivel) iniciarVisualizador();
       else limparVisualizador();
     });
@@ -2003,11 +1963,6 @@
         alvo.matches("input, textarea, select, button, a[href], [contenteditable='true']")
         || alvo.isContentEditable
       );
-      if (evento.key === "Escape" && estado.imersivo && !document.querySelector("dialog[open]")) {
-        evento.preventDefault();
-        alternarImersivo(false);
-        return;
-      }
       if (introducaoAtiva || alvoInterativo || document.querySelector("dialog[open]")) return;
       if (evento.code === "Space") {
         evento.preventDefault();
@@ -2049,13 +2004,6 @@
     estado.paginaVisivel = document.body.dataset.paginaAtiva === "estacao";
     elementos.audio.muted = Boolean(obterConfiguracao("estacao.musicaSilenciada", false));
     elementos.mute.setAttribute("aria-pressed", String(elementos.audio.muted));
-    // O modo imersivo pertence exclusivamente à página Estação. Esta proteção
-    // evita que uma sessão encerrada nesse modo esconda o cabeçalho do painel
-    // na próxima abertura do aplicativo.
-    alternarImersivo(
-      Boolean(obterConfiguracao("estacao.modoImersivo", false)) && estado.paginaVisivel,
-      { imediato: true },
-    );
     atualizarVolume();
     atualizarBotoesModos();
     atualizarDisponibilidadeControles();
