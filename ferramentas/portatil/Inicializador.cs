@@ -15,6 +15,10 @@ internal static class Inicializador
     {
         try
         {
+            // O .NET Framework requer estes switches para extrair caminhos longos.
+            AppContext.SetSwitch("Switch.System.IO.UseLegacyPathHandling", false);
+            AppContext.SetSwitch("Switch.System.IO.BlockLongPaths", false);
+
             string versao = Assembly.GetExecutingAssembly().GetCustomAttribute<AssemblyDescriptionAttribute>().Description;
             string pasta = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
                 "HortaInteligente", "Portatil", versao);
@@ -28,7 +32,7 @@ internal static class Inicializador
 
                 try
                 {
-                    if (!File.Exists(programa))
+                    if (!File.Exists(CaminhoEstendido(programa)))
                         Extrair(pasta);
                 }
                 finally { mutex.ReleaseMutex(); }
@@ -49,27 +53,57 @@ internal static class Inicializador
         }
     }
 
+    private static string CaminhoEstendido(string caminho)
+    {
+        if (caminho.StartsWith(@"\\", StringComparison.Ordinal))
+            return @"\\?\UNC\" + caminho.Substring(2);
+        return @"\\?\" + caminho;
+    }
+
     private static void Extrair(string destino)
     {
         string temporario = destino + ".tmp-" + Guid.NewGuid().ToString("N");
-        Directory.CreateDirectory(temporario);
+        string raiz = Path.GetFullPath(temporario) + Path.DirectorySeparatorChar;
+        string temporarioEstendido = CaminhoEstendido(temporario);
+        string destinoEstendido = CaminhoEstendido(destino);
+        Directory.CreateDirectory(temporarioEstendido);
         try
         {
             using (Stream dados = Assembly.GetExecutingAssembly().GetManifestResourceStream("Horta.zip"))
             using (var pacote = new ZipArchive(dados, ZipArchiveMode.Read))
-                pacote.ExtractToDirectory(temporario);
+            {
+                foreach (ZipArchiveEntry entrada in pacote.Entries)
+                {
+                    // Valida o caminho antes do prefixo, que desativa a normalizacao do Windows.
+                    string caminho = Path.GetFullPath(Path.Combine(raiz, entrada.FullName));
+                    if (!caminho.StartsWith(raiz, StringComparison.OrdinalIgnoreCase))
+                        throw new InvalidDataException("O pacote contém um caminho fora da pasta de extração.");
 
-            if (!File.Exists(Path.Combine(temporario, Executavel)))
+                    if (entrada.Name.Length == 0)
+                    {
+                        if (entrada.Length != 0)
+                            throw new InvalidDataException("O pacote contém um diretório inválido.");
+                        Directory.CreateDirectory(CaminhoEstendido(caminho));
+                    }
+                    else
+                    {
+                        Directory.CreateDirectory(CaminhoEstendido(Path.GetDirectoryName(caminho)));
+                        entrada.ExtractToFile(CaminhoEstendido(caminho));
+                    }
+                }
+            }
+
+            if (!File.Exists(CaminhoEstendido(Path.Combine(temporario, Executavel))))
                 throw new InvalidDataException("O pacote está incompleto. Baixe o arquivo novamente.");
 
-            if (Directory.Exists(destino))
-                Directory.Delete(destino, true);
-            Directory.Move(temporario, destino);
+            if (Directory.Exists(destinoEstendido))
+                Directory.Delete(destinoEstendido, true);
+            Directory.Move(temporarioEstendido, destinoEstendido);
         }
         finally
         {
-            if (Directory.Exists(temporario))
-                Directory.Delete(temporario, true);
+            if (Directory.Exists(temporarioEstendido))
+                Directory.Delete(temporarioEstendido, true);
         }
     }
 }
