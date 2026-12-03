@@ -16,6 +16,14 @@
     desligar: ["desligar.wav"],
     confirmar: ["confirmar.wav"],
     alerta: ["atencao.wav"],
+    "montagem-entrada": ["montagem-entrada.wav"],
+    "montagem-selecao": ["toque-1.wav"],
+    "montagem-peca": ["montagem-peca.wav"],
+    "montagem-zoom": ["montagem-zoom.wav"],
+    "montagem-vista": ["montagem-vista.wav"],
+    "montagem-troca": ["montagem-troca.wav"],
+    "montagem-retorno": ["montagem-retorno.wav"],
+    "montagem-saida": ["montagem-saida.wav"],
   });
   const detalhes = Object.freeze({
     dia: ["ave-1.wav", "ave-2.wav", "folha-1.wav"],
@@ -96,6 +104,7 @@
     let volumes = {};
     let ciclo = 0;
     let geracaoFonte = 0;
+    let geracaoMontagem = 0;
     let pedidos = 0;
 
     function escolherVariante(chave, conjunto) {
@@ -138,22 +147,31 @@
     }
 
     async function tocar(familia, valido = () => true) {
-      if (fechado || !efeitosAtivos || !efeitos[familia] || contexto.state !== "running") return false;
+      if (fechado || !efeitosAtivos || !Object.hasOwn(efeitos, familia) || contexto.state !== "running") return false;
       const agora = contexto.currentTime;
-      if (agora - (ultimoEfeito.get(familia) ?? -1) < .11 || pedidos >= 3) return false;
+      const montagem = familia.startsWith("montagem-");
+      const intervalo = familia === "montagem-zoom" ? .34 : .11;
+      if (agora - (ultimoEfeito.get(familia) ?? -1) < intervalo || pedidos >= 3) return false;
       ultimoEfeito.set(familia, agora);
       const geracao = ciclo;
+      const gesto = montagem ? ++geracaoMontagem : 0;
       pedidos++;
       try {
         const buffer = await biblioteca.obter(escolherVariante(familia, efeitos[familia]));
         if (!buffer || fechado || ciclo !== geracao || !efeitosAtivos || !valido()
+          || (montagem && gesto !== geracaoMontagem)
           || contexto.state !== "running" || contexto.currentTime - agora > .3) return false;
         const ativas = [...vozes].filter(voz => voz.familia === "interface" && !voz.parando);
-        if (ativas.length >= 3) {
+        if (montagem) {
+          for (const voz of vozes) {
+            if (voz.familia === "montagem") pararVoz(voz, .045);
+          }
+        } else if (ativas.length >= 3) {
           if (familia !== "alerta" && familia !== "confirmar") return false;
           pararVoz(ativas[0]);
         }
-        criarVoz(buffer, saidaInterface, familia === "alerta" ? .88 : 1, 0, "interface");
+        criarVoz(buffer, saidaInterface, familia === "alerta" ? .88 : 1, 0,
+          montagem ? "montagem" : "interface");
         return true;
       } finally {
         pedidos--;
@@ -287,7 +305,9 @@
       if (efeitosAtivos !== permitirEfeitos) {
         ciclo++;
         efeitosAtivos = permitirEfeitos;
-        if (!efeitosAtivos) for (const voz of vozes) if (voz.familia === "interface") pararVoz(voz);
+        if (!efeitosAtivos) for (const voz of vozes) {
+          if (voz.familia === "interface" || voz.familia === "montagem") pararVoz(voz);
+        }
       }
       const chave = Object.hasOwn(perspectivas, perspectiva) ? perspectiva : "santuario";
       if (area !== chave || volumes.musica !== musica || volumes.volume !== volume || ambienteAtivo !== permitirAmbiente) {
@@ -332,7 +352,7 @@
 
     return Object.freeze({
       ajustar, tocar, definirLeitura, encerrar,
-      preparar: () => Object.values(efeitos).flat().forEach(arquivo => void biblioteca.obter(arquivo)),
+      preparar: () => new Set(Object.values(efeitos).flat()).forEach(arquivo => void biblioteca.obter(arquivo)),
       obterEstado: () => ({
         periodo, area, transicoes: [...trilhas.values()].filter(trilha => trilha.ativa).length,
         vozes: vozes.size, agua: Boolean(agua),

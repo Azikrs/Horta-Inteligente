@@ -7,7 +7,7 @@ O [manifesto](audio-assets.json) identifica cada gravação e informa o SHA-256 
 - **Dia.** Base estéreo da Mata Atlântica, com detalhes espaçados de aves e folhagem.
 - **Entardecer.** Vento em árvores mais contido, com folhagem localizada e detalhe ocasional de fauna de Mineiros.
 - **Noite.** Base gravada em Resende, com ganho inferior e detalhes mais espaçados.
-- **Gestos.** Madeira para seleção e navegação, vidro e metal para abertura e confirmação. Os toques de ativação e desativação vêm do mesmo botão de madeira.
+- **Gestos.** O fecho gravado dá definição à seleção. Tecido e madeira marcam movimento e pouso na montagem. Os toques de ativação e desativação continuam vindo do mesmo botão de madeira.
 - **Reposição.** Usa água real em recipiente como indicação da reposição comandada. A telemetria informa o comando do relé. O áudio segue essa leitura e cessa em pausa, proteção ou perda de dados. Fica silencioso para motor e relé, para os quais não foi selecionada uma gravação representativa.
 
 As bases partem de recortes contínuos de 106, 111 e 148 segundos, com sobreposição na junção e controle de ganho nos picos locais. A mudança de horário faz a transição em oito segundos. O mesmo leito acompanha as áreas. Eventos de proximidade usam gravações curtas e intervalos irregulares. A música conserva seu elemento, relógio e preferências. A convolução usa uma resposta gravada e recortada, com o caminho filtrado e seco disponível em caso de falha. 
@@ -19,7 +19,9 @@ As bases partem de recortes contínuos de 106, 111 e 148 segundos, com sobreposi
 - **Noite.** O trecho de Melia Roger em Resende teve perda de cerca de 2,5 dB na soma mono na amostra analisada. *Night Crickets Ambience*, de Ashe Kirk, perdeu cerca de 8 dB no mesmo teste e tem origem australiana. A gravação de Félix Blume em Minas Gerais serviu como alternativa noturna de densidade maior. [Resende](https://freesound.org/people/MeliaRoger/sounds/586172/) · [Ashe Kirk](https://freesound.org/people/OwlStorm/sounds/320145/) · [Félix Blume](https://freesound.org/people/felix.blume/sounds/777702/)
 - **Foley.** Madeira e metal/vidro foram avaliados por picos, cauda e duração de cada recorte. O pacote Kenney foi referência de licença e o acervo da Sonniss foi referência de busca. As condições de redistribuição da Sonniss ficam fora da política desta biblioteca compartilhável. [Kenney](https://kenney.nl/assets/interface-sounds) · [Licença Sonniss](https://sonniss.com/gdc-bundle-license/)
 
-A perspectiva usa a resposta medida de um cômodo pequeno como aproximação. A estufa física não foi medida. Os registros de fauna são ambiência artística e não um inventário das espécies presentes no SENAC.
+A perspectiva usa as reflexões medidas a 5 m em uma sala como aproximação. O recorte exclui a chegada direta do impulso, reproduzida pelo caminho filtrado e posicionado da caixa. A estufa física ainda precisa ser medida.
+
+O refinamento da montagem usa os materiais da bancada, com contatos de metal e madeira em ações concluídas e tecido nas mudanças de perspectiva. A curadoria segue a descrição da interação tátil em [The Room](https://www.fireproofgames.com/games/the-room) e o ritmo de descoberta da [demonstração de Hogwarts Legacy](https://blog.playstation.com/?p=362688). Os materiais públicos serviram como referência documental. A comparação auditiva direta com os jogos permanece pendente.
 
 ## Referências consultadas
 

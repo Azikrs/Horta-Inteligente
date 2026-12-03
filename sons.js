@@ -799,6 +799,7 @@
     } else if (detail.tipo === "biblioteca" && detail.acao === "importou") tocarConfirmacao();
     else if (detail.tipo === "biblioteca" && detail.acao === "falhou") tocarAlertaSuave();
     else if (detail.tipo === "mini-player") tocarEfeito(detail.acao === "expandiu" ? "abrir" : "fechar");
+    else if (detail.tipo === "montagem") tocarEfeito(`montagem-${detail.acao}`);
   }
 
   function aoMudarModoAmbiente({ detail }) {
@@ -808,7 +809,6 @@
 
   function aoMudarInspecao() {
     atualizarAmbientacaoMusical();
-    tocarNavegacao();
   }
 
   function encerrarCamadas() {

@@ -256,3 +256,9 @@ O portátil publicado é a candidata `v1.2.0-beta.2`, com runtime `1f748e7`. Os 
 - Portátil x64 de 3515480, 191.056.384 bytes, validado offline fora do repositório, incluindo Serial nativa, streaming local, ambiência e convolução. SHA-256 149b7676569b3715e0ddabaee56c7606397b6f5da0a2788e7760ec012ae74c93. Firmware, parser, transportador Serial e preload permanecem iguais à base.
 - Limites: a audição crítica com fones e caixas e a validação com placa física continuam pendentes. O desenho acústico de NFS Payback não foi confirmado por audição. Motor e relé ficaram em silêncio por falta de gravações aprovadas. A água corresponde ao comando de reposição atual.
 - Próxima ação: revisão auditiva dos comparativos e validação no computador do SENAC. Checkpoint local, com artefatos fora do Git e sem publicação.
+
+## Acoustic Experience — refinamento de perspectiva e Foley
+- A partir de e6508e2, a Estação e o bypass usam o sinal direto. As áreas ambientais usam a mesma faixa em uma caixa localizada, com filtragem em duas etapas e reflexões estéreo gravadas, com transições de 880 ms.
+- Montagem: sete recortes de Foley CC0 e o mesmo fecho curto da interface no seletor. Interface: substituídos somente toque, navegação, abertura e fechamento. Ambiência natural e água preservadas byte a byte.
+- 62 testes passaram. A captura no Electron confirmou bypass, continuidade da faixa e oito gestos da montagem. Comparativo de 38 s com o áudio interno e pico de −21,3 dBTP em Documents/Horta-Inteligente-Evidencias/Acoustic-Experience/01-Audiovisual/refino-acustico-ab.mp4.
+- Próxima ação: avaliação auditiva do comparativo. A semelhança sonora com os jogos e a acústica física da estufa seguem sem confirmação.

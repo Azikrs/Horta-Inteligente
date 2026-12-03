@@ -17,7 +17,7 @@
         "sha256": "00b50a8ebdbba5ecf83b75b496e177f2b0230c09a82cb9635e4f66610eb25bb6",
         "bytes": 1643508,
         "formato": "Ogg Vorbis",
-        "segundos": 106.0,
+        "segundos": 106,
         "canais": 2,
         "amostragemHz": 48000,
         "incluidoEm": [
@@ -56,7 +56,7 @@
         "sha256": "55b271889f2dd8d920ca3a8e5c723caed69050485fa76f60d6658cb66ef2d6d9",
         "bytes": 1460301,
         "formato": "Ogg Vorbis",
-        "segundos": 111.0,
+        "segundos": 111,
         "canais": 2,
         "amostragemHz": 48000,
         "incluidoEm": [
@@ -95,7 +95,7 @@
         "sha256": "8c7de0c1b1abc029b88dd39acdd2956de5a7444c39146ea2cd6a0ec606e0520f",
         "bytes": 2357817,
         "formato": "Ogg Vorbis",
-        "segundos": 148.0,
+        "segundos": 148,
         "canais": 2,
         "amostragemHz": 48000,
         "incluidoEm": [
@@ -182,7 +182,7 @@
         ]
       },
       "edicao": {
-        "inicioSegundos": 22.0,
+        "inicioSegundos": 22,
         "fimSegundos": 26.2,
         "sobreposicaoSegundos": 0,
         "passaAltasHz": 180,
@@ -260,7 +260,7 @@
         ]
       },
       "edicao": {
-        "inicioSegundos": 73.0,
+        "inicioSegundos": 73,
         "fimSegundos": 79.6,
         "sobreposicaoSegundos": 0,
         "passaAltasHz": 155,
@@ -354,196 +354,301 @@
     {
       "id": "ui.contact.01",
       "arquivo": "recursos/acustica/toque-1.wav",
-      "autor": "deadrobotmusic",
-      "titulo": "Random Wooden Stick",
-      "fonte": "https://freesound.org/people/deadrobotmusic/sounds/609943/",
+      "autor": "mm4wood",
+      "titulo": "Metal Latch",
+      "fonte": "https://freesound.org/people/mm4wood/sounds/760626/",
       "licenca": "CC0-1.0",
-      "dataAcervo": "2026-12-03",
       "adquirido": {
-        "url": "https://cdn.freesound.org/previews/609/609943_11532701-hq.mp3",
-        "sha256": "5eb9fc9c028beea7f6bb4a797c88c4f8a296351010db167ed86c8ecf647869e8",
-        "bytes": 373363
+        "url": "https://cdn.freesound.org/previews/760/760626_13862037-hq.mp3",
+        "sha256": "cc2d641a10df2ad98b4d6efd62f6ff2ac5d67609f47433b15d96d29854f84b32",
+        "bytes": 1187840
       },
+      "dataAcervo": "2026-12-03",
       "distribuicao": {
-        "sha256": "2b7165c253ed8aeae159fe57ffbf9b51f277a85fab0fa853417b79acdf5e1d3d",
-        "bytes": 7630,
+        "sha256": "2a6dbe1a4ebde6a366982aab0c68e2de88b28f5c5aba29b14a18a20f5e2854dd",
+        "bytes": 12622,
         "formato": "WAV PCM 16-bit",
-        "segundos": 0.118,
+        "segundos": 0.131,
         "canais": 1,
-        "amostragemHz": 32000,
+        "amostragemHz": 48000,
         "incluidoEm": [
           "Git",
           "Portátil Windows"
         ]
       },
       "edicao": {
-        "inicioSegundos": 2.705,
-        "fimSegundos": 2.823,
-        "sobreposicaoSegundos": 0,
-        "passaAltasHz": 115,
-        "passaBaixasHz": 7900,
-        "fadeEntradaSegundos": 0.004,
-        "fadeSaidaSegundos": 0.034,
-        "ganhoDb": 6.65,
-        "tetoLocalComRampa": false,
-        "picoDbFS": -11.37,
-        "rmsDbFS": -35.54
+        "ganhoFinalDb": 3.7,
+        "camadas": [
+          {
+            "fonte": "https://freesound.org/people/mm4wood/sounds/760626/",
+            "inicio": 33.9,
+            "fim": 34.031,
+            "atraso": 0,
+            "peso": 1,
+            "hp": 160,
+            "lp": 7600,
+            "fade": 0.044,
+            "corpo": 2,
+            "frequencia": 290
+          }
+        ],
+        "picoDbFS": -10.3,
+        "rmsDbFS": -31.93
       }
     },
     {
       "id": "ui.contact.02",
       "arquivo": "recursos/acustica/toque-2.wav",
-      "autor": "deadrobotmusic",
-      "titulo": "Random Wooden Stick",
-      "fonte": "https://freesound.org/people/deadrobotmusic/sounds/609943/",
+      "autor": "mm4wood",
+      "titulo": "Metal Latch",
+      "fonte": "https://freesound.org/people/mm4wood/sounds/760626/",
       "licenca": "CC0-1.0",
-      "dataAcervo": "2026-12-03",
       "adquirido": {
-        "url": "https://cdn.freesound.org/previews/609/609943_11532701-hq.mp3",
-        "sha256": "5eb9fc9c028beea7f6bb4a797c88c4f8a296351010db167ed86c8ecf647869e8",
-        "bytes": 373363
+        "url": "https://cdn.freesound.org/previews/760/760626_13862037-hq.mp3",
+        "sha256": "cc2d641a10df2ad98b4d6efd62f6ff2ac5d67609f47433b15d96d29854f84b32",
+        "bytes": 1187840
       },
+      "dataAcervo": "2026-12-03",
       "distribuicao": {
-        "sha256": "805c1baa3a4f32cbbb7883df368287895788c1c6f6a865ca39bcfc4ef34a0518",
-        "bytes": 7374,
+        "sha256": "a0c574b9244b10dd06318c2e0a600dd3f46c3259fd8f8a49d9d9cf5f9a377107",
+        "bytes": 12716,
         "formato": "WAV PCM 16-bit",
-        "segundos": 0.114,
+        "segundos": 0.132,
         "canais": 1,
-        "amostragemHz": 32000,
+        "amostragemHz": 48000,
         "incluidoEm": [
           "Git",
           "Portátil Windows"
         ]
       },
       "edicao": {
-        "inicioSegundos": 0.552,
-        "fimSegundos": 0.666,
-        "sobreposicaoSegundos": 0,
-        "passaAltasHz": 115,
-        "passaBaixasHz": 7900,
-        "fadeEntradaSegundos": 0.004,
-        "fadeSaidaSegundos": 0.034,
-        "ganhoDb": 12.75,
-        "tetoLocalComRampa": false,
-        "picoDbFS": -11.37,
-        "rmsDbFS": -32.67
+        "ganhoFinalDb": 3.5,
+        "camadas": [
+          {
+            "fonte": "https://freesound.org/people/mm4wood/sounds/760626/",
+            "inicio": 41.028,
+            "fim": 41.16,
+            "atraso": 0,
+            "peso": 1,
+            "hp": 160,
+            "lp": 7600,
+            "fade": 0.044,
+            "corpo": 2,
+            "frequencia": 290
+          }
+        ],
+        "picoDbFS": -10.5,
+        "rmsDbFS": -33.61
       }
     },
     {
       "id": "ui.navigation",
       "arquivo": "recursos/acustica/navegacao.wav",
-      "autor": "deadrobotmusic",
-      "titulo": "Random Wooden Stick",
-      "fonte": "https://freesound.org/people/deadrobotmusic/sounds/609943/",
+      "autor": "Nox_Sound",
+      "titulo": "Foley_Cloth_Movement_Jacket_96khz.wav",
+      "fonte": "https://freesound.org/people/Nox_Sound/sounds/555307/",
       "licenca": "CC0-1.0",
-      "dataAcervo": "2026-12-03",
       "adquirido": {
-        "url": "https://cdn.freesound.org/previews/609/609943_11532701-hq.mp3",
-        "sha256": "5eb9fc9c028beea7f6bb4a797c88c4f8a296351010db167ed86c8ecf647869e8",
-        "bytes": 373363
+        "url": "https://cdn.freesound.org/previews/555/555307_9250976-hq.mp3",
+        "sha256": "501d5f517a612f404b490996a3c17db52519b170a1e626bcdf9604cd58528b20",
+        "bytes": 351744
       },
+      "camadasAdicionais": [
+        {
+          "autor": "qubodup",
+          "titulo": "Light Switch On Off.flac",
+          "fonte": "https://freesound.org/people/qubodup/sounds/183994/",
+          "licenca": "CC0-1.0",
+          "adquirido": {
+            "url": "https://cdn.freesound.org/previews/183/183994_71257-hq.mp3",
+            "sha256": "236437aa5eb64d8e9df0765bc029ad23683d18944037a5b3dfe1a0a6cda035a7",
+            "bytes": 458496
+          }
+        }
+      ],
+      "dataAcervo": "2026-12-03",
       "distribuicao": {
-        "sha256": "b2096dc6d4465c35d951c1413d12ec992aca85d9577c168f4bff635870a4a429",
-        "bytes": 15950,
+        "sha256": "a2f3c44287c3055a53eb0af70163f7d57e62e7980317029fcc64b5ed64246898",
+        "bytes": 41324,
         "formato": "WAV PCM 16-bit",
-        "segundos": 0.248,
+        "segundos": 0.43,
         "canais": 1,
-        "amostragemHz": 32000,
+        "amostragemHz": 48000,
         "incluidoEm": [
           "Git",
           "Portátil Windows"
         ]
       },
       "edicao": {
-        "inicioSegundos": 3.713,
-        "fimSegundos": 3.961,
-        "sobreposicaoSegundos": 0,
-        "passaAltasHz": 115,
-        "passaBaixasHz": 6850,
-        "fadeEntradaSegundos": 0.004,
-        "fadeSaidaSegundos": 0.034,
-        "ganhoDb": 3.8,
-        "tetoLocalComRampa": false,
-        "picoDbFS": -11.7,
-        "rmsDbFS": -37.39
+        "ganhoFinalDb": 6.43,
+        "camadas": [
+          {
+            "fonte": "https://freesound.org/people/Nox_Sound/sounds/555307/",
+            "inicio": 9.82,
+            "fim": 10.25,
+            "atraso": 0,
+            "peso": 0.82,
+            "hp": 240,
+            "lp": 7500,
+            "fade": 0.044,
+            "corpo": 0,
+            "frequencia": 290
+          },
+          {
+            "fonte": "https://freesound.org/people/qubodup/sounds/183994/",
+            "inicio": 9.057,
+            "fim": 9.215,
+            "atraso": 0.16,
+            "peso": 0.22,
+            "hp": 190,
+            "lp": 6750,
+            "fade": 0.044,
+            "corpo": 0,
+            "frequencia": 290
+          }
+        ],
+        "picoDbFS": -9.3,
+        "rmsDbFS": -26
       }
     },
     {
       "id": "ui.open",
       "arquivo": "recursos/acustica/abrir.wav",
-      "autor": "qubodup",
-      "titulo": "Metal and Glass",
-      "fonte": "https://freesound.org/people/qubodup/sounds/185596/",
+      "autor": "keus92",
+      "titulo": "drawer_wooden_small_sliding.wav",
+      "fonte": "https://freesound.org/people/keus92/sounds/502771/",
       "licenca": "CC0-1.0",
-      "dataAcervo": "2026-12-03",
       "adquirido": {
-        "url": "https://cdn.freesound.org/previews/185/185596_71257-hq.mp3",
-        "sha256": "f6745b1f04ce222f53d1ae431bd0e19a38edcb5c4cdbbbf78c44d9541e49ec91",
-        "bytes": 1200000
+        "url": "https://cdn.freesound.org/previews/502/502771_3972347-hq.mp3",
+        "sha256": "6f793ff178505e0e77b30a715fbfbc93804be7d24d61ca4ec786fb06423db019",
+        "bytes": 821088
       },
+      "camadasAdicionais": [
+        {
+          "autor": "mm4wood",
+          "titulo": "Metal Latch",
+          "fonte": "https://freesound.org/people/mm4wood/sounds/760626/",
+          "licenca": "CC0-1.0",
+          "adquirido": {
+            "url": "https://cdn.freesound.org/previews/760/760626_13862037-hq.mp3",
+            "sha256": "cc2d641a10df2ad98b4d6efd62f6ff2ac5d67609f47433b15d96d29854f84b32",
+            "bytes": 1187840
+          }
+        }
+      ],
+      "dataAcervo": "2026-12-03",
       "distribuicao": {
-        "sha256": "f7e8a1a05e7d8f19ee4def087bb26f3f767f8e5bee92536b0f4ea0e7b329f5e5",
-        "bytes": 17806,
+        "sha256": "53a8c738e319dd69a1fc0dc4e3644809c2cb60a4c11060272124c94f1376f5e8",
+        "bytes": 44206,
         "formato": "WAV PCM 16-bit",
-        "segundos": 0.277,
+        "segundos": 0.46,
         "canais": 1,
-        "amostragemHz": 32000,
+        "amostragemHz": 48000,
         "incluidoEm": [
           "Git",
           "Portátil Windows"
         ]
       },
       "edicao": {
-        "inicioSegundos": 5.427,
-        "fimSegundos": 5.704,
-        "sobreposicaoSegundos": 0,
-        "passaAltasHz": 165,
-        "passaBaixasHz": 7250,
-        "fadeEntradaSegundos": 0.004,
-        "fadeSaidaSegundos": 0.034,
-        "ganhoDb": 8.18,
-        "tetoLocalComRampa": false,
-        "picoDbFS": -10.46,
-        "rmsDbFS": -29.41
+        "ganhoFinalDb": 5,
+        "camadas": [
+          {
+            "fonte": "https://freesound.org/people/keus92/sounds/502771/",
+            "inicio": 18.86,
+            "fim": 19.32,
+            "atraso": 0,
+            "peso": 1,
+            "hp": 135,
+            "lp": 7700,
+            "fade": 0.044,
+            "corpo": 2.1,
+            "frequencia": 290
+          },
+          {
+            "fonte": "https://freesound.org/people/mm4wood/sounds/760626/",
+            "inicio": 31.57,
+            "fim": 31.72,
+            "atraso": 0.24,
+            "peso": 0.43,
+            "hp": 190,
+            "lp": 8500,
+            "fade": 0.044,
+            "corpo": 0,
+            "frequencia": 290
+          }
+        ],
+        "picoDbFS": -9,
+        "rmsDbFS": -31.55
       }
     },
     {
       "id": "ui.close",
       "arquivo": "recursos/acustica/fechar.wav",
-      "autor": "deadrobotmusic",
-      "titulo": "Random Wooden Stick",
-      "fonte": "https://freesound.org/people/deadrobotmusic/sounds/609943/",
+      "autor": "keus92",
+      "titulo": "drawer_wooden_small_sliding.wav",
+      "fonte": "https://freesound.org/people/keus92/sounds/502771/",
       "licenca": "CC0-1.0",
-      "dataAcervo": "2026-12-03",
       "adquirido": {
-        "url": "https://cdn.freesound.org/previews/609/609943_11532701-hq.mp3",
-        "sha256": "5eb9fc9c028beea7f6bb4a797c88c4f8a296351010db167ed86c8ecf647869e8",
-        "bytes": 373363
+        "url": "https://cdn.freesound.org/previews/502/502771_3972347-hq.mp3",
+        "sha256": "6f793ff178505e0e77b30a715fbfbc93804be7d24d61ca4ec786fb06423db019",
+        "bytes": 821088
       },
+      "camadasAdicionais": [
+        {
+          "autor": "qubodup",
+          "titulo": "Light Switch On Off.flac",
+          "fonte": "https://freesound.org/people/qubodup/sounds/183994/",
+          "licenca": "CC0-1.0",
+          "adquirido": {
+            "url": "https://cdn.freesound.org/previews/183/183994_71257-hq.mp3",
+            "sha256": "236437aa5eb64d8e9df0765bc029ad23683d18944037a5b3dfe1a0a6cda035a7",
+            "bytes": 458496
+          }
+        }
+      ],
+      "dataAcervo": "2026-12-03",
       "distribuicao": {
-        "sha256": "a9f0b665d3033f9d8f9e563d7e30bbab803efc09d68f22f9b336845a9367280d",
-        "bytes": 16526,
+        "sha256": "cca9f5b608e04c0ecac4da75ba9d244beeb5ed7aab5867ed64f0dc46b6ec6ea6",
+        "bytes": 31726,
         "formato": "WAV PCM 16-bit",
-        "segundos": 0.257,
+        "segundos": 0.33,
         "canais": 1,
-        "amostragemHz": 32000,
+        "amostragemHz": 48000,
         "incluidoEm": [
           "Git",
           "Portátil Windows"
         ]
       },
       "edicao": {
-        "inicioSegundos": 7.306,
-        "fimSegundos": 7.563,
-        "sobreposicaoSegundos": 0,
-        "passaAltasHz": 120,
-        "passaBaixasHz": 6700,
-        "fadeEntradaSegundos": 0.004,
-        "fadeSaidaSegundos": 0.034,
-        "ganhoDb": 9.27,
-        "tetoLocalComRampa": false,
-        "picoDbFS": -11.06,
-        "rmsDbFS": -37.44
+        "ganhoFinalDb": 4,
+        "camadas": [
+          {
+            "fonte": "https://freesound.org/people/keus92/sounds/502771/",
+            "inicio": 19.84,
+            "fim": 20.17,
+            "atraso": 0,
+            "peso": 1,
+            "hp": 135,
+            "lp": 5900,
+            "fade": 0.044,
+            "corpo": 1.4,
+            "frequencia": 290
+          },
+          {
+            "fonte": "https://freesound.org/people/qubodup/sounds/183994/",
+            "inicio": 11.63,
+            "fim": 11.735,
+            "atraso": 0.13,
+            "peso": 0.23,
+            "hp": 180,
+            "lp": 6800,
+            "fade": 0.044,
+            "corpo": 0,
+            "frequencia": 290
+          }
+        ],
+        "picoDbFS": -10,
+        "rmsDbFS": -30.89
       }
     },
     {
@@ -704,22 +809,22 @@
     },
     {
       "id": "music.room.ir",
-      "arquivo": "recursos/acustica/sala.wav",
-      "autor": "djericmark",
-      "titulo": "SMALL BEDROOM IR (Reverb)",
-      "fonte": "https://freesound.org/people/djericmark/sounds/732136/",
+      "arquivo": "recursos/acustica/estufa-reflexoes.wav",
+      "autor": "Nox_Sound",
+      "titulo": "IR_LivingRoom_5m_Stereo.wav",
+      "fonte": "https://freesound.org/people/Nox_Sound/sounds/585743/",
       "licenca": "CC0-1.0",
-      "dataAcervo": "2026-12-03",
       "adquirido": {
-        "url": "https://cdn.freesound.org/previews/732/732136_8772782-hq.mp3",
-        "sha256": "947041d5c1e40c1d42e6696e0f957cd674a770f53b223bf12d8e4de033742035",
-        "bytes": 16224
+        "url": "https://cdn.freesound.org/previews/585/585743_9250976-hq.mp3",
+        "sha256": "6f5629bcdcf0d9a6d44b71c09f003e3fcfc0ea6eabc3d9721d89ba182d0af472",
+        "bytes": 26160
       },
+      "dataAcervo": "2026-12-03",
       "distribuicao": {
-        "sha256": "ba61264fd9d3a839a223ac23d108e3caac043869a87d7dcdb4d4a2706b80eaa8",
-        "bytes": 74190,
+        "sha256": "0b8120f6ebedccb7c09356b5e60609f6b900d3f51144d422033f80d106528bec",
+        "bytes": 144044,
         "formato": "WAV PCM 16-bit",
-        "segundos": 0.386,
+        "segundos": 0.75,
         "canais": 2,
         "amostragemHz": 48000,
         "incluidoEm": [
@@ -728,17 +833,503 @@
         ]
       },
       "edicao": {
-        "inicioSegundos": 0.004,
-        "fimSegundos": 0.39,
-        "sobreposicaoSegundos": 0,
-        "passaAltasHz": 165,
-        "passaBaixasHz": 8900,
+        "fimSegundos": 0.75,
+        "retiradaChegadaDiretaSegundos": 0.014,
+        "passaAltasHz": 125,
+        "passaBaixasHz": 7800,
         "fadeEntradaSegundos": 0.004,
-        "fadeSaidaSegundos": 0.034,
-        "ganhoDb": -1.68,
-        "tetoLocalComRampa": false,
-        "picoDbFS": -5.51,
-        "rmsDbFS": -30.37
+        "fadeSaidaSegundos": 0.11,
+        "ganhoDb": -31.38,
+        "picoDbFS": -41.41,
+        "rmsDbFS": -63.06
+      }
+    },
+    {
+      "id": "assembly.enter",
+      "arquivo": "recursos/acustica/montagem-entrada.wav",
+      "autor": "Nox_Sound",
+      "titulo": "Object_Drawer_Wood_Open.wav",
+      "fonte": "https://freesound.org/people/Nox_Sound/sounds/486081/",
+      "licenca": "CC0-1.0",
+      "adquirido": {
+        "url": "https://cdn.freesound.org/previews/486/486081_9250976-hq.mp3",
+        "sha256": "44812aac3a614b95a1e206d3c687d814cf63a5382b6971d7189d9622214a7bcc",
+        "bytes": 26352
+      },
+      "camadasAdicionais": [
+        {
+          "autor": "mm4wood",
+          "titulo": "Metal Latch",
+          "fonte": "https://freesound.org/people/mm4wood/sounds/760626/",
+          "licenca": "CC0-1.0",
+          "adquirido": {
+            "url": "https://cdn.freesound.org/previews/760/760626_13862037-hq.mp3",
+            "sha256": "cc2d641a10df2ad98b4d6efd62f6ff2ac5d67609f47433b15d96d29854f84b32",
+            "bytes": 1187840
+          }
+        }
+      ],
+      "dataAcervo": "2026-12-03",
+      "distribuicao": {
+        "sha256": "21be4d298561852c632477f6156140db9e782616a235b6c69f433b40e2a30f82",
+        "bytes": 82220,
+        "formato": "WAV PCM 16-bit",
+        "segundos": 0.856,
+        "canais": 1,
+        "amostragemHz": 48000,
+        "incluidoEm": [
+          "Git",
+          "Portátil Windows"
+        ]
+      },
+      "edicao": {
+        "ganhoFinalDb": 7.8,
+        "camadas": [
+          {
+            "fonte": "https://freesound.org/people/Nox_Sound/sounds/486081/",
+            "inicio": 0.004,
+            "fim": 0.86,
+            "atraso": 0,
+            "peso": 1,
+            "hp": 71,
+            "lp": 6400,
+            "fade": 0.125,
+            "corpo": 3.2,
+            "frequencia": 290
+          },
+          {
+            "fonte": "https://freesound.org/people/mm4wood/sounds/760626/",
+            "inicio": 25.7,
+            "fim": 25.9,
+            "atraso": 0.29,
+            "peso": 0.47,
+            "hp": 105,
+            "lp": 8500,
+            "fade": 0.044,
+            "corpo": 0,
+            "frequencia": 290
+          }
+        ],
+        "picoDbFS": -6.2,
+        "rmsDbFS": -21.78
+      }
+    },
+    {
+      "id": "assembly.inspect",
+      "arquivo": "recursos/acustica/montagem-peca.wav",
+      "autor": "mm4wood",
+      "titulo": "Metal Latch",
+      "fonte": "https://freesound.org/people/mm4wood/sounds/760626/",
+      "licenca": "CC0-1.0",
+      "adquirido": {
+        "url": "https://cdn.freesound.org/previews/760/760626_13862037-hq.mp3",
+        "sha256": "cc2d641a10df2ad98b4d6efd62f6ff2ac5d67609f47433b15d96d29854f84b32",
+        "bytes": 1187840
+      },
+      "camadasAdicionais": [
+        {
+          "autor": "Nox_Sound",
+          "titulo": "Foley_Cloth_Movement_Jacket_96khz.wav",
+          "fonte": "https://freesound.org/people/Nox_Sound/sounds/555307/",
+          "licenca": "CC0-1.0",
+          "adquirido": {
+            "url": "https://cdn.freesound.org/previews/555/555307_9250976-hq.mp3",
+            "sha256": "501d5f517a612f404b490996a3c17db52519b170a1e626bcdf9604cd58528b20",
+            "bytes": 351744
+          }
+        },
+        {
+          "autor": "keus92",
+          "titulo": "drawer_wooden_small_sliding.wav",
+          "fonte": "https://freesound.org/people/keus92/sounds/502771/",
+          "licenca": "CC0-1.0",
+          "adquirido": {
+            "url": "https://cdn.freesound.org/previews/502/502771_3972347-hq.mp3",
+            "sha256": "6f793ff178505e0e77b30a715fbfbc93804be7d24d61ca4ec786fb06423db019",
+            "bytes": 821088
+          }
+        }
+      ],
+      "dataAcervo": "2026-12-03",
+      "distribuicao": {
+        "sha256": "5c017d238250248b301ace660638ed2666b398803bc61172876ba547b483bbcf",
+        "bytes": 62252,
+        "formato": "WAV PCM 16-bit",
+        "segundos": 0.648,
+        "canais": 1,
+        "amostragemHz": 48000,
+        "incluidoEm": [
+          "Git",
+          "Portátil Windows"
+        ]
+      },
+      "edicao": {
+        "ganhoFinalDb": 8.11,
+        "camadas": [
+          {
+            "fonte": "https://freesound.org/people/mm4wood/sounds/760626/",
+            "inicio": 8.2,
+            "fim": 8.4,
+            "atraso": 0,
+            "peso": 0.88,
+            "hp": 98,
+            "lp": 8500,
+            "fade": 0.044,
+            "corpo": 0,
+            "frequencia": 290
+          },
+          {
+            "fonte": "https://freesound.org/people/Nox_Sound/sounds/555307/",
+            "inicio": 12.94,
+            "fim": 13.53,
+            "atraso": 0.058,
+            "peso": 0.57,
+            "hp": 155,
+            "lp": 7000,
+            "fade": 0.1,
+            "corpo": 0,
+            "frequencia": 290
+          },
+          {
+            "fonte": "https://freesound.org/people/keus92/sounds/502771/",
+            "inicio": 10.43,
+            "fim": 10.6,
+            "atraso": 0.23,
+            "peso": 0.29,
+            "hp": 105,
+            "lp": 6100,
+            "fade": 0.044,
+            "corpo": 0,
+            "frequencia": 290
+          }
+        ],
+        "picoDbFS": -7,
+        "rmsDbFS": -28.36
+      }
+    },
+    {
+      "id": "assembly.zoom",
+      "arquivo": "recursos/acustica/montagem-zoom.wav",
+      "autor": "Nox_Sound",
+      "titulo": "Foley_Cloth_Movement_Jacket_96khz.wav",
+      "fonte": "https://freesound.org/people/Nox_Sound/sounds/555307/",
+      "licenca": "CC0-1.0",
+      "adquirido": {
+        "url": "https://cdn.freesound.org/previews/555/555307_9250976-hq.mp3",
+        "sha256": "501d5f517a612f404b490996a3c17db52519b170a1e626bcdf9604cd58528b20",
+        "bytes": 351744
+      },
+      "dataAcervo": "2026-12-03",
+      "distribuicao": {
+        "sha256": "09494b1c47989c1232687a3519625a9125c611461de8c882fdbb0819863e4846",
+        "bytes": 36526,
+        "formato": "WAV PCM 16-bit",
+        "segundos": 0.38,
+        "canais": 1,
+        "amostragemHz": 48000,
+        "incluidoEm": [
+          "Git",
+          "Portátil Windows"
+        ]
+      },
+      "edicao": {
+        "ganhoFinalDb": 0.8,
+        "camadas": [
+          {
+            "fonte": "https://freesound.org/people/Nox_Sound/sounds/555307/",
+            "inicio": 1.93,
+            "fim": 2.31,
+            "atraso": 0,
+            "peso": 1,
+            "hp": 190,
+            "lp": 7700,
+            "fade": 0.079,
+            "corpo": 1.8,
+            "frequencia": 290
+          }
+        ],
+        "picoDbFS": -13.2,
+        "rmsDbFS": -29.68
+      }
+    },
+    {
+      "id": "assembly.view",
+      "arquivo": "recursos/acustica/montagem-vista.wav",
+      "autor": "Nox_Sound",
+      "titulo": "Foley_Cloth_Movement_Jacket_96khz.wav",
+      "fonte": "https://freesound.org/people/Nox_Sound/sounds/555307/",
+      "licenca": "CC0-1.0",
+      "adquirido": {
+        "url": "https://cdn.freesound.org/previews/555/555307_9250976-hq.mp3",
+        "sha256": "501d5f517a612f404b490996a3c17db52519b170a1e626bcdf9604cd58528b20",
+        "bytes": 351744
+      },
+      "camadasAdicionais": [
+        {
+          "autor": "keus92",
+          "titulo": "drawer_wooden_small_sliding.wav",
+          "fonte": "https://freesound.org/people/keus92/sounds/502771/",
+          "licenca": "CC0-1.0",
+          "adquirido": {
+            "url": "https://cdn.freesound.org/previews/502/502771_3972347-hq.mp3",
+            "sha256": "6f793ff178505e0e77b30a715fbfbc93804be7d24d61ca4ec786fb06423db019",
+            "bytes": 821088
+          }
+        }
+      ],
+      "dataAcervo": "2026-12-03",
+      "distribuicao": {
+        "sha256": "054fc2e575c5dff96af82777c0466f0bb77f4953586e355a9145236f334025ce",
+        "bytes": 52846,
+        "formato": "WAV PCM 16-bit",
+        "segundos": 0.55,
+        "canais": 1,
+        "amostragemHz": 48000,
+        "incluidoEm": [
+          "Git",
+          "Portátil Windows"
+        ]
+      },
+      "edicao": {
+        "ganhoFinalDb": 5.21,
+        "camadas": [
+          {
+            "fonte": "https://freesound.org/people/Nox_Sound/sounds/555307/",
+            "inicio": 13.01,
+            "fim": 13.56,
+            "atraso": 0,
+            "peso": 1,
+            "hp": 115,
+            "lp": 7500,
+            "fade": 0.086,
+            "corpo": 3,
+            "frequencia": 290
+          },
+          {
+            "fonte": "https://freesound.org/people/keus92/sounds/502771/",
+            "inicio": 5.42,
+            "fim": 5.56,
+            "atraso": 0.23,
+            "peso": 0.48,
+            "hp": 140,
+            "lp": 6900,
+            "fade": 0.044,
+            "corpo": 0,
+            "frequencia": 290
+          }
+        ],
+        "picoDbFS": -8.8,
+        "rmsDbFS": -26.12
+      }
+    },
+    {
+      "id": "assembly.switch",
+      "arquivo": "recursos/acustica/montagem-troca.wav",
+      "autor": "keus92",
+      "titulo": "drawer_wooden_small_sliding.wav",
+      "fonte": "https://freesound.org/people/keus92/sounds/502771/",
+      "licenca": "CC0-1.0",
+      "adquirido": {
+        "url": "https://cdn.freesound.org/previews/502/502771_3972347-hq.mp3",
+        "sha256": "6f793ff178505e0e77b30a715fbfbc93804be7d24d61ca4ec786fb06423db019",
+        "bytes": 821088
+      },
+      "camadasAdicionais": [
+        {
+          "autor": "mm4wood",
+          "titulo": "Metal Latch",
+          "fonte": "https://freesound.org/people/mm4wood/sounds/760626/",
+          "licenca": "CC0-1.0",
+          "adquirido": {
+            "url": "https://cdn.freesound.org/previews/760/760626_13862037-hq.mp3",
+            "sha256": "cc2d641a10df2ad98b4d6efd62f6ff2ac5d67609f47433b15d96d29854f84b32",
+            "bytes": 1187840
+          }
+        }
+      ],
+      "dataAcervo": "2026-12-03",
+      "distribuicao": {
+        "sha256": "b2a4b9aef4bc37d8cd88c722dea803f7c03cb0aa1deb02fc0fec8b69ae4aa384",
+        "bytes": 47086,
+        "formato": "WAV PCM 16-bit",
+        "segundos": 0.49,
+        "canais": 1,
+        "amostragemHz": 48000,
+        "incluidoEm": [
+          "Git",
+          "Portátil Windows"
+        ]
+      },
+      "edicao": {
+        "ganhoFinalDb": 5.95,
+        "camadas": [
+          {
+            "fonte": "https://freesound.org/people/keus92/sounds/502771/",
+            "inicio": 5.12,
+            "fim": 5.58,
+            "atraso": 0,
+            "peso": 1,
+            "hp": 90,
+            "lp": 7700,
+            "fade": 0.044,
+            "corpo": 1.8,
+            "frequencia": 290
+          },
+          {
+            "fonte": "https://freesound.org/people/mm4wood/sounds/760626/",
+            "inicio": 10.34,
+            "fim": 10.56,
+            "atraso": 0.27,
+            "peso": 0.63,
+            "hp": 124,
+            "lp": 8400,
+            "fade": 0.044,
+            "corpo": 0,
+            "frequencia": 290
+          }
+        ],
+        "picoDbFS": -7.8,
+        "rmsDbFS": -27.3
+      }
+    },
+    {
+      "id": "assembly.return",
+      "arquivo": "recursos/acustica/montagem-retorno.wav",
+      "autor": "keus92",
+      "titulo": "drawer_wooden_small_sliding.wav",
+      "fonte": "https://freesound.org/people/keus92/sounds/502771/",
+      "licenca": "CC0-1.0",
+      "adquirido": {
+        "url": "https://cdn.freesound.org/previews/502/502771_3972347-hq.mp3",
+        "sha256": "6f793ff178505e0e77b30a715fbfbc93804be7d24d61ca4ec786fb06423db019",
+        "bytes": 821088
+      },
+      "camadasAdicionais": [
+        {
+          "autor": "Nox_Sound",
+          "titulo": "Foley_Cloth_Movement_Jacket_96khz.wav",
+          "fonte": "https://freesound.org/people/Nox_Sound/sounds/555307/",
+          "licenca": "CC0-1.0",
+          "adquirido": {
+            "url": "https://cdn.freesound.org/previews/555/555307_9250976-hq.mp3",
+            "sha256": "501d5f517a612f404b490996a3c17db52519b170a1e626bcdf9604cd58528b20",
+            "bytes": 351744
+          }
+        }
+      ],
+      "dataAcervo": "2026-12-03",
+      "distribuicao": {
+        "sha256": "43bfa484822645d5486f80362c7d3d84fc04a8a7d69c22f009a2a0af57649377",
+        "bytes": 50926,
+        "formato": "WAV PCM 16-bit",
+        "segundos": 0.53,
+        "canais": 1,
+        "amostragemHz": 48000,
+        "incluidoEm": [
+          "Git",
+          "Portátil Windows"
+        ]
+      },
+      "edicao": {
+        "ganhoFinalDb": 6.4,
+        "camadas": [
+          {
+            "fonte": "https://freesound.org/people/keus92/sounds/502771/",
+            "inicio": 5.72,
+            "fim": 6.25,
+            "atraso": 0,
+            "peso": 1,
+            "hp": 87,
+            "lp": 5900,
+            "fade": 0.095,
+            "corpo": 2.7,
+            "frequencia": 290
+          },
+          {
+            "fonte": "https://freesound.org/people/Nox_Sound/sounds/555307/",
+            "inicio": 0.31,
+            "fim": 0.58,
+            "atraso": 0.025,
+            "peso": 0.45,
+            "hp": 120,
+            "lp": 6250,
+            "fade": 0.044,
+            "corpo": 0,
+            "frequencia": 290
+          }
+        ],
+        "picoDbFS": -7.6,
+        "rmsDbFS": -29.26
+      }
+    },
+    {
+      "id": "assembly.exit",
+      "arquivo": "recursos/acustica/montagem-saida.wav",
+      "autor": "Nox_Sound",
+      "titulo": "Foley_Cloth_Movement_Jacket_96khz.wav",
+      "fonte": "https://freesound.org/people/Nox_Sound/sounds/555307/",
+      "licenca": "CC0-1.0",
+      "adquirido": {
+        "url": "https://cdn.freesound.org/previews/555/555307_9250976-hq.mp3",
+        "sha256": "501d5f517a612f404b490996a3c17db52519b170a1e626bcdf9604cd58528b20",
+        "bytes": 351744
+      },
+      "camadasAdicionais": [
+        {
+          "autor": "mm4wood",
+          "titulo": "Metal Latch",
+          "fonte": "https://freesound.org/people/mm4wood/sounds/760626/",
+          "licenca": "CC0-1.0",
+          "adquirido": {
+            "url": "https://cdn.freesound.org/previews/760/760626_13862037-hq.mp3",
+            "sha256": "cc2d641a10df2ad98b4d6efd62f6ff2ac5d67609f47433b15d96d29854f84b32",
+            "bytes": 1187840
+          }
+        }
+      ],
+      "dataAcervo": "2026-12-03",
+      "distribuicao": {
+        "sha256": "c234e6928aca101ff8fc6e6415ff92ea222eba7b97ee9298a4720b7625f92ce3",
+        "bytes": 94126,
+        "formato": "WAV PCM 16-bit",
+        "segundos": 0.98,
+        "canais": 1,
+        "amostragemHz": 48000,
+        "incluidoEm": [
+          "Git",
+          "Portátil Windows"
+        ]
+      },
+      "edicao": {
+        "ganhoFinalDb": 4.2,
+        "camadas": [
+          {
+            "fonte": "https://freesound.org/people/Nox_Sound/sounds/555307/",
+            "inicio": 15.8,
+            "fim": 16.78,
+            "atraso": 0,
+            "peso": 1,
+            "hp": 135,
+            "lp": 5600,
+            "fade": 0.19,
+            "corpo": 1.3,
+            "frequencia": 290
+          },
+          {
+            "fonte": "https://freesound.org/people/mm4wood/sounds/760626/",
+            "inicio": 3.205,
+            "fim": 3.39,
+            "atraso": 0.05,
+            "peso": 0.33,
+            "hp": 130,
+            "lp": 5500,
+            "fade": 0.044,
+            "corpo": 0,
+            "frequencia": 290
+          }
+        ],
+        "picoDbFS": -9.8,
+        "rmsDbFS": -24.9
       }
     }
   ]

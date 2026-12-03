@@ -43,18 +43,19 @@ test("os perfis seguem área, inspeção e bypass", () => {
   assert.equal(escolherArea({ pagina: "estacao", ambiente: true }), "ambiente");
   assert.equal(escolherArea({ pagina: "santuario", inspecao: true }), "inspecao");
   assert.equal(perfilDaSala({ ativa: true, area: "estacao" }).decibeis, 0);
-  assert.equal(perfilDaSala({ ativa: true, area: "ambiente" }).corte, 7900);
+  const sala = perfilDaSala({ ativa: true, area: "ambiente" });
+  assert.ok(sala.corte < 3000 && sala.wet > .45 && sala.posicao > 0);
   assert.equal(perfilDaSala({ ativa: false, area: "ambiente" }).wet, 0);
 });
 
-test("convolução indisponível preserva o ramo seco com ganho e filtro de perspectiva", async () => {
+test("convolução indisponível preserva a caixa filtrada e o bypass integral", async () => {
   const ctx = contexto();
   ctx.createConvolver = () => { throw Error("sem convolver"); };
   const mistura = criarMistura(ctx, no(), no(), { obter: async () => ({}) }, rampa);
   mistura.ajustar(perfilDaSala({ ativa: true, area: "ambiente" }));
   await esperar();
   assert.deepEqual(mistura.obterEstado(), {
-    proporcao: 0, indisponivel: true, corte: 7900, decibeis: -2.4, direto: false,
+    proporcao: 0, indisponivel: true, corte: 2400, decibeis: 1.3, direto: false,
   });
   mistura.ajustar(perfilDaSala({ ativa: false, area: "ambiente" }));
   assert.ok(mistura.obterEstado().direto);
@@ -71,7 +72,7 @@ test("o carregamento tardio da resposta de impulso respeita o último pedido", a
   await esperar();
   assert.equal(mistura.obterEstado().proporcao, 0);
   mistura.ajustar(perfilDaSala({ ativa: true, area: "santuario" }));
-  assert.equal(mistura.obterEstado().proporcao, .085);
+  assert.equal(mistura.obterEstado().proporcao, .43);
   mistura.encerrar();
 });
 
@@ -135,6 +136,26 @@ test("uma amostra pendente perde validade se a fonte mudar ou a telemetria ficar
   await esperar();
   assert.equal(mixer.obterEstado().vozes, 0);
   assert.equal(mixer.obterEstado().fonte, "simulador");
+  mixer.encerrar();
+});
+
+test("a montagem descarta um gesto atrasado e limita a repetição do zoom", async () => {
+  const ctx = contexto();
+  let liberar;
+  const amostra = new Promise(resolver => { liberar = resolver; });
+  const mixer = criarPaisagem(ctx, { interface: no(), ambiente: no(), hardware: no() }, {
+    obter: arquivo => arquivo === "montagem-entrada.wav" ? amostra : Promise.resolve({}),
+  }, assert.fail);
+  mixer.ajustar(opcoes());
+  const entrada = mixer.tocar("montagem-entrada");
+  assert.equal(await mixer.tocar("montagem-zoom"), true);
+  ctx.currentTime += .12;
+  assert.equal(await mixer.tocar("montagem-zoom"), false);
+  liberar({});
+  assert.equal(await entrada, false);
+  assert.equal(mixer.obterEstado().vozes, 1);
+  mixer.ajustar(opcoes({ efeitosLigados: false }));
+  assert.equal(mixer.obterEstado().vozes, 0);
   mixer.encerrar();
 });
 

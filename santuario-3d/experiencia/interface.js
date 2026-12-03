@@ -167,6 +167,7 @@ function abrirMenu(origem) {
   }
   menu.hidden=false;
   menu.querySelector("button")?.focus({preventScroll:true});
+  if(origem===componentes) somDaMontagem("selecao");
 }
 function hud(visivel) {
   fecharMenu();
@@ -299,6 +300,10 @@ function prepararTransicao(alvo) {
   document.body.dataset.expTroca=estado.atual.tela==="santuario" ? "entrada"
     : alvo.tela==="santuario" ? "saida" : "vista";
 }
+function somDaMontagem(acao) {
+  document.dispatchEvent(new CustomEvent("eventohorta",{detail:{tipo:"montagem",acao}}));
+}
+
 async function mover(evento) {
   const focoMenu=document.activeElement;
   fecharMenu();
@@ -309,6 +314,7 @@ async function mover(evento) {
   if(evento.tipo==="zoom") {
     raiz.style.setProperty("--exp-zoom",estado.atual.zoom);
     posicionar();
+    if(estado.atual.zoom!==origem.zoom) somDaMontagem("zoom");
     if(menu.contains(focoMenu)) vistas.focus({preventScroll:true});
     return;
   }
@@ -336,6 +342,11 @@ async function mover(evento) {
     if(!manter()) return;
     estado=mudarExperiencia(estado,{tipo:"pronto",revisao});
     aplicar(img,foto,origem);
+    if(evento.tipo==="explorar") somDaMontagem("entrada");
+    if(evento.tipo==="inspecionar") somDaMontagem("peca");
+    if(evento.tipo==="capitulo") somDaMontagem("troca");
+    if(evento.tipo==="vista" && alvo.vista!==origem.vista) somDaMontagem("vista");
+    if(evento.tipo==="voltar") somDaMontagem(alvo.tela==="bancada"?"retorno":"saida");
     escrever("experiencia-status","");
     if(animar) {
       animacao.cancel();
