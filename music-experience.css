@@ -272,7 +272,7 @@ html body[data-edicao="living"] #mini-player:has(> #crystal-player-layout):not([
   position: fixed;
   inset: var(--crystal-y, 70px) auto auto var(--crystal-x, 14px);
   z-index: 1698;
-  width: var(--crystal-limite, 350px);
+  width: var(--crystal-limite, 380px);
   min-height: 0;
   padding: 0;
   overflow: visible;
@@ -317,12 +317,12 @@ html body[data-edicao="living"] #mini-player[data-expandido="true"] .crystal-pla
   width: 100%;
   box-sizing: border-box;
   display: grid;
-  --crystal-capa: clamp(42px, calc(var(--crystal-altura-dock, 74px) - 20px), 54px);
+  --crystal-capa: clamp(42px, calc(var(--crystal-altura-dock, 80px) - 20px), 58px);
   align-items: center;
   grid-template-columns: var(--crystal-capa) minmax(0, 1fr) 38px;
   grid-template-rows: 1fr 10px;
   grid-template-areas: "arte meta play" "arte barra play";
-  height: var(--crystal-altura-dock, 74px);
+  height: var(--crystal-altura-dock, 80px);
   max-height: var(--crystal-altura, 100dvh);
   gap: 0 11px;
   padding: 10px 11px 10px var(--crystal-recuo-capa);

@@ -1,5 +1,5 @@
 html body[data-edicao="living"] nav.dock-principal.lm-vidro {
-  --dock-altura: 74px;
+  --dock-altura: 80px;
   --dock-largura: 384px;
   --dock-inset: 8px;
   --dock-letra: .95rem;
@@ -17,7 +17,7 @@ html body[data-edicao="living"] nav.dock-principal.lm-vidro {
 }
 
 html body[data-edicao="living"] nav.dock-principal[data-tamanho="compacto"] {
-  --dock-altura: 62px;
+  --dock-altura: 66px;
   --dock-largura: 328px;
   --dock-inset: 7px;
   --dock-letra: .84rem;
@@ -25,7 +25,7 @@ html body[data-edicao="living"] nav.dock-principal[data-tamanho="compacto"] {
 }
 
 html body[data-edicao="living"] nav.dock-principal[data-tamanho="grande"] {
-  --dock-altura: 78px;
+  --dock-altura: 84px;
   --dock-largura: 408px;
   --dock-inset: 9px;
   --dock-letra: 1rem;
@@ -526,7 +526,7 @@ html:is([data-transparencias-ativas="false"],[data-efeitos-fundo-ativos="false"]
 
 @media (max-width: 680px), (max-height: 660px) {
   html body[data-edicao="living"] nav.dock-principal.lm-vidro {
-    --dock-altura: 62px;
+    --dock-altura: 66px;
     --dock-inset: 6px;
     --dock-letra: clamp(.7rem, 2.25vw, .84rem);
     --dock-icone: 17px;
