@@ -226,3 +226,8 @@ O portátil publicado é a candidata `v1.2.0-beta.2`, com runtime `1f748e7`. Os 
 - Branch local horta-acoustic-experience, base Music Experience ee64cda com árvore limpa. A suíte de base passou 54/54 (Node 22.16). Uma cópia destacada da base sustenta as comparações.
 - O áudio atual tem um AudioContext e um MediaElementAudioSource para a Estação. Os SFX, o ar da abertura e a resposta de impulso atuais são sintéticos. O ambiente anterior só existe na abertura. A revisão substitui essas fontes, mantém a sessão musical e consome telemetria somente pelo evento de leitura consolidada.
 - Próxima ação: concluir a triagem com licenças por gravação, medir a base e preparar a captura da saída real do mixer.
+
+## Acoustic Experience — lote B
+- Curadoria com páginas individuais e licenças verificadas. Seleção de Melia Roger (Mata Atlântica, dia e noite), Hear_it_use_it (vento/folhas, CC BY 4.0), samwd (fauna de entardecer), madeira, vidro, água de PDSounds e uma resposta de impulso real. A avaliação técnica usou duração, forma de onda, nível estéreo e potencial de repetição. A audição crítica humana permanece pendente.
+- A aquisição usou WAV/OGG aberto quando disponível e o áudio de audição público para Freesound. Os recortes e hashes estão em audio-assets.json. Ferramentas de preparação ficaram fora do repositório e não são dependências do aplicativo.
+- Próxima ação: testar o motor dos gestos, da paisagem e das perspectivas no mesmo AudioContext da Music Experience.

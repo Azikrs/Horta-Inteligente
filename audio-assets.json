@@ -1,0 +1,745 @@
+{
+  "arquivos": [
+    {
+      "id": "ambience.day.base",
+      "arquivo": "recursos/acustica/dia.ogg",
+      "autor": "Melia Roger",
+      "titulo": "Calm atmosphere with turtledoves and crickets",
+      "fonte": "https://freesound.org/people/MeliaRoger/sounds/586171/",
+      "licenca": "CC0-1.0",
+      "dataAcervo": "2026-12-03",
+      "adquirido": {
+        "url": "https://cdn.freesound.org/previews/586/586171_13222620-hq.mp3",
+        "sha256": "8c5f53f5e6a6af57bbaa5b4ea9d210ff3ca8479ec5e7d910e587b79fd2a93739",
+        "bytes": 3000000
+      },
+      "distribuicao": {
+        "sha256": "00b50a8ebdbba5ecf83b75b496e177f2b0230c09a82cb9635e4f66610eb25bb6",
+        "bytes": 1643508,
+        "formato": "Ogg Vorbis",
+        "segundos": 106.0,
+        "canais": 2,
+        "amostragemHz": 48000,
+        "incluidoEm": [
+          "Git",
+          "Portátil Windows"
+        ]
+      },
+      "edicao": {
+        "inicioSegundos": 12,
+        "fimSegundos": 124,
+        "sobreposicaoSegundos": 6,
+        "passaAltasHz": 52,
+        "passaBaixasHz": 11200,
+        "fadeEntradaSegundos": 0,
+        "fadeSaidaSegundos": 0,
+        "ganhoDb": 25.15,
+        "tetoLocalComRampa": true,
+        "picoDbFS": -8.18,
+        "rmsDbFS": -25.18
+      }
+    },
+    {
+      "id": "ambience.dusk.base",
+      "arquivo": "recursos/acustica/entardecer.ogg",
+      "autor": "Hear_it_use_it",
+      "titulo": "Wind in Pine Trees, Soft Rustle, Slaley Forest, ORTF Stereo",
+      "fonte": "https://freesound.org/people/Hear_it_use_it/sounds/849627/",
+      "licenca": "CC-BY-4.0",
+      "dataAcervo": "2026-12-03",
+      "adquirido": {
+        "url": "https://cdn.freesound.org/previews/849/849627_18634554-hq.mp3",
+        "sha256": "ebcc95b310d4826cda1362ab3800f1cabbaaf14be6d668baf922a577c10e285e",
+        "bytes": 3300000
+      },
+      "distribuicao": {
+        "sha256": "55b271889f2dd8d920ca3a8e5c723caed69050485fa76f60d6658cb66ef2d6d9",
+        "bytes": 1460301,
+        "formato": "Ogg Vorbis",
+        "segundos": 111.0,
+        "canais": 2,
+        "amostragemHz": 48000,
+        "incluidoEm": [
+          "Git",
+          "Portátil Windows"
+        ]
+      },
+      "edicao": {
+        "inicioSegundos": 14,
+        "fimSegundos": 132,
+        "sobreposicaoSegundos": 7,
+        "passaAltasHz": 67,
+        "passaBaixasHz": 8500,
+        "fadeEntradaSegundos": 0,
+        "fadeSaidaSegundos": 0,
+        "ganhoDb": 13.92,
+        "tetoLocalComRampa": true,
+        "picoDbFS": -9.37,
+        "rmsDbFS": -23.91
+      }
+    },
+    {
+      "id": "ambience.night.base",
+      "arquivo": "recursos/acustica/noite.ogg",
+      "autor": "Melia Roger",
+      "titulo": "Serrinha do Alambari very calm night",
+      "fonte": "https://freesound.org/people/MeliaRoger/sounds/586172/",
+      "licenca": "CC0-1.0",
+      "dataAcervo": "2026-12-03",
+      "adquirido": {
+        "url": "https://cdn.freesound.org/previews/586/586172_13222620-hq.mp3",
+        "sha256": "5918d6d319e3d2e0da031ddf23b0f9f31c2359aa259e7f15543f0ecfcd218a5a",
+        "bytes": 4200000
+      },
+      "distribuicao": {
+        "sha256": "8c7de0c1b1abc029b88dd39acdd2956de5a7444c39146ea2cd6a0ec606e0520f",
+        "bytes": 2357817,
+        "formato": "Ogg Vorbis",
+        "segundos": 148.0,
+        "canais": 2,
+        "amostragemHz": 48000,
+        "incluidoEm": [
+          "Git",
+          "Portátil Windows"
+        ]
+      },
+      "edicao": {
+        "inicioSegundos": 12,
+        "fimSegundos": 168,
+        "sobreposicaoSegundos": 8,
+        "passaAltasHz": 83,
+        "passaBaixasHz": 7600,
+        "fadeEntradaSegundos": 0,
+        "fadeSaidaSegundos": 0,
+        "ganhoDb": 16.61,
+        "tetoLocalComRampa": true,
+        "picoDbFS": -11.06,
+        "rmsDbFS": -29.11
+      }
+    },
+    {
+      "id": "ambience.day.bird.01",
+      "arquivo": "recursos/acustica/ave-1.wav",
+      "autor": "Melia Roger",
+      "titulo": "Calm atmosphere with turtledoves and crickets",
+      "fonte": "https://freesound.org/people/MeliaRoger/sounds/586171/",
+      "licenca": "CC0-1.0",
+      "dataAcervo": "2026-12-03",
+      "adquirido": {
+        "url": "https://cdn.freesound.org/previews/586/586171_13222620-hq.mp3",
+        "sha256": "8c5f53f5e6a6af57bbaa5b4ea9d210ff3ca8479ec5e7d910e587b79fd2a93739",
+        "bytes": 3000000
+      },
+      "distribuicao": {
+        "sha256": "7e7de4411325b3ad9de32794ba3e6ecbd210855876edb88952c58a201932394b",
+        "bytes": 486478,
+        "formato": "WAV PCM 16-bit",
+        "segundos": 3.8,
+        "canais": 2,
+        "amostragemHz": 32000,
+        "incluidoEm": [
+          "Git",
+          "Portátil Windows"
+        ]
+      },
+      "edicao": {
+        "inicioSegundos": 5.7,
+        "fimSegundos": 9.5,
+        "sobreposicaoSegundos": 0,
+        "passaAltasHz": 180,
+        "passaBaixasHz": 8500,
+        "fadeEntradaSegundos": 0.16,
+        "fadeSaidaSegundos": 0.18,
+        "ganhoDb": 17.85,
+        "tetoLocalComRampa": false,
+        "picoDbFS": -11.06,
+        "rmsDbFS": -27.07
+      }
+    },
+    {
+      "id": "ambience.day.bird.02",
+      "arquivo": "recursos/acustica/ave-2.wav",
+      "autor": "Melia Roger",
+      "titulo": "Calm atmosphere with turtledoves and crickets",
+      "fonte": "https://freesound.org/people/MeliaRoger/sounds/586171/",
+      "licenca": "CC0-1.0",
+      "dataAcervo": "2026-12-03",
+      "adquirido": {
+        "url": "https://cdn.freesound.org/previews/586/586171_13222620-hq.mp3",
+        "sha256": "8c5f53f5e6a6af57bbaa5b4ea9d210ff3ca8479ec5e7d910e587b79fd2a93739",
+        "bytes": 3000000
+      },
+      "distribuicao": {
+        "sha256": "dd48d3fc93e300c3dd7a788eeb4be8d1ad5500726b18f434942187d7640590dd",
+        "bytes": 537678,
+        "formato": "WAV PCM 16-bit",
+        "segundos": 4.2,
+        "canais": 2,
+        "amostragemHz": 32000,
+        "incluidoEm": [
+          "Git",
+          "Portátil Windows"
+        ]
+      },
+      "edicao": {
+        "inicioSegundos": 22.0,
+        "fimSegundos": 26.2,
+        "sobreposicaoSegundos": 0,
+        "passaAltasHz": 180,
+        "passaBaixasHz": 8500,
+        "fadeEntradaSegundos": 0.16,
+        "fadeSaidaSegundos": 0.18,
+        "ganhoDb": 20.81,
+        "tetoLocalComRampa": false,
+        "picoDbFS": -11.06,
+        "rmsDbFS": -29.21
+      }
+    },
+    {
+      "id": "ambience.leaf.01",
+      "arquivo": "recursos/acustica/folha-1.wav",
+      "autor": "Hear_it_use_it",
+      "titulo": "Wind in Pine Trees, Soft Rustle, Slaley Forest, ORTF Stereo",
+      "fonte": "https://freesound.org/people/Hear_it_use_it/sounds/849627/",
+      "licenca": "CC-BY-4.0",
+      "dataAcervo": "2026-12-03",
+      "adquirido": {
+        "url": "https://cdn.freesound.org/previews/849/849627_18634554-hq.mp3",
+        "sha256": "ebcc95b310d4826cda1362ab3800f1cabbaaf14be6d668baf922a577c10e285e",
+        "bytes": 3300000
+      },
+      "distribuicao": {
+        "sha256": "1dd2a84fc738264af3127c809c343d620919c77f50c53e163578e3c0b727f9e6",
+        "bytes": 665678,
+        "formato": "WAV PCM 16-bit",
+        "segundos": 5.2,
+        "canais": 2,
+        "amostragemHz": 32000,
+        "incluidoEm": [
+          "Git",
+          "Portátil Windows"
+        ]
+      },
+      "edicao": {
+        "inicioSegundos": 29.6,
+        "fimSegundos": 34.8,
+        "sobreposicaoSegundos": 0,
+        "passaAltasHz": 135,
+        "passaBaixasHz": 7500,
+        "fadeEntradaSegundos": 0.16,
+        "fadeSaidaSegundos": 0.18,
+        "ganhoDb": 10.69,
+        "tetoLocalComRampa": false,
+        "picoDbFS": -14.47,
+        "rmsDbFS": -27.96
+      }
+    },
+    {
+      "id": "ambience.leaf.02",
+      "arquivo": "recursos/acustica/folha-2.wav",
+      "autor": "Hear_it_use_it",
+      "titulo": "Wind in Pine Trees, Soft Rustle, Slaley Forest, ORTF Stereo",
+      "fonte": "https://freesound.org/people/Hear_it_use_it/sounds/849627/",
+      "licenca": "CC-BY-4.0",
+      "dataAcervo": "2026-12-03",
+      "adquirido": {
+        "url": "https://cdn.freesound.org/previews/849/849627_18634554-hq.mp3",
+        "sha256": "ebcc95b310d4826cda1362ab3800f1cabbaaf14be6d668baf922a577c10e285e",
+        "bytes": 3300000
+      },
+      "distribuicao": {
+        "sha256": "c449f14649668cd7c16570eaa116914040049cc8f217f341e0a4ccafed0741d7",
+        "bytes": 844878,
+        "formato": "WAV PCM 16-bit",
+        "segundos": 6.6,
+        "canais": 2,
+        "amostragemHz": 32000,
+        "incluidoEm": [
+          "Git",
+          "Portátil Windows"
+        ]
+      },
+      "edicao": {
+        "inicioSegundos": 73.0,
+        "fimSegundos": 79.6,
+        "sobreposicaoSegundos": 0,
+        "passaAltasHz": 155,
+        "passaBaixasHz": 6500,
+        "fadeEntradaSegundos": 0.16,
+        "fadeSaidaSegundos": 0.18,
+        "ganhoDb": 8.86,
+        "tetoLocalComRampa": false,
+        "picoDbFS": -14.65,
+        "rmsDbFS": -27.96
+      }
+    },
+    {
+      "id": "ambience.dusk.fauna",
+      "arquivo": "recursos/acustica/fauna-entardecer.wav",
+      "autor": "samwd",
+      "titulo": "Mineiros Brasil selva - 6.12.17 - dusk chorus - cicadas n birds.wav",
+      "fonte": "https://freesound.org/people/samwd/sounds/414411/",
+      "licenca": "CC0-1.0",
+      "dataAcervo": "2026-12-03",
+      "adquirido": {
+        "url": "https://cdn.freesound.org/previews/414/414411_2677090-hq.mp3",
+        "sha256": "98d9b4ebde6952815a54dc29c20bb50e51ae1340a8021c7e4d41eae46d142799",
+        "bytes": 551643
+      },
+      "distribuicao": {
+        "sha256": "eed1ee89ceadb148c35ff4b8dbc454b57c42168a4c6d6268db323d3c4c14fc7a",
+        "bytes": 960078,
+        "formato": "WAV PCM 16-bit",
+        "segundos": 7.5,
+        "canais": 2,
+        "amostragemHz": 32000,
+        "incluidoEm": [
+          "Git",
+          "Portátil Windows"
+        ]
+      },
+      "edicao": {
+        "inicioSegundos": 12.4,
+        "fimSegundos": 19.9,
+        "sobreposicaoSegundos": 0,
+        "passaAltasHz": 150,
+        "passaBaixasHz": 6700,
+        "fadeEntradaSegundos": 0.16,
+        "fadeSaidaSegundos": 0.18,
+        "ganhoDb": 5.95,
+        "tetoLocalComRampa": false,
+        "picoDbFS": -12.4,
+        "rmsDbFS": -29.41
+      }
+    },
+    {
+      "id": "hardware.water.loop",
+      "arquivo": "recursos/acustica/agua.ogg",
+      "autor": "stephan",
+      "titulo": "Water flowing, pouring, trickling",
+      "fonte": "https://commons.wikimedia.org/wiki/File:Water_flowing_pouring_trickling.ogg",
+      "licenca": "PDSounds / domínio público",
+      "dataAcervo": "2026-12-03",
+      "adquirido": {
+        "url": "https://upload.wikimedia.org/wikipedia/commons/4/4f/Water_flowing_pouring_trickling.ogg",
+        "sha256": "39b32876bab48f0ed3626ffb88eb65c66f0b4d884332f7b5613d44ed62f7f924",
+        "bytes": 4765503
+      },
+      "distribuicao": {
+        "sha256": "497637ac2486b873a996b46d80323d01dd8dc721816fb4b64e6228557ba8d72f",
+        "bytes": 244456,
+        "formato": "Ogg Vorbis",
+        "segundos": 15.7,
+        "canais": 2,
+        "amostragemHz": 48000,
+        "incluidoEm": [
+          "Git",
+          "Portátil Windows"
+        ]
+      },
+      "edicao": {
+        "inicioSegundos": 24.1,
+        "fimSegundos": 42.1,
+        "sobreposicaoSegundos": 2.3,
+        "passaAltasHz": 101,
+        "passaBaixasHz": 8600,
+        "fadeEntradaSegundos": 0,
+        "fadeSaidaSegundos": 0,
+        "ganhoDb": 6.78,
+        "tetoLocalComRampa": true,
+        "picoDbFS": -9.37,
+        "rmsDbFS": -28.68
+      }
+    },
+    {
+      "id": "ui.contact.01",
+      "arquivo": "recursos/acustica/toque-1.wav",
+      "autor": "deadrobotmusic",
+      "titulo": "Random Wooden Stick",
+      "fonte": "https://freesound.org/people/deadrobotmusic/sounds/609943/",
+      "licenca": "CC0-1.0",
+      "dataAcervo": "2026-12-03",
+      "adquirido": {
+        "url": "https://cdn.freesound.org/previews/609/609943_11532701-hq.mp3",
+        "sha256": "5eb9fc9c028beea7f6bb4a797c88c4f8a296351010db167ed86c8ecf647869e8",
+        "bytes": 373363
+      },
+      "distribuicao": {
+        "sha256": "2b7165c253ed8aeae159fe57ffbf9b51f277a85fab0fa853417b79acdf5e1d3d",
+        "bytes": 7630,
+        "formato": "WAV PCM 16-bit",
+        "segundos": 0.118,
+        "canais": 1,
+        "amostragemHz": 32000,
+        "incluidoEm": [
+          "Git",
+          "Portátil Windows"
+        ]
+      },
+      "edicao": {
+        "inicioSegundos": 2.705,
+        "fimSegundos": 2.823,
+        "sobreposicaoSegundos": 0,
+        "passaAltasHz": 115,
+        "passaBaixasHz": 7900,
+        "fadeEntradaSegundos": 0.004,
+        "fadeSaidaSegundos": 0.034,
+        "ganhoDb": 6.65,
+        "tetoLocalComRampa": false,
+        "picoDbFS": -11.37,
+        "rmsDbFS": -35.54
+      }
+    },
+    {
+      "id": "ui.contact.02",
+      "arquivo": "recursos/acustica/toque-2.wav",
+      "autor": "deadrobotmusic",
+      "titulo": "Random Wooden Stick",
+      "fonte": "https://freesound.org/people/deadrobotmusic/sounds/609943/",
+      "licenca": "CC0-1.0",
+      "dataAcervo": "2026-12-03",
+      "adquirido": {
+        "url": "https://cdn.freesound.org/previews/609/609943_11532701-hq.mp3",
+        "sha256": "5eb9fc9c028beea7f6bb4a797c88c4f8a296351010db167ed86c8ecf647869e8",
+        "bytes": 373363
+      },
+      "distribuicao": {
+        "sha256": "805c1baa3a4f32cbbb7883df368287895788c1c6f6a865ca39bcfc4ef34a0518",
+        "bytes": 7374,
+        "formato": "WAV PCM 16-bit",
+        "segundos": 0.114,
+        "canais": 1,
+        "amostragemHz": 32000,
+        "incluidoEm": [
+          "Git",
+          "Portátil Windows"
+        ]
+      },
+      "edicao": {
+        "inicioSegundos": 0.552,
+        "fimSegundos": 0.666,
+        "sobreposicaoSegundos": 0,
+        "passaAltasHz": 115,
+        "passaBaixasHz": 7900,
+        "fadeEntradaSegundos": 0.004,
+        "fadeSaidaSegundos": 0.034,
+        "ganhoDb": 12.75,
+        "tetoLocalComRampa": false,
+        "picoDbFS": -11.37,
+        "rmsDbFS": -32.67
+      }
+    },
+    {
+      "id": "ui.navigation",
+      "arquivo": "recursos/acustica/navegacao.wav",
+      "autor": "deadrobotmusic",
+      "titulo": "Random Wooden Stick",
+      "fonte": "https://freesound.org/people/deadrobotmusic/sounds/609943/",
+      "licenca": "CC0-1.0",
+      "dataAcervo": "2026-12-03",
+      "adquirido": {
+        "url": "https://cdn.freesound.org/previews/609/609943_11532701-hq.mp3",
+        "sha256": "5eb9fc9c028beea7f6bb4a797c88c4f8a296351010db167ed86c8ecf647869e8",
+        "bytes": 373363
+      },
+      "distribuicao": {
+        "sha256": "b2096dc6d4465c35d951c1413d12ec992aca85d9577c168f4bff635870a4a429",
+        "bytes": 15950,
+        "formato": "WAV PCM 16-bit",
+        "segundos": 0.248,
+        "canais": 1,
+        "amostragemHz": 32000,
+        "incluidoEm": [
+          "Git",
+          "Portátil Windows"
+        ]
+      },
+      "edicao": {
+        "inicioSegundos": 3.713,
+        "fimSegundos": 3.961,
+        "sobreposicaoSegundos": 0,
+        "passaAltasHz": 115,
+        "passaBaixasHz": 6850,
+        "fadeEntradaSegundos": 0.004,
+        "fadeSaidaSegundos": 0.034,
+        "ganhoDb": 3.8,
+        "tetoLocalComRampa": false,
+        "picoDbFS": -11.7,
+        "rmsDbFS": -37.39
+      }
+    },
+    {
+      "id": "ui.open",
+      "arquivo": "recursos/acustica/abrir.wav",
+      "autor": "qubodup",
+      "titulo": "Metal and Glass",
+      "fonte": "https://freesound.org/people/qubodup/sounds/185596/",
+      "licenca": "CC0-1.0",
+      "dataAcervo": "2026-12-03",
+      "adquirido": {
+        "url": "https://cdn.freesound.org/previews/185/185596_71257-hq.mp3",
+        "sha256": "f6745b1f04ce222f53d1ae431bd0e19a38edcb5c4cdbbbf78c44d9541e49ec91",
+        "bytes": 1200000
+      },
+      "distribuicao": {
+        "sha256": "f7e8a1a05e7d8f19ee4def087bb26f3f767f8e5bee92536b0f4ea0e7b329f5e5",
+        "bytes": 17806,
+        "formato": "WAV PCM 16-bit",
+        "segundos": 0.277,
+        "canais": 1,
+        "amostragemHz": 32000,
+        "incluidoEm": [
+          "Git",
+          "Portátil Windows"
+        ]
+      },
+      "edicao": {
+        "inicioSegundos": 5.427,
+        "fimSegundos": 5.704,
+        "sobreposicaoSegundos": 0,
+        "passaAltasHz": 165,
+        "passaBaixasHz": 7250,
+        "fadeEntradaSegundos": 0.004,
+        "fadeSaidaSegundos": 0.034,
+        "ganhoDb": 8.18,
+        "tetoLocalComRampa": false,
+        "picoDbFS": -10.46,
+        "rmsDbFS": -29.41
+      }
+    },
+    {
+      "id": "ui.close",
+      "arquivo": "recursos/acustica/fechar.wav",
+      "autor": "deadrobotmusic",
+      "titulo": "Random Wooden Stick",
+      "fonte": "https://freesound.org/people/deadrobotmusic/sounds/609943/",
+      "licenca": "CC0-1.0",
+      "dataAcervo": "2026-12-03",
+      "adquirido": {
+        "url": "https://cdn.freesound.org/previews/609/609943_11532701-hq.mp3",
+        "sha256": "5eb9fc9c028beea7f6bb4a797c88c4f8a296351010db167ed86c8ecf647869e8",
+        "bytes": 373363
+      },
+      "distribuicao": {
+        "sha256": "a9f0b665d3033f9d8f9e563d7e30bbab803efc09d68f22f9b336845a9367280d",
+        "bytes": 16526,
+        "formato": "WAV PCM 16-bit",
+        "segundos": 0.257,
+        "canais": 1,
+        "amostragemHz": 32000,
+        "incluidoEm": [
+          "Git",
+          "Portátil Windows"
+        ]
+      },
+      "edicao": {
+        "inicioSegundos": 7.306,
+        "fimSegundos": 7.563,
+        "sobreposicaoSegundos": 0,
+        "passaAltasHz": 120,
+        "passaBaixasHz": 6700,
+        "fadeEntradaSegundos": 0.004,
+        "fadeSaidaSegundos": 0.034,
+        "ganhoDb": 9.27,
+        "tetoLocalComRampa": false,
+        "picoDbFS": -11.06,
+        "rmsDbFS": -37.44
+      }
+    },
+    {
+      "id": "ui.toggle.on",
+      "arquivo": "recursos/acustica/ligar.wav",
+      "autor": "Troube",
+      "titulo": "wooden button",
+      "fonte": "https://freesound.org/people/Troube/sounds/686544/",
+      "licenca": "CC0-1.0",
+      "dataAcervo": "2026-12-03",
+      "adquirido": {
+        "url": "https://cdn.freesound.org/previews/686/686544_12843138-hq.mp3",
+        "sha256": "3b7dc575dfa1e49f4268048493f41a91cd075bd12fd756cf789cf48e64a7fa9f",
+        "bytes": 47954
+      },
+      "distribuicao": {
+        "sha256": "851f95e99a7e98d7f2c61dcef18ca8e35faa0bc42b33b6fd53afd43dcc7540fe",
+        "bytes": 7182,
+        "formato": "WAV PCM 16-bit",
+        "segundos": 0.111,
+        "canais": 1,
+        "amostragemHz": 32000,
+        "incluidoEm": [
+          "Git",
+          "Portátil Windows"
+        ]
+      },
+      "edicao": {
+        "inicioSegundos": 0.02,
+        "fimSegundos": 0.131,
+        "sobreposicaoSegundos": 0,
+        "passaAltasHz": 127,
+        "passaBaixasHz": 7300,
+        "fadeEntradaSegundos": 0.004,
+        "fadeSaidaSegundos": 0.034,
+        "ganhoDb": 1.96,
+        "tetoLocalComRampa": false,
+        "picoDbFS": -10.46,
+        "rmsDbFS": -35.61
+      }
+    },
+    {
+      "id": "ui.toggle.off",
+      "arquivo": "recursos/acustica/desligar.wav",
+      "autor": "Troube",
+      "titulo": "wooden button",
+      "fonte": "https://freesound.org/people/Troube/sounds/686544/",
+      "licenca": "CC0-1.0",
+      "dataAcervo": "2026-12-03",
+      "adquirido": {
+        "url": "https://cdn.freesound.org/previews/686/686544_12843138-hq.mp3",
+        "sha256": "3b7dc575dfa1e49f4268048493f41a91cd075bd12fd756cf789cf48e64a7fa9f",
+        "bytes": 47954
+      },
+      "distribuicao": {
+        "sha256": "4c17f1f5473b14f9857ff5f8f67ce69e05f37961ac8cbeb43691a46ea2ef2270",
+        "bytes": 9166,
+        "formato": "WAV PCM 16-bit",
+        "segundos": 0.142,
+        "canais": 1,
+        "amostragemHz": 32000,
+        "incluidoEm": [
+          "Git",
+          "Portátil Windows"
+        ]
+      },
+      "edicao": {
+        "inicioSegundos": 1.274,
+        "fimSegundos": 1.416,
+        "sobreposicaoSegundos": 0,
+        "passaAltasHz": 127,
+        "passaBaixasHz": 7100,
+        "fadeEntradaSegundos": 0.004,
+        "fadeSaidaSegundos": 0.034,
+        "ganhoDb": 1.49,
+        "tetoLocalComRampa": false,
+        "picoDbFS": -11.06,
+        "rmsDbFS": -37.18
+      }
+    },
+    {
+      "id": "ui.confirm",
+      "arquivo": "recursos/acustica/confirmar.wav",
+      "autor": "qubodup",
+      "titulo": "Metal and Glass",
+      "fonte": "https://freesound.org/people/qubodup/sounds/185596/",
+      "licenca": "CC0-1.0",
+      "dataAcervo": "2026-12-03",
+      "adquirido": {
+        "url": "https://cdn.freesound.org/previews/185/185596_71257-hq.mp3",
+        "sha256": "f6745b1f04ce222f53d1ae431bd0e19a38edcb5c4cdbbbf78c44d9541e49ec91",
+        "bytes": 1200000
+      },
+      "distribuicao": {
+        "sha256": "f4fd59804b2d49e796c4b4897df53927db6a4c8ba66f32dcbfd6868a3baa069d",
+        "bytes": 17614,
+        "formato": "WAV PCM 16-bit",
+        "segundos": 0.274,
+        "canais": 1,
+        "amostragemHz": 32000,
+        "incluidoEm": [
+          "Git",
+          "Portátil Windows"
+        ]
+      },
+      "edicao": {
+        "inicioSegundos": 8.968,
+        "fimSegundos": 9.242,
+        "sobreposicaoSegundos": 0,
+        "passaAltasHz": 170,
+        "passaBaixasHz": 7000,
+        "fadeEntradaSegundos": 0.004,
+        "fadeSaidaSegundos": 0.034,
+        "ganhoDb": 16.39,
+        "tetoLocalComRampa": false,
+        "picoDbFS": -10.17,
+        "rmsDbFS": -26.39
+      }
+    },
+    {
+      "id": "ui.notice",
+      "arquivo": "recursos/acustica/atencao.wav",
+      "autor": "deadrobotmusic",
+      "titulo": "Random Wooden Stick",
+      "fonte": "https://freesound.org/people/deadrobotmusic/sounds/609943/",
+      "licenca": "CC0-1.0",
+      "dataAcervo": "2026-12-03",
+      "adquirido": {
+        "url": "https://cdn.freesound.org/previews/609/609943_11532701-hq.mp3",
+        "sha256": "5eb9fc9c028beea7f6bb4a797c88c4f8a296351010db167ed86c8ecf647869e8",
+        "bytes": 373363
+      },
+      "distribuicao": {
+        "sha256": "8353326aa2065b24d2ee9215aed0fd07f489f69c6cd1f79132d9194a42328f08",
+        "bytes": 18318,
+        "formato": "WAV PCM 16-bit",
+        "segundos": 0.285,
+        "canais": 1,
+        "amostragemHz": 32000,
+        "incluidoEm": [
+          "Git",
+          "Portátil Windows"
+        ]
+      },
+      "edicao": {
+        "inicioSegundos": 12.234,
+        "fimSegundos": 12.519,
+        "sobreposicaoSegundos": 0,
+        "passaAltasHz": 150,
+        "passaBaixasHz": 5700,
+        "fadeEntradaSegundos": 0.004,
+        "fadeSaidaSegundos": 0.034,
+        "ganhoDb": 5.76,
+        "tetoLocalComRampa": false,
+        "picoDbFS": -10.17,
+        "rmsDbFS": -30.13
+      }
+    },
+    {
+      "id": "music.room.ir",
+      "arquivo": "recursos/acustica/sala.wav",
+      "autor": "djericmark",
+      "titulo": "SMALL BEDROOM IR (Reverb)",
+      "fonte": "https://freesound.org/people/djericmark/sounds/732136/",
+      "licenca": "CC0-1.0",
+      "dataAcervo": "2026-12-03",
+      "adquirido": {
+        "url": "https://cdn.freesound.org/previews/732/732136_8772782-hq.mp3",
+        "sha256": "947041d5c1e40c1d42e6696e0f957cd674a770f53b223bf12d8e4de033742035",
+        "bytes": 16224
+      },
+      "distribuicao": {
+        "sha256": "ba61264fd9d3a839a223ac23d108e3caac043869a87d7dcdb4d4a2706b80eaa8",
+        "bytes": 74190,
+        "formato": "WAV PCM 16-bit",
+        "segundos": 0.386,
+        "canais": 2,
+        "amostragemHz": 48000,
+        "incluidoEm": [
+          "Git",
+          "Portátil Windows"
+        ]
+      },
+      "edicao": {
+        "inicioSegundos": 0.004,
+        "fimSegundos": 0.39,
+        "sobreposicaoSegundos": 0,
+        "passaAltasHz": 165,
+        "passaBaixasHz": 8900,
+        "fadeEntradaSegundos": 0.004,
+        "fadeSaidaSegundos": 0.034,
+        "ganhoDb": -1.68,
+        "tetoLocalComRampa": false,
+        "picoDbFS": -5.51,
+        "rmsDbFS": -30.37
+      }
+    }
+  ]
+}
