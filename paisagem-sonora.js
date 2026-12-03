@@ -21,6 +21,8 @@
     "vidro-desligar": ["vidro-desligar.wav"],
     "vidro-abrir": ["vidro-abrir.wav"],
     "vidro-fechar": ["vidro-fechar.wav"],
+    "notificacao-info": ["vidro-ligar.wav"],
+    "notificacao-atencao": ["atencao.wav"],
     "montagem-entrada": ["montagem-entrada.wav"],
     "montagem-selecao": ["toque-1.wav"],
     "montagem-peca": ["montagem-peca.wav"],
@@ -152,7 +154,7 @@
       return voz;
     }
 
-    async function tocar(familia, valido = () => true) {
+    async function tocar(familia, valido = () => true, volume = 1) {
       if (fechado || !efeitosAtivos || !Object.hasOwn(efeitos, familia) || contexto.state !== "running") return false;
       const agora = contexto.currentTime;
       const montagem = familia.startsWith("montagem-");
@@ -180,7 +182,7 @@
           if (familia !== "alerta" && familia !== "confirmar") return false;
           pararVoz(ativas[0]);
         }
-        criarVoz(buffer, saidaInterface, familia === "alerta" ? .88 : 1, 0,
+        criarVoz(buffer, saidaInterface, (familia === "alerta" ? .88 : 1) * volume, 0,
           vidro ? "vidro" : montagem ? "montagem" : "interface");
         return true;
       } finally {
@@ -293,7 +295,7 @@
       }
     }
 
-    function definirLeitura(proxima) {
+    function definirLeitura(proxima, alertaProtecao = true) {
       const mesmaFonte = leitura.fonte === proxima.fonte;
       if (mesmaFonte && leitura.ativa === proxima.ativa && leitura.reposicao === proxima.reposicao
         && leitura.protecao === proxima.protecao) return;
@@ -301,7 +303,7 @@
       if (!mesmaFonte || !proxima.ativa) geracaoFonte++;
       if (!mesmaFonte) pararAgua();
       leitura = proxima;
-      if (entradaEmProtecao) {
+      if (entradaEmProtecao && alertaProtecao) {
         const fonteAtual = geracaoFonte;
         void tocar("alerta", () => fonteAtual === geracaoFonte && leitura.protecao);
       }

@@ -748,13 +748,13 @@
     }, Math.max(80, duracaoMs));
   }
 
-  function tocarEfeito(familia) {
+  function tocarEfeito(familia, volume, valido) {
     if (!somAtivado || !estadoAudioUsuario.efeitosAtivos || estadoAudioUsuario.volumeEfeitos <= 0
       || sistemaEncerrado || document.hidden || !introducaoEncerrada) return false;
     const inicio = performance.now();
     const tocar = () => {
       if (performance.now() - inicio > 250) return;
-      void nosAudio.paisagem?.tocar(familia).then(tocou => {
+      void nosAudio.paisagem?.tocar(familia, valido, volume).then(tocou => {
         if (tocou && familia === "alerta") solicitarDucking(260);
       });
     };
@@ -785,7 +785,7 @@
   let ultimaLeituraSonora;
   function aoReceberLeitura({ detail }) {
     ultimaLeituraSonora = paisagem().leituraSonora(detail, document.body.dataset.origemTelemetria);
-    nosAudio.paisagem?.definirLeitura(ultimaLeituraSonora);
+    nosAudio.paisagem?.definirLeitura(ultimaLeituraSonora, !escopoAplicacao.HortaInteligente?.notificacoes);
   }
 
   function aoEventoDaHorta({ detail = {} }) {
@@ -1480,6 +1480,9 @@
     tocarFechamentoPainel,
     tocarConfirmacao,
     tocarAlertaSuave,
+    tocarNotificacao: (atencao, volume, valido) => tocarEfeito(
+      atencao ? "notificacao-atencao" : "notificacao-info", volume, valido,
+    ),
     testarEfeito,
     sincronizarConfiguracoesAudio,
     definirEfeitosAtivos,

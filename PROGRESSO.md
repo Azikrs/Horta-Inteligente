@@ -294,4 +294,5 @@ O portátil publicado é a candidata `v1.2.0-beta.2`, com runtime `1f748e7`. Os 
 
 ## Notification & Lock Screen Experience — Revisão 02
 - Passe 01. Eventos nascem das leituras validadas pelo Painel e são gravados no serviço atômico de configurações. O histórico distingue leitura e dispensa, retém até 300 registros por 30 dias e identifica a demonstração. Os 65 testes passaram.
-- Próxima ação: implementar a gota e a fila dos banners.
+- Passe 02. Banner único com gota, queda, expansão, overshoot e saída reversa. O som usa gravações licenciadas da biblioteca existente, com ganho próprio e respeito ao Não Perturbe. A gravação no Electron mostrou a sequência com telemetria de demonstração e dois banners próximos.
+- Próxima ação: centralizar o Ambiente e integrar a central.

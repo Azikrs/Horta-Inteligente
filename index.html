@@ -32,6 +32,7 @@
     <link rel="stylesheet" href="experience-refinement.css" />
     <link rel="stylesheet" href="music-experience.css" />
     <link rel="stylesheet" href="dock-experience.css" />
+    <link rel="stylesheet" href="notificacoes.css" />
   </head>
 
   <body data-edicao="living" class="inicializacao-ativa" data-painel-santuario="true" data-pagina-ativa="santuario">
@@ -1006,6 +1007,10 @@
     </dialog>
 
     <div class="regiao-notificacoes" id="regiao-notificacoes" popover="manual" aria-live="polite" aria-atomic="true"></div>
+    <aside id="banner-horta" class="notificacao-vidro" popover="manual" aria-label="Notificação da horta">
+      <article id="banner-horta-conteudo" class="notificacao-conteudo" inert></article>
+    </aside>
+    <div id="anuncio-notificacao-horta" class="rotulo-oculto" role="status" aria-atomic="true"></div>
 
     <script src="notificacoes.js"></script>
     <script src="configuracoes.js"></script>
@@ -1021,6 +1026,7 @@
     <script src="santuario.js"></script>
     <script src="principal.js"></script>
     <script src="liquid-motion.js"></script>
+    <script src="notificacoes-interface.js"></script>
     <script src="dock-experience.js"></script>
     <script type="module" src="santuario-3d/experiencia/interface.js"></script>
   </body>
