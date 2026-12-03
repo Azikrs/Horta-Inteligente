@@ -272,7 +272,7 @@ html body[data-edicao="living"] #mini-player:has(> #crystal-player-layout):not([
   position: fixed;
   inset: var(--crystal-y, 70px) auto auto var(--crystal-x, 14px);
   z-index: 1698;
-  width: var(--crystal-limite, 310px);
+  width: var(--crystal-limite, 350px);
   min-height: 0;
   padding: 0;
   overflow: visible;

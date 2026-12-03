@@ -76,7 +76,7 @@
   function encaixarADireita(geometria) {
     const { nav, base, altura, larguraJanela } = geometria;
     const bordaDireita = larguraJanela - 24;
-    for (const largura of [310, 250, 108]) {
+    for (const largura of [350, 310, 250, 108]) {
       const x = bordaDireita - largura;
       if (x < nav.right + 24) continue;
       const espaco = base - topoLivre(x, largura, base, true);
