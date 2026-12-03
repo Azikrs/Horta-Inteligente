@@ -517,11 +517,18 @@
       favorito.dataset.favoritarFaixa = faixa.id;
       favorito.setAttribute("aria-pressed", String(estado.favoritas.has(faixa.id)));
 
-      const fila = criarBotaoIcone("Tocar a seguir", "M4 6h16M4 12h10M4 18h7m5-5 5 4-5 4z", "acao-faixa-biblioteca");
-      fila.dataset.adicionarFila = faixa.id;
-      fila.disabled = faixa.id === estado.musicaAtualId;
-      fila.title = fila.disabled ? "Faixa atual" : "Tocar a seguir";
-      item.append(numero, miniaturaBiblioteca(faixa), identificacao, duracao, favorito, fila);
+      const aSeguir = criarBotaoIcone("Tocar a seguir", "M4 6h16M4 12h10M4 18h7m5-5 5 4-5 4z", "acao-faixa-biblioteca");
+      aSeguir.dataset.tocarASeguir = faixa.id;
+      aSeguir.disabled = faixa.id === estado.musicaAtualId;
+      aSeguir.title = "Tocar a seguir";
+      const adicionar = criarBotaoIcone("Adicionar ao fim da fila", "M5 6h14M5 12h9M5 18h9M18 15v6M15 18h6", "acao-faixa-biblioteca");
+      adicionar.dataset.adicionarFila = faixa.id;
+      adicionar.disabled = aSeguir.disabled;
+      adicionar.title = "Adicionar ao fim da fila";
+      const acoes = document.createElement("div");
+      acoes.className = "acoes-faixa-biblioteca";
+      acoes.append(favorito, aSeguir, adicionar);
+      item.append(numero, miniaturaBiblioteca(faixa), identificacao, duracao, acoes);
       fragmento.append(item);
     });
 
@@ -570,12 +577,19 @@
     alterarConfiguracao("estacao.fila", [...estado.fila]);
   }
 
-  function adicionarAListaDeEspera(id) {
+  function adicionarAListaDeEspera(id, priorizar = false) {
     const faixa = estado.faixasPorId.get(id);
     if (!faixa || id === estado.musicaAtualId) return false;
-    estado.fila = [id, ...estado.fila.filter(item => item !== id)];
+    if (priorizar) {
+      estado.fila = [id, ...estado.fila.filter(item => item !== id)];
+    } else if (estado.fila.includes(id)) {
+      notificar("A faixa já está na fila", faixa.titulo, "informacao");
+      return false;
+    } else {
+      estado.fila.push(id);
+    }
     atualizarFila();
-    notificar("Vai tocar a seguir", faixa.titulo);
+    notificar(priorizar ? "Vai tocar a seguir" : "Adicionada ao fim da fila", faixa.titulo);
     return true;
   }
 
@@ -1601,14 +1615,15 @@
       const tocar = evento.target.closest("[data-tocar-faixa]");
       const favoritar = evento.target.closest("[data-favoritar-faixa]");
       const fila = evento.target.closest("[data-adicionar-fila]");
+      const aSeguir = evento.target.closest("[data-tocar-a-seguir]");
       if (favoritar) {
         const id = favoritar.dataset.favoritarFaixa;
         alternarFavorito(id);
         (elementos.listaBiblioteca.querySelector(`[data-favoritar-faixa="${CSS.escape(id)}"]`) ?? elementos.busca).focus();
         return;
       }
-      if (fila) {
-        adicionarAListaDeEspera(fila.dataset.adicionarFila);
+      if (aSeguir || fila) {
+        adicionarAListaDeEspera(aSeguir?.dataset.tocarASeguir ?? fila.dataset.adicionarFila, Boolean(aSeguir));
         return;
       }
       const id = tocar?.dataset.tocarFaixa;

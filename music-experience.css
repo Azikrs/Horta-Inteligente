@@ -175,11 +175,18 @@ body[data-edicao="living"] #san-gaveta-musica {
   border-color: #93aa9b85;
 }
 #san-gaveta-musica .faixa-biblioteca {
+  grid-template-columns: 22px 34px minmax(0,1fr) 36px auto;
   border: 0;
   border-block-end: 1px solid #e6f5e923;
   border-radius: 0;
   background: none;
   margin: 0;
+}
+.acoes-faixa-biblioteca {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: end;
+  gap: 2px;
 }
 #san-gaveta-musica .faixa-biblioteca[data-atual="true"] { background: #cde3d116; }
 #san-gaveta-musica .acao-faixa-biblioteca { border-radius: 10px; }
@@ -344,6 +351,10 @@ html[data-alto-contraste="true"] body[data-edicao="living"] :is(#mini-player,#am
 }
 
 @media (max-width: 580px) {
+  #san-gaveta-musica .faixa-biblioteca {
+    grid-template-columns: 30px minmax(0,1fr) 30px auto;
+  }
+  #san-gaveta-musica .numero-faixa-biblioteca { display: none; }
   body[data-edicao="living"][data-pagina-ativa="estacao"] .pagina-estacao:not([data-imersiva="true"]) .palco-estacao {
     grid-template-columns: minmax(0, 1fr);
     grid-template-areas: "visual" "status" "faixa" "transporte";

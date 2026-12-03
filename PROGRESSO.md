@@ -207,3 +207,12 @@ O portátil publicado é a candidata `v1.2.0-beta.2`, com runtime `1f748e7`. Os 
 - Widget musical localizado e adaptativo no Ambiente. Relógio, iluminação, paisagismo e perspectivas preservados. Miniplayer compacto com reprodução direta e expansão horizontal por teclado ou clique, mantendo a âncora e reusando a fila da Estação.
 - A verificação em 1366×768 detectou sobreposição do modo expandido com o dock. Foi restaurado o limite da faixa livre; a segunda execução conferiu os retângulos do dock e aviso, o retorno de foco, 12 trocas de rota e um único elemento de áudio. A revisão comparou dia, entardecer, noite e três cores de arte e limitou as tintas claras para proteger o texto auxiliar.
 - Próxima ação: concluir a rodada final de evidências, validar a extração e a execução do portátil fora da árvore de desenvolvimento e conferir o log do ensaio de 30 minutos.
+
+
+## Music Experience — lote E, validação local
+- Reteste final do Electron: 12 trocas entre Estação, Santuário, Painel e Ambiente, passagem pela inspeção, busca, filtros, favoritos, remoção, ordem da fila, clique duplo, troca rápida, fim da faixa, duração, seek, volume e repouso. Mover uma faixa para tocar a seguir e acrescentar ao fim são duas ações distintas. Uma faixa movida ou inválida não impede recuperar a reprodução.
+- Ambiente automático comprovado em 60,15 s com a mesma instância de áudio. Reabertura do perfil de teste manteve a posição em 60 s e a sessão pausada. V6/V5 simulados testados separadamente, incluindo caracteres e espaços do V6, horários da cena, estados e retomada do LCD.
+- Suíte final do código: 54/54. Nas medições com aceleração desativada, três amostras por versão, medianas Core → Music: 2.762 → 2.667 ms até abrir a interface, 328 → 328 ms por troca quente, pico de 809 → 792 MiB, memória retida de 756 → 756 MiB. CPU de 6,3% → 6,5% de um núcleo em repouso e 14,8% → 13,3% em reprodução (amostras curtas); 0 pedidos HTTP.
+- A primeira validação do portátil Music passou fora da árvore de desenvolvimento, com PATH sem Node, npm ou Git. Serial nativa enumerou COM1, sem Arduino conectado. O executável definitivo será reconstruído para incluir ambas as operações de fila. Os testes com comunicação física e com o computador do SENAC continuam pendentes.
+- Evidências serão centralizadas em %USERPROFILE%/Documents/Horta-Inteligente-Evidencias/Music-Experience. Próxima ação: confirmar o pacote no checkpoint de código final e o término do ensaio de 30 minutos; registrar os dois resultados.
+
