@@ -22,8 +22,8 @@
   const telemetria = [...document.querySelectorAll("#aviso-sistema, #cartao-arduino, .cartao-automacao, .cartao-metricas-v5")];
   const partes = [...layout.querySelectorAll("[data-crystal-mover], .crystal-detalhe")];
   const reduzido = matchMedia("(prefers-reduced-motion: reduce)");
-  const curvaAbrir = "linear(0, .03 11%, .2 26%, .64 47%, .94 65%, 1.018 82%, 1.004 93%, 1)";
-  const curvaRecolher = "linear(0, .074 13%, .34 30%, .74 51%, .946 70%, 1 89%, 1)";
+  const curvaAbrir = "cubic-bezier(.30,.02,.24,1)";
+  const curvaRecolher = "cubic-bezier(.32,.05,.25,1)";
   const efeitos = new Map();
   let quadro = 0, esperaVidro, faixaAtual;
 
@@ -74,10 +74,10 @@
 
   function encaixarADireita(geometria) {
     const { nav, base, altura, larguraJanela } = geometria;
-    const x = nav.right + 24;
-    const larguraLivre = larguraJanela - 24 - x;
+    const bordaDireita = larguraJanela - 24;
     for (const largura of [310, 250, 108]) {
-      if (largura > larguraLivre) continue;
+      const x = bordaDireita - largura;
+      if (x < nav.right + 24) continue;
       const espaco = base - topoLivre(x, largura, base, true);
       if (espaco >= altura) {
         return { x, base, altura, largura, espaco, expande: largura >= 250 };
@@ -203,7 +203,7 @@
     void animacao.finished.then(limpar, limpar);
   }
 
-  function transformar(origem, { duracao = 550, curva = curvaAbrir } = {}) {
+  function transformar(origem, { duracao = 580, curva = curvaAbrir } = {}) {
     if (!origem.has(vidro) || !animacoesAtivas()) return;
     const reduzida = !podeMover();
     if (reduzida) { duracao = 120; curva = "ease-out"; }
@@ -305,7 +305,7 @@
       if (peloUsuario) window.HortaInteligente.interfaceSistema.navegar("estacao", { focar: true });
       return;
     }
-    if (encaixado) transformar(origem, ativo ? undefined : { duracao: 450, curva: curvaRecolher });
+    if (encaixado) transformar(origem, ativo ? undefined : { duracao: 480, curva: curvaRecolher });
     if (peloUsuario) document.dispatchEvent(new CustomEvent("eventohorta", { detail: {
       tipo: "mini-player", acao: ativo ? "expandiu" : "recolheu",
     } }));
