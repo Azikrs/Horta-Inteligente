@@ -133,18 +133,31 @@
 
   const paisagem = () => escopoAplicacao.HortaInteligente.paisagemSonora;
 
-  function atualizarAmbientacaoMusical() {
-    if (!nosAudio.paisagem) return;
-    const area = paisagem().escolherArea({
+  function areaSonoraAtual() {
+    return paisagem().escolherArea({
       pagina: document.body.dataset.paginaAtiva,
       ambiente: document.body.classList.contains("modo-ambiente-ativo"),
       inspecao: Boolean(document.body.dataset.experiencia),
     });
+  }
+
+  function atualizarSalaMusical(area) {
     const sala = escopoAplicacao.HortaInteligente.ambienteMusical;
     nosAudio.salaMusical?.ajustar(sala.perfilDaSala({
       ativa: introducaoEncerrada && obterConfiguracoesCentrais()?.obter("audio.musica.ambientacao", true),
       area,
+      contemplativo: document.body.dataset.ambienteContemplativo !== undefined,
     }));
+  }
+
+  function aoMudarContemplacao() {
+    if (nosAudio.salaMusical) atualizarSalaMusical(areaSonoraAtual());
+  }
+
+  function atualizarAmbientacaoMusical() {
+    if (!nosAudio.paisagem) return;
+    const area = areaSonoraAtual();
+    atualizarSalaMusical(area);
     nosAudio.paisagem.ajustar({
       horario: document.body.dataset.horarioEstufa,
       perspectiva: area,
@@ -1372,6 +1385,7 @@
     document.removeEventListener("eventohorta", aoEventoDaHorta);
     document.removeEventListener("mudancapaginaaplicacao", atualizarAmbientacaoMusical);
     document.removeEventListener("mudancamodoambiente", aoMudarModoAmbiente);
+    document.removeEventListener("mudancacontemplacaoambiente", aoMudarContemplacao);
     document.removeEventListener("mudancainspecao", aoMudarInspecao);
     document.removeEventListener("horariodaestufa", atualizarAmbientacaoMusical);
     document.removeEventListener("dadoshortaatualizados", aoReceberLeitura);
@@ -1434,6 +1448,7 @@
     document.addEventListener("eventohorta", aoEventoDaHorta);
     document.addEventListener("mudancapaginaaplicacao", atualizarAmbientacaoMusical);
     document.addEventListener("mudancamodoambiente", aoMudarModoAmbiente);
+    document.addEventListener("mudancacontemplacaoambiente", aoMudarContemplacao);
     document.addEventListener("mudancainspecao", aoMudarInspecao);
     document.addEventListener("horariodaestufa", atualizarAmbientacaoMusical);
     document.addEventListener("dadoshortaatualizados", aoReceberLeitura);

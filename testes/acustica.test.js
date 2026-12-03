@@ -43,19 +43,22 @@ test("os perfis seguem área, inspeção e bypass", () => {
   assert.equal(escolherArea({ pagina: "estacao", ambiente: true }), "ambiente");
   assert.equal(escolherArea({ pagina: "santuario", inspecao: true }), "inspecao");
   assert.equal(perfilDaSala({ ativa: true, area: "estacao" }).decibeis, 0);
-  const sala = perfilDaSala({ ativa: true, area: "ambiente" });
-  assert.ok(sala.corte < 3000 && sala.wet > .45 && sala.posicao > 0);
-  assert.equal(perfilDaSala({ ativa: false, area: "ambiente" }).wet, 0);
+  const direto = perfilDaSala({ ativa: true, area: "ambiente" });
+  assert.equal(direto, perfilDaSala({ ativa: true, area: "estacao" }));
+  const sala = perfilDaSala({ ativa: true, area: "ambiente", contemplativo: true });
+  assert.ok(sala.graves >= 350 && sala.corte <= 8000 && sala.largura < .35 && sala.decibeis <= -4);
+  assert.equal(perfilDaSala({ ativa: false, area: "ambiente", contemplativo: true }), direto);
+  assert.equal(perfilDaSala({ ativa: true, area: "inspecao", contemplativo: true }).corte, 2050);
 });
 
 test("convolução indisponível preserva a caixa filtrada e o bypass integral", async () => {
   const ctx = contexto();
   ctx.createConvolver = () => { throw Error("sem convolver"); };
   const mistura = criarMistura(ctx, no(), no(), { obter: async () => ({}) }, rampa);
-  mistura.ajustar(perfilDaSala({ ativa: true, area: "ambiente" }));
+  mistura.ajustar(perfilDaSala({ ativa: true, area: "ambiente", contemplativo: true }));
   await esperar();
   assert.deepEqual(mistura.obterEstado(), {
-    proporcao: 0, indisponivel: true, corte: 2400, decibeis: 1.3, direto: false,
+    proporcao: 0, indisponivel: true, corte: 7550, decibeis: -5.5, direto: false,
   });
   mistura.ajustar(perfilDaSala({ ativa: false, area: "ambiente" }));
   assert.ok(mistura.obterEstado().direto);
@@ -66,13 +69,33 @@ test("o carregamento tardio da resposta de impulso respeita o último pedido", a
   let liberar;
   const dados = new Promise(resolver => { liberar = resolver; });
   const mistura = criarMistura(contexto(), no(), no(), { obter: () => dados }, rampa);
+  mistura.ajustar(perfilDaSala({ ativa: true, area: "ambiente", contemplativo: true }));
   mistura.ajustar(perfilDaSala({ ativa: true, area: "ambiente" }));
-  mistura.ajustar(perfilDaSala({ ativa: false, area: "ambiente" }));
   liberar({});
   await esperar();
   assert.equal(mistura.obterEstado().proporcao, 0);
   mistura.ajustar(perfilDaSala({ ativa: true, area: "santuario" }));
   assert.equal(mistura.obterEstado().proporcao, .43);
+  mistura.encerrar();
+});
+
+test("a perspectiva do Ambiente pode inverter a rampa sem recomeçar a sessão", async () => {
+  const ctx = contexto();
+  const rampas = [];
+  const mistura = criarMistura(ctx, no(), no(), { obter: async () => null }, (_, alvo, valor, duracao) => {
+    rampas.push({ alvo, valor, duracao });
+  });
+  const celular = perfilDaSala({ ativa: true, area: "ambiente", contemplativo: true });
+  mistura.ajustar(celular);
+  const corte = rampas.find(rampa => rampa.valor === celular.graves);
+  assert.equal(corte.duracao, 2.5);
+  const antes = rampas.length;
+  mistura.ajustar(celular);
+  assert.equal(rampas.length, antes);
+  mistura.ajustar(perfilDaSala({ ativa: true, area: "ambiente" }));
+  assert.equal(rampas.filter(rampa => rampa.alvo === corte.alvo).at(-1).duracao, 2.5);
+  assert.ok(mistura.obterEstado().direto);
+  await esperar();
   mistura.encerrar();
 });
 

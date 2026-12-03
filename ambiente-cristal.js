@@ -8,7 +8,7 @@
   const central = document.getElementById("central-notificacoes");
   const lista = document.getElementById("central-lista");
   const barra = document.getElementById("ambiente-progresso");
-  const inatividade = 5_000;
+  const inatividade = 10_000;
   const pressionados = new Set();
   const controlesEmUso = [
     "dialog[open]", ":popover-open:not(#banner-horta)", "#dock-contexto[data-aberto]:not([inert])",
@@ -20,6 +20,12 @@
 
   const ativo = () => corpo.classList.contains("modo-ambiente-ativo");
 
+  function definirContemplacao(contemplativo) {
+    if (corpo.hasAttribute("data-ambiente-contemplativo") === contemplativo) return;
+    corpo.toggleAttribute("data-ambiente-contemplativo", contemplativo);
+    document.dispatchEvent(new Event("mudancacontemplacaoambiente"));
+  }
+
   function agendarContemplacao() {
     clearTimeout(espera);
     espera = setTimeout(() => {
@@ -28,13 +34,13 @@
         agendarContemplacao();
         return;
       }
-      corpo.dataset.ambienteContemplativo = "";
+      definirContemplacao(true);
     }, inatividade);
   }
 
   function retomarInteracao(evento) {
     if (!ativo() || !evento.isTrusted) return;
-    delete corpo.dataset.ambienteContemplativo;
+    definirContemplacao(false);
     if (evento.type === "pointerdown") pressionados.add(evento.pointerId);
     agendarContemplacao();
   }
@@ -99,7 +105,7 @@
   document.addEventListener("mudancamodoambiente", evento => {
     clearTimeout(espera);
     pressionados.clear();
-    delete corpo.dataset.ambienteContemplativo;
+    definirContemplacao(false);
     if (evento.detail.ativo) agendarContemplacao();
     atualizarBarra();
     agendar();

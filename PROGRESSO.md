@@ -317,3 +317,7 @@ O portátil publicado é a candidata `v1.2.0-beta.2`, com runtime `1f748e7`. Os 
 
 ### Descida sutil do Ambiente
 - Base `8a2fcff`. Ao recolher o dock, a composição desce de forma proporcional à altura da janela e se acomoda acima do centro visual. A espera permanece em 5 s e a lista conserva a rolagem interna.
+
+### Ambient Acoustic Transition
+- Base `060ec7b`. O dock e o efeito musical compartilham o disparo após 10 s. O Ambiente interativo usa sinal direto. Na contemplação, a rampa de 2,5 s combina cortes de 470 Hz e 7,55 kHz, presença nos médios, estéreo estreito e reflexões da estufa.
+- Calibração por espectro e largura estéreo do vídeo de referência. O Electron confirmou a continuidade da faixa e o retorno ao sinal direto ao inverter a transição. Os 66 testes passaram.
