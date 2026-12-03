@@ -747,7 +747,9 @@
     legenda.className = "dock-legenda-cristal";
     legenda.setAttribute("aria-hidden", "true");
     legenda.textContent = item.querySelector(".dock-destino > span").textContent;
+    legenda.insertAdjacentHTML("beforeend", `<svg class="dock-legenda-bisel" viewBox="0 0 1 1" preserveAspectRatio="none" focusable="false"><use href="#dock-legenda-silhueta" /></svg>`);
     item.append(legenda);
+    document.dispatchEvent(new CustomEvent("criacaolegendadock", { detail: legenda }));
     item.setAttribute("aria-haspopup", "menu");
     item.setAttribute("aria-controls", "dock-contexto-acoes");
     item.setAttribute("aria-expanded", "false");

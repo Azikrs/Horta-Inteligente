@@ -82,6 +82,12 @@
   const criarFiltro = CSS.supports("backdrop-filter", "url(#lm-refrao)") ? prepararFiltros() : null;
   const contextoDock = document.getElementById("dock-contexto");
   const bannerHorta = document.getElementById("banner-horta");
+  if (criarFiltro) {
+    const observarLegendas = new ResizeObserver(alteracoes => {
+      for (const { target } of alteracoes) criarFiltro(target, { raio: 10, escala: 4, faixa: 4 });
+    });
+    document.addEventListener("criacaolegendadock", ({ detail }) => observarLegendas.observe(detail));
+  }
   document.addEventListener("geometriadockcontexto", ({ detail }) => criarFiltro?.(contextoDock, detail));
   document.addEventListener("geometriabannerhorta", ({ detail }) => criarFiltro?.(bannerHorta, detail));
   document.addEventListener("geometriacristalambiente", ({ detail }) => criarFiltro?.(detail.alvo, detail));
@@ -110,8 +116,8 @@
       const raio = Math.min(w / 2, h / 2, tamanho?.raio ?? parseFloat(getComputedStyle(alvo).borderTopLeftRadius));
       const amplo = h >= 100;
       const familiaDock = alvo === dock || tamanho?.familiaDock;
-      const escala = tamanho?.familiaDock ? (h > 92 ? 11 : 13) : amplo ? 9 : alvo === dock ? 13 : 10;
-      const faixa = amplo || familiaDock ? 9 : 6;
+      const escala = tamanho?.escala ?? (tamanho?.familiaDock ? (h > 92 ? 11 : 13) : amplo ? 9 : alvo === dock ? 13 : 10);
+      const faixa = tamanho?.faixa ?? (amplo || familiaDock ? 9 : 6);
       canvas.width = amplo ? Math.ceil(w / 2) : w;
       canvas.height = amplo ? Math.ceil(h / 2) : h;
       const mapa = contexto.createImageData(canvas.width, canvas.height);

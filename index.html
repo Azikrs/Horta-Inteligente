@@ -199,6 +199,17 @@
       </div>
     </header>
 
+    <svg id="dock-legenda-optica" width="0" height="0" aria-hidden="true" focusable="false">
+      <defs>
+        <path id="dock-legenda-silhueta" vector-effect="non-scaling-stroke"
+          d="M .015 .49 Q .015 .215 .145 .215 H .41 C .462 .215 .468 .028 .5 .028 C .532 .028 .538 .215 .59 .215 H .855 Q .985 .215 .985 .49 V .68 Q .985 .968 .855 .968 H .145 Q .015 .968 .015 .68 Z" />
+        <clipPath id="dock-legenda-recorte" clipPathUnits="objectBoundingBox"><use href="#dock-legenda-silhueta" /></clipPath>
+        <linearGradient id="dock-legenda-bisel" x1="12%" y1="0%" x2="86%" y2="100%">
+          <stop stop-color="#f5fff9" stop-opacity=".69" /><stop offset=".46" stop-color="#f0fff6" stop-opacity=".34" />
+          <stop offset=".75" stop-color="#e6fcf2" stop-opacity=".15" /><stop offset="1" stop-color="#eefcf4" stop-opacity=".38" />
+        </linearGradient>
+      </defs>
+    </svg>
     <nav class="dock-principal lm-vidro" aria-label="Áreas do software" aria-describedby="dock-instrucao">
       <span class="lm-lente" aria-hidden="true"></span>
       <button id="nav-santuario" type="button" data-abrir-pagina="santuario" aria-current="page"><span class="dock-destino"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22v-9m0 3C6 16 3 12 3 6c5 0 9 4 9 10Zm0-3c0-5 3-9 9-9 0 6-4 9-9 9Z"/></svg><span>Santuário</span></span></button>

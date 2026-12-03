@@ -98,31 +98,30 @@ html body[data-edicao="living"] .dock-principal .dock-destino svg {
 
 .dock-principal button[data-pressionado]::before { opacity: 1; }
 
+#dock-legenda-optica { position: absolute; pointer-events: none; }
+
 .dock-legenda-cristal {
-  --dock-forma-legenda: shape(from 0 11px,
-    curve to 7px 4px with 0 7px / 3px 4px,
-    line to calc(50% - 4px) 4px, line to 50% 0, line to calc(50% + 4px) 4px,
-    line to calc(100% - 7px) 4px, curve to 100% 11px with calc(100% - 3px) 4px / 100% 7px,
-    curve to calc(100% - 7px) 100% with 100% calc(100% - 3px) / calc(100% - 3px) 100%,
-    line to 7px 100%, curve to 0 11px with 3px 100% / 0 calc(100% - 3px), close);
+  --lm-refracao: ;
   position: absolute;
   z-index: 2;
-  inset: auto auto calc(-27px - var(--dock-inset)) 50%;
+  inset: auto auto calc(-35px - var(--dock-inset)) 50%;
   width: max-content;
-  min-height: 25px;
+  min-height: 32px;
   box-sizing: border-box;
-  padding: 7px 10px 5px;
+  padding: 11px 16px 7px;
   color: #f6fcf8;
-  font-size: .78rem;
-  font-weight: 555;
-  line-height: 1;
+  font-size: 13.5px;
+  font-weight: 550;
+  line-height: 14px;
   white-space: nowrap;
   text-shadow: 0 1px 2px #07110f99;
   isolation: isolate;
-  translate: -50% -2px;
+  translate: -50% -3px;
+  scale: .94;
+  transform-origin: 50% 15%;
   opacity: 0;
   pointer-events: none;
-  transition: opacity 130ms ease-out, translate 155ms cubic-bezier(.2,.7,.3,1);
+  transition: opacity 135ms ease, translate 180ms cubic-bezier(.3,.06,.38,1), scale 180ms cubic-bezier(.3,.06,.38,1);
 }
 
 .dock-legenda-cristal::before {
@@ -130,20 +129,24 @@ html body[data-edicao="living"] .dock-principal .dock-destino svg {
   position: absolute;
   z-index: -1;
   inset: 0;
-  border-radius: 999px;
-  clip-path: var(--dock-forma-legenda);
-  background: linear-gradient(180deg, #edf6f22b, transparent 57%, #edf6f219), #12211e4d;
-  backdrop-filter: blur(4px) saturate(116%);
+  clip-path: url(#dock-legenda-recorte);
+  background:
+    radial-gradient(ellipse 75% 100% at 39% 2%, #f2fff541, transparent 75%),
+    linear-gradient(164deg, #f2fff519, transparent 47%, #e4f8ef25),
+    color-mix(in srgb, var(--lm-transmissao) 73%, transparent);
+  backdrop-filter: var(--lm-refracao, ) blur(2.6px) saturate(115%);
 }
 
-.dock-legenda-cristal::after {
-  content: "";
+#dock-legenda-optica + .dock-principal .dock-legenda-cristal > svg {
   position: absolute;
   inset: 0;
-  border-radius: inherit;
-  clip-path: var(--dock-forma-legenda);
-  background: linear-gradient(110deg, transparent 10%, #f1fff561 49%, transparent 87%) top / 100% 5px no-repeat;
-  opacity: .38;
+  inline-size: 100%;
+  block-size: 100%;
+  fill: none;
+  stroke: url(#dock-legenda-bisel);
+  stroke-width: .8px;
+  transform: none;
+  transition: none;
   pointer-events: none;
 }
 
@@ -151,6 +154,9 @@ html body[data-edicao="living"] .dock-principal .dock-destino svg {
 .dock-principal:not([data-recolhido], :has(> button:hover)) > button:focus-visible:not([aria-current="page"]) .dock-legenda-cristal {
   opacity: 1;
   translate: -50% 0;
+  scale: 1;
+  transition: opacity 155ms ease-out, translate 260ms cubic-bezier(.2,.75,.31,1.13),
+    scale 260ms cubic-bezier(.2,.75,.31,1.13);
 }
 
 html:is([data-transparencias-ativas="false"], [data-alto-contraste="true"], [data-efeitos-fundo-ativos="false"])
