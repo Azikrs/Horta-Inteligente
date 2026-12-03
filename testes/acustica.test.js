@@ -137,3 +137,42 @@ test("uma amostra pendente perde validade se a fonte mudar ou a telemetria ficar
   assert.equal(mixer.obterEstado().fonte, "simulador");
   mixer.encerrar();
 });
+
+test("as bases reutilizam três elementos mesmo depois de silenciar e retomar", async (t) => {
+  let elementos = 0;
+  t.mock.method(globalThis, "setTimeout", (original => (fn, ms) => {
+    if (ms >= 18000) return original(() => {}, ms);
+    return original(fn, 0);
+  })(setTimeout));
+  const Original = globalThis.Audio;
+  globalThis.Audio = class {
+    constructor() { elementos++; }
+    addEventListener() {}
+    removeEventListener() {}
+    removeAttribute() {}
+    load() {}
+    play() { return Promise.resolve(); }
+    pause() {}
+  };
+  const ctx = { ...contexto(), createMediaElementSource: no };
+  const mixer = criarPaisagem(ctx, { interface: no(), ambiente: no(), hardware: no() }, {
+    obter: async () => null,
+  }, assert.fail);
+  try {
+    for (const horario of ["dia", "entardecer", "noite", "dia", "noite", "entardecer"]) {
+      mixer.ajustar(opcoes({ horario, ambienteLigado: true }));
+      await new Promise(resolve => setTimeout(resolve, 5));
+      assert.equal(mixer.obterEstado().transicoes, 1);
+    }
+    mixer.ajustar(opcoes({ ambienteLigado: false }));
+    await new Promise(resolve => setTimeout(resolve, 5));
+    assert.equal(mixer.obterEstado().transicoes, 0);
+    mixer.ajustar(opcoes({ horario: "dia", ambienteLigado: true }));
+    assert.equal(mixer.obterEstado().transicoes, 1);
+    assert.equal(elementos, 3);
+  } finally {
+    mixer.encerrar();
+    if (Original) globalThis.Audio = Original;
+    else delete globalThis.Audio;
+  }
+});

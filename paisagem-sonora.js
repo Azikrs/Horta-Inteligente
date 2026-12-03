@@ -160,29 +160,48 @@
       }
     }
 
-    function retirarTrilha(chave, trilha) {
-      if (!trilha) return;
+    function pausarTrilha(trilha) {
       clearTimeout(trilha.retirar);
-      if (trilhas.get(chave) === trilha) trilhas.delete(chave);
+      trilha.retirar = undefined;
+      trilha.ativa = false;
       trilha.audio.pause();
-      trilha.audio.removeAttribute("src");
-      trilha.audio.load();
-      trilha.fonte.disconnect();
-      trilha.ganho.disconnect();
     }
 
     function mudarBase(proxima, segundos = 8) {
-      if (proxima === periodo && (proxima === undefined || trilhas.has(proxima))) return;
+      if (proxima === periodo && (proxima === undefined || trilhas.get(proxima)?.ativa)) return;
       periodo = proxima;
       for (const [chave, trilha] of trilhas) {
+        if (!trilha.ativa) continue;
         clearTimeout(trilha.retirar);
         rampa(contexto, trilha.ganho.gain, chave === proxima ? 1 : 0, segundos);
         if (chave !== proxima) {
-          trilha.retirar = setTimeout(() => retirarTrilha(chave, trilha), segundos * 1000 + 80);
+          trilha.retirar = setTimeout(() => pausarTrilha(trilha), segundos * 1000 + 80);
         }
       }
-      if (!proxima || trilhas.has(proxima) || basesIndisponiveis.has(proxima)) return;
+      if (!proxima || basesIndisponiveis.has(proxima)) return;
+      let trilha = trilhas.get(proxima);
+      if (trilha?.ativa) return;
+      if (!trilha) trilha = criarTrilha(proxima);
+      trilha.ativa = true;
+      const pedido = Symbol();
+      trilha.pedido = pedido;
+      void trilha.audio.play().then(() => {
+        if (!fechado && trilha.ativa && periodo === proxima && trilha.pedido === pedido) {
+          rampa(contexto, trilha.ganho.gain, 1, segundos);
+        }
+      }, erro => {
+        if (fechado || !trilha.ativa || trilha.pedido !== pedido) return;
+        if (erro.name !== "NotAllowedError" && erro.name !== "AbortError") {
+          basesIndisponiveis.add(proxima);
+          aoFalhar(erro, bases[proxima]);
+        }
+        pausarTrilha(trilha);
+      });
+    }
+
+    function criarTrilha(chave) {
       // Leitos locais independentes da fila e do elemento da Estação.
+      // Cada horário reutiliza seu elemento e fonte, inclusive após fades.
       const audio = new Audio();
       audio.loop = true;
       audio.preload = "auto";
@@ -191,28 +210,17 @@
       ganho.gain.value = 0;
       fonte.connect(ganho);
       ganho.connect(campo);
-      const trilha = { audio, fonte, ganho, retirar: 0 };
-      trilhas.set(proxima, trilha);
-      audio.addEventListener("error", () => {
-        if (!fechado && trilhas.get(proxima) === trilha && audio.hasAttribute("src")) {
-          basesIndisponiveis.add(proxima);
-          aoFalhar(audio.error, bases[proxima]);
-          retirarTrilha(proxima, trilha);
-        }
-      });
-      audio.src = pasta + bases[proxima];
-      void audio.play().then(() => {
-        if (trilhas.get(proxima) === trilha && periodo === proxima) {
-          rampa(contexto, ganho.gain, 1, segundos);
-        }
-      }, erro => {
-        if (trilhas.get(proxima) !== trilha) return;
-        if (erro.name !== "NotAllowedError" && erro.name !== "AbortError") {
-          basesIndisponiveis.add(proxima);
-          aoFalhar(erro, bases[proxima]);
-        }
-        retirarTrilha(proxima, trilha);
-      });
+      const falhou = () => {
+        if (fechado || basesIndisponiveis.has(chave)) return;
+        basesIndisponiveis.add(chave);
+        aoFalhar(audio.error, bases[chave]);
+        pausarTrilha(trilha);
+      };
+      const trilha = { audio, fonte, ganho, ativa: false, retirar: undefined, falhou };
+      trilhas.set(chave, trilha);
+      audio.addEventListener("error", falhou);
+      audio.src = pasta + bases[chave];
+      return trilha;
     }
 
     function cancelarDetalhe() {
@@ -307,7 +315,15 @@
       fechado = true;
       cancelarDetalhe();
       pararAgua();
-      for (const [chave, trilha] of trilhas) retirarTrilha(chave, trilha);
+      for (const trilha of trilhas.values()) {
+        pausarTrilha(trilha);
+        trilha.audio.removeEventListener("error", trilha.falhou);
+        trilha.audio.removeAttribute("src");
+        trilha.audio.load();
+        trilha.fonte.disconnect();
+        trilha.ganho.disconnect();
+      }
+      trilhas.clear();
       for (const voz of vozes) pararVoz(voz);
       campo.disconnect();
       filtro.disconnect();
@@ -318,7 +334,8 @@
       ajustar, tocar, definirLeitura, encerrar,
       preparar: () => Object.values(efeitos).flat().forEach(arquivo => void biblioteca.obter(arquivo)),
       obterEstado: () => ({
-        periodo, area, transicoes: trilhas.size, vozes: vozes.size, agua: Boolean(agua),
+        periodo, area, transicoes: [...trilhas.values()].filter(trilha => trilha.ativa).length,
+        vozes: vozes.size, agua: Boolean(agua),
         fonte: leitura.fonte, efeitosAtivos, ambienteAtivo,
       }),
     });

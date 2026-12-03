@@ -243,3 +243,8 @@ O portátil publicado é a candidata `v1.2.0-beta.2`, com runtime `1f748e7`. Os 
 - Sem aceleração gráfica, a mediana de abertura foi 2.764 → 2.878 ms, p95 de navegação 345 → 357 ms e pico de memória 820 → 847 MiB. A primeira amostra curta sugeriu crescimento do working set nas trocas. O reteste com 60 trocas e ambiência ligada não mostrou crescimento sustentado. Em janelas de 11 s na mesma área, CPU total em música +7,3% e em repouso +9,1%, valores locais.
 - Portátil 203ae07 validado com ficheiros locais, música de Donald Betts disponibilizada pela Musopen, LCD de demonstração, módulo Serial nativo e Range restrito ao manifesto. Binário de 191.054.848 bytes (+4,7% sobre a Music Experience). Software, placa e saída real no SENAC requerem verificação local.
 - Próxima ação: anexar as capturas de 3 min por horário, sessão de 10 min e log completo de 30 min. Vídeo e biblioteca já estão na pasta Acoustic-Experience em Documents/Horta-Inteligente-Evidencias.
+
+### Lote F — revisão de memória sob troca de horários
+- A alternância acelerada de rotas e horários revelou crescimento do working set e acúmulo de nós/listeners associados à recriação dos leitores. Cada horário agora reaproveita seu elemento de áudio e fonte, pausando após o fade. O encerramento remove os três leitores, seus listeners e formatos.
+- A suíte subiu para 61 testes aprovados. Foram iniciados o reteste de memória, um novo ensaio de 30 min e o reempacotamento. O ensaio original fica preservado para comparação.
+- Próxima ação: comparar o working set e os contadores de DOM com o checkpoint-base e com a ambiência desligada, revalidar o portátil e registrar as medições finais.
