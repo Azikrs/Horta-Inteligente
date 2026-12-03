@@ -7,7 +7,7 @@
   const menu = document.querySelector("#experiencia-utilidades");
   const entrada = document.querySelector("#experiencia-entrar");
   const superficies = new Set([dock, mais, entrada, ...document.querySelectorAll(
-    ".pagina-dashboard .grade-painel > .cartao, #central-configuracoes, .palco-estacao .acoes-reproducao-estacao, #san-gaveta-musica",
+    ".pagina-dashboard .grade-painel > .cartao, #central-configuracoes, .palco-estacao .san-instrumento-musica, #san-gaveta-musica",
   )]);
 
   function alinharLente() {
@@ -23,7 +23,7 @@
     for (const { target } of alteracoes) {
       if (!superficies.has(target)) continue;
       if (target.id === "san-gaveta-musica" && target.dataset.visualUnity !== "true") continue;
-      if (target.matches(".pagina-estacao[data-imersiva='true'] .acoes-reproducao-estacao")) continue;
+      if (target.matches(".pagina-estacao[data-imersiva='true'] .san-instrumento-musica")) continue;
       if (target === mais) {
         menu.style.setProperty("--lm-origem-largura", `${mais.offsetWidth}px`);
         menu.style.setProperty("--lm-origem-altura", `${mais.offsetHeight}px`);
