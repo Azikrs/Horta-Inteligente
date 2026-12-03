@@ -4,7 +4,7 @@ html body[data-edicao="living"] nav.dock-principal.lm-vidro {
   --dock-inset: 8px;
   --dock-letra: .95rem;
   --dock-icone: 20px;
-  --dock-base: max(24px, env(safe-area-inset-bottom));
+  --dock-base: max(38px, env(safe-area-inset-bottom));
   width: min(var(--dock-largura), var(--dock-limite, 100%), calc(100% - 28px));
   grid-template-columns: var(--dock-colunas, repeat(4, minmax(0, 1fr)));
   height: var(--dock-altura);
@@ -107,13 +107,13 @@ html body[data-edicao="living"] .dock-principal .dock-destino svg {
     line to 7px 100%, curve to 0 11px with 3px 100% / 0 calc(100% - 3px), close);
   position: absolute;
   z-index: 2;
-  inset: auto auto calc(-21px - var(--dock-inset)) 50%;
+  inset: auto auto calc(-27px - var(--dock-inset)) 50%;
   width: max-content;
-  min-height: 19px;
+  min-height: 25px;
   box-sizing: border-box;
-  padding: 5px 8px 2px;
+  padding: 7px 10px 5px;
   color: #f6fcf8;
-  font-size: .69rem;
+  font-size: .78rem;
   font-weight: 555;
   line-height: 1;
   white-space: nowrap;
@@ -156,7 +156,7 @@ html body[data-edicao="living"] .dock-principal .dock-destino svg {
 html:is([data-transparencias-ativas="false"], [data-alto-contraste="true"], [data-efeitos-fundo-ativos="false"])
 .dock-legenda-cristal::before { background: #263332; backdrop-filter: none; }
 
-.dock-principal button[data-sinal]::after {
+#nav-santuario-ambiente[data-sinal]::after {
   content: "";
   position: absolute;
   inset: auto auto 6px calc(50% - 2px);
@@ -167,9 +167,6 @@ html:is([data-transparencias-ativas="false"], [data-alto-contraste="true"], [dat
   pointer-events: none;
 }
 
-.dock-principal button[data-sinal="musica"] { --dock-sinal: #b9e9c8; }
-.dock-principal button[data-sinal="atencao"] { --dock-sinal: #fbd08c; }
-.dock-principal button[data-sinal="protecao"] { --dock-sinal: #f5a796; }
 .dock-principal button[data-sinal="entardecer"] { --dock-sinal: #dec29a; }
 .dock-principal button[data-sinal="noite"] { --dock-sinal: #c0cce4; }
 .dock-principal button[data-sinal="dia"] { --dock-sinal: #e1ebc4; }
@@ -530,13 +527,13 @@ html:is([data-transparencias-ativas="false"],[data-efeitos-fundo-ativos="false"]
     --dock-inset: 6px;
     --dock-letra: clamp(.7rem, 2.25vw, .84rem);
     --dock-icone: 17px;
-    --dock-base: max(24px, var(--equilibrio-dock));
+    --dock-base: max(38px, var(--equilibrio-dock));
   }
 }
 
 @media (max-width: 560px) {
   .dock-principal .dock-destino { flex-direction: column; gap: 4px; }
-  .dock-principal button[data-sinal]::after { inset: 8px 9px auto auto; }
+  #nav-santuario-ambiente[data-sinal]::after { inset: 8px 9px auto auto; }
 }
 
 @media (prefers-reduced-motion: reduce) {

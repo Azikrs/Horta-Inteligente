@@ -501,7 +501,7 @@
         ),
         modoAmbienteMinutos: normalizarOpcao(
           Number(interfaceUsuario.modoAmbienteMinutos),
-          [0, 1, 2, 5, 10, 20],
+          [0, .25, .5, 1, 2, 5, 10, 20],
           padrao.interface.modoAmbienteMinutos,
         ),
       },

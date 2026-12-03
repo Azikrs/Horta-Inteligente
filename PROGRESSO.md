@@ -340,7 +340,7 @@ O portátil publicado é a candidata `v1.2.0-beta.2`, com runtime `1f748e7`. Os 
 
 ## Stability & Polish
 
-**Lote 01 concluído.** Próxima ação: validar e aplicar os itens 14–20.
+**Lote 01 concluído** no checkpoint `611ba61`.
 
 - 01 corrigido. Fade superior apenas durante a rolagem, com primeiro cartão legível no início e Limpar fora da máscara.
 - 02 corrigido. Biblioteca abre no mesmo eixo e conserva aba funcional, filtro e rolagem ao reabrir. 03 corrigido. Seleção e ações da coleção ganharam SFX, além dos sons de abrir e fechar já existentes.
@@ -349,3 +349,10 @@ O portátil publicado é a candidata `v1.2.0-beta.2`, com runtime `1f748e7`. Os 
 - 09 corrigido. Assentamento da gota mais amortecido. 10 corrigido. Acrílico mais leve no banner. 11 corrigido. Foco inicial de 3,4 px a zero.
 - 12 corrigido. O Painel é ativado antes de sair da camada Ambiente. 13 corrigido. Ícone, texto, colunas, divisória e origem do preview foram alinhados.
 - Electron com dados simulados. Capturas da lista rolada, biblioteca, banner e preview. Reabertura rápida, rolagem preservada, rota direta e áudio Web Audio conferidos. Amostras isoladas abaixo de −4,9 dBFS com ganho do efeito. Os 66 testes passaram.
+
+**Lote 02 concluído.** Próxima ação depende da avaliação do usuário.
+
+- 14 corrigido. Clicar novamente em Ambiente mantém a rota. 15 corrigido. Só Ambiente exibe a bolinha, com leitura e dispensa preservadas ao navegar.
+- 16 corrigido. Ganho medido de 20% no ícone e 3,9–4% nos vizinhos, com a geometria do dock e as áreas de clique estáveis. 17 corrigido. Margem de 12 px abaixo das legendas em 1440 × 810 e 540 × 570, com o Crystal Player alinhado ao dock. 18 corrigido. Legendas em cristal com texto de 12,48 px, seta integrada e previews mantidos.
+- 19 corrigido. Configurações de 15 e 30 s persistidas. 20 corrigido. Entrada contemplativa em 15,03 s desde o fechamento das Configurações no teste, com filtro de 7,55 kHz aplicado ao perfil musical de imediato e recuperação do áudio direto ao interagir.
+- Electron com dados simulados e 66 testes aprovados. Evidências dos dois lotes em `Horta-Inteligente-Evidencias/Stability-Polish`, fora do repositório. A avaliação do áudio foi feita no Web Audio e por medição de picos.

@@ -6,7 +6,7 @@ html body[data-edicao="living"] #modo-ambiente {
   --ambiente-coluna: min(608px, 93vh, 100%);
   --ambiente-intervalo: clamp(12px, 1.9vh, 18px);
   --ambiente-topo-interativo: clamp(59px, 9vh, 88px);
-  --ambiente-rodape-interativo: calc(var(--equilibrio-dock) + 89px);
+  --ambiente-rodape-interativo: calc(var(--equilibrio-dock) + 103px);
   --ambiente-descida: clamp(14px, 2.9vh, 26px);
   --ambiente-tempo-espaco: var(--ambiente-tempo-config, 920ms);
   --ambiente-curva-espaco: cubic-bezier(.19,.67,.29,1.06);
@@ -58,7 +58,7 @@ html body[data-edicao="living"].modo-ambiente-ativo nav.dock-principal.lm-vidro 
 }
 
 html body[data-edicao="living"].modo-ambiente-ativo[data-ambiente-contemplativo] nav.dock-principal.lm-vidro {
-  --dock-recolhimento: calc(var(--dock-altura) + max(16px, env(safe-area-inset-bottom)) + 16px);
+  --dock-recolhimento: calc(var(--dock-altura) + var(--dock-base) + 16px);
   visibility: hidden;
   pointer-events: none;
   transition: translate 980ms cubic-bezier(.42,.05,.27,1.04), visibility 0s 980ms;

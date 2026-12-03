@@ -1017,7 +1017,7 @@
     if (minutos <= 0) return;
 
     estado.temporizadorModoAmbiente = escopoAplicacao.setTimeout(() => {
-      if (ambientePodeAbrir()) entrarModoAmbiente();
+      if (ambientePodeAbrir()) entrarModoAmbiente({ porInatividade: true });
       else agendarModoAmbiente(30000);
     }, atrasoPersonalizado ?? minutos * 60000);
   }
@@ -1028,7 +1028,7 @@
     atualizarDadosAmbiente("data", formatadorDataAmbiente.format(agora));
   }
 
-  function entrarModoAmbiente({ peloDock = false } = {}) {
+  function entrarModoAmbiente({ peloDock = false, porInatividade = false } = {}) {
     if (estado.modoAmbienteAtivo || !ambientePodeAbrir()) return false;
     escopoAplicacao.clearTimeout(estado.temporizadorModoAmbiente);
     estado.temporizadorModoAmbiente = null;
@@ -1047,7 +1047,7 @@
     escopoAplicacao.requestAnimationFrame(() => {
       if (estado.modoAmbienteAtivo) elementos.modoAmbiente.classList.add("esta-visivel");
     });
-    emitirEvento("mudancamodoambiente", { ativo: true, peloDock });
+    emitirEvento("mudancamodoambiente", { ativo: true, peloDock, porInatividade });
     return true;
   }
 
@@ -1920,9 +1920,9 @@
       estacao?.addEventListener(evento, prepararCenarioEstacao, { once: true });
     }
     documento.querySelector("#nav-santuario-ambiente")?.addEventListener("click", () => {
+      if (estado.modoAmbienteAtivo) return;
       invalidarNavegacao();
-      if (estado.modoAmbienteAtivo) sairModoAmbiente({ peloDock: true });
-      else entrarModoAmbiente({ peloDock: true });
+      entrarModoAmbiente({ peloDock: true });
     });
     documento.addEventListener("input", tratarEntradaDocumento);
     documento.addEventListener("change", tratarEntradaDocumento);

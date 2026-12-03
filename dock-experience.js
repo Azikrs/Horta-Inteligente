@@ -16,7 +16,7 @@
   const ajustes = [...document.querySelectorAll("[data-ajuste-dock]")];
   const preferenciasPadrao = { tamanho: "padrao", ampliacao: "suave", previas: true, ocultar: false };
   const tamanhos = ["compacto", "padrao", "grande"];
-  const ganhos = { desligada: 0, suave: .13, intensa: .15 };
+  const ganhos = { desligada: 0, suave: .20, intensa: .22 };
   const chaveAjustes = "horta-inteligente.dock";
   const movimentoReduzido = matchMedia("(prefers-reduced-motion: reduce)");
   const horarios = new Intl.DateTimeFormat("pt-BR", { hour: "2-digit", minute: "2-digit" });
@@ -170,7 +170,7 @@
     const caixas = medidas.caixas;
     for (const [i, item] of itens.entries()) {
       const caixa = caixas[i];
-      const ganho = Math.max(0, Math.min(.153, magnetismo[i].valor));
+      const ganho = Math.max(0, Math.min(.224, magnetismo[i].valor));
       item.style.setProperty("--dock-magnetismo", (1 + ganho).toFixed(4));
       if (geometria) {
         item.style.setProperty("--dock-nome-espaco", `${(caixa.fracao * (extra + 5)).toFixed(2)}px`);
@@ -242,7 +242,7 @@
       const anterior = expansao.valor;
       animando = moverMola(expansao, Number(i === indiceAtivo), tempo, 24, .98) || animando;
       geometria ||= anterior !== expansao.valor;
-      if (!pressao || !move) animando = moverMola(magnetismo[i], alvos[i], tempo, 25, .91) || animando;
+      if (!pressao || !move) animando = moverMola(magnetismo[i], alvos[i], tempo, 24, .87) || animando;
     }
     const caixaAnterior = aberto && medidas.caixas[aberto.indice];
     desenhar(geometria);
@@ -278,12 +278,9 @@
 
   function atualizarSinais() {
     const sinalAmbiente = naoLidas ? document.body.dataset.horarioEstufa || "dia" : "";
-    const sinais = [null, musica.tocando ? "musica" : "", alertaDaHorta(), sinalAmbiente];
-    sinais.forEach((sinal, i) => {
-      if (sinal && itens[i].dataset.sinal !== sinal) itens[i].dataset.sinal = sinal;
-      else if (!sinal) itens[i].removeAttribute("data-sinal");
-    });
-    const estadoPainel = sinais[2] === "protecao" ? "Proteção da bomba" : leitura.conexao ?? "Aguardando Arduino";
+    if (sinalAmbiente && indicadorAmbiente.dataset.sinal !== sinalAmbiente) indicadorAmbiente.dataset.sinal = sinalAmbiente;
+    else if (!sinalAmbiente) indicadorAmbiente.removeAttribute("data-sinal");
+    const estadoPainel = alertaDaHorta() === "protecao" ? "Proteção da bomba" : leitura.conexao ?? "Aguardando Arduino";
     const descricoes = [
       ["dock-estado-estacao", musica.tocando ? "Faixa em reprodução" : "Nenhuma faixa em reprodução"],
       ["dock-estado-dashboard", estadoPainel],

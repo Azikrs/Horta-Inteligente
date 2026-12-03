@@ -105,8 +105,9 @@
   document.addEventListener("mudancamodoambiente", evento => {
     clearTimeout(espera);
     pressionados.clear();
-    definirContemplacao(false);
-    if (evento.detail.ativo) agendarContemplacao();
+    const { ativo, porInatividade } = evento.detail;
+    definirContemplacao(ativo && porInatividade === true);
+    if (ativo && !porInatividade) agendarContemplacao();
     atualizarBarra();
     agendar();
   });
