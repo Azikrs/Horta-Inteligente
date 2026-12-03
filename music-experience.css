@@ -311,6 +311,7 @@ html body[data-edicao="living"] #mini-player[data-expandido="true"] .crystal-pla
   box-sizing: border-box;
   display: grid;
   --crystal-capa: clamp(42px, calc(var(--crystal-altura-dock, 74px) - 20px), 54px);
+  --crystal-raio-capa: 11px;
   align-items: center;
   grid-template-columns: var(--crystal-capa) minmax(0, 1fr) 38px;
   grid-template-rows: 1fr 10px;
@@ -334,6 +335,7 @@ html body[data-edicao="living"] #mini-player[data-crystal-modo="reduzido"] :is(.
   display: none;
 }
 #mini-player[data-expandido="true"] .crystal-player-layout {
+  --crystal-raio-capa: 16px;
   height: auto;
   max-height: none;
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -378,7 +380,7 @@ html body[data-edicao="living"] #mini-player #mini-player-capa {
   height: auto;
   aspect-ratio: 1;
   overflow: hidden;
-  border-radius: 11px;
+  border-radius: var(--crystal-raio-capa);
   color: #dff1e6;
   background: color-mix(in srgb, var(--musica-apoio) 45%, #162721);
   box-shadow: 0 0 0 1px #effff229, 0 3px 8px #08161056;
@@ -386,7 +388,6 @@ html body[data-edicao="living"] #mini-player #mini-player-capa {
 }
 html body[data-edicao="living"] #mini-player[data-expandido="true"] #mini-player-capa {
   width: 100%;
-  border-radius: 16px;
 }
 #mini-player #mini-player-capa img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
 #mini-player #mini-player-capa svg { width: 34%; height: 34%; }
@@ -450,7 +451,9 @@ html body[data-edicao="living"] #mini-player .mini-player-reproduzir {
   height: 38px;
   color: #f6fff7;
   background: transparent;
-  border-radius: 50%;
+  border-radius: var(--crystal-raio-capa);
+  transform-origin: top left;
+  transition: none;
 }
 html body[data-edicao="living"] #mini-player .mini-player-reproduzir:hover { background: #f1fff131; }
 html body[data-edicao="living"] #mini-player[data-expandido="true"] .mini-player-reproduzir {

@@ -6,6 +6,7 @@
   const vidro = player.querySelector(".crystal-player-vidro");
   const layout = player.querySelector(".crystal-player-layout");
   const arte = porId("mini-player-capa");
+  const reproduzir = layout.querySelector(".mini-player-reproduzir");
   const metadados = porId("crystal-player-metadados");
   const expandir = porId("mini-player-expandir");
   const extras = porId("mini-player-extras");
@@ -229,10 +230,11 @@
         const escalar = no.dataset.crystalMover === "escala";
         const rx = escalar ? p.width / q.width : 1;
         const ry = escalar ? p.height / q.height : 1;
-        const raioInicial = no === arte ? parseFloat(antes.raio) * p.width / antes.larguraLayout : 0;
-        const raioFinal = no === arte ? parseFloat(depois.raio) : 0;
+        const temCurva = no === arte || no === reproduzir;
+        const raioInicial = temCurva ? parseFloat(antes.raio) * p.width / antes.larguraLayout : 0;
+        const raioFinal = temCurva ? parseFloat(depois.raio) : 0;
         const cruzamento = no === metadados && !reduzida && capaAntes && capaDepois;
-        const passos = no === arte ? [0, .3, .65, 1] : cruzamento ? [0, .12, .25, .4, .55, .7, .85, 1] : [0, 1];
+        const passos = temCurva ? [0, .3, .65, 1] : cruzamento ? [0, .12, .25, .4, .55, .7, .85, 1] : [0, 1];
         animar(no, passos.map(t => {
           const restante = 1 - t;
           const escalaX = 1 + (rx - 1) * restante;
@@ -248,10 +250,12 @@
             const sobreposicao = limitar((Math.min(horizontal, vertical) + 22) / 20, 0, 1);
             quadro.opacity = Math.min(quadro.opacity, 1 - sobreposicao ** 2 * (3 - 2 * sobreposicao));
           }
-          if (no === arte) quadro.borderRadius = px((raioInicial * restante + raioFinal * t) / escalaX);
-          if (no.classList.contains("mini-player-reproduzir")) {
-            quadro.backgroundColor = t === 0 ? antes.fundo : depois.fundo;
-            quadro.color = t === 0 ? antes.cor : depois.cor;
+          if (temCurva) quadro.borderRadius = px((raioInicial * restante + raioFinal * t) / escalaX);
+          if (no === reproduzir && (t === 0 || t === 1)) {
+            const estilo = t === 0 ? antes : depois;
+            quadro.backgroundColor = estilo.fundo;
+            quadro.color = estilo.cor;
+            quadro.boxShadow = estilo.sombra;
           }
           return quadro;
         }), { duration: duracao, easing: curva });
