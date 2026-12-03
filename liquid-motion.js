@@ -109,8 +109,9 @@
       if (anterior?.largura === w && anterior.altura === h) return;
       const raio = Math.min(w / 2, h / 2, tamanho?.raio ?? parseFloat(getComputedStyle(alvo).borderTopLeftRadius));
       const amplo = h >= 100;
-      const escala = amplo ? 9 : alvo === dock ? 13 : 10;
-      const faixa = amplo || alvo === dock ? 9 : 6;
+      const familiaDock = alvo === dock || tamanho?.familiaDock;
+      const escala = tamanho?.familiaDock ? (h > 92 ? 11 : 13) : amplo ? 9 : alvo === dock ? 13 : 10;
+      const faixa = amplo || familiaDock ? 9 : 6;
       canvas.width = amplo ? Math.ceil(w / 2) : w;
       canvas.height = amplo ? Math.ceil(h / 2) : h;
       const mapa = contexto.createImageData(canvas.width, canvas.height);

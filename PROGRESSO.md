@@ -329,3 +329,7 @@ O portátil publicado é a candidata `v1.2.0-beta.2`, com runtime `1f748e7`. Os 
 2. Crystal Labels. Cápsula fina com seta incorporada à silhueta. Conferidos o alinhamento, o foco e a coexistência com as prévias em 1440 × 810 e 540 × 570. Próximo capítulo: Notification Indicator.
 3. Notification Indicator. Bolinha original de 4 px do Ambiente ligada às notificações não lidas, com reação única à chegada. Conferidos pulso, visibilidade com outra área selecionada e desaparecimento ao abrir o registro. Próximo capítulo: Crystal Player.
 4. Crystal Player. Uma capa e uma superfície interpolam entre os dois layouts. O encaixe usa a área livre da janela e persiste no canto escolhido. No Electron, foram conferidos alternância rápida, troca de faixa durante a expansão, navegação, volume, posição, favoritos, fila, arraste e redimensionamento em 1440 × 810 e 540 × 570. Os 66 testes passaram. Revisão 02 concluída, aguardando avaliação.
+
+## Crystal Player 2.0
+
+1. Art Direction. Base `979b200`. Conferidos no Electron o vão de 24 px, a base comum, a altura de 74 px, a capa de 54 px no compacto e de 282 px no expandido. A face e a sombra usam os valores do dock. Próximo passe: Fluid Motion.

@@ -667,37 +667,33 @@
 
     <aside class="mini-player lm-vidro" id="mini-player" hidden aria-label="Reprodutor de música">
       <div class="crystal-player-vidro lm-vidro" aria-hidden="true"></div>
-      <div class="crystal-player-layout">
+      <div class="crystal-player-layout" id="crystal-player-layout">
         <button class="mini-player-capa" id="mini-player-capa" type="button" data-crystal-mover="escala" aria-label="Expandir player" aria-expanded="false" aria-controls="mini-player-extras">
           <img id="mini-player-imagem" alt="" hidden />
           <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="18" r="4"/><path d="M12 18V2l7 4"/></svg>
         </button>
-        <div class="mini-player-identificacao" data-crystal-mover>
+        <button class="mini-player-identificacao" id="crystal-player-metadados" type="button" data-crystal-mover aria-label="Expandir player" aria-describedby="mini-player-titulo mini-player-artista" aria-expanded="false" aria-controls="mini-player-extras">
           <strong id="mini-player-titulo" aria-live="polite">Nenhuma música</strong>
           <small id="mini-player-artista">Estação</small>
-        </div>
+        </button>
         <button class="mini-player-reproduzir" type="button" data-crystal-mover data-acao-player="alternar" aria-label="Reproduzir">
           <svg class="icone-reproduzir" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l12-7Z"/></svg>
           <svg class="icone-pausar-musica" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5v14m6-14v14"/></svg>
-        </button>
-        <button type="button" id="mini-player-expandir" data-crystal-mover aria-label="Expandir player" aria-controls="mini-player-extras" aria-expanded="false">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 15 7-7M9 8h6v6"/></svg>
         </button>
         <div class="crystal-andamento" data-crystal-mover="escala">
           <span class="mini-player-progresso" aria-hidden="true"><i id="mini-player-barra"></i></span>
           <input id="mini-player-posicao" type="range" min="0" max="1000" value="0" aria-label="Posição da faixa" tabindex="-1" inert />
         </div>
         <div id="mini-player-extras" inert>
+          <button type="button" class="crystal-detalhe" id="mini-player-expandir" aria-label="Recolher player" aria-controls="mini-player-extras">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 12h10"/></svg>
+          </button>
           <button type="button" id="mini-player-favorito" class="crystal-detalhe" aria-pressed="false" aria-label="Adicionar música às favoritas">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 8.5c0 4.2-5.4 7.9-8.8 11.1-3.4-3.2-8.8-6.9-8.8-11.1A4.6 4.6 0 0 1 12 6.6a4.6 4.6 0 0 1 8.8 1.9Z"/></svg>
           </button>
           <div class="crystal-tempos crystal-detalhe"><span id="mini-player-tempo">0:00</span><span id="mini-player-duracao">—</span></div>
           <button type="button" class="crystal-detalhe crystal-anterior" data-acao-player="anterior" aria-label="Faixa anterior"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 5 9 12l10 7V5ZM5 5v14"/></svg></button>
           <button type="button" class="crystal-detalhe crystal-proxima" data-acao-player="proxima" aria-label="Próxima faixa"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 5 10 7-10 7V5Zm14 0v14"/></svg></button>
-          <div class="crystal-modos crystal-detalhe">
-            <button type="button" data-acao-player="aleatorio" aria-label="Reprodução aleatória" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 3l4 4-4 4m0 2 4 4-4 4M2 7h3c4 0 6 10 10 10h7M2 17h3c4 0 6-10 10-10h7"/></svg></button>
-            <button type="button" data-acao-player="repeticao" aria-label="Repetição" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m17 3 4 4-4 4M3 11V9a2 2 0 0 1 2-2h16M7 21l-4-4 4-4m14 0v2a2 2 0 0 1-2 2H3"/><path class="crystal-repeticao-uma" d="M11 9h1v5"/></svg></button>
-          </div>
           <label class="crystal-volume crystal-detalhe"><span>Volume</span><input id="mini-player-volume" type="range" min="0" max="100" value="62" /></label>
           <button class="crystal-detalhe" type="button" id="mini-player-fila" aria-haspopup="dialog" aria-controls="san-gaveta-musica">Fila</button>
           <button class="crystal-detalhe" type="button" id="crystal-player-mais" popovertarget="crystal-player-menu" aria-label="Mais opções"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h.01m6.99 0h.01m6.99 0h.01" stroke-width="3"/></svg></button>
@@ -705,6 +701,8 @@
       </div>
     </aside>
     <div id="crystal-player-menu" class="lm-vidro" popover aria-label="Opções do player">
+      <button type="button" data-acao-player="aleatorio" aria-pressed="false">Aleatório</button>
+      <button type="button" data-acao-player="repeticao" aria-pressed="false">Repetição <span data-crystal-repeticao></span></button>
       <button type="button" data-abrir-estacao>Abrir Estação</button>
       <button type="button" data-ocultar-mini-player>Ocultar mini-player</button>
     </div>

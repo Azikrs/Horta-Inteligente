@@ -6,6 +6,7 @@
   const vidro = player.querySelector(".crystal-player-vidro");
   const layout = player.querySelector(".crystal-player-layout");
   const arte = porId("mini-player-capa");
+  const metadados = porId("crystal-player-metadados");
   const expandir = porId("mini-player-expandir");
   const extras = porId("mini-player-extras");
   const progresso = porId("mini-player-posicao");
@@ -21,7 +22,7 @@
   const partes = [...layout.querySelectorAll("[data-crystal-mover], .crystal-detalhe")];
   const reduzido = matchMedia("(prefers-reduced-motion: reduce)");
   const chave = "horta-inteligente.crystal-player.canto";
-  const cantos = ["superior-esquerdo", "superior-direito", "inferior-esquerdo", "inferior-direito"];
+  const cantos = ["inferior-esquerdo", "inferior-direito"];
   const curva = "linear(0, .09 13%, .47 35%, .88 61%, 1.004 82%, 1)";
   const efeitos = new Map();
   let canto = "inferior-direito", quadro = 0, esperaVidro, arraste;
@@ -29,6 +30,7 @@
   try {
     const salvo = localStorage.getItem(chave);
     if (cantos.includes(salvo)) canto = salvo;
+    else if (salvo?.endsWith("-esquerdo")) canto = "inferior-esquerdo";
   } catch {}
 
   function podeMover() {
@@ -75,24 +77,41 @@
   function posicionar() {
     if (!player.offsetWidth) return false;
     const larguraJanela = document.documentElement.clientWidth;
-    const margem = 14;
+    const margem = 24;
     const esquerda = canto.endsWith("esquerdo");
-    const superior = canto.startsWith("superior");
-    const larguraMaxima = Math.min(310, larguraJanela - margem * 2);
-    const faixaX = esquerda ? margem : larguraJanela - margem - larguraMaxima;
-    const { topo, base } = limites(faixaX, larguraMaxima);
-    const disponivel = base - topo;
-    player.toggleAttribute("data-sem-espaco", disponivel < 86);
+    const d = dock.getBoundingClientRect();
+    const borda = esquerda ? d.left - margem : d.right + margem;
+    const larguraMaxima = Math.floor(Math.min(310, esquerda ? borda - margem : larguraJanela - margem - borda));
+    const faixaX = esquerda ? borda - larguraMaxima : borda;
+    const baseDock = innerHeight - parseFloat(getComputedStyle(dock).bottom);
+    const alturaDock = dock.offsetHeight;
+    const area = limites(faixaX, larguraMaxima);
+    const disponivel = baseDock - area.topo;
+    const cabe = larguraMaxima >= 250 && alturaDock > 0 && disponivel >= alturaDock &&
+      area.base >= baseDock - 1;
+    player.toggleAttribute("data-sem-espaco", !cabe);
+    if (!cabe) return false;
+    player.style.setProperty("--crystal-altura-dock", `${alturaDock}px`);
     player.style.setProperty("--crystal-limite", `${larguraMaxima}px`);
     player.style.setProperty("--crystal-altura", `${Math.max(86, disponivel)}px`);
     player.toggleAttribute("data-rolavel", layout.scrollHeight > layout.clientHeight + 1);
-    const x = esquerda ? margem : larguraJanela - margem - player.offsetWidth;
-    const y = superior ? topo : Math.max(topo, base - layout.offsetHeight);
+    const x = esquerda ? borda - player.offsetWidth : borda;
+    const y = baseDock - layout.getBoundingClientRect().height;
     player.style.setProperty("--crystal-x", `${x}px`);
     player.style.setProperty("--crystal-y", `${y}px`);
     player.dataset.posicionado = "";
+    sincronizarMaterial();
     agendarRefracao();
-    return disponivel >= 86;
+    return true;
+  }
+
+  function sincronizarMaterial() {
+    const estilo = getComputedStyle(dock);
+    vidro.style.background = estilo.background;
+    vidro.style.setProperty("--crystal-sombra-dock", estilo.boxShadow);
+    for (const nome of ["--lm-backdrop", "--lm-bisel", "--lm-cima"]) {
+      vidro.style.setProperty(nome, estilo.getPropertyValue(nome));
+    }
   }
 
   function agendarRefracao() {
@@ -101,7 +120,7 @@
       if (!vidro.offsetWidth || efeitos.has(vidro) || player.hasAttribute("data-sem-espaco")) return;
       document.dispatchEvent(new CustomEvent("geometriacrystalplayer", { detail: {
         alvo: vidro, largura: vidro.offsetWidth, altura: vidro.offsetHeight,
-        raio: parseFloat(getComputedStyle(vidro).borderTopLeftRadius),
+        raio: parseFloat(getComputedStyle(vidro).borderTopLeftRadius), familiaDock: true,
       } }));
     }, 100);
   }
@@ -203,18 +222,18 @@
     layout.scrollTop = 0;
     extras.inert = progresso.inert = !ativo;
     progresso.tabIndex = ativo ? 0 : -1;
-    for (const botao of [arte, expandir]) {
+    for (const botao of [arte, metadados]) {
       botao.setAttribute("aria-expanded", String(ativo));
       botao.setAttribute("aria-label", ativo ? "Recolher player" : "Expandir player");
     }
     if (posicionar()) transformar(origem);
-    if (!ativo && focoNosDetalhes && player.offsetWidth) expandir.focus({ preventScroll: true });
+    if (!ativo && focoNosDetalhes && player.offsetWidth) arte.focus({ preventScroll: true });
     if (peloUsuario) document.dispatchEvent(new CustomEvent("eventohorta", { detail: {
       tipo: "mini-player", acao: ativo ? "expandiu" : "recolheu",
     } }));
   }
 
-  for (const botao of [arte, expandir]) {
+  for (const botao of [arte, metadados, expandir]) {
     botao.addEventListener("click", () => definirExpandido(player.dataset.expandido !== "true", true));
   }
   player.addEventListener("keydown", evento => {
@@ -227,15 +246,15 @@
 
   menu.addEventListener("beforetoggle", evento => {
     if (evento.newState !== "open") return;
-    const origem = (player.dataset.expandido === "true" ? mais : expandir).getBoundingClientRect();
+    const origem = (player.dataset.expandido === "true" ? mais : arte).getBoundingClientRect();
     const x = limitar(origem.right - 166, 8, innerWidth - 174);
     const { topo, base } = limites(x, 166);
-    const y = limitar(origem.top - 81, Math.min(topo, base - 81), base - 81);
+    const y = limitar(origem.top - 142, Math.min(topo, base - 142), base - 142);
     menu.style.setProperty("--crystal-menu-x", `${x}px`);
     menu.style.setProperty("--crystal-menu-y", `${y}px`);
   });
   menu.addEventListener("click", evento => {
-    if (evento.target.closest("button")) menu.hidePopover();
+    if (evento.target.closest("button:not([data-acao-player])")) menu.hidePopover();
   });
   player.addEventListener("contextmenu", evento => {
     evento.preventDefault();
@@ -274,7 +293,7 @@
     player.style.removeProperty("translate");
     delete player.dataset.arrastando;
     if (evento.type === "pointerup" && caixa) {
-      canto = `${caixa.y + caixa.height / 2 < innerHeight / 2 ? "superior" : "inferior"}-${caixa.x + caixa.width / 2 < innerWidth / 2 ? "esquerdo" : "direito"}`;
+      canto = caixa.x + caixa.width / 2 < innerWidth / 2 ? "inferior-esquerdo" : "inferior-direito";
       try { localStorage.setItem(chave, canto); } catch {}
     }
     if (posicionar()) transformar(origem, 340);
@@ -291,6 +310,11 @@
   for (const popover of [avisos, banner, utilidades]) popover.addEventListener("toggle", agendarPosicao);
   new MutationObserver(agendarPosicao).observe(previa, { attributes: true, attributeFilter: ["data-aberto", "data-area", "data-tipo"] });
   new ResizeObserver(agendarPosicao).observe(layout, { box: "border-box" });
+  new ResizeObserver(agendarPosicao).observe(dock, { box: "border-box" });
+  new MutationObserver(agendarPosicao).observe(document.body, { attributes: true, attributeFilter: ["data-horario-estufa"] });
+  new MutationObserver(agendarPosicao).observe(document.documentElement, {
+    attributes: true, attributeFilter: ["data-modo-cor", "data-alto-contraste", "data-transparencias-ativas", "data-efeitos-fundo-ativos"],
+  });
   for (const nome of ["mudancapaginaaplicacao", "mudancamodoambiente"]) {
     document.addEventListener(nome, () => {
       if (arraste) soltar({ pointerId: arraste.id, type: "pointercancel" });
