@@ -163,13 +163,10 @@ html:is([data-transparencias-ativas="false"], [data-alto-contraste="true"], [dat
   width: 4px;
   height: 4px;
   border-radius: 50%;
-  background: var(--dock-sinal, #dddee9);
+  background: #fff;
   pointer-events: none;
 }
 
-.dock-principal button[data-sinal="entardecer"] { --dock-sinal: #dec29a; }
-.dock-principal button[data-sinal="noite"] { --dock-sinal: #c0cce4; }
-.dock-principal button[data-sinal="dia"] { --dock-sinal: #e1ebc4; }
 
 #dock-borda {
   position: fixed;

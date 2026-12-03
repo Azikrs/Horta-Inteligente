@@ -173,23 +173,30 @@
     ambiente.focus({ preventScroll: true });
     document.dispatchEvent(new CustomEvent("eventohorta", { detail: { tipo: "notificacao", acao: "limpou" } }));
     try {
-      await Promise.all(visiveis.map((cartao, ordem) => retirar(cartao, 0, ordem * 45)));
+      await Promise.all(visiveis.map((cartao, ordem) => retirar(cartao, 0, Math.min(ordem, 4) * 24)));
       await motor.atualizar(ids, "dismissedAt");
     } finally {
       limpar.disabled = false;
     }
   });
 
-  function retirar(cartao, direcao, atraso = 0) {
+  function retirar(cartao, direcao, atrasoLimpeza) {
     const estilo = getComputedStyle(cartao);
     const inicio = { transform: estilo.transform, opacity: estilo.opacity, filter: estilo.filter };
     const tinhaFoco = cartao.contains(document.activeElement);
     cartao.inert = true;
     if (tinhaFoco) proximoFoco();
     if (!podeAnimar()) return Promise.resolve();
+    if (atrasoLimpeza !== undefined) {
+      const saida = animar(cartao, [inicio,
+        { opacity: Number(inicio.opacity) * .56, filter: "blur(1px)", offset: .47 },
+        { transform: inicio.transform, opacity: 0, filter: "blur(2.6px)" },
+      ], { duration: 255, delay: atrasoLimpeza, easing: "cubic-bezier(.28,.1,.38,1)", fill: "both" });
+      return saida.finished.catch(() => {});
+    }
     const fim = direcao ? `translateX(${direcao * (cartao.offsetWidth + 16)}px)` : "translateY(-8px) scale(.983)";
     const saida = animar(cartao, [inicio, { transform: fim, opacity: 0, filter: "blur(2.2px)" }],
-      { duration: direcao ? 210 : 225, delay: atraso, easing: "cubic-bezier(.27,.15,.48,1)", fill: "both" });
+      { duration: direcao ? 210 : 225, easing: "cubic-bezier(.27,.15,.48,1)", fill: "both" });
     return saida.finished.catch(() => {});
   }
 

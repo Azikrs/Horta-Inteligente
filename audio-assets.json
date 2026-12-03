@@ -1521,6 +1521,50 @@
         "picoDbFS": -12,
         "rmsDbFS": -30.08
       }
+    },
+    {
+      "id": "ui.notification.arrival",
+      "arquivo": "recursos/acustica/notificacao-chegada.wav",
+      "titulo": "Chegada de notificação",
+      "licenca": "CC0-1.0",
+      "derivadoDe": ["ui.confirm", "ui.glass.ligar"],
+      "distribuicao": {
+        "sha256": "e1b63298e2398b1b71f267acc0bd5389d34107cb4a834498d581678f076cd8b1",
+        "bytes": 23598,
+        "formato": "WAV PCM 16-bit",
+        "segundos": 0.245,
+        "canais": 1,
+        "amostragemHz": 48000,
+        "incluidoEm": ["Git", "Portátil Windows"]
+      },
+      "edicao": {
+        "tecnica": "Equalização e sobreposição de duas gravações de vidro com cauda curta",
+        "atrasoSegundaCamadaSegundos": 0.019,
+        "picoDbFS": -6.5,
+        "rmsDbFS": -23.3
+      }
+    },
+    {
+      "id": "ui.notification.clear",
+      "arquivo": "recursos/acustica/notificacao-limpeza.wav",
+      "titulo": "Limpeza de notificações",
+      "licenca": "CC0-1.0",
+      "derivadoDe": ["ui.glass.abrir", "ui.glass.desligar"],
+      "distribuicao": {
+        "sha256": "11fa30f87fb612b983cda6b7263b32df96d9a4c529cd5febb37d4da7f467de63",
+        "bytes": 16398,
+        "formato": "WAV PCM 16-bit",
+        "segundos": 0.17,
+        "canais": 1,
+        "amostragemHz": 48000,
+        "incluidoEm": ["Git", "Portátil Windows"]
+      },
+      "edicao": {
+        "tecnica": "Textura de vidro invertida sob um toque abafado, com fade curto",
+        "atrasoSegundaCamadaSegundos": 0.065,
+        "picoDbFS": -7.1,
+        "rmsDbFS": -26.7
+      }
     }
   ]
 }
