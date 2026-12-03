@@ -12,6 +12,8 @@
   const acoesContexto = porId("dock-contexto-acoes");
   const borda = porId("dock-borda");
   const mini = porId("mini-player");
+  const indicadorAmbiente = porId("nav-santuario-ambiente");
+  const horta = window.HortaInteligente;
   const ajustes = [...document.querySelectorAll("[data-ajuste-dock]")];
   const preferenciasPadrao = { tamanho: "padrao", ampliacao: "suave", previas: true, ocultar: false };
   const tamanhos = ["compacto", "padrao", "grande"];
@@ -45,6 +47,7 @@
   let aberto = null, indiceSobPonteiro = -1, esperaRecolher, esperaRelogio, trocaConteudo;
   let pressao, esperaToque, cliqueCancelado, arrastando = false;
   let musica = {}, leitura = {};
+  let naoLidas = 0, pulsoNotificacao;
   let enderecoPrevia = "";
 
   function lerAjustes() {
@@ -279,7 +282,8 @@
   }
 
   function atualizarSinais() {
-    const sinais = [null, musica.tocando ? "musica" : "", alertaDaHorta(), document.body.dataset.horarioEstufa ?? ""];
+    const sinalAmbiente = naoLidas ? document.body.dataset.horarioEstufa || "dia" : "";
+    const sinais = [null, musica.tocando ? "musica" : "", alertaDaHorta(), sinalAmbiente];
     sinais.forEach((sinal, i) => {
       if (sinal && itens[i].dataset.sinal !== sinal) itens[i].dataset.sinal = sinal;
       else if (!sinal) itens[i].removeAttribute("data-sinal");
@@ -288,12 +292,34 @@
     const descricoes = [
       ["dock-estado-estacao", musica.tocando ? "Faixa em reprodução" : "Nenhuma faixa em reprodução"],
       ["dock-estado-dashboard", estadoPainel],
-      ["dock-estado-ambiente", lerPeriodo()],
+      ["dock-estado-ambiente", naoLidas
+        ? `${lerPeriodo()}. ${naoLidas === 1 ? "1 notificação não lida" : `${naoLidas} notificações não lidas`}`
+        : lerPeriodo()],
     ];
     for (const [id, texto] of descricoes) {
       const rotulo = porId(id);
       if (rotulo.textContent !== texto) rotulo.textContent = texto;
     }
+  }
+
+  function atualizarIndicadorAmbiente() {
+    naoLidas = horta.notificacoes.resumo().painel.naoLidas;
+    atualizarSinais();
+    if (!naoLidas) pulsoNotificacao?.cancel();
+  }
+
+  function reagirANotificacao({ detail }) {
+    if (!naoLidas || !detail.some(item => !item.readAt && !item.dismissedAt) || !podeMover() ||
+        document.hidden || !dock.offsetWidth || dock.hasAttribute("data-recolhido") ||
+        document.body.hasAttribute("data-ambiente-contemplativo")) return;
+    const inicio = getComputedStyle(indicadorAmbiente, "::after").transform;
+    pulsoNotificacao?.cancel();
+    pulsoNotificacao = indicadorAmbiente.animate([
+      { transform: inicio, easing: "cubic-bezier(.19,.65,.32,1)" },
+      { transform: "scale(1.48)", offset: .44, easing: "ease-out" },
+      { transform: "scale(.94)", offset: .79, easing: "ease-out" },
+      { transform: "none" },
+    ], { duration: 310, pseudoElement: "::after" });
   }
 
   function ativarDestino(indice) {
@@ -905,6 +931,9 @@
     atualizarSinais();
     if (aberto?.indice === 3) atualizarContexto();
   });
+  horta.configuracoes.assinar("notificacoes.historico", atualizarIndicadorAmbiente);
+  void horta.configuracoes.pronto.then(atualizarIndicadorAmbiente);
+  document.addEventListener("notificacoesnovas", reagirANotificacao);
 
   for (const controle of ajustes) controle.addEventListener("change", () => {
     preferencias[controle.dataset.ajusteDock] = controle.type === "checkbox" ? controle.checked : controle.value;

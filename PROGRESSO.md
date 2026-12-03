@@ -327,3 +327,4 @@ O portátil publicado é a candidata `v1.2.0-beta.2`, com runtime `1f748e7`. Os 
 
 1. Elastic Dock. Base `4b6e2f7`. No Electron, a ampliação Suave foi de 13% no centro e 2,58% nos vizinhos. A cápsula e o centro dos ícones mantiveram suas coordenadas. Próximo capítulo: Crystal Labels.
 2. Crystal Labels. Cápsula fina com seta incorporada à silhueta. Conferidos o alinhamento, o foco e a coexistência com as prévias em 1440 × 810 e 540 × 570. Próximo capítulo: Notification Indicator.
+3. Notification Indicator. Bolinha original de 4 px do Ambiente ligada às notificações não lidas, com reação única à chegada. Conferidos pulso, visibilidade com outra área selecionada e desaparecimento ao abrir o registro. Próximo capítulo: Crystal Player.
