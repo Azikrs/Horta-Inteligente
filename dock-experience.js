@@ -703,11 +703,8 @@
     const areaDoContexto = sobrePrevia(evento);
     if (indice >= 0 && mudouItem && !pressao && !arrastando && aberto?.tipo !== "menu") {
       if (preferencias.previas) abrirContexto(indice, "previa");
-      else if (indice !== indiceAtivo) abrirContexto(indice, "rotulo");
       else fecharContexto();
-    } else if ((aberto?.tipo === "previa" || aberto?.tipo === "rotulo") && indice !== aberto.indice &&
-               !areaDoContexto && !focoDeTecladoNaPrevia() &&
-               !(aberto.tipo === "rotulo" && itens[aberto.indice].matches(":focus-visible"))) {
+    } else if (aberto?.tipo === "previa" && indice !== aberto.indice && !areaDoContexto && !focoDeTecladoNaPrevia()) {
       fecharContexto();
     }
     if (perto || areaDoContexto || pressao) revelar();
@@ -730,6 +727,11 @@
   }
 
   itens.forEach((item, indice) => {
+    const legenda = document.createElement("span");
+    legenda.className = "dock-legenda";
+    legenda.setAttribute("aria-hidden", "true");
+    legenda.textContent = item.querySelector(".dock-destino > span").textContent;
+    item.append(legenda);
     item.setAttribute("aria-haspopup", "menu");
     item.setAttribute("aria-controls", "dock-contexto-acoes");
     item.setAttribute("aria-expanded", "false");
@@ -774,18 +776,8 @@
     }, true);
   });
 
-  dock.addEventListener("focusin", evento => {
-    revelar();
-    const indice = itens.indexOf(evento.target);
-    if (indice < 0 || !evento.target.matches(":focus-visible") || aberto?.tipo === "menu") return;
-    if (indice !== indiceAtivo && (!aberto || aberto.tipo === "rotulo")) abrirContexto(indice, "rotulo");
-    else if (aberto?.tipo === "rotulo") fecharContexto();
-  });
-  dock.addEventListener("focusout", () => queueMicrotask(() => {
-    if (aberto?.tipo === "rotulo" && itens[aberto.indice] !== document.activeElement &&
-        indiceSobPonteiro !== aberto.indice) fecharContexto();
-    agendarRecolhimento();
-  }));
+  dock.addEventListener("focusin", revelar);
+  dock.addEventListener("focusout", () => queueMicrotask(agendarRecolhimento));
   borda.addEventListener("pointerenter", () => {
     if (!medidas) return;
     perto = true;
