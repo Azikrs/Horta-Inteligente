@@ -90,31 +90,30 @@
     quadroMascara = 0;
     if (!emAmbiente() || central.hidden) return;
     const janela = rolagem.getBoundingClientRect();
-    const cortarTopo = rolagem.scrollTop > 1;
-    const cortarFim = rolagem.scrollTop + rolagem.clientHeight < rolagem.scrollHeight - 1;
+    const { scrollTop, scrollHeight, clientHeight } = rolagem;
+    const opacidadeDaBorda = distancia => Math.min(1, Math.max(0, distancia / 32)).toFixed(3);
+    rolagem.style.setProperty("--central-fade-topo", opacidadeDaBorda(scrollTop));
+    rolagem.style.setProperty("--central-fade-fim", opacidadeDaBorda(scrollHeight - clientHeight - scrollTop));
     const novos = new Map();
-    if (cortarTopo || cortarFim) {
-      for (const cartao of lista.children) {
-        const caixa = cartao.getBoundingClientRect();
-        if (caixa.top >= janela.bottom + 20) break;
-        const topo = cortarTopo && caixa.top < janela.top + 46 && caixa.bottom > janela.top;
-        const fim = cortarFim && caixa.bottom > janela.bottom - 46;
-        if (topo || fim) novos.set(cartao, {
-          topo: topo ? `${Math.round(janela.top - caixa.top)}px` : "-46px",
-          fim: fim ? `${Math.round(janela.bottom - caixa.top)}px` : "calc(100% + 46px)",
-        });
-      }
+    for (const cartao of lista.children) {
+      const caixa = cartao.getBoundingClientRect();
+      if (caixa.top >= janela.bottom) break;
+      if (caixa.bottom <= janela.top) continue;
+      const topo = caixa.top < janela.top + 46;
+      const fim = caixa.bottom > janela.bottom - 46;
+      if (topo || fim) novos.set(cartao, {
+        topo: topo ? `${janela.top - caixa.top}px` : "-46px",
+        fim: fim ? `${janela.bottom - caixa.top}px` : "calc(100% + 46px)",
+      });
     }
     for (const cartao of comMascara) {
       if (!novos.has(cartao)) {
         cartao.style.removeProperty("--central-fim-visivel");
         cartao.style.removeProperty("--central-topo-visivel");
-        delete cartao.dataset.atenuado;
         comMascara.delete(cartao);
       }
     }
     for (const [cartao, { topo, fim }] of novos) {
-      if (!comMascara.has(cartao)) cartao.dataset.atenuado = "";
       if (cartao.style.getPropertyValue("--central-topo-visivel") !== topo) cartao.style.setProperty("--central-topo-visivel", topo);
       if (cartao.style.getPropertyValue("--central-fim-visivel") !== fim) cartao.style.setProperty("--central-fim-visivel", fim);
       comMascara.add(cartao);

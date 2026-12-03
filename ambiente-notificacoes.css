@@ -279,11 +279,30 @@ html body[data-edicao="living"] #modo-ambiente #ambiente-player:has(.ambiente-re
 
 #central-notificacoes[hidden] { display: none; }
 
+@property --central-fade-topo {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+
+@property --central-fade-fim {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+
 .central-rolagem {
   min-height: 0;
   overflow: auto;
   overscroll-behavior: contain;
   scrollbar-width: none;
+  transition: --central-fade-topo 115ms ease-out, --central-fade-fim 115ms ease-out;
+}
+
+html:is([data-movimento-reduzido="true"], [data-animacoes-ativas="false"]) .central-rolagem { transition: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .central-rolagem { transition: none; }
 }
 
 #central-lista {
@@ -302,10 +321,14 @@ html body[data-edicao="living"] #modo-ambiente #ambiente-player:has(.ambiente-re
   user-select: none;
 }
 
-#central-lista > li[data-atenuado]:not(:focus-within) {
+#central-lista > li:not(:focus-within) {
+  --central-topo-mascara: var(--central-topo-visivel, -46px);
+  --central-fim-mascara: var(--central-fim-visivel, calc(100% + 46px));
   mask-image:
-    linear-gradient(to bottom, transparent var(--central-topo-visivel), #000 calc(var(--central-topo-visivel) + 46px)),
-    linear-gradient(to bottom, #000 calc(var(--central-fim-visivel) - 46px), transparent var(--central-fim-visivel));
+    linear-gradient(to bottom, rgb(0 0 0 / calc(1 - var(--central-fade-topo))) var(--central-topo-mascara),
+      #000 calc(var(--central-topo-mascara) + 46px)),
+    linear-gradient(to bottom, #000 calc(var(--central-fim-mascara) - 46px),
+      rgb(0 0 0 / calc(1 - var(--central-fade-fim))) var(--central-fim-mascara));
   mask-composite: intersect;
 }
 
