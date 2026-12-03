@@ -84,6 +84,7 @@
   const bannerHorta = document.getElementById("banner-horta");
   document.addEventListener("geometriadockcontexto", ({ detail }) => criarFiltro?.(contextoDock, detail));
   document.addEventListener("geometriabannerhorta", ({ detail }) => criarFiltro?.(bannerHorta, detail));
+  document.addEventListener("geometriacristalambiente", ({ detail }) => criarFiltro?.(detail.alvo, detail));
   function prepararFiltros() {
     const ns = "http://www.w3.org/2000/svg";
     const svg = document.createElementNS(ns, "svg");
@@ -105,7 +106,7 @@
       if (!w || !h) return;
       const anterior = filtros.get(alvo);
       if (anterior?.largura === w && anterior.altura === h) return;
-      const raio = Math.min(w / 2, h / 2, parseFloat(getComputedStyle(alvo).borderTopLeftRadius));
+      const raio = Math.min(w / 2, h / 2, tamanho?.raio ?? parseFloat(getComputedStyle(alvo).borderTopLeftRadius));
       const amplo = h >= 100;
       const escala = amplo ? 9 : alvo === dock ? 13 : 10;
       const faixa = amplo || alvo === dock ? 9 : 6;

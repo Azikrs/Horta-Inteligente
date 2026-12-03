@@ -867,7 +867,10 @@
       <div class="ambiente-composicao">
       <div class="centro-modo-ambiente">
         <p class="data-modo-ambiente" data-dado-ambiente="data">--</p>
-        <time data-dado-ambiente="hora">--:--</time>
+        <div class="ambiente-relogio">
+          <time data-dado-ambiente="hora">--:--</time>
+          <canvas id="ambiente-relogio-cristal" aria-hidden="true"></canvas>
+        </div>
       </div>
       <section class="ambiente-player lm-vidro" id="ambiente-player" aria-label="Música">
         <div class="ambiente-capa" aria-hidden="true">
@@ -1042,6 +1045,7 @@
     <script src="liquid-motion.js"></script>
     <script src="notificacoes-interface.js"></script>
     <script src="ambiente-notificacoes.js"></script>
+    <script src="ambiente-cristal.js"></script>
     <script src="dock-experience.js"></script>
     <script type="module" src="santuario-3d/experiencia/interface.js"></script>
   </body>

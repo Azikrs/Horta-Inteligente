@@ -1,22 +1,41 @@
-.notificacao-vidro {
+@property --cristal-reflexo {
+  syntax: "<percentage>";
+  inherits: false;
+  initial-value: 22%;
+}
+
+:where(.notificacao-vidro, #modo-ambiente #ambiente-player) {
   --notificacao-tinta: #f6f9f5;
   --notificacao-meta: #dae9e3;
-  --notificacao-material: rgb(27 41 38 / .74);
+  --contraste-cristal: var(--cristal-contraste, var(--cristal-periodo, .35));
+  --notificacao-material: rgb(17 32 29 / var(--contraste-cristal));
+  --cristal-face:
+    radial-gradient(ellipse 77% 120% at var(--cristal-reflexo) -77%, #f1fff27a, transparent 86%),
+    linear-gradient(168deg,#eefdf027, #e9fcf00c 24%, transparent 62%, #d8f6e52b),
+    var(--notificacao-material);
+  --cristal-bisel: inset 0 1px 2px #f2fff457, inset 0 -1px 3px #d8efe250,
+    inset 0 -4px 7px #101d1946, 0 2px 9px #030a0740;
+}
+
+.notificacao-vidro {
   position: relative;
   isolation: isolate;
   color: var(--notificacao-tinta);
   border: 0;
   border-radius: 25px;
-  background:
-    radial-gradient(ellipse 104% 80% at 23% -35%, #f1fff27d, transparent 83%),
-    linear-gradient(145deg, #e4f7ee21, transparent 46%, #d4eee11a),
-    var(--notificacao-material);
-  box-shadow: inset 0 1px #f2fff45b, inset 0 -1px 2px #d8efe238,
-    inset 0 -5px 12px #101d1980, 0 9px 29px #030a075c;
-  backdrop-filter: var(--lm-refracao, ) blur(9px) saturate(100%);
+  background: var(--cristal-face);
+  box-shadow: var(--cristal-bisel);
+  backdrop-filter: var(--lm-refracao, ) blur(4px) saturate(116%);
 }
 
-.notificacao-vidro::before {
+html body[data-edicao="living"] #modo-ambiente #ambiente-player.lm-vidro {
+  --lm-backdrop: blur(4px) saturate(116%);
+  background: var(--cristal-face);
+  box-shadow: var(--cristal-bisel);
+  backdrop-filter: var(--lm-refracao, ) var(--lm-backdrop);
+}
+
+:is(.notificacao-vidro, html body[data-edicao="living"] #modo-ambiente #ambiente-player)::before {
   content: "";
   position: absolute;
   inset: 0;
@@ -24,13 +43,16 @@
   padding: 1px;
   border-radius: inherit;
   pointer-events: none;
-  background: linear-gradient(125deg,#f7fff58f,#f1fff321 44%,#e9fff54d 88%), var(--lm-bisel);
+  background:
+    radial-gradient(ellipse 60% 92% at var(--cristal-reflexo) 0, #fbfff1aa, transparent 75%),
+    linear-gradient(146deg,#f7fff379,#f1fff327 45%,#e9fff58a 97%);
   mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
   mask-composite: exclude;
 }
 
-body[data-horario-estufa="noite"] .notificacao-vidro { --notificacao-material: rgb(25 36 42 / .69); }
-body[data-horario-estufa="entardecer"] .notificacao-vidro { --notificacao-material: rgb(37 43 38 / .74); }
+body[data-horario-estufa="noite"] { --cristal-periodo: .29; }
+body[data-horario-estufa="entardecer"] { --cristal-periodo: .34; }
+body[data-horario-estufa="dia"] { --cristal-periodo: .40; }
 
 #banner-horta {
   position: fixed;
@@ -97,6 +119,12 @@ body[data-horario-estufa="entardecer"] .notificacao-vidro { --notificacao-materi
 }
 
 .notificacao-texto { display: grid; gap: 3px; min-width: 0; }
+.notificacao-texto,
+#modo-ambiente #ambiente-player :is(.ambiente-faixa,.ambiente-progresso) {
+  text-shadow: 0 1px 3px #0c1714d9, 0 1px 6px #0c171462;
+}
+
+#central-lista .notificacao-texto { text-shadow: 0 1px 3px #05110ee8, 0 1px 7px #05110ea6; }
 .notificacao-meta {
   display: flex;
   justify-content: space-between;
@@ -129,7 +157,16 @@ body[data-horario-estufa="entardecer"] .notificacao-vidro { --notificacao-materi
   #banner-horta { top: calc(var(--equilibrio-topo-medido, 60px) + 8px); }
 }
 
-html:is([data-transparencias-ativas="false"],[data-efeitos-fundo-ativos="false"],[data-alto-contraste="true"]) .notificacao-vidro {
+html:is([data-transparencias-ativas="false"],[data-efeitos-fundo-ativos="false"],[data-alto-contraste="true"]) .notificacao-vidro,
+html:is([data-transparencias-ativas="false"],[data-efeitos-fundo-ativos="false"],[data-alto-contraste="true"])
+body[data-edicao="living"] #modo-ambiente #ambiente-player.lm-vidro {
   background: #263731;
   backdrop-filter: none;
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .notificacao-vidro, html body[data-edicao="living"] #modo-ambiente #ambiente-player.lm-vidro {
+    background: #263731;
+    backdrop-filter: none;
+  }
 }

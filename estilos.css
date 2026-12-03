@@ -37,30 +37,12 @@
 
 html {
   min-width: 320px;
-  overflow-y: scroll;
+  overflow-y: auto;
   scroll-behavior: smooth;
-  /* Evita que o conteúdo mude de largura quando a rolagem surge após a abertura. */
-  scrollbar-gutter: stable;
+  /* A rolagem da página mantém a mesma largura com o Ambiente aberto ou fechado. */
+  scrollbar-gutter: auto;
   scrollbar-color: rgba(110, 231, 168, 0.3) #050c0a;
-  scrollbar-width: thin;
-}
-
-html::-webkit-scrollbar {
-  width: 11px;
-}
-
-html::-webkit-scrollbar-track {
-  background: #050c0a;
-}
-
-html::-webkit-scrollbar-thumb {
-  border: 3px solid #050c0a;
-  border-radius: 999px;
-  background: rgba(110, 231, 168, 0.28);
-}
-
-html::-webkit-scrollbar-thumb:hover {
-  background: rgba(110, 231, 168, 0.48);
+  scrollbar-width: none;
 }
 
 body {
