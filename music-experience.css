@@ -661,6 +661,8 @@ body[data-edicao="living"][data-painel-santuario="true"][data-pagina-ativa="esta
     box-shadow: none;
     color: var(--galeria-meta);
     font-size: .82rem;
+    opacity: .8;
+    transition: opacity 145ms ease-out, scale var(--lm-soltar) var(--lm-ease);
   }
   & .cabecalho-estacao .acoes-estacao button svg { width: 15px; height: 15px; }
   &[data-estado-biblioteca="vazia"] #botao-biblioteca-estacao { display: none; }
@@ -862,11 +864,9 @@ body[data-edicao="living"][data-painel-santuario="true"][data-pagina-ativa="esta
     scale: .96;
     transition-duration: var(--lm-pressionar);
   }
-  & .cabecalho-estacao .acoes-estacao button:is(:hover,:focus-visible) {
+  & .cabecalho-estacao .acoes-estacao button:enabled:is(:hover,:focus-visible) {
     background: transparent;
-    color: var(--galeria-tinta);
-    text-decoration: underline;
-    text-underline-offset: 3px;
+    opacity: 1;
   }
 }
 
@@ -925,7 +925,12 @@ body[data-edicao="living"] #san-gaveta-musica[data-visual-unity="true"] {
     mask-composite: exclude;
     pointer-events: none;
   }
-  &::backdrop { background: #050d0920; }
+  &::backdrop {
+    background: #050d0920;
+    opacity: 0;
+    transition: opacity 260ms ease-in-out, display 300ms allow-discrete, overlay 300ms allow-discrete;
+  }
+  &[open]::backdrop { opacity: 1; }
   & #san-fechar-gaveta-musica {
     z-index: 1;
     inset: 14px 14px auto auto;
@@ -1228,6 +1233,7 @@ body[data-edicao="living"] #san-gaveta-musica[data-visual-unity="true"] {
     opacity: 0;
     transform: translateY(6px) scale(.98);
   }
+  body[data-edicao="living"] #san-gaveta-musica[data-visual-unity="true"][open]::backdrop { opacity: 0; }
 }
 @media (min-width: 1550px) {
   body[data-edicao="living"] #san-gaveta-musica[data-visual-unity="true"] .biblioteca-grupos {
@@ -1258,9 +1264,11 @@ html:is([data-transparencias-ativas="false"],[data-alto-contraste="true"]) body[
   backdrop-filter: none;
   border-color: #879b8f;
 }
-html:is([data-animacoes-ativas="false"],[data-movimento-reduzido="true"]) #san-gaveta-musica[data-visual-unity="true"] { transition: none !important; }
+html:is([data-animacoes-ativas="false"],[data-movimento-reduzido="true"]) #san-gaveta-musica[data-visual-unity="true"],
+html:is([data-animacoes-ativas="false"],[data-movimento-reduzido="true"]) #san-gaveta-musica[data-visual-unity="true"]::backdrop { transition: none !important; }
 @media (prefers-reduced-motion: reduce) {
-  #san-gaveta-musica[data-visual-unity="true"] { transition: none !important; }
+  #san-gaveta-musica[data-visual-unity="true"],
+  #san-gaveta-musica[data-visual-unity="true"]::backdrop { transition: none !important; }
 }
 
 html:is([data-transparencias-ativas="false"],[data-alto-contraste="true"],[data-efeitos-fundo-ativos="false"]) body[data-painel-santuario="true"] .pagina-estacao:not([data-imersiva="true"]) .palco-estacao .san-instrumento-musica {
