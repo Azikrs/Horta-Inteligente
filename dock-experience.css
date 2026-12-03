@@ -417,7 +417,7 @@ html[data-modo-cor="claro"] body[data-pagina-ativa="dashboard"] #dock-contexto {
 }
 
 .dock-previa-destaque strong { font-size: .99rem; line-height: 1.2; }
-.dock-previa-destaque strong + p { margin-top: 3px; }
+#dock-contexto .dock-previa-destaque strong + p { margin-top: 3px; }
 .dock-previa-simbolo {
   width: 34px;
   height: 34px;
@@ -442,17 +442,23 @@ html[data-modo-cor="claro"] body[data-pagina-ativa="dashboard"] #dock-contexto {
 .dock-previa-destaque[data-periodo="entardecer"] .dock-previa-simbolo { color: #f1d5a6; }
 .dock-previa-destaque[data-periodo="noite"] .dock-previa-simbolo { color: #d4e2ff; }
 
-.dock-contexto-dados dl {
+#dock-contexto[data-area="2"] .dock-contexto-dados dl {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 12px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 4px 12px;
   border-top: 1px solid #dff5ea33;
-  margin-top: 12px;
-  padding-top: 10px;
+  margin-top: 10px;
+  padding-top: 9px;
+}
+
+#dock-contexto[data-area="2"] .dock-contexto-dados dl > div {
+  display: grid;
+  grid-row: span 2;
+  grid-template-rows: subgrid;
 }
 
 .dock-contexto-dados dd {
-  margin: 3px 0 0;
+  margin: 0;
   font-size: .9rem;
   font-weight: 600;
 }

@@ -114,7 +114,14 @@
 
   contexto.querySelector("[data-fechar-santuario]").addEventListener("click", () => contexto.close());
 
+  const rolagensGaveta = new Map();
+  let vistaGaveta;
+
   function mostrarVistaMusica(vista) {
+    if (gavetaMusica.open && vistaGaveta) {
+      rolagensGaveta.set(vistaGaveta, vistasGaveta[vistaGaveta].secao.scrollTop);
+    }
+    vistaGaveta = vista;
     for (const aba of abasGaveta.querySelectorAll("button")) {
       const selecionada = aba.dataset.gavetaVista === vista;
       aba.setAttribute("aria-selected", String(selecionada));
@@ -123,6 +130,7 @@
     for (const [chave, { secao }] of Object.entries(vistasGaveta)) {
       secao.hidden = chave !== vista;
     }
+    if (gavetaMusica.open) vistasGaveta[vista].secao.scrollTop = rolagensGaveta.get(vista) ?? 0;
   }
 
   function abrirGavetaMusica(vista, origem) {
@@ -151,9 +159,6 @@
         secao.setAttribute("aria-labelledby", `gaveta-aba-${chave}`);
       }
       vistasGaveta.biblioteca.secao.dataset.rolagemGaleria = "";
-      const { x, y, width, height } = origem.getBoundingClientRect();
-      gavetaMusica.style.setProperty("--gaveta-origem-x", `${x + width / 2}px`);
-      gavetaMusica.style.setProperty("--gaveta-origem-y", `${y + height / 2}px`);
       mostrarVistaMusica(vista);
     }
     restaurarGavetaMusica = () => {
@@ -169,6 +174,7 @@
       }
     };
     gavetaMusica.showModal();
+    if (galeria) escolhida.secao.scrollTop = rolagensGaveta.get(vista) ?? 0;
     origemGaveta = origem;
     document.dispatchEvent(new CustomEvent("eventohorta", { detail: { tipo: "gaveta-musical", acao: "abriu" } }));
     const foco = galeria ? abasGaveta.querySelector('[aria-selected="true"]') : escolhida.secao.querySelector("input");
@@ -180,6 +186,9 @@
     restaurar?.();
   }
   function fecharGavetaMusica() {
+    if (gavetaMusica.open && gavetaMusica.dataset.visualUnity === "true") {
+      rolagensGaveta.set(vistaGaveta, vistasGaveta[vistaGaveta].secao.scrollTop);
+    }
     gavetaMusica.close();
   }
   document.addEventListener("abrirbibliotecaestacao", evento => {
@@ -207,6 +216,17 @@
     });
   }
   let pressionouFora = false;
+  gavetaMusica.addEventListener("click", evento => {
+    const botao = evento.target.closest(`button:is(
+      [data-gaveta-vista], [data-filtro-biblioteca], [data-tocar-faixa], [data-tocar-fila],
+      [data-grupo-musical], [data-favoritar-faixa], [data-adicionar-fila], [data-tocar-a-seguir], [data-remover-fila]
+    )`);
+    if (!botao || botao.disabled || botao.getAttribute("aria-selected") === "true") return;
+    const editarLista = botao.matches("[data-favoritar-faixa], [data-adicionar-fila], [data-tocar-a-seguir], [data-remover-fila]");
+    document.dispatchEvent(new CustomEvent("eventohorta", {
+      detail: { tipo: "gaveta-musical", acao: editarLista ? "editou" : "selecionou" },
+    }));
+  }, true);
   gavetaMusica.addEventListener("pointerdown", evento => {
     pressionouFora = evento.target === gavetaMusica;
   });

@@ -272,7 +272,8 @@
   async function executarNavegacao(nomePagina, paginaAlvo, opcoes, pedido) {
     const nomeAnterior = estado.paginaAtiva;
     const anterior = elementos.paginas.find((pagina) => !pagina.hidden);
-    const animar = anterior && anterior !== paginaAlvo
+    const sairAmbiente = estado.modoAmbienteAtivo;
+    const animar = !sairAmbiente && anterior && anterior !== paginaAlvo
       && corpoDocumento.classList.contains("painel-visivel")
       && permiteMovimento();
 
@@ -301,7 +302,8 @@
     });
     estado.paginaAtiva = nomePagina;
     corpoDocumento.dataset.paginaAtiva = nomePagina;
-    atualizarBotoesNavegacao();
+    if (sairAmbiente) sairModoAmbiente({ restaurarFoco: false });
+    else atualizarBotoesNavegacao();
 
     if (opcoes.rolar !== false) {
       escopoAplicacao.scrollTo({ top: estado.rolagemPaginas.get(nomePagina) ?? 0, behavior: "instant" });
@@ -340,12 +342,10 @@
     const nome = normalizarIdentificador(nomePagina, "santuario");
     const alvo = elementos.paginas.find((pagina) => pagina.dataset.pagina === nome);
     if (!alvo) return false;
-    if (estado.modoAmbienteAtivo) {
-      sairModoAmbiente({ restaurarFoco: false, peloDock: opcoes.peloDock && nome === estado.paginaAtiva });
-    }
     const pedido = invalidarNavegacao();
     if (nome === estado.paginaAtiva && !alvo.hidden) {
-      atualizarBotoesNavegacao();
+      if (estado.modoAmbienteAtivo) sairModoAmbiente({ restaurarFoco: false, peloDock: opcoes.peloDock });
+      else atualizarBotoesNavegacao();
       return true;
     }
     void executarNavegacao(nome, alvo, opcoes, pedido);
@@ -975,10 +975,6 @@
   }
 
   async function executarAcaoConfiguracao(acao) {
-    if (acao === "testar-sfx") {
-      obterEspacoHorta().sons?.testarEfeito?.();
-      return;
-    }
     if (acao === "alternar-foco") {
       await alterarConfiguracoesEmLote({
         "interface.modoFoco": !Boolean(obterConfiguracao("interface.modoFoco", false)),

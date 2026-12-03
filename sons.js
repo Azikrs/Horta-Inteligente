@@ -812,8 +812,11 @@
     else if (["detalhes", "configuracoes", "gaveta-musical"].includes(detail.tipo)) {
       if (detail.acao === "abriu") tocarEfeito("vidro-abrir");
       if (detail.acao === "fechou") tocarEfeito("vidro-fechar");
+      if (detail.tipo === "gaveta-musical" && detail.acao === "selecionou") tocarEfeito("vidro-toque");
+      if (detail.tipo === "gaveta-musical" && detail.acao === "editou") tocarEfeito("vidro-ligar");
     } else if (detail.tipo === "biblioteca" && detail.acao === "importou") tocarConfirmacao();
     else if (detail.tipo === "biblioteca" && detail.acao === "falhou") tocarAlertaSuave();
+    else if (detail.tipo === "notificacao" && detail.acao === "limpou") tocarEfeito("notificacao-limpar");
     else if (detail.tipo === "mini-player") tocarEfeito(detail.acao === "expandiu" ? "vidro-abrir" : "vidro-fechar");
     else if (detail.tipo === "vidro") tocarEfeito(`vidro-${detail.acao}`);
     else if (detail.tipo === "montagem") tocarEfeito(`montagem-${detail.acao}`);

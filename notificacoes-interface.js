@@ -157,20 +157,19 @@
     if (!animacoes()) return banner.animate([{ opacity: entrada ? 0 : 1 }, { opacity: entrada ? 1 : 0 }], 100);
     const expandida = moldura(largura, altura, 0, 25, 1, 22, 0);
     const quadros = entrada ? [
-      moldura(17, 19, -29, 12, .12, 37, 7, 0, "cubic-bezier(.2,.52,.48,1)"),
-      moldura(24, 26, -24, 15, .92, 26, 6.1, .16, "cubic-bezier(.37,.09,.61,.72)"),
-      moldura(24, 45, -9, 16, 1, 20, 4.7, .325, "cubic-bezier(.29,.33,.47,.84)"),
-      moldura(53, 57, 3, 22, 1, 24, 3.7, .42, "cubic-bezier(.29,.39,.49,.86)"),
-      moldura(largura * .7, altura * .84, 7, 26, 1, 40, 2.6, .58, "cubic-bezier(.28,.58,.51,1)"),
-      moldura(largura * 1.052, altura * 1.035, 4, 28, 1, 52, 1.55, .735, "cubic-bezier(.32,.15,.39,1)"),
-      moldura(largura * .994, altura * 1.004, -.6, 24.8, 1, 29, .45, .885, "cubic-bezier(.18,.59,.4,1)"),
+      moldura(17, 19, -29, 12, .12, 35, 3.4, 0, "cubic-bezier(.32,.12,.65,.88)"),
+      moldura(23, 27, -23, 14, .86, 28, 2.8, .17),
+      moldura(27, 45, -9, 16, 1, 23, 2.2, .32),
+      moldura(65, 60, 1, 21, 1, 26, 1.6, .43, "cubic-bezier(.34,.23,.65,.83)"),
+      moldura(largura * .73, altura * .9, 4, 26, 1, 40, .84, .60, "cubic-bezier(.2,.55,.44,1)"),
+      moldura(largura * 1.021, altura * 1.015, 2, 26, 1, 43, .23, .78, "cubic-bezier(.27,.12,.30,1)"),
       { ...expandida, offset: 1 },
     ] : [
       { ...expandida, offset: 0, easing: "cubic-bezier(.52,.04,.71,.9)" },
       moldura(largura * .56, altura * .81, 2, 25, 1, 34, .8, .38, "cubic-bezier(.36,.16,.42,1)"),
       moldura(30, 41, -8, 16, .97, 25, 2.1, .69, "cubic-bezier(.35,.33,.63,1)"),
-      moldura(23, 24, -24, 14, .86, 19, 3.8, .88, "ease-in"),
-      moldura(17, 19, -29, 11, 0, 19, 5, 1),
+      moldura(23, 24, -24, 14, .86, 19, 2.7, .88, "ease-in"),
+      moldura(17, 19, -29, 11, 0, 19, 3.4, 1),
     ];
     return banner.animate(quadros, { duration: entrada ? tempoEntrada : tempoSaida, fill: "forwards" });
   }

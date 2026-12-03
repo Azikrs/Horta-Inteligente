@@ -174,7 +174,7 @@
       item.style.setProperty("--dock-magnetismo", (1 + ganho).toFixed(4));
       if (geometria) {
         item.style.setProperty("--dock-nome-espaco", `${(caixa.fracao * (extra + 5)).toFixed(2)}px`);
-        item.style.setProperty("--dock-nome-visibilidade", Math.max(0, Math.min(1, (caixa.fracao - .25) / .55)).toFixed(3));
+        item.style.setProperty("--dock-nome-visibilidade", Math.max(0, Math.min(1, (caixa.fracao - .52) / .31)).toFixed(3));
         item.style.setProperty("--dock-nome-gap", `${(8 * caixa.fracao).toFixed(2)}px`);
         item.style.setProperty("--dock-nome-fim", Math.max(0, Math.min(1, (caixa.fracao - .82) / .15)).toFixed(3));
       }

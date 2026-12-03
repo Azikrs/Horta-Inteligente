@@ -21,8 +21,9 @@
     "vidro-desligar": ["vidro-desligar.wav"],
     "vidro-abrir": ["vidro-abrir.wav"],
     "vidro-fechar": ["vidro-fechar.wav"],
-    "notificacao-info": ["vidro-ligar.wav"],
-    "notificacao-atencao": ["atencao.wav"],
+    "notificacao-info": ["vidro-abrir.wav"],
+    "notificacao-atencao": ["confirmar.wav"],
+    "notificacao-limpar": ["vidro-fechar.wav"],
     "montagem-entrada": ["montagem-entrada.wav"],
     "montagem-selecao": ["toque-1.wav"],
     "montagem-peca": ["montagem-peca.wav"],
@@ -31,6 +32,18 @@
     "montagem-troca": ["montagem-troca.wav"],
     "montagem-retorno": ["montagem-retorno.wav"],
     "montagem-saida": ["montagem-saida.wav"],
+  });
+  const ganhosEfeitos = Object.freeze({
+    alerta: .88,
+    "notificacao-info": 1.46,
+    "notificacao-atencao": 1.22,
+    "notificacao-limpar": 1.28,
+    "montagem-selecao": 1.55,
+    "montagem-peca": 1.27,
+    "montagem-zoom": 1.47,
+    "montagem-vista": 1.17,
+    "montagem-troca": 1.20,
+    "montagem-retorno": 1.28,
   });
   const detalhes = Object.freeze({
     dia: ["ave-1.wav", "ave-2.wav", "folha-1.wav"],
@@ -187,7 +200,7 @@
           if (familia !== "alerta" && familia !== "confirmar") return false;
           pararVoz(ativas[0]);
         }
-        criarVoz(buffer, saidaInterface, (familia === "alerta" ? .88 : 1) * volume, 0,
+        criarVoz(buffer, saidaInterface, (ganhosEfeitos[familia] ?? 1) * volume, 0,
           vidro ? "vidro" : montagem ? "montagem" : "interface");
         return true;
       } finally {

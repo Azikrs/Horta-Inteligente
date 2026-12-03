@@ -303,7 +303,10 @@ html body[data-edicao="living"] #modo-ambiente #ambiente-player:has(.ambiente-re
 }
 
 #central-lista > li[data-atenuado]:not(:focus-within) {
-  mask-image: linear-gradient(to bottom, #000 calc(var(--central-fim-visivel) - 46px), transparent var(--central-fim-visivel));
+  mask-image:
+    linear-gradient(to bottom, transparent var(--central-topo-visivel), #000 calc(var(--central-topo-visivel) + 46px)),
+    linear-gradient(to bottom, #000 calc(var(--central-fim-visivel) - 46px), transparent var(--central-fim-visivel));
+  mask-composite: intersect;
 }
 
 #central-lista .notificacao-abrir {

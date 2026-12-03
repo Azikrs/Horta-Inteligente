@@ -859,18 +859,18 @@ body[data-edicao="living"] #san-gaveta-musica[data-visual-unity="true"] {
     linear-gradient(162deg,#2f3c34a8,#101d169c 48%,#102119a8);
   backdrop-filter: var(--lm-refracao, ) blur(16px) saturate(120%);
   box-shadow: 0 16px 60px #020b0766, inset 0 -1px #dceee21c;
-  transform-origin: left clamp(35%, calc(var(--gaveta-origem-y) - var(--gaveta-topo)), 94%);
+  transform-origin: center;
   opacity: 0;
-  transform: translate(clamp(-70px, calc(var(--gaveta-origem-x) - 52vw), 22px), 14px) scale(.955);
-  transition: opacity 230ms var(--lm-saida), transform 250ms var(--lm-saida),
-    display 250ms allow-discrete, overlay 250ms allow-discrete;
+  transform: translateY(6px) scale(.98);
+  transition: opacity 280ms cubic-bezier(.28,.06,.44,1), transform 300ms cubic-bezier(.28,.06,.44,1),
+    display 300ms allow-discrete, overlay 300ms allow-discrete;
 
   &[open] {
     display: flex;
     opacity: 1;
     transform: none;
-    transition: opacity 275ms var(--lm-ease), transform 300ms var(--lm-ease),
-      display 300ms allow-discrete, overlay 300ms allow-discrete;
+    transition: opacity 300ms cubic-bezier(.22,.62,.31,1), transform 345ms cubic-bezier(.22,.62,.31,1),
+      display 345ms allow-discrete, overlay 345ms allow-discrete;
   }
   &::after {
     content: "";
@@ -1185,7 +1185,7 @@ body[data-edicao="living"] #san-gaveta-musica[data-visual-unity="true"] {
 @starting-style {
   body[data-edicao="living"] #san-gaveta-musica[data-visual-unity="true"][open] {
     opacity: 0;
-    transform: translate(clamp(-70px, calc(var(--gaveta-origem-x) - 52vw), 22px), 14px) scale(.955);
+    transform: translateY(6px) scale(.98);
   }
 }
 @media (min-width: 1550px) {

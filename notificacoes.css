@@ -55,6 +55,12 @@ body[data-horario-estufa="entardecer"] { --cristal-periodo: .34; }
 body[data-horario-estufa="dia"] { --cristal-periodo: .40; }
 
 #banner-horta {
+  --notificacao-material: rgb(17 32 29 / calc(var(--contraste-cristal) * .76));
+  --cristal-face:
+    radial-gradient(ellipse 85% 110% at var(--cristal-reflexo) -63%, #f1fff247, transparent 85%),
+    linear-gradient(165deg, #f2fff019, transparent 46%, #12211f3b 77%, #12211f4d),
+    var(--notificacao-material);
+  --cristal-bisel: inset 0 1px 1px #f2fff442, inset 0 -1px 2px #d8efe23c, 0 2px 10px #030a0735;
   position: fixed;
   inset: 32px 0 auto;
   box-sizing: border-box;
@@ -66,12 +72,17 @@ body[data-horario-estufa="dia"] { --cristal-periodo: .40; }
   will-change: transform, opacity;
 }
 
+#banner-horta::before {
+  background: linear-gradient(146deg, #f7fff36b, #f1fff320 49%, #e9fff559);
+}
+
 #banner-horta-conteudo {
   position: absolute;
   inset: 0 auto auto 50%;
   width: var(--banner-largura, 444px);
   min-height: 98px;
   transform: translateX(-50%);
+  text-shadow: 0 1px 4px #06110eb8;
 }
 
 .notificacao-conteudo {

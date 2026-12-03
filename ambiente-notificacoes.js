@@ -90,28 +90,33 @@
     quadroMascara = 0;
     if (!emAmbiente() || central.hidden) return;
     const janela = rolagem.getBoundingClientRect();
-    const precisa = rolagem.scrollTop + rolagem.clientHeight < rolagem.scrollHeight - 1;
+    const cortarTopo = rolagem.scrollTop > 1;
+    const cortarFim = rolagem.scrollTop + rolagem.clientHeight < rolagem.scrollHeight - 1;
     const novos = new Map();
-    if (precisa) {
+    if (cortarTopo || cortarFim) {
       for (const cartao of lista.children) {
         const caixa = cartao.getBoundingClientRect();
         if (caixa.top >= janela.bottom + 20) break;
-        if (caixa.bottom <= janela.bottom - 46) continue;
-        novos.set(cartao, `${Math.round(janela.bottom - caixa.top)}px`);
+        const topo = cortarTopo && caixa.top < janela.top + 46 && caixa.bottom > janela.top;
+        const fim = cortarFim && caixa.bottom > janela.bottom - 46;
+        if (topo || fim) novos.set(cartao, {
+          topo: topo ? `${Math.round(janela.top - caixa.top)}px` : "-46px",
+          fim: fim ? `${Math.round(janela.bottom - caixa.top)}px` : "calc(100% + 46px)",
+        });
       }
     }
     for (const cartao of comMascara) {
       if (!novos.has(cartao)) {
         cartao.style.removeProperty("--central-fim-visivel");
+        cartao.style.removeProperty("--central-topo-visivel");
         delete cartao.dataset.atenuado;
         comMascara.delete(cartao);
       }
     }
-    for (const [cartao, limite] of novos) {
+    for (const [cartao, { topo, fim }] of novos) {
       if (!comMascara.has(cartao)) cartao.dataset.atenuado = "";
-      if (cartao.style.getPropertyValue("--central-fim-visivel") !== limite) {
-        cartao.style.setProperty("--central-fim-visivel", limite);
-      }
+      if (cartao.style.getPropertyValue("--central-topo-visivel") !== topo) cartao.style.setProperty("--central-topo-visivel", topo);
+      if (cartao.style.getPropertyValue("--central-fim-visivel") !== fim) cartao.style.setProperty("--central-fim-visivel", fim);
       comMascara.add(cartao);
     }
     if (movimentos.size) agendarMascara();
@@ -156,6 +161,7 @@
 
   limpar.addEventListener("click", async () => {
     const ids = ativos().map(item => item.id);
+    if (!ids.length || limpar.disabled) return;
     const janela = rolagem.getBoundingClientRect();
     const visiveis = [];
     for (const id of ids) {
@@ -165,9 +171,13 @@
     }
     limpar.disabled = true;
     ambiente.focus({ preventScroll: true });
-    await Promise.all(visiveis.map((cartao, ordem) => retirar(cartao, 0, ordem * 45)));
-    await motor.atualizar(ids, "dismissedAt");
-    limpar.disabled = false;
+    document.dispatchEvent(new CustomEvent("eventohorta", { detail: { tipo: "notificacao", acao: "limpou" } }));
+    try {
+      await Promise.all(visiveis.map((cartao, ordem) => retirar(cartao, 0, ordem * 45)));
+      await motor.atualizar(ids, "dismissedAt");
+    } finally {
+      limpar.disabled = false;
+    }
   });
 
   function retirar(cartao, direcao, atraso = 0) {

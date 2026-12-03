@@ -337,3 +337,15 @@ O portátil publicado é a candidata `v1.2.0-beta.2`, com runtime `1f748e7`. Os 
 3. Interaction & Stability. Encaixe na mesma linha do dock, com margem externa de 24 px, redução para capa e play/pause e ocultação quando não há espaço livre. No Electron, conferidos 1440 × 810, 1366 × 768, 720 × 630 e 540 × 570, além de arraste, fila, favoritos, volume, busca na faixa e preservação da pausa e da posição ao navegar. Os 66 testes passaram. Crystal Player 2.0 concluído, aguardando avaliação visual.
 - Refinamento do Crystal Player 2.0. Encaixe fixo à direita do dock, hover sem seta e controles secundários agrupados abaixo do transporte. O Electron confirmou a mesma base, vão de 24 px e reversões sem salto durante o movimento. Em 720 × 630 o compacto reduz, em 540 × 570 ele é recolhido. Volume, fila, favoritos e posição musical validados. Os 66 testes passaram.
 - Ajuste pontual. Player ancorado a 24 px da borda direita na mesma altura do dock. Expansão e recolhimento com curvas contínuas de 580 e 480 ms. No Electron, conferidos encaixe, reversão sem salto, modo reduzido e continuidade musical. Os 66 testes passaram.
+
+## Stability & Polish
+
+**Lote 01 concluído.** Próxima ação: validar e aplicar os itens 14–20.
+
+- 01 corrigido. Fade superior apenas durante a rolagem, com primeiro cartão legível no início e Limpar fora da máscara.
+- 02 corrigido. Biblioteca abre no mesmo eixo e conserva aba funcional, filtro e rolagem ao reabrir. 03 corrigido. Seleção e ações da coleção ganharam SFX, além dos sons de abrir e fechar já existentes.
+- 04 corrigido. Prévia de efeitos retirada. 05 corrigido. Ponto verde retirado do rodapé de Configurações.
+- 06 corrigido. Um efeito por limpeza. 07 corrigido. Chegada usa gravações existentes com licença CC0. 08 corrigido. Ganhos direcionados aos efeitos mais discretos da montagem.
+- 09 corrigido. Assentamento da gota mais amortecido. 10 corrigido. Acrílico mais leve no banner. 11 corrigido. Foco inicial de 3,4 px a zero.
+- 12 corrigido. O Painel é ativado antes de sair da camada Ambiente. 13 corrigido. Ícone, texto, colunas, divisória e origem do preview foram alinhados.
+- Electron com dados simulados. Capturas da lista rolada, biblioteca, banner e preview. Reabertura rápida, rolagem preservada, rota direta e áudio Web Audio conferidos. Amostras isoladas abaixo de −4,9 dBFS com ganho do efeito. Os 66 testes passaram.
