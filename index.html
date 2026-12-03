@@ -598,6 +598,7 @@
                 <span>Faixa atual</span>
                 <strong></strong>
                 <small></small>
+                <p class="estado-faixa-fila" data-detalhe-galeria></p>
               </div>
               <header>
                 <h3 id="titulo-fila-estacao">A seguir</h3>
@@ -628,8 +629,10 @@
               <button type="button" role="tab" data-filtro-biblioteca="recentes" aria-selected="false" tabindex="-1">Recentes</button>
             </div>
             <header class="cabecalho-grupo-biblioteca" id="cabecalho-grupo-biblioteca" hidden>
-              <button type="button" id="biblioteca-voltar-grupos">Voltar</button>
+              <button type="button" id="biblioteca-voltar-grupos"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>Voltar</button>
               <h4 id="titulo-grupo-biblioteca" tabindex="-1"></h4>
+              <small id="detalhe-grupo-biblioteca" data-detalhe-galeria></small>
+              <button class="tocar-grupo-biblioteca" type="button" data-detalhe-galeria hidden><svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M8 4v16l12-8Z"/></svg>Reproduzir</button>
             </header>
             <div class="lista-biblioteca" id="lista-biblioteca" role="list"></div>
             <div class="sem-resultados-biblioteca" id="sem-resultados-biblioteca" hidden>
@@ -662,7 +665,11 @@
     </aside>
 
     <dialog class="santuario-dialogo san-gaveta-musica" id="san-gaveta-musica" aria-label="Biblioteca da Estação">
-      <button class="santuario-fechar" type="button" id="san-fechar-gaveta-musica" aria-label="Fechar gaveta da Estação">×</button>
+      <button class="santuario-fechar" type="button" id="san-fechar-gaveta-musica" aria-label="Fechar gaveta da Estação"><span aria-hidden="true">×</span><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
+      <div class="gaveta-musica-abas" role="tablist" aria-label="Coleção e reprodução" hidden>
+        <button type="button" role="tab" data-gaveta-vista="biblioteca" aria-controls="gaveta-vista-biblioteca">Biblioteca</button>
+        <button type="button" role="tab" data-gaveta-vista="fila" aria-controls="gaveta-vista-fila">Fila</button>
+      </div>
       <div id="san-conteudo-gaveta-musica"></div>
     </dialog>
 

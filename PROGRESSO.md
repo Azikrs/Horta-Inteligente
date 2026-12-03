@@ -271,3 +271,8 @@ O portátil publicado é a candidata `v1.2.0-beta.2`, com runtime `1f748e7`. Os 
 - Base 86cc339. Capa livre e ficha alinhada à régua, transporte em cápsula e ações abaixo, com a bancada em plano aberto. Visualizador permanece no modo imersivo.
 - Electron: 1366 × 768 e 1920 × 1080 sem rolagem no palco, capa de 288 e 405 px, estado vazio, play/pause, fila e continuidade da faixa na ida e volta. Comparativo em Documents/Horta-Inteligente-Evidencias/station-experience-passe-01.png.
 - Próximo passo após aprovação: Passe 02, materialidade da capa e iluminação localizada.
+
+## Station Experience — Revisão 03, Passe 01 · Visual Unity
+- Base `76b7686`. A Estação mantém o enquadramento da estufa. O transporte usa a refração do Liquid Glass, e Biblioteca e Fila compartilham uma gaveta com listas ilustradas, busca, filtros e navegação por teclado. O detalhe de álbum conserva a busca e a rolagem ao voltar.
+- Electron com biblioteca de teste e Serial simulado em 1366 × 768, 1920 × 1080 e janela estreita. Verificados reprodução, pausa, favoritos, busca, álbum, ações de fila, reordenação por teclado, continuidade e movimento reduzido. Os 62 testes passaram. Capturas fora do Git em `Documents/Horta-Inteligente-Evidencias/Station-Experience-Rev03`.
+- Próxima ação: aguardar a avaliação do Passe 01. Os demais passes dependem de autorização.

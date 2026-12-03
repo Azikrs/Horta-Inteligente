@@ -20,9 +20,15 @@
   const lista = obter("santuario-lista");
   const gavetaMusica = obter("san-gaveta-musica");
   const estacao = obter("pagina-estacao");
+  const abasGaveta = gavetaMusica.querySelector(".gaveta-musica-abas");
+  const vistasGaveta = {
+    biblioteca: { secao: estacao.querySelector(".biblioteca-estacao"), titulo: "Biblioteca da Estação" },
+    fila: { secao: estacao.querySelector(".fila-estacao"), titulo: "Fila da Estação" },
+  };
   let origemContexto;
   let visiveis = true;
   let restaurarGavetaMusica;
+  let origemGaveta;
 
   // Posições projetadas pela câmera em anchors.json. O deslocamento das placas
   // deixa as peças livres e é aplicado depois de calcular o recorte do render.
@@ -108,22 +114,65 @@
 
   contexto.querySelector("[data-fechar-santuario]").addEventListener("click", () => contexto.close());
 
-  function abrirGavetaMusica(seletor, titulo, origem) {
-    if (gavetaMusica.open) return;
+  function mostrarVistaMusica(vista) {
+    for (const aba of abasGaveta.querySelectorAll("button")) {
+      const selecionada = aba.dataset.gavetaVista === vista;
+      aba.setAttribute("aria-selected", String(selecionada));
+      aba.tabIndex = selecionada ? 0 : -1;
+    }
+    for (const [chave, { secao }] of Object.entries(vistasGaveta)) {
+      secao.hidden = chave !== vista;
+    }
+  }
+
+  function abrirGavetaMusica(vista, origem) {
+    if (gavetaMusica.open) {
+      if (gavetaMusica.dataset.visualUnity === "true") mostrarVistaMusica(vista);
+      return;
+    }
     restaurarSecaoMusica();
-    const secao = estacao.querySelector(seletor);
-    if (!secao) return;
-    const local = document.createComment(titulo);
-    secao.before(local);
-    obter("san-conteudo-gaveta-musica").append(secao);
-    gavetaMusica.setAttribute("aria-label", titulo);
+    const galeria = estacao.contains(origem) && estacao.dataset.imersiva !== "true";
+    const controles = Object.values(vistasGaveta);
+    const escolhida = vistasGaveta[vista];
+    const secoes = galeria ? controles : [escolhida];
+    const locais = secoes.map(({ secao, titulo }) => {
+      const local = document.createComment(titulo);
+      secao.before(local);
+      obter("san-conteudo-gaveta-musica").append(secao);
+      return { local, secao };
+    });
+    gavetaMusica.dataset.visualUnity = String(galeria);
+    abasGaveta.hidden = !galeria;
+    gavetaMusica.setAttribute("aria-label", galeria ? "Coleção da Estação" : escolhida.titulo);
+    if (galeria) {
+      for (const [chave, { secao }] of Object.entries(vistasGaveta)) {
+        secao.id = `gaveta-vista-${chave}`;
+        secao.setAttribute("role", "tabpanel");
+        secao.setAttribute("aria-labelledby", `gaveta-aba-${chave}`);
+      }
+      vistasGaveta.biblioteca.secao.dataset.rolagemGaleria = "";
+      const { x, y, width, height } = origem.getBoundingClientRect();
+      gavetaMusica.style.setProperty("--gaveta-origem-x", `${x + width / 2}px`);
+      gavetaMusica.style.setProperty("--gaveta-origem-y", `${y + height / 2}px`);
+      mostrarVistaMusica(vista);
+    }
     restaurarGavetaMusica = () => {
-      local.replaceWith(secao);
-      if (origem.checkVisibility()) origem.focus();
+      for (const { local, secao } of locais) {
+        if (galeria) {
+          secao.hidden = false;
+          secao.removeAttribute("id");
+          secao.removeAttribute("role");
+          secao.removeAttribute("data-rolagem-galeria");
+          secao.setAttribute("aria-labelledby", secao.querySelector("h3").id);
+        }
+        local.replaceWith(secao);
+      }
     };
     gavetaMusica.showModal();
+    origemGaveta = origem;
     document.dispatchEvent(new CustomEvent("eventohorta", { detail: { tipo: "gaveta-musical", acao: "abriu" } }));
-    (secao.querySelector("input") ?? obter("san-fechar-gaveta-musica")).focus();
+    const foco = galeria ? abasGaveta.querySelector('[aria-selected="true"]') : escolhida.secao.querySelector("input");
+    (foco ?? obter("san-fechar-gaveta-musica")).focus({ preventScroll: true });
   }
   function restaurarSecaoMusica() {
     const restaurar = restaurarGavetaMusica;
@@ -132,30 +181,61 @@
   }
   function fecharGavetaMusica() {
     gavetaMusica.close();
-    restaurarSecaoMusica();
   }
   document.addEventListener("abrirbibliotecaestacao", evento => {
     if (document.body.dataset.painelSantuario !== "true") return;
     evento.preventDefault();
-    abrirGavetaMusica(".biblioteca-estacao", "Biblioteca da Estação", evento.detail.origem);
+    abrirGavetaMusica("biblioteca", evento.detail.origem);
   });
   for (const acionador of [obter("san-abrir-fila"), obter("mini-player-fila")]) {
     acionador.addEventListener("click", evento => {
-      abrirGavetaMusica(".fila-estacao", "Fila da Estação", evento.currentTarget);
+      abrirGavetaMusica("fila", evento.currentTarget);
     });
   }
   obter("san-fechar-gaveta-musica").addEventListener("click", fecharGavetaMusica);
-  gavetaMusica.addEventListener("close", () => {
-    if (!gavetaMusica.open) {
-      restaurarSecaoMusica();
-      document.dispatchEvent(new CustomEvent("eventohorta", { detail: { tipo: "gaveta-musical", acao: "fechou" } }));
+  for (const aba of abasGaveta.querySelectorAll("button")) {
+    aba.id = `gaveta-aba-${aba.dataset.gavetaVista}`;
+    aba.addEventListener("click", () => mostrarVistaMusica(aba.dataset.gavetaVista));
+    aba.addEventListener("keydown", evento => {
+      if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(evento.key)) return;
+      evento.preventDefault();
+      const outra = evento.key === "Home" ? abasGaveta.firstElementChild
+        : evento.key === "End" ? abasGaveta.lastElementChild
+        : aba.nextElementSibling ?? aba.previousElementSibling;
+      outra.click();
+      outra.focus();
+    });
+  }
+  let pressionouFora = false;
+  gavetaMusica.addEventListener("pointerdown", evento => {
+    pressionouFora = evento.target === gavetaMusica;
+  });
+  gavetaMusica.addEventListener("click", evento => {
+    if (gavetaMusica.dataset.visualUnity === "true" && pressionouFora && evento.target === gavetaMusica) {
+      const caixa = gavetaMusica.getBoundingClientRect();
+      if (evento.clientX < caixa.left || evento.clientX > caixa.right ||
+          evento.clientY < caixa.top || evento.clientY > caixa.bottom) fecharGavetaMusica();
     }
+    pressionouFora = false;
+  });
+  gavetaMusica.addEventListener("close", async () => {
+    if (gavetaMusica.open) return;
+    if (origemGaveta?.checkVisibility()) origemGaveta.focus({ preventScroll: true });
+    origemGaveta = null;
+    document.dispatchEvent(new CustomEvent("eventohorta", { detail: { tipo: "gaveta-musical", acao: "fechou" } }));
+    const restaurar = restaurarGavetaMusica;
+    if (gavetaMusica.dataset.visualUnity === "true") {
+      await Promise.allSettled(gavetaMusica.getAnimations().map(animacao => animacao.finished));
+    }
+    if (!gavetaMusica.open && restaurarGavetaMusica === restaurar) restaurarSecaoMusica();
   });
   gavetaMusica.addEventListener("keydown", evento => {
     if (evento.key !== "Escape") return;
     evento.preventDefault();
     evento.stopPropagation();
-    fecharGavetaMusica();
+    const menuAberto = gavetaMusica.querySelector(":popover-open");
+    if (menuAberto) menuAberto.hidePopover();
+    else fecharGavetaMusica();
   });
   document.addEventListener("mudancapaginaaplicacao", evento => {
     if (evento.detail.pagina !== "estacao" && gavetaMusica.open) fecharGavetaMusica();

@@ -320,6 +320,22 @@
   }
 
   function exibirArte(url) {
+    const anterior = elementos.imagemCapa;
+    const galeriaVisivel = document.body.dataset.paginaAtiva === "estacao" &&
+      elementos.pagina.dataset.imersiva !== "true" && !anterior.hidden && anterior.naturalWidth;
+    elementos.capa.querySelector(".capa-estacao-anterior")?.remove();
+    if (galeriaVisivel && anterior.src !== url && !window.matchMedia("(prefers-reduced-motion: reduce)").matches &&
+        document.documentElement.dataset.animacoesAtivas !== "false" &&
+        document.documentElement.dataset.movimentoReduzido !== "true") {
+      const transicao = anterior.cloneNode();
+      transicao.removeAttribute("id");
+      transicao.classList.add("capa-estacao-anterior");
+      elementos.capa.append(transicao);
+      const animacao = transicao.animate([{ opacity: 1 }, { opacity: 0 }], {
+        duration: 340, easing: "cubic-bezier(.3,0,.2,1)",
+      });
+      animacao.onfinish = () => transicao.remove();
+    }
     elementos.capa.dataset.temCapa = String(Boolean(url));
     elementos.miniCapa.dataset.temCapa = String(Boolean(url));
     for (const img of [elementos.imagemCapa, elementos.miniImagem, imagemAmbiente]) {
@@ -464,7 +480,17 @@
     elementos.listaBiblioteca.classList.toggle("biblioteca-grupos", indexada);
     elementos.cabecalhoGrupo.hidden = !atual;
     elementos.tituloGrupo.textContent = atual?.nome ?? "";
+    elementos.cabecalhoGrupo.querySelector(".miniatura-faixa-biblioteca")?.remove();
+    if (atual) {
+      const capa = miniaturaBiblioteca(atual.faixas.find(faixa => faixa.urlCapa));
+      capa.dataset.detalheGaleria = "";
+      elementos.tituloGrupo.before(capa);
+    }
     const resumo = `${lista.length} ${lista.length === 1 ? "faixa" : "faixas"}`;
+    document.querySelector("#detalhe-grupo-biblioteca").textContent = [atual?.subtitulo, resumo].filter(Boolean).join(" · ");
+    const tocarGrupo = elementos.cabecalhoGrupo.querySelector(".tocar-grupo-biblioteca");
+    tocarGrupo.hidden = !atual;
+    tocarGrupo.dataset.tocarFaixa = atual?.faixas[0].id ?? "";
     if (elementos.resumoBiblioteca.textContent !== resumo) elementos.resumoBiblioteca.textContent = resumo;
 
     if (indexada) {
@@ -505,6 +531,9 @@
       artista.textContent = faixa.artista;
       const album = document.createElement("small");
       album.textContent = faixa.album;
+      artista.className = "artista-faixa-biblioteca";
+      album.className = "album-faixa-biblioteca";
+      identificacao.title = [faixa.titulo, faixa.artista, faixa.album].filter(Boolean).join(" · ");
       identificacao.append(titulo, artista, album);
 
       const duracao = document.createElement("span");
@@ -529,7 +558,20 @@
       adicionar.title = "Adicionar ao fim da fila";
       const acoes = document.createElement("div");
       acoes.className = "acoes-faixa-biblioteca";
-      acoes.append(favorito, aSeguir, adicionar);
+      const mais = criarBotaoIcone("Mais ações", "M5 12h.01M12 12h.01M19 12h.01", "acao-faixa-biblioteca mais-faixa-biblioteca");
+      mais.dataset.detalheGaleria = "";
+      mais.disabled = aSeguir.disabled;
+      const menu = document.createElement("div");
+      menu.id = `acoes-faixa-${indice}`;
+      menu.className = "menu-faixa-biblioteca";
+      menu.popover = "auto";
+      mais.popoverTargetElement = menu;
+      const priorizar = document.createElement("button");
+      priorizar.type = "button";
+      priorizar.dataset.tocarASeguir = faixa.id;
+      priorizar.textContent = "Tocar a seguir";
+      menu.append(priorizar);
+      acoes.append(favorito, aSeguir, adicionar, mais, menu);
       item.append(numero, miniaturaBiblioteca(faixa), identificacao, duracao, acoes);
       fragmento.append(item);
     });
@@ -538,15 +580,28 @@
     elementos.semResultados.hidden = lista.length > 0;
   }
 
-  function atualizarFila() {
+  function atualizarFila(animarOrdem = false) {
     estado.fila = [...new Set(estado.fila)]
       .filter((id) => estado.faixasPorId.has(id) && id !== estado.musicaAtualId);
+    const posicoes = new Map();
+    if (animarOrdem && elementos.listaFila.closest('#san-gaveta-musica[data-visual-unity="true"][open]') &&
+        document.documentElement.dataset.movimentoReduzido !== "true" &&
+        document.documentElement.dataset.animacoesAtivas !== "false" &&
+        !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      for (const item of elementos.listaFila.children) posicoes.set(item.dataset.idFila, item.offsetTop);
+    }
     elementos.listaFila.replaceChildren();
     const proximas = estado.fila.slice(0, 30);
     const atual = estado.faixasPorId.get(estado.musicaAtualId);
     elementos.faixaAtualFila.hidden = !atual;
     elementos.faixaAtualFila.querySelector("strong").textContent = atual?.titulo ?? "";
     elementos.faixaAtualFila.querySelector("small").textContent = atual?.artista ?? "";
+    elementos.faixaAtualFila.querySelector(".miniatura-faixa-biblioteca")?.remove();
+    if (atual) {
+      const capa = miniaturaBiblioteca(atual);
+      capa.dataset.detalheGaleria = "";
+      elementos.faixaAtualFila.prepend(capa);
+    }
     const total = estado.fila.length;
     elementos.quantidadeFila.textContent = total > proximas.length ? `${proximas.length} de ${total} faixas`
       : `${total} ${total === 1 ? "faixa" : "faixas"}`;
@@ -565,17 +620,33 @@
       const tocar = document.createElement("button");
       tocar.type = "button";
       tocar.dataset.tocarFila = id;
+      tocar.title = faixa.titulo;
+      tocar.setAttribute("aria-keyshortcuts", "Alt+ArrowUp Alt+ArrowDown");
       const titulo = document.createElement("strong");
       titulo.textContent = faixa.titulo;
       const artista = document.createElement("small");
       artista.textContent = faixa.artista;
-      tocar.append(titulo, artista);
+      const capa = miniaturaBiblioteca(faixa);
+      const duracao = document.createElement("span");
+      duracao.className = "duracao-faixa-fila";
+      duracao.textContent = faixa.duracao > 0 ? formatarTempo(faixa.duracao) : "—";
+      capa.dataset.detalheGaleria = duracao.dataset.detalheGaleria = "";
+      tocar.append(capa, titulo, artista, duracao);
       const remover = criarBotaoIcone("Remover da fila", "M6 6l12 12M18 6 6 18", "remover-fila");
       remover.dataset.removerFila = String(indice);
       item.append(alca, tocar, remover);
       elementos.listaFila.append(item);
     });
 
+    if (posicoes.size) {
+      for (const item of elementos.listaFila.children) {
+        const anterior = posicoes.get(item.dataset.idFila);
+        const delta = anterior === undefined ? 0 : anterior - item.offsetTop;
+        if (delta) item.animate([{ transform: `translateY(${delta}px)` }, { transform: "none" }], {
+          duration: 200, easing: "cubic-bezier(.16,1,.3,1)",
+        });
+      }
+    }
     alterarConfiguracao("estacao.fila", [...estado.fila]);
   }
 
@@ -694,6 +765,7 @@
       botao.setAttribute("aria-label", tocando ? "Pausar" : "Reproduzir");
     });
     elementos.estadoReproducao.textContent = tocando ? "Reproduzindo agora" : estado.musicaAtualId ? "Reprodução pausada" : "Pronta para reproduzir";
+    elementos.faixaAtualFila.querySelector(".estado-faixa-fila").textContent = elementos.estadoReproducao.textContent;
     raiz.sons?.informarEstadoMusica?.({ tocando, pausado: !tocando, id: estado.musicaAtualId });
     emitirEstadoMusica();
     if (tocando) iniciarVisualizador();
@@ -1609,13 +1681,18 @@
       }
     });
 
-    elementos.listaBiblioteca.addEventListener("click", (evento) => {
+    let rolagemGrupos = 0;
+    const obterRolagemBiblioteca = () => elementos.listaBiblioteca.closest(".biblioteca-estacao[data-rolagem-galeria]") ??
+      elementos.listaBiblioteca;
+    elementos.listaBiblioteca.closest(".biblioteca-estacao").addEventListener("click", (evento) => {
       const grupo = evento.target.closest("[data-grupo-musical]");
       if (grupo) {
+        const regiao = obterRolagemBiblioteca();
+        rolagemGrupos = regiao.scrollTop;
         estado.grupoBiblioteca = grupo.dataset.grupoMusical;
         renderizarBiblioteca();
-        elementos.listaBiblioteca.scrollTop = 0;
-        elementos.tituloGrupo.focus();
+        regiao.scrollTop = 0;
+        elementos.tituloGrupo.focus({ preventScroll: true });
         return;
       }
       const tocar = evento.target.closest("[data-tocar-faixa]");
@@ -1630,6 +1707,7 @@
       }
       if (aSeguir || fila) {
         adicionarAListaDeEspera(aSeguir?.dataset.tocarASeguir ?? fila.dataset.adicionarFila, Boolean(aSeguir));
+        aSeguir?.closest("[popover]")?.hidePopover();
         return;
       }
       const id = tocar?.dataset.tocarFaixa;
@@ -1641,7 +1719,8 @@
       estado.grupoBiblioteca = null;
       renderizarBiblioteca();
       const origem = elementos.listaBiblioteca.querySelector(`[data-grupo-musical="${CSS.escape(chave)}"]`);
-      (origem ?? elementos.busca).focus();
+      obterRolagemBiblioteca().scrollTop = rolagemGrupos;
+      (origem ?? elementos.busca).focus({ preventScroll: true });
     });
 
     elementos.listaFila.addEventListener("click", (evento) => {
@@ -1668,23 +1747,44 @@
       evento.preventDefault();
       estado.fila.splice(origem, 1);
       estado.fila.splice(destino, 0, id);
-      atualizarFila();
+      atualizarFila(true);
       elementos.listaFila.querySelector(`[data-tocar-fila="${CSS.escape(id)}"]`)?.focus();
     });
 
     elementos.listaFila.addEventListener("dragstart", (evento) => {
       estado.arrasteFilaId = evento.target.closest("[data-id-fila]")?.dataset.idFila ?? null;
     });
-    elementos.listaFila.addEventListener("dragover", (evento) => evento.preventDefault());
+    let destinoVisualFila;
+    const indicarDestinoFila = item => {
+      if (item === destinoVisualFila) return;
+      destinoVisualFila?.removeAttribute("data-destino-fila");
+      destinoVisualFila = item;
+      if (item) item.dataset.destinoFila = "";
+    };
+    elementos.listaFila.addEventListener("dragover", (evento) => {
+      if (!estado.arrasteFilaId) return;
+      evento.preventDefault();
+      const item = evento.target.closest("[data-id-fila]");
+      indicarDestinoFila(item?.dataset.idFila !== estado.arrasteFilaId ? item : null);
+    });
+    elementos.listaFila.addEventListener("dragleave", (evento) => {
+      if (!elementos.listaFila.contains(evento.relatedTarget)) indicarDestinoFila(null);
+    });
+    elementos.listaFila.addEventListener("dragend", () => {
+      estado.arrasteFilaId = null;
+      indicarDestinoFila(null);
+    });
     elementos.listaFila.addEventListener("drop", (evento) => {
       evento.preventDefault();
       const destinoId = evento.target.closest("[data-id-fila]")?.dataset.idFila;
       const origem = estado.fila.indexOf(estado.arrasteFilaId);
       const destino = estado.fila.indexOf(destinoId);
+      estado.arrasteFilaId = null;
+      indicarDestinoFila(null);
       if (origem < 0 || destino < 0 || origem === destino) return;
       const [movida] = estado.fila.splice(origem, 1);
       estado.fila.splice(destino, 0, movida);
-      atualizarFila();
+      atualizarFila(true);
     });
 
     function atualizarBusca() {
