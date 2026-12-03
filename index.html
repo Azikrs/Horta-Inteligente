@@ -31,6 +31,7 @@
     <link rel="stylesheet" href="liquid-motion.css" />
     <link rel="stylesheet" href="experience-refinement.css" />
     <link rel="stylesheet" href="music-experience.css" />
+    <link rel="stylesheet" href="dock-experience.css" />
   </head>
 
   <body data-edicao="living" class="inicializacao-ativa" data-painel-santuario="true" data-pagina-ativa="santuario">
@@ -196,19 +197,34 @@
       </div>
     </header>
 
-    <nav class="dock-principal lm-vidro" aria-label="Áreas do software">
+    <nav class="dock-principal lm-vidro" aria-label="Áreas do software" aria-describedby="dock-instrucao">
       <span class="lm-lente" aria-hidden="true"></span>
-      <button id="nav-santuario" type="button" data-abrir-pagina="santuario" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22v-9m0 3C6 16 3 12 3 6c5 0 9 4 9 10Zm0-3c0-5 3-9 9-9 0 6-4 9-9 9Z"/></svg><span>Santuário</span></button>
-      <button type="button" data-abrir-pagina="estacao">
-        <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="18" r="4" /> <path d="M12 18V2l7 4" /></svg>
-        <span>Estação</span>
+      <button id="nav-santuario" type="button" data-abrir-pagina="santuario" aria-current="page"><span class="dock-destino"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22v-9m0 3C6 16 3 12 3 6c5 0 9 4 9 10Zm0-3c0-5 3-9 9-9 0 6-4 9-9 9Z"/></svg><span>Santuário</span></span></button>
+      <button type="button" data-abrir-pagina="estacao" aria-describedby="dock-estado-estacao">
+        <span class="dock-destino">
+          <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="18" r="4" /> <path d="M12 18V2l7 4" /></svg>
+          <span>Estação</span>
+        </span>
+        <span id="dock-estado-estacao" class="rotulo-oculto">Nenhuma faixa em reprodução</span>
       </button>
-      <button type="button" data-abrir-pagina="dashboard">
-        <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="7" height="9" x="3" y="3" rx="1" /> <rect width="7" height="5" x="14" y="3" rx="1" /> <rect width="7" height="9" x="14" y="12" rx="1" /> <rect width="7" height="5" x="3" y="16" rx="1" /></svg>
-        <span>Painel</span>
+      <button type="button" data-abrir-pagina="dashboard" aria-describedby="dock-estado-dashboard">
+        <span class="dock-destino">
+          <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="7" height="9" x="3" y="3" rx="1" /> <rect width="7" height="5" x="14" y="3" rx="1" /> <rect width="7" height="9" x="14" y="12" rx="1" /> <rect width="7" height="5" x="3" y="16" rx="1" /></svg>
+          <span>Painel</span>
+        </span>
+        <span id="dock-estado-dashboard" class="rotulo-oculto">Aguardando Arduino</span>
       </button>
-      <button id="nav-santuario-ambiente" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg><span>Ambiente</span></button>
+      <button id="nav-santuario-ambiente" type="button" aria-describedby="dock-estado-ambiente"><span class="dock-destino"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg><span>Ambiente</span></span><span id="dock-estado-ambiente" class="rotulo-oculto"></span></button>
     </nav>
+    <p class="rotulo-oculto" id="dock-instrucao">Use Shift+F10 ou a tecla Menu para abrir as ações da área.</p>
+    <div id="dock-borda" aria-hidden="true"></div>
+    <aside id="dock-contexto" aria-labelledby="dock-contexto-titulo" inert>
+      <div class="dock-contexto-conteudo">
+        <h2 id="dock-contexto-titulo"></h2>
+        <div id="dock-contexto-dados"></div>
+        <div id="dock-contexto-acoes"></div>
+      </div>
+    </aside>
 
     <main class="limite-conteudo conteudo-principal" id="conteudo-principal">
       <section class="pagina-aplicacao pagina-dashboard" id="pagina-dashboard" data-pagina="dashboard" hidden inert>
@@ -896,6 +912,13 @@
               <label class="item-configuracao" data-termos="aumentar textos fonte"><span><strong>Aumentar textos</strong></span><input class="interruptor" type="checkbox" data-configuracao="acessibilidade.aumentarTextos" /></label>
               <label class="item-configuracao" data-termos="alto contraste"><span><strong>Alto contraste</strong></span><input class="interruptor" type="checkbox" data-configuracao="acessibilidade.altoContraste" /></label>
               <label class="item-configuracao" data-termos="transparência blur"><span><strong>Desativar efeitos translúcidos</strong></span><input class="interruptor" type="checkbox" data-configuracao="acessibilidade.desativarTransparencias" /></label>
+              <section class="ajustes-dock" aria-labelledby="titulo-ajustes-dock">
+                <h4 id="titulo-ajustes-dock">Dock</h4>
+                <label class="item-configuracao"><span><strong>Tamanho</strong></span><select data-ajuste-dock="tamanho"><option value="compacto">Compacto</option><option value="padrao">Padrão</option><option value="grande">Grande</option></select></label>
+                <label class="item-configuracao"><span><strong>Ampliação</strong></span><select data-ajuste-dock="ampliacao"><option value="desligada">Desligada</option><option value="suave">Suave</option><option value="intensa">Intensa</option></select></label>
+                <label class="item-configuracao"><span><strong>Prévias ao passar o cursor</strong></span><input class="interruptor" type="checkbox" data-ajuste-dock="previas" /></label>
+                <label class="item-configuracao"><span><strong>Ocultar automaticamente</strong></span><input class="interruptor" type="checkbox" data-ajuste-dock="ocultar" /></label>
+              </section>
             </section>
             <section class="painel-configuracao" id="ajustes-audio" role="tabpanel" aria-labelledby="aba-ajustes-audio" data-painel-configuracao="audio" hidden>
               <label class="item-configuracao item-configuracao--mestre" data-termos="som geral mute"><span><strong>Som do aplicativo</strong></span><input class="interruptor" type="checkbox" checked data-configuracao="audio.somGeralAtivo" /></label>
@@ -986,6 +1009,7 @@
     <script src="santuario.js"></script>
     <script src="principal.js"></script>
     <script src="liquid-motion.js"></script>
+    <script src="dock-experience.js"></script>
     <script type="module" src="santuario-3d/experiencia/interface.js"></script>
   </body>
 </html>

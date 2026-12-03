@@ -276,3 +276,8 @@ O portátil publicado é a candidata `v1.2.0-beta.2`, com runtime `1f748e7`. Os 
 - Base `76b7686`. A Estação mantém o enquadramento da estufa. O transporte usa a refração do Liquid Glass, e Biblioteca e Fila compartilham uma gaveta com listas ilustradas, busca, filtros e navegação por teclado. O detalhe de álbum conserva a busca e a rolagem ao voltar.
 - Electron com biblioteca de teste e Serial simulado em 1366 × 768, 1920 × 1080 e janela estreita. Verificados reprodução, pausa, favoritos, busca, álbum, ações de fila, reordenação por teclado, continuidade e movimento reduzido. Os 62 testes passaram. Capturas fora do Git em `Documents/Horta-Inteligente-Evidencias/Station-Experience-Rev03`.
 - Próxima ação: aguardar a avaliação do Passe 01. Os demais passes dependem de autorização.
+
+## Dock Experience
+- Base `948e76c`. Dock Padrão de 588 × 74 px, com magnificação por proximidade, lente sincronizada, menus contextuais, prévias e ocultação opcional. Os quatro ajustes ficam no armazenamento local da interface.
+- Electron em 1366 × 768 e 1920 × 1080 com Arduino simulado. Conferidos cancelamento do clique, menus e foco, atalhos para diagnóstico e biblioteca, reprodução contínua, ocultação e movimento reduzido. Os 62 testes passaram.
+- Próxima ação: aguardar avaliação do comparativo e do vídeo em `Documents/Horta-Inteligente-Evidencias`.

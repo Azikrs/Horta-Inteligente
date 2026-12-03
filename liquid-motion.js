@@ -11,13 +11,11 @@
   )]);
 
   function alinharLente() {
-    for (const grupo of [dock, abas]) {
-      const lente = grupo.querySelector(".lm-lente");
-      const ativo = grupo.querySelector('button:is([aria-current="page"],[aria-selected="true"])');
-      if (!ativo?.offsetWidth) continue;
-      lente.style.setProperty("--lm-lente-x", `${ativo.offsetLeft - lente.offsetLeft}px`);
-      lente.style.setProperty("--lm-lente-largura", `${ativo.offsetWidth}px`);
-    }
+    const lente = abas.querySelector(".lm-lente");
+    const ativo = abas.querySelector('button[aria-selected="true"]');
+    if (!ativo?.offsetWidth) return;
+    lente.style.setProperty("--lm-lente-x", `${ativo.offsetLeft - lente.offsetLeft}px`);
+    lente.style.setProperty("--lm-lente-largura", `${ativo.offsetWidth}px`);
   }
 
   const redimensionar = new ResizeObserver(alteracoes => {
@@ -33,18 +31,15 @@
       if (criarFiltro) criarFiltro(target);
     }
   });
-  for (const elemento of [...superficies, ...document.querySelectorAll(".dock-principal button, .abas-cartao button")]) {
+  for (const elemento of [...superficies, ...abas.querySelectorAll("button")]) {
     redimensionar.observe(elemento, { box: "border-box" });
   }
   const observarSelecao = new MutationObserver(alinharLente);
-  observarSelecao.observe(dock, {
-    attributes: true, subtree: true, attributeFilter: ["aria-current"],
-  });
   observarSelecao.observe(abas, {
     attributes: true, subtree: true, attributeFilter: ["aria-selected"],
   });
 
-  const controles = "button.lm-vidro, .dock-principal button, #experiencia-utilidades button";
+  const controles = "button.lm-vidro, #experiencia-utilidades button";
   let ultimo, ponto, quadro;
   function iluminar() {
     quadro = 0;
