@@ -550,7 +550,7 @@
                 <div class="progresso-musica-estacao">
                   <label class="rotulo-oculto" for="controle-progresso-musica">Posição da música</label>
                   <input id="controle-progresso-musica" type="range" min="0" max="1000" value="0" />
-                  <div><span id="tempo-atual-musica">0:00</span><span id="tempo-restante-musica">−0:00</span></div>
+                  <div><span id="tempo-atual-musica">0:00</span><span id="duracao-musica-estacao">—</span></div>
                 </div>
 
                 <div class="acoes-reproducao-estacao">
@@ -643,10 +643,14 @@
         <span><strong id="mini-player-titulo" aria-live="polite">Nenhuma música</strong><small id="mini-player-artista">Estação</small></span>
       </button>
       <div class="mini-player-acoes">
-        <button type="button" data-acao-player="anterior" aria-label="Música anterior"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="19 20 9 12 19 4 19 20" /><line x1="5" x2="5" y1="19" y2="5" /></svg></button>
+        <div class="mini-player-extras" id="mini-player-extras" hidden>
+          <button type="button" data-acao-player="anterior" aria-label="Música anterior"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="19 20 9 12 19 4 19 20" /><line x1="5" x2="5" y1="19" y2="5" /></svg></button>
+          <button type="button" data-acao-player="proxima" aria-label="Próxima música"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 4 15 12 5 20 5 4" /><line x1="19" x2="19" y1="5" y2="19" /></svg></button>
+          <button type="button" id="mini-player-fila" aria-label="Abrir fila" aria-haspopup="dialog" aria-controls="san-gaveta-musica"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M4 6h16M4 12h13M4 18h9"/></svg></button>
+          <button type="button" data-ocultar-mini-player aria-label="Ocultar mini-player" title="Ocultar mini-player"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18" /><path d="m6 6 12 12" /></svg></button>
+        </div>
         <button class="mini-player-reproduzir" type="button" data-acao-player="alternar" aria-label="Reproduzir"><svg class="icone-reproduzir" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="6 3 20 12 6 21 6 3" /></svg><svg class="icone-pausar-musica" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="14" y="4" width="4" height="16" rx="1" /><rect x="6" y="4" width="4" height="16" rx="1" /></svg></button>
-        <button type="button" data-acao-player="proxima" aria-label="Próxima música"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 4 15 12 5 20 5 4" /><line x1="19" x2="19" y1="5" y2="19" /></svg></button>
-        <button type="button" data-ocultar-mini-player aria-label="Ocultar mini-player" title="Ocultar mini-player"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18" /><path d="m6 6 12 12" /></svg></button>
+        <button type="button" id="mini-player-expandir" aria-label="Mais controles" aria-controls="mini-player-extras" aria-expanded="false" title="Mais controles"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12h.01m6.99 0h.01m6.99 0h.01" stroke-width="3"/></svg></button>
       </div>
       <span class="mini-player-progresso" aria-hidden="true"><i id="mini-player-barra"></i></span>
     </aside>
@@ -842,7 +846,7 @@
             <h2 id="ambiente-musica-titulo">Música na estufa</h2>
             <p id="ambiente-musica-artista">Escolha uma faixa da sua coleção local.</p>
           </div>
-          <button class="ambiente-abrir" type="button" data-abrir-estacao>Abrir Estação <span aria-hidden="true">↗</span></button>
+          <button class="ambiente-abrir" type="button" data-abrir-estacao data-abrir-biblioteca-ambiente>Abrir biblioteca <span aria-hidden="true">↗</span></button>
           <div class="ambiente-reproducao" hidden>
             <div class="ambiente-progresso">
               <input id="ambiente-progresso" type="range" min="0" max="1000" value="0" aria-label="Posição da faixa" />

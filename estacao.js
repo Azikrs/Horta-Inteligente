@@ -32,7 +32,7 @@
     tempoTocando: document.querySelector("#tempo-tocando-estacao"),
     progressoMusica: document.querySelector("#controle-progresso-musica"),
     tempoAtual: document.querySelector("#tempo-atual-musica"),
-    tempoRestante: document.querySelector("#tempo-restante-musica"),
+    duracaoMusica: document.querySelector("#duracao-musica-estacao"),
     volume: document.querySelector("#controle-volume-musica"),
     valorVolume: document.querySelector("#valor-volume-musica"),
     mute: document.querySelector("#botao-mute-musica"),
@@ -45,6 +45,8 @@
     miniCapa: document.querySelector("#mini-player-capa"),
     miniImagem: document.querySelector("#mini-player-imagem"),
     miniBarra: document.querySelector("#mini-player-barra"),
+    miniExpandir: document.querySelector("#mini-player-expandir"),
+    miniExtras: document.querySelector("#mini-player-extras"),
     ambiente: document.querySelector("#ambiente-player"),
     ambienteProgresso: document.querySelector("#ambiente-progresso"),
     ambienteTempo: document.querySelector("#ambiente-tempo"),
@@ -648,7 +650,7 @@
     elementos.progressoMusica.value = "0";
     elementos.progressoMusica.style.setProperty("--progresso", "0%");
     elementos.tempoAtual.textContent = "0:00";
-    elementos.tempoRestante.textContent = "−–:––";
+    elementos.duracaoMusica.textContent = "—";
     elementos.miniBarra.style.width = "0%";
     limparVisualizador();
     atualizarMiniPlayer();
@@ -929,15 +931,13 @@
     elementos.tempoAtual.textContent = formatarTempo(
       Number.isFinite(proporcaoForcada) && duracao ? proporcao * duracao : atual,
     );
-    elementos.tempoRestante.textContent = duracao
-      ? `−${formatarTempo(Math.max(duracao - (proporcao * duracao), 0))}`
-      : "−–:––";
+    elementos.duracaoMusica.textContent = duracao ? formatarTempo(duracao) : "—";
     elementos.miniBarra.style.width = `${progresso / 10}%`;
     if (document.body.classList.contains("modo-ambiente-ativo")) {
       elementos.ambienteProgresso.value = elementos.progressoMusica.value;
       elementos.ambienteProgresso.disabled = !duracao;
       elementos.ambienteTempo.textContent = elementos.tempoAtual.textContent;
-      elementos.ambienteDuracao.textContent = duracao ? formatarTempo(duracao) : "—";
+      elementos.ambienteDuracao.textContent = elementos.duracaoMusica.textContent;
     }
   }
 
@@ -1042,7 +1042,13 @@
   function atualizarMiniPlayer() {
     const mostrar = Boolean(estado.musicaAtualId && obterConfiguracao("estacao.mostrarMiniPlayer", true));
     elementos.miniPlayer.hidden = !mostrar;
+    if (!mostrar) expandirMini(false);
     document.body.classList.toggle("tem-mini-player", mostrar);
+  }
+
+  function expandirMini(visivel) {
+    elementos.miniExtras.hidden = !visivel;
+    elementos.miniExpandir.setAttribute("aria-expanded", String(visivel));
   }
 
   function persistirSessao() {
@@ -1536,6 +1542,20 @@
     elementos.imersivo?.addEventListener("click", () => alternarImersivo());
     elementos.favorito?.addEventListener("click", () => alternarFavorito());
     elementos.mute?.addEventListener("click", alternarMute);
+    elementos.miniExpandir.addEventListener("click", () => {
+      const abrir = elementos.miniExtras.hidden;
+      expandirMini(abrir);
+      if (abrir && elementos.miniExpandir.matches(":focus-visible")) {
+        elementos.miniExtras.querySelector("button").focus({ preventScroll: true });
+      }
+    });
+    elementos.miniPlayer.addEventListener("keydown", evento => {
+      if (evento.key !== "Escape" || elementos.miniExtras.hidden) return;
+      evento.preventDefault();
+      evento.stopPropagation();
+      expandirMini(false);
+      elementos.miniExpandir.focus({ preventScroll: true });
+    });
 
     document.addEventListener("click", (evento) => {
       const alvo = evento.target.closest("button");
@@ -1552,7 +1572,21 @@
       }
       const acao = alvo.dataset.acaoPlayer;
       if (acao) tratarAcaoPlayer(acao);
-      if (alvo.hasAttribute("data-abrir-estacao")) raiz.interfaceSistema?.navegar?.("estacao");
+      if (alvo.hasAttribute("data-abrir-estacao")) {
+        const mostrarBiblioteca = () => {
+          if (estado.biblioteca.length) elementos.abrirBiblioteca.click();
+          else elementos.escolherPasta.focus({ preventScroll: true });
+        };
+        const abrirBiblioteca = alvo.hasAttribute("data-abrir-biblioteca-ambiente");
+        const aguardandoEstacao = document.body.dataset.paginaAtiva !== "estacao";
+        if (abrirBiblioteca && aguardandoEstacao) {
+          document.addEventListener("mudancapaginaaplicacao", ({ detail }) => {
+            if (detail.pagina === "estacao") mostrarBiblioteca();
+          }, { once: true });
+        }
+        raiz.interfaceSistema?.navegar?.("estacao");
+        if (abrirBiblioteca && !aguardandoEstacao) mostrarBiblioteca();
+      }
     });
 
     elementos.listaBiblioteca.addEventListener("click", (evento) => {
@@ -1675,11 +1709,11 @@
     for (const evento of ["change", "pointerup", "pointercancel"]) {
       elementos.ambienteProgresso.addEventListener(evento, confirmarProgresso);
     }
-    elementos.ambiente.querySelector("img").addEventListener("error", evento => {
-      evento.currentTarget.hidden = true;
-    });
     document.addEventListener("mudancamodoambiente", evento => {
-      if (evento.detail.ativo) atualizarProgresso();
+      if (evento.detail.ativo) {
+        expandirMini(false);
+        atualizarProgresso();
+      } else iniciarVisualizador();
     });
     elementos.volume.addEventListener("input", () => {
       const volume = Number(elementos.volume.value) / 100;
@@ -1777,6 +1811,7 @@
     });
 
     document.addEventListener("mudancapaginaaplicacao", (evento) => {
+      expandirMini(false);
       estado.paginaVisivel = evento.detail?.pagina === "estacao";
       if (!estado.paginaVisivel && estado.imersivo) alternarImersivo(false, { imediato: true });
       if (estado.paginaVisivel) iniciarVisualizador();

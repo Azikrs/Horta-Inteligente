@@ -138,9 +138,11 @@
     evento.preventDefault();
     abrirGavetaMusica(".biblioteca-estacao", "Biblioteca da Estação", evento.detail.origem);
   });
-  obter("san-abrir-fila").addEventListener("click", evento => {
-    abrirGavetaMusica(".fila-estacao", "Fila da Estação", evento.currentTarget);
-  });
+  for (const acionador of [obter("san-abrir-fila"), obter("mini-player-fila")]) {
+    acionador.addEventListener("click", evento => {
+      abrirGavetaMusica(".fila-estacao", "Fila da Estação", evento.currentTarget);
+    });
+  }
   obter("san-fechar-gaveta-musica").addEventListener("click", fecharGavetaMusica);
   gavetaMusica.addEventListener("close", () => {
     if (!gavetaMusica.open) restaurarSecaoMusica();

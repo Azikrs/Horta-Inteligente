@@ -202,3 +202,8 @@ O portátil publicado é a candidata `v1.2.0-beta.2`, com runtime `1f748e7`. Os 
 - A fila contextual distingue a faixa atual das próximas, permite tocar a seguir, remover, arrastar e mover por Alt + setas. O limite visual anterior de 30 próximas é indicado quando aplicável. Abrir a gaveta ou pesquisar mantém a reprodução.
 - Suíte: 54 aprovados. Smoke do Electron: importação local, Estação, biblioteca, fila, retorno ao Ambiente e miniplayer, sem erros de console.
 - Próxima ação: finalizar as duas superfícies compactas e conferir os limites do dock, painel e LCD.
+
+## Music Experience — lote D
+- Widget musical localizado e adaptativo no Ambiente. Relógio, iluminação, paisagismo e perspectivas preservados. Miniplayer compacto com reprodução direta e expansão horizontal por teclado ou clique, mantendo a âncora e reusando a fila da Estação.
+- A verificação em 1366×768 detectou sobreposição do modo expandido com o dock. Foi restaurado o limite da faixa livre; a segunda execução conferiu os retângulos do dock e aviso, o retorno de foco, 12 trocas de rota e um único elemento de áudio. A revisão comparou dia, entardecer, noite e três cores de arte e limitou as tintas claras para proteger o texto auxiliar.
+- Próxima ação: concluir a rodada final de evidências, validar a extração e a execução do portátil fora da árvore de desenvolvimento e conferir o log do ensaio de 30 minutos.
