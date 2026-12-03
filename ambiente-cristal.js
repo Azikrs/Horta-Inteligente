@@ -4,9 +4,6 @@
   const ambiente = document.getElementById("modo-ambiente");
   const corpo = document.body;
   const cenario = ambiente.querySelector(".ambiente-cena img");
-  const composicao = ambiente.querySelector(".ambiente-composicao");
-  const centro = ambiente.querySelector(".centro-modo-ambiente");
-  const relogio = centro.querySelector(".ambiente-relogio");
   const player = document.getElementById("ambiente-player");
   const central = document.getElementById("central-notificacoes");
   const lista = document.getElementById("central-lista");
@@ -23,29 +20,6 @@
 
   const ativo = () => corpo.classList.contains("modo-ambiente-ativo");
 
-  function posicionarRelogio() {
-    const estilo = getComputedStyle(ambiente);
-    const topo = parseFloat(estilo.paddingTop);
-    const rodape = parseFloat(estilo.getPropertyValue("--ambiente-rodape-livre"));
-    const estiloComposicao = getComputedStyle(composicao);
-    const intervalo = parseFloat(estiloComposicao.rowGap);
-    const bloco = centro.getBoundingClientRect();
-    const hora = relogio.getBoundingClientRect();
-    const meioDaHora = hora.top - bloco.top + hora.height / 2;
-    const altura = ambiente.clientHeight;
-    const fimDoPlayer = bloco.height + parseFloat(getComputedStyle(centro).marginBottom) + intervalo + player.offsetHeight;
-    // Em telas baixas, deixe pelo menos o botão Limpar e o início da lista visíveis.
-    const espacoDaLista = central.hidden ? 0 : intervalo + 96;
-    const alvo = Math.min(altura / 2, altura - rodape - fimDoPlayer + meioDaHora - espacoDaLista);
-    let recuo = alvo - topo - meioDaHora;
-    if (central.hidden) {
-      // Sem cartões, o flex já divide o espaço livre acima e abaixo dos widgets.
-      const folga = altura - topo - rodape - parseFloat(estiloComposicao.paddingBottom) - fimDoPlayer;
-      recuo = Math.min(recuo, 2 * recuo - folga);
-    }
-    ambiente.style.setProperty("--ambiente-recuo-relogio", `${Math.max(0, recuo)}px`);
-  }
-
   function agendarContemplacao() {
     clearTimeout(espera);
     espera = setTimeout(() => {
@@ -54,7 +28,6 @@
         agendarContemplacao();
         return;
       }
-      posicionarRelogio();
       corpo.dataset.ambienteContemplativo = "";
     }, inatividade);
   }
@@ -133,12 +106,6 @@
   });
   const observarTamanho = new ResizeObserver(agendar);
   for (const alvo of [cenario, player, central]) observarTamanho.observe(alvo);
-  const recalcularPosicao = () => {
-    if (corpo.hasAttribute("data-ambiente-contemplativo")) posicionarRelogio();
-  };
-  const observarComposicao = new ResizeObserver(recalcularPosicao);
-  for (const alvo of [ambiente, centro, player]) observarComposicao.observe(alvo, { box: "border-box" });
-  new MutationObserver(recalcularPosicao).observe(central, { attributes: true, attributeFilter: ["hidden"] });
   new MutationObserver(agendar).observe(lista, { childList: true });
   new MutationObserver(agendar).observe(document.documentElement, {
     attributes: true, attributeFilter: ["data-transparencias-ativas", "data-alto-contraste", "data-efeitos-fundo-ativos"],

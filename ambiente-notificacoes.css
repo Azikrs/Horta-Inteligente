@@ -5,23 +5,31 @@ html:has(body.modo-ambiente-ativo) {
 html body[data-edicao="living"] #modo-ambiente {
   --ambiente-coluna: min(608px, 93vh, 100%);
   --ambiente-intervalo: clamp(12px, 1.9vh, 18px);
+  --ambiente-topo-interativo: clamp(59px, 9vh, 88px);
   --ambiente-rodape-interativo: calc(var(--equilibrio-dock) + 89px);
-  --ambiente-rodape-livre: 16px;
+  --ambiente-descida: clamp(14px, 2.9vh, 26px);
   --ambiente-tempo-espaco: var(--ambiente-tempo-config, 920ms);
   --ambiente-curva-espaco: cubic-bezier(.19,.67,.29,1.06);
   display: block;
-  padding: clamp(59px, 9vh, 88px) clamp(14px, 4vw, 56px)
-    var(--ambiente-rodape-interativo);
+  padding: var(--ambiente-topo-interativo) clamp(14px, 4vw, 56px) var(--ambiente-rodape-interativo);
   overflow: auto;
   scrollbar-width: none;
   transition: opacity 360ms ease,
+    padding-top var(--ambiente-tempo-espaco) var(--ambiente-curva-espaco),
     padding-bottom var(--ambiente-tempo-espaco) var(--ambiente-curva-espaco);
 }
 
 html body[data-edicao="living"].modo-ambiente-ativo[data-ambiente-contemplativo] #modo-ambiente {
   --ambiente-tempo-espaco: var(--ambiente-tempo-config, 980ms);
   --ambiente-curva-espaco: cubic-bezier(.42,.05,.27,1.04);
-  padding-bottom: var(--ambiente-rodape-livre);
+  /* O espaço devolvido embaixo desloca o conjunto centralizado pela metade. */
+  padding-bottom: calc(var(--ambiente-rodape-interativo) - 2 * var(--ambiente-descida));
+}
+
+html body[data-edicao="living"].modo-ambiente-ativo[data-ambiente-contemplativo]
+#modo-ambiente:has(#central-notificacoes:not([hidden])) {
+  padding-top: calc(var(--ambiente-topo-interativo) + var(--ambiente-descida));
+  padding-bottom: var(--ambiente-rodape-interativo);
 }
 
 #modo-ambiente .ambiente-cena::after {
@@ -95,11 +103,6 @@ html:is([data-movimento-reduzido="true"],[data-animacoes-ativas="false"])
   min-height: 0;
   box-sizing: border-box;
   gap: var(--ambiente-intervalo);
-  transition: padding-top var(--ambiente-tempo-espaco) var(--ambiente-curva-espaco);
-}
-
-body.modo-ambiente-ativo[data-ambiente-contemplativo] #modo-ambiente .ambiente-composicao {
-  padding-top: var(--ambiente-recuo-relogio, 0px);
 }
 
 #modo-ambiente .ambiente-composicao:has(#central-notificacoes[hidden]) {
@@ -109,7 +112,7 @@ body.modo-ambiente-ativo[data-ambiente-contemplativo] #modo-ambiente .ambiente-c
 
 html body[data-edicao="living"] #modo-ambiente:has(#central-notificacoes:not([hidden])) {
   --ambiente-intervalo: clamp(10px, 1.7vh, 15px);
-  padding-top: clamp(55px, 7.7vh, 74px);
+  --ambiente-topo-interativo: clamp(55px, 7.7vh, 74px);
 }
 
 html body[data-edicao="living"] #modo-ambiente .centro-modo-ambiente {
@@ -358,7 +361,7 @@ html body[data-edicao="living"] #modo-ambiente #ambiente-player:has(.ambiente-re
   html body[data-edicao="living"] #modo-ambiente {
     --ambiente-intervalo: 10px;
     --ambiente-rodape-interativo: calc(var(--equilibrio-dock) + 76px);
-    padding-top: 57px;
+    --ambiente-topo-interativo: 57px;
   }
   html body[data-edicao="living"] #modo-ambiente .centro-modo-ambiente { margin-bottom: 2px; }
 }

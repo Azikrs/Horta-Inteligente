@@ -314,3 +314,6 @@ O portátil publicado é a candidata `v1.2.0-beta.2`, com runtime `1f748e7`. Os 
 ### Centralização na contemplação
 - Base `58639cf`. A espera caiu para 5 s. O recolhimento do dock libera a margem inferior e o relógio desliza para o centro, com espaço para o player e a lista rolável. Em telas baixas, o espaço dos controles tem prioridade.
 - Conferido no Electron em 1440 × 810 e 820 × 590, com e sem notificações. Os 65 testes passaram.
+
+### Descida sutil do Ambiente
+- Base `8a2fcff`. Ao recolher o dock, a composição desce de forma proporcional à altura da janela e se acomoda acima do centro visual. A espera permanece em 5 s e a lista conserva a rolagem interna.
