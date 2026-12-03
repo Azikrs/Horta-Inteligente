@@ -48,9 +48,7 @@ test("os perfis seguem área, inspeção e bypass", () => {
   const sala = perfilDaSala({ ativa: true, area: "ambiente", contemplativo: true });
   assert.ok(sala.graves >= 350 && sala.corte <= 8000 && sala.largura < .35 && sala.decibeis <= -4);
   assert.equal(perfilDaSala({ ativa: false, area: "ambiente", contemplativo: true }), direto);
-  const salas = ["dashboard", "santuario", "inspecao"].map(area => perfilDaSala({ ativa: true, area }));
-  assert.deepEqual(salas.map(perfil => perfil.wet), [.13, .23, .41]);
-  assert.equal(new Set(salas.map(perfil => perfil.impulso)).size, 3);
+  assert.equal(perfilDaSala({ ativa: true, area: "inspecao", contemplativo: true }).corte, 2050);
 });
 
 test("convolução indisponível preserva a caixa filtrada e o bypass integral", async () => {
@@ -71,47 +69,13 @@ test("o carregamento tardio da resposta de impulso respeita o último pedido", a
   let liberar;
   const dados = new Promise(resolver => { liberar = resolver; });
   const mistura = criarMistura(contexto(), no(), no(), { obter: () => dados }, rampa);
-  mistura.preparar();
   mistura.ajustar(perfilDaSala({ ativa: true, area: "ambiente", contemplativo: true }));
   mistura.ajustar(perfilDaSala({ ativa: true, area: "ambiente" }));
   liberar({});
   await esperar();
   assert.equal(mistura.obterEstado().proporcao, 0);
   mistura.ajustar(perfilDaSala({ ativa: true, area: "santuario" }));
-  assert.equal(mistura.obterEstado().proporcao, .23);
-  mistura.encerrar();
-});
-
-test("a mudança de sala automatiza o envio de cada IR e deixa os retornos ligados", async () => {
-  const ctx = contexto();
-  const curvas = [];
-  const carregados = [];
-  const saida = no();
-  const retornos = [];
-  ctx.createBiquadFilter = () => {
-    const retorno = no();
-    retorno.connect = destino => retornos.push({ retorno, destino });
-    return retorno;
-  };
-  const mistura = criarMistura(ctx, no(), saida, {
-    obter: async arquivo => { carregados.push(arquivo); return {}; },
-  }, (_, alvo, destino, duracao) => curvas.push({ alvo, destino, duracao }));
-  const perfil = area => perfilDaSala({ ativa: true, area });
-  mistura.preparar();
-  await esperar();
-  mistura.ajustar(perfil("dashboard"));
-  const bancada = curvas.find(item => item.destino === .13);
-  assert.equal(bancada.duracao, .65);
-  mistura.ajustar(perfil("santuario"));
-  const estufa = curvas.find(item => item.destino === .23);
-  assert.equal(estufa.duracao, .48);
-  assert.equal(curvas.filter(item => item.alvo === bancada.alvo).at(-1).destino, 0);
-  mistura.ajustar(perfil("inspecao"));
-  assert.equal(curvas.find(item => item.destino === .41).duracao, .92);
-  mistura.ajustar(perfil("estacao"));
-  assert.equal(curvas.filter(item => item.alvo === estufa.alvo).at(-1).destino, 0);
-  assert.equal(retornos.filter(item => item.destino === saida && item.retorno.type === "lowpass").length, 3);
-  assert.equal(carregados.length, 3);
+  assert.equal(mistura.obterEstado().proporcao, .43);
   mistura.encerrar();
 });
 
@@ -135,6 +99,33 @@ test("a perspectiva do Ambiente pode inverter a rampa sem recomeçar a sessão",
   assert.equal(retorno.curva, corte.curva);
   assert.ok(mistura.obterEstado().direto);
   await esperar();
+  mistura.encerrar();
+});
+
+test("preserva a acústica do Painel e do Santuário e usa o reverb longo só na Montagem", async () => {
+  const ctx = contexto();
+  const rampas = [];
+  const arquivos = [];
+  const mistura = criarMistura(ctx, no(), no(), { obter: async arquivo => {
+    arquivos.push(arquivo);
+    return {};
+  } }, (_, alvo, valor, duracao, curva) => rampas.push({ alvo, valor, duracao, curva }));
+  const sala = area => perfilDaSala({ ativa: true, area });
+  mistura.ajustar(sala("dashboard"));
+  await esperar();
+  assert.equal(mistura.obterEstado().proporcao, .35);
+  assert.equal(mistura.obterEstado().corte, 3800);
+  mistura.ajustar(sala("santuario"));
+  assert.equal(mistura.obterEstado().proporcao, .43);
+  assert.equal(mistura.obterEstado().corte, 3200);
+  mistura.ajustar(sala("inspecao"));
+  const entrada = rampas.find(rampa => rampa.valor === .41 && rampa.duracao === .92);
+  assert.ok(entrada?.curva);
+  assert.equal(mistura.obterEstado().proporcao, .41);
+  mistura.ajustar(sala("estacao"));
+  assert.ok(rampas.some(rampa => rampa.alvo === entrada.alvo && rampa.valor === 0 && rampa.duracao === .78));
+  assert.ok(mistura.obterEstado().direto);
+  assert.deepEqual(arquivos, ["estufa-reflexoes.wav", "ir-montagem.wav"]);
   mistura.encerrar();
 });
 

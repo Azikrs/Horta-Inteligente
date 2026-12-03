@@ -1,11 +1,12 @@
 (function publicarAmbienteMusical(escopo) {
   "use strict";
 
-  const direto = Object.freeze({ decibeis: 0, corte: null, wet: 0, posicao: 0, largura: 1, calor: 0, brilho: 0 });
+  const direto = Object.freeze({ decibeis: 0, corte: null, wet: 0, posicao: 0 });
   const curvaSala = Array.from({ length: 16 }, (_, i) => {
     const t = (i + 1) / 16;
     return t * t * (3 - 2 * t);
   });
+  const nivelReverbMontagem = .41;
   const transicaoContemplativa = 2.8;
   // Entrada e saída arredondadas, com velocidade estável no miolo do percurso.
   const curvaContemplativa = Array.from({ length: 24 }, (_, indice) => {
@@ -22,17 +23,9 @@
   });
   const perfis = Object.freeze({
     estacao: direto,
-    santuario: Object.freeze({
-      impulso: "ir-santuario.wav", decibeis: -.35, corte: 8300, wet: .23, posicao: .075, largura: .88, calor: 1.1, brilho: -1.7,
-    }),
-    dashboard: Object.freeze({
-      impulso: "ir-painel.wav", decibeis: -.12, corte: 9200, wet: .13, posicao: .045, largura: .95, calor: .45, brilho: -.65,
-      ressonancia: { frequencia: 465, ganho: -10, largura: .84 },
-    }),
-    inspecao: Object.freeze({
-      impulso: "ir-montagem.wav", decibeis: -1.35, corte: 6900, wet: .41, posicao: .11, largura: .84, calor: .55, brilho: -2.6,
-      ressonancia: { frequencia: 440, ganho: -10, largura: .82 },
-    }),
+    santuario: Object.freeze({ decibeis: 1, corte: 3200, wet: .43, posicao: .24 }),
+    dashboard: Object.freeze({ decibeis: .55, corte: 3800, wet: .35, posicao: .19 }),
+    inspecao: Object.freeze({ decibeis: 1.2, corte: 2050, wet: .57, posicao: .34 }),
   });
 
   function perfilDaSala({ ativa, area, contemplativo: emContemplacao }) {
@@ -121,139 +114,163 @@
   }
 
   function criarMistura(contexto, entrada, saida, biblioteca, rampa) {
-    const calor = contexto.createBiquadFilter();
-    const brilho = contexto.createBiquadFilter();
-    const lados = contexto.createGain();
-    const centro = contexto.createGain();
+    const filtro = contexto.createBiquadFilter();
+    const graves = contexto.createBiquadFilter();
+    const falante = contexto.createBiquadFilter();
+    const limpo = contexto.createGain();
+    const fonte = contexto.createGain();
     const seco = contexto.createGain();
     const posicao = contexto.createStereoPanner();
-    calor.type = "lowshelf";
-    calor.frequency.value = 310;
-    brilho.type = "highshelf";
-    brilho.frequency.value = 3200;
-    centro.channelCount = 1;
-    centro.channelCountMode = "explicit";
-    centro.gain.value = 0;
-    entrada.connect(calor);
-    calor.connect(brilho);
-    brilho.connect(lados);
-    brilho.connect(centro);
-    lados.connect(seco);
-    centro.connect(seco);
+    const nyquist = contexto.sampleRate / 2;
+    fonte.channelCount = 1;
+    fonte.channelCountMode = "explicit";
+    fonte.gain.value = 0;
+    graves.type = "highpass";
+    graves.frequency.value = 115;
+    graves.Q.value = .65;
+    falante.type = "lowpass";
+    falante.frequency.value = 3100;
+    falante.Q.value = .707;
+    filtro.type = "lowpass";
+    filtro.frequency.value = 2400;
+    filtro.Q.value = .707;
+    entrada.connect(limpo);
+    limpo.connect(saida);
+    entrada.connect(fonte);
+    fonte.connect(graves);
+    graves.connect(falante);
+    falante.connect(filtro);
+    filtro.connect(seco);
     seco.connect(posicao);
     posicao.connect(saida);
 
-    const salas = new Map();
-    let telefone, carregandoTelefone;
+    let molhado, convolver, retorno, carregando, telefone, impulsoSala;
+    let envioMontagem, reverbMontagem, eqMontagem, retornoMontagem, carregandoMontagem;
+    let indisponivel = false;
     let perfil = direto;
+    let proporcao = 0;
     let fechado = false;
-    let telefoneIndisponivel = false;
 
-    function duracaoEntre(origem, destino) {
-      if (origem === contemplativo || destino === contemplativo) return transicaoContemplativa;
-      if (destino === perfis.inspecao) return .92;
-      if (origem === perfis.inspecao) return .78;
-      if (destino === direto) return .58;
-      if (origem === direto) return .65;
-      return .48;
+    const animarSala = (parametro, valor) => rampa(contexto, parametro, valor, .48, curvaSala);
+
+    function ajustarMolhado(animar = animarSala) {
+      proporcao = molhado && perfil !== contemplativo ? perfil.wet : 0;
+      animar(seco.gain, 1 - proporcao * .42);
+      if (molhado) animar(molhado.gain, envioMontagem && perfil === perfis.inspecao ? 0 : proporcao);
     }
 
-    async function carregarSala(sala, configuracao) {
+    async function carregarSala() {
       try {
-        const impulso = await biblioteca.obter(configuracao.impulso);
+        const impulso = await biblioteca.obter("estufa-reflexoes.wav");
         if (fechado) return;
-        if (!impulso) throw new Error("Resposta ao impulso indisponível");
-        const convolver = sala.convolver = contexto.createConvolver();
+        if (!impulso) {
+          indisponivel = true;
+          return;
+        }
+        impulsoSala = impulso;
+        telefone?.ligarReflexoes(impulsoSala);
+        convolver = contexto.createConvolver();
         convolver.normalize = false;
         convolver.buffer = impulso;
-        const retorno = sala.retorno = contexto.createBiquadFilter();
+        retorno = contexto.createBiquadFilter();
         retorno.type = "lowpass";
-        retorno.frequency.value = Math.min(configuracao.corte, contexto.sampleRate / 2);
+        retorno.frequency.value = 3200;
         retorno.Q.value = .65;
-        const envio = sala.envio = contexto.createGain();
-        envio.gain.value = 0;
-        envio.connect(convolver);
-        if (configuracao.ressonancia) {
-          const { frequencia, ganho, largura } = configuracao.ressonancia;
-          const correcao = sala.correcao = contexto.createBiquadFilter();
-          correcao.type = "peaking";
-          correcao.frequency.value = frequencia;
-          correcao.gain.value = ganho;
-          correcao.Q.value = largura;
-          convolver.connect(correcao);
-          correcao.connect(retorno);
-        } else convolver.connect(retorno);
+        molhado = contexto.createGain();
+        molhado.gain.value = 0;
+        filtro.connect(molhado);
+        molhado.connect(convolver);
+        convolver.connect(retorno);
         retorno.connect(saida);
-        entrada.connect(envio);
-        if (perfil === configuracao) rampa(contexto, envio.gain, configuracao.wet, .55, curvaSala);
+        ajustarMolhado();
       } catch {
-        sala.indisponivel = true;
-        sala.envio?.disconnect();
-        sala.convolver?.disconnect();
-        sala.correcao?.disconnect();
-        sala.retorno?.disconnect();
-        sala.envio = null;
+        indisponivel = true;
+        molhado?.disconnect();
+        retorno?.disconnect();
+        convolver?.disconnect();
+        molhado = null;
+        ajustarMolhado();
       }
     }
 
-    function preparar() {
-      for (const configuracao of Object.values(perfis)) {
-        if (!configuracao.impulso || salas.has(configuracao)) continue;
-        const sala = {};
-        salas.set(configuracao, sala);
-        void carregarSala(sala, configuracao);
+    async function carregarMontagem() {
+      try {
+        const impulso = await biblioteca.obter("ir-montagem.wav");
+        if (fechado || !impulso) return;
+        reverbMontagem = contexto.createConvolver();
+        reverbMontagem.normalize = false;
+        reverbMontagem.buffer = impulso;
+        eqMontagem = contexto.createBiquadFilter();
+        eqMontagem.type = "peaking";
+        eqMontagem.frequency.value = 440;
+        eqMontagem.gain.value = -10;
+        eqMontagem.Q.value = .82;
+        retornoMontagem = contexto.createBiquadFilter();
+        retornoMontagem.type = "lowpass";
+        retornoMontagem.frequency.value = Math.min(6900, nyquist);
+        retornoMontagem.Q.value = .65;
+        envioMontagem = contexto.createGain();
+        envioMontagem.gain.value = 0;
+        envioMontagem.connect(reverbMontagem);
+        reverbMontagem.connect(eqMontagem);
+        eqMontagem.connect(retornoMontagem);
+        retornoMontagem.connect(saida);
+        entrada.connect(envioMontagem);
+        if (perfil === perfis.inspecao) {
+          ajustarMolhado();
+          animarSala(envioMontagem.gain, nivelReverbMontagem);
+        }
+      } catch {
+        for (const no of [envioMontagem, reverbMontagem, eqMontagem, retornoMontagem]) no?.disconnect();
+        envioMontagem = null;
       }
     }
 
     function ajustar(destino) {
       if (destino === perfil || fechado) return;
-      const duracao = duracaoEntre(perfil, destino);
+      const duracao = destino === contemplativo || perfil === contemplativo ? transicaoContemplativa
+        : destino === perfis.inspecao ? .92
+        : perfil === perfis.inspecao ? .78
+        : destino === direto ? .58
+        : perfil === direto ? .65 : .48;
       const curva = duracao === transicaoContemplativa ? curvaContemplativa : curvaSala;
       const animar = (parametro, valor) => rampa(contexto, parametro, valor, duracao, curva);
       perfil = destino;
-      if (perfil.impulso) preparar();
-      const emContemplacao = perfil === contemplativo;
-      const proximoSeco = emContemplacao ? direto : perfil;
-      animar(seco.gain, emContemplacao ? 0 : 10 ** (proximoSeco.decibeis / 20));
-      animar(calor.gain, proximoSeco.calor);
-      animar(brilho.gain, proximoSeco.brilho);
-      animar(posicao.pan, proximoSeco.posicao);
-      animar(lados.gain, proximoSeco.largura);
-      animar(centro.gain, 1 - proximoSeco.largura);
-      // Muda o sinal enviado à resposta. O retorno continua aberto para a cauda decair naturalmente.
-      for (const [configuracao, sala] of salas) {
-        if (sala.envio) animar(sala.envio.gain, perfil === configuracao ? perfil.wet : 0);
+      const ambiental = perfil !== direto && perfil !== contemplativo;
+      animar(fonte.gain, ambiental ? 10 ** (perfil.decibeis / 20) : 0);
+      animar(limpo.gain, perfil === direto ? 1 : 0);
+      if (ambiental) {
+        animar(filtro.frequency, Math.min(perfil.corte, nyquist));
+        animar(posicao.pan, perfil.posicao);
       }
-      if (emContemplacao && !telefone) {
+      if (perfil === contemplativo && !telefone) {
         telefone = criarPerspectivaDoCelular(contexto, entrada, saida, rampa);
+        telefone.ligarReflexoes(impulsoSala);
       }
-      if (emContemplacao && !carregandoTelefone) {
-        carregandoTelefone = biblioteca.obter("estufa-reflexoes.wav").then(impulso => {
-          if (fechado) return;
-          telefone.ligarReflexoes(impulso);
-          telefoneIndisponivel = !telefone.temReflexoes();
-        }).catch(() => { telefoneIndisponivel = true; });
-      }
-      telefone?.ajustar(emContemplacao, animar);
+      telefone?.ajustar(perfil === contemplativo, animar);
+      ajustarMolhado(animar);
+      // O envio varia durante a transição. O retorno continua aberto para a cauda decair.
+      if (envioMontagem) animar(envioMontagem.gain, perfil === perfis.inspecao ? nivelReverbMontagem : 0);
+      if (perfil.wet > 0 && !carregando) carregando = carregarSala();
+      if (ambiental && !carregandoMontagem) carregandoMontagem = carregarMontagem();
     }
 
     function encerrar() {
       fechado = true;
-      entrada.disconnect(calor);
+      entrada.disconnect(limpo);
+      entrada.disconnect(fonte);
+      if (envioMontagem) entrada.disconnect(envioMontagem);
       telefone?.encerrar();
-      for (const no of [calor, brilho, lados, centro, seco, posicao]) no.disconnect();
-      for (const { envio, convolver, correcao, retorno } of salas.values()) {
-        if (envio) entrada.disconnect(envio);
-        for (const no of [envio, convolver, correcao, retorno]) no?.disconnect();
-      }
+      for (const no of [filtro, graves, falante, limpo, fonte, seco, posicao, convolver, retorno, molhado]) no?.disconnect();
+      for (const no of [envioMontagem, reverbMontagem, eqMontagem, retornoMontagem]) no?.disconnect();
     }
 
     return Object.freeze({
-      ajustar, encerrar, preparar,
+      ajustar, encerrar,
       obterEstado: () => ({
-        proporcao: (perfil === contemplativo ? telefone.temReflexoes() : salas.get(perfil)?.envio) ? perfil.wet : 0,
-        indisponivel: perfil === contemplativo ? telefoneIndisponivel : Boolean(salas.get(perfil)?.indisponivel),
-        corte: perfil.corte, decibeis: perfil.decibeis, direto: perfil === direto,
+        proporcao: perfil === contemplativo ? (telefone.temReflexoes() ? perfil.wet : 0)
+          : perfil === perfis.inspecao && envioMontagem ? nivelReverbMontagem : proporcao,
+        indisponivel, corte: perfil.corte, decibeis: perfil.decibeis, direto: perfil === direto,
       }),
     });
   }
