@@ -696,9 +696,16 @@
           <div class="crystal-tempos crystal-detalhe"><span id="mini-player-tempo">0:00</span><span id="mini-player-duracao">—</span></div>
           <button type="button" class="crystal-detalhe crystal-anterior" data-acao-player="anterior" aria-label="Faixa anterior"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 5 9 12l10 7V5ZM5 5v14"/></svg></button>
           <button type="button" class="crystal-detalhe crystal-proxima" data-acao-player="proxima" aria-label="Próxima faixa"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 5 10 7-10 7V5Zm14 0v14"/></svg></button>
-          <label class="crystal-volume crystal-detalhe"><span>Volume</span><input id="mini-player-volume" type="range" min="0" max="100" value="62" /></label>
-          <button class="crystal-detalhe" type="button" id="mini-player-fila" aria-haspopup="dialog" aria-controls="san-gaveta-musica">Fila</button>
-          <button class="crystal-detalhe" type="button" id="crystal-player-mais" popovertarget="crystal-player-menu" aria-label="Mais opções"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h.01m6.99 0h.01m6.99 0h.01" stroke-width="3"/></svg></button>
+          <div class="crystal-secundarios crystal-detalhe">
+            <label class="crystal-volume">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4zM15 9a4 4 0 0 1 0 6m3-9a8 8 0 0 1 0 12"/></svg>
+              <input id="mini-player-volume" type="range" min="0" max="100" value="62" aria-label="Volume" />
+            </label>
+            <button type="button" id="mini-player-fila" aria-haspopup="dialog" aria-controls="san-gaveta-musica">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 11h16M4 16h10m2-2 4 2.5-4 2.5z"/></svg><span>Fila</span>
+            </button>
+            <button type="button" id="crystal-player-mais" popovertarget="crystal-player-menu" aria-label="Mais opções"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h.01m6.99 0h.01m6.99 0h.01" stroke-width="3"/></svg></button>
+          </div>
         </div>
       </div>
     </aside>

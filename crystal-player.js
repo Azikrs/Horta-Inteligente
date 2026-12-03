@@ -22,18 +22,10 @@
   const telemetria = [...document.querySelectorAll("#aviso-sistema, #cartao-arduino, .cartao-automacao, .cartao-metricas-v5")];
   const partes = [...layout.querySelectorAll("[data-crystal-mover], .crystal-detalhe")];
   const reduzido = matchMedia("(prefers-reduced-motion: reduce)");
-  const chave = "horta-inteligente.crystal-player.canto";
-  const cantos = ["inferior-esquerdo", "inferior-direito"];
-  const curvaAbrir = "linear(0, .052 14%, .22 28%, .63 46%, .955 68%, 1.009 84%, 1)";
-  const curvaRecolher = "linear(0, .09 14%, .38 33%, .8 58%, .98 81%, 1)";
+  const curvaAbrir = "linear(0, .03 11%, .2 26%, .64 47%, .94 65%, 1.018 82%, 1.004 93%, 1)";
+  const curvaRecolher = "linear(0, .074 13%, .34 30%, .74 51%, .946 70%, 1 89%, 1)";
   const efeitos = new Map();
-  let canto = "inferior-direito", quadro = 0, esperaVidro, arraste, faixaAtual;
-
-  try {
-    const salvo = localStorage.getItem(chave);
-    if (cantos.includes(salvo)) canto = salvo;
-    else if (salvo?.endsWith("-esquerdo")) canto = "inferior-esquerdo";
-  } catch {}
+  let quadro = 0, esperaVidro, faixaAtual;
 
   function podeMover() {
     const { movimentoReduzido, animacoesAtivas } = document.documentElement.dataset;
@@ -80,17 +72,15 @@
     return topo;
   }
 
-  function encaixeNoLado(lado, geometria) {
+  function encaixarADireita(geometria) {
     const { nav, base, altura, larguraJanela } = geometria;
-    const esquerda = lado === "inferior-esquerdo";
-    const borda = esquerda ? nav.left - 24 : nav.right + 24;
-    const larguraLivre = esquerda ? borda - 24 : larguraJanela - 24 - borda;
+    const x = nav.right + 24;
+    const larguraLivre = larguraJanela - 24 - x;
     for (const largura of [310, 250, 108]) {
       if (largura > larguraLivre) continue;
-      const x = esquerda ? borda - largura : borda;
       const espaco = base - topoLivre(x, largura, base, true);
       if (espaco >= altura) {
-        return { lado, x, base, altura, largura, espaco, expande: largura >= 250 && espaco >= largura + 162 };
+        return { x, base, altura, largura, espaco, expande: largura >= 250 };
       }
     }
     return null;
@@ -108,7 +98,7 @@
   function posicionar() {
     const geometria = caixaDoDock();
     if (!player.offsetWidth || !geometria.altura) return false;
-    faixaAtual = encaixeNoLado(canto, geometria) ?? encaixeNoLado(cantos.find(lado => lado !== canto), geometria);
+    faixaAtual = encaixarADireita(geometria);
     player.toggleAttribute("data-sem-espaco", !faixaAtual);
     if (!faixaAtual) {
       cancelar();
@@ -121,7 +111,8 @@
     player.style.setProperty("--crystal-altura-dock", `${altura}px`);
     player.style.setProperty("--crystal-limite", `${largura}px`);
     player.style.setProperty("--crystal-altura", `${espaco}px`);
-    if (player.dataset.expandido === "true" && (!expande || layout.scrollHeight > layout.clientHeight + 1)) {
+    // Mede o layout expandido real, incluindo as preferências de escala do texto.
+    if (player.dataset.expandido === "true" && (!expande || layout.getBoundingClientRect().height > espaco)) {
       cancelar();
       aplicarModo(false);
     }
@@ -158,7 +149,7 @@
     if (quadro) return;
     quadro = requestAnimationFrame(() => {
       quadro = 0;
-      if (arraste || !player.offsetWidth) return;
+      if (!player.offsetWidth) return;
       const expandido = player.dataset.expandido;
       const estavaAnimando = efeitos.has(vidro);
       const antes = estavaAnimando ? player.getBoundingClientRect() : null;
@@ -181,6 +172,7 @@
         resultado.set(parte, {
           caixa, opacidade: Number(estilo.opacity), raio: estilo.borderRadius,
           larguraLayout: parte.offsetWidth, sombra: estilo.boxShadow,
+          fundo: estilo.backgroundColor, cor: estilo.color,
         });
       }
     }
@@ -211,7 +203,7 @@
     void animacao.finished.then(limpar, limpar);
   }
 
-  function transformar(origem, { duracao = 520, curva = curvaAbrir } = {}) {
+  function transformar(origem, { duracao = 550, curva = curvaAbrir } = {}) {
     if (!origem.has(vidro) || !animacoesAtivas()) return;
     const reduzida = !podeMover();
     if (reduzida) { duracao = 120; curva = "ease-out"; }
@@ -228,6 +220,8 @@
     ], { duration: duracao, easing: curva });
 
     const l = layout.getBoundingClientRect();
+    const capaAntes = origem.get(arte)?.caixa;
+    const capaDepois = destino.get(arte)?.caixa;
     const quadros = partes.map(no => [no, origem.get(no), destino.get(no)]);
     for (const [no, antes, depois] of quadros) {
       if (antes && depois) {
@@ -237,32 +231,43 @@
         const ry = escalar ? p.height / q.height : 1;
         const raioInicial = no === arte ? parseFloat(antes.raio) * p.width / antes.larguraLayout : 0;
         const raioFinal = no === arte ? parseFloat(depois.raio) : 0;
-        const cruzamento = no === metadados && !reduzida;
-        const passos = no === arte ? [0, .3, .65, 1] : cruzamento ? [0, .22, .5, .76, 1] : [0, 1];
+        const cruzamento = no === metadados && !reduzida && capaAntes && capaDepois;
+        const passos = no === arte ? [0, .3, .65, 1] : cruzamento ? [0, .12, .25, .4, .55, .7, .85, 1] : [0, 1];
         animar(no, passos.map(t => {
           const restante = 1 - t;
           const escalaX = 1 + (rx - 1) * restante;
           const quadro = {
             offset: t,
             transform: `translate(${(p.x - q.x) * restante}px, ${(p.y - q.y) * restante}px) scale(${escalaX}, ${1 + (ry - 1) * restante})`,
-            opacity: (antes.opacidade * restante + t) * (cruzamento && t > 0 && t < 1
-              ? 1 - .86 * Math.sin(Math.PI * t) ** 2 : 1),
+            opacity: antes.opacidade * restante + t,
           };
+          if (cruzamento && t > 0 && t < 1) {
+            // O texto perde foco só enquanto a capa cruza sua trajetória.
+            const horizontal = (capaAntes.right - p.left) * restante + (capaDepois.right - q.left) * t;
+            const vertical = (capaAntes.bottom - p.top) * restante + (capaDepois.bottom - q.top) * t;
+            const sobreposicao = limitar((Math.min(horizontal, vertical) + 22) / 20, 0, 1);
+            quadro.opacity = Math.min(quadro.opacity, 1 - sobreposicao ** 2 * (3 - 2 * sobreposicao));
+          }
           if (no === arte) quadro.borderRadius = px((raioInicial * restante + raioFinal * t) / escalaX);
+          if (no.classList.contains("mini-player-reproduzir")) {
+            quadro.backgroundColor = t === 0 ? antes.fundo : depois.fundo;
+            quadro.color = t === 0 ? antes.cor : depois.cor;
+          }
           return quadro;
         }), { duration: duracao, easing: curva });
       } else if (depois) {
-        const atraso = reduzida ? 0 : Math.round(duracao * .64);
+        const atraso = reduzida ? 0 : Math.round(duracao * .58);
         animar(no, [
           { opacity: 0, translate: reduzida ? "none" : "0 6px", visibility: "hidden" },
           { opacity: 0, translate: reduzida ? "none" : "0 6px", visibility: "visible", offset: .025 },
           { opacity: 1, translate: "none", visibility: "visible" },
-        ], { duration: duracao - atraso, delay: atraso, easing: "ease-out", fill: "backwards" });
+        ], { duration: duracao - atraso, delay: atraso, easing: "cubic-bezier(.2,.75,.25,1)", fill: "backwards" });
       } else if (antes?.opacidade > .02) {
         const p = antes.caixa;
         no.dataset.saindo = "";
         Object.assign(no.style, { left: px(p.x - l.x), top: px(p.y - l.y), width: px(p.width), height: px(p.height) });
-        animar(no, [{ opacity: antes.opacidade }, { opacity: 0 }], { duration: 105, easing: "ease-out" });
+        animar(no, [{ opacity: antes.opacidade }, { opacity: 0, translate: reduzida ? "none" : "0 4px" }],
+          { duration: 135, easing: "cubic-bezier(.4,0,.3,1)" });
       }
     }
   }
@@ -300,7 +305,7 @@
       if (peloUsuario) window.HortaInteligente.interfaceSistema.navegar("estacao", { focar: true });
       return;
     }
-    if (encaixado) transformar(origem, ativo ? undefined : { duracao: 405, curva: curvaRecolher });
+    if (encaixado) transformar(origem, ativo ? undefined : { duracao: 450, curva: curvaRecolher });
     if (peloUsuario) document.dispatchEvent(new CustomEvent("eventohorta", { detail: {
       tipo: "mini-player", acao: ativo ? "expandiu" : "recolheu",
     } }));
@@ -335,49 +340,6 @@
     if (!menu.matches(":popover-open")) menu.showPopover();
   });
 
-  player.addEventListener("pointerdown", evento => {
-    if (arraste || evento.button !== 0 || evento.target.closest("button,input,label,[tabindex='0']")) return;
-    if (efeitos.size || !faixaAtual) return;
-    arraste = { id: evento.pointerId, x: evento.clientX, faixa: faixaAtual };
-  });
-  window.addEventListener("pointermove", evento => {
-    if (arraste?.id !== evento.pointerId) return;
-    const dx = evento.clientX - arraste.x;
-    if (!arraste.ativo) {
-      if (Math.abs(dx) < 7) return;
-      arraste.ativo = true;
-      player.dataset.arrastando = "";
-      player.setPointerCapture(evento.pointerId);
-    }
-    const f = arraste.faixa;
-    const maximo = f.lado === "inferior-esquerdo" ? 0 : Math.min(20, document.documentElement.clientWidth - f.x - f.largura - 24);
-    const minimo = f.lado === "inferior-direito" ? 0 : Math.max(-20, 24 - f.x);
-    player.style.translate = `${limitar(dx * .28, minimo, maximo)}px 0`;
-  }, { passive: true });
-
-  function soltar(evento) {
-    if (arraste?.id !== evento.pointerId) return;
-    const { ativo, faixa } = arraste;
-    arraste = null;
-    if (!ativo) return;
-    const origem = capturar();
-    player.style.removeProperty("translate");
-    delete player.dataset.arrastando;
-    if (evento.type === "pointerup") {
-      const geometria = caixaDoDock();
-      const lado = evento.clientX < geometria.nav.left + geometria.nav.width / 2 ? "inferior-esquerdo" : "inferior-direito";
-      if (encaixeNoLado(lado, geometria)) {
-        canto = lado;
-        try { localStorage.setItem(chave, canto); } catch {}
-      }
-    }
-    if (!posicionar()) return;
-    // Entre os lados, a peça se materializa na nova faixa sem atravessar o dock.
-    if (faixaAtual.lado === faixa.lado) transformar(origem, { duracao: 300, curva: curvaRecolher });
-    else if (podeMover()) animar(player, [{ opacity: .24 }, { opacity: 1 }], { duration: 170, easing: "ease-out" });
-  }
-  window.addEventListener("pointerup", soltar);
-  window.addEventListener("pointercancel", soltar);
   player.addEventListener("transicaofaixacrystal", ({ target: area }) => {
     if (!podeMover() || !player.offsetWidth || player.hasAttribute("data-sem-espaco")) return;
     const nova = area.querySelector(area === arte ? "img" : ".crystal-player-ficha");
@@ -400,7 +362,6 @@
     void saida.finished.then(() => copia.remove(), () => copia.remove());
   });
   window.addEventListener("resize", () => {
-    if (arraste) soltar({ pointerId: arraste.id, type: "pointercancel" });
     if (menu.matches(":popover-open")) menu.hidePopover();
     cancelar();
     posicionar();
@@ -419,7 +380,6 @@
   });
   for (const nome of ["mudancapaginaaplicacao", "mudancamodoambiente"]) {
     document.addEventListener(nome, () => {
-      if (arraste) soltar({ pointerId: arraste.id, type: "pointercancel" });
       if (menu.matches(":popover-open")) menu.hidePopover();
       agendarPosicao();
     });
