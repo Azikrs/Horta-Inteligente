@@ -368,4 +368,5 @@ O portátil publicado é a candidata `v1.2.0-beta.2`, com runtime `1f748e7`. Os 
 
 - Produção independente na branch local `eden-origin-light-matter`. Fontes e créditos em `producao/origin`. Arquivos de avaliação e cena editável em `../Eden-Origin`.
 - Living Leaf vetorizada em três formas, com sobreposição de máscaras de 99,51% frente à referência. Cena com câmera ortográfica fixa, cristal físico no Cycles e três fontes de área. Animatic em 960 × 540 e master em 1920 × 1080, com 108 quadros a 30 fps, 48 samples e denoise. ÉDEN composto em 2D em Manrope Regular.
-- Próxima ação: obter o MP3 original de **Elegant Logo Reveal**, de Universfield. O endpoint do Pixabay devolveu HTTP 403. A sessão sonora e o WAV de montagem ainda dependem de obter e ouvir a fonte. A produção permanece separada do aplicativo.
+- Revisão Nature Logo. Assinatura oficial aprovada: **Nature Logo**, de BreakzStudios, com o MP3 fornecido pelo usuário. Tomada original preservada. A revisão usa 190 quadros alinhados a 279936 amostras de áudio a 44,1 kHz, com 6,347755 s. O contraste e a escala da marca aumentaram. O destaque da Living Leaf coincide com o acento perto de 3,30 s e a leitura do nome se completa perto de 3,74 s.
+- Arquivos da revisão em `../Eden-Origin/Nature-Logo`. Próxima ação: aguardar avaliação do vídeo antes de tratar integração.
