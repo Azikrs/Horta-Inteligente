@@ -58,8 +58,8 @@ body[data-horario-estufa="dia"] { --cristal-periodo: .40; }
   position: fixed;
   inset: 32px 0 auto;
   box-sizing: border-box;
-  width: var(--banner-largura, 404px);
-  height: var(--banner-altura, 96px);
+  width: var(--banner-largura, 444px);
+  height: var(--banner-altura, 98px);
   margin: 0 auto;
   padding: 0;
   overflow: clip;
@@ -69,7 +69,8 @@ body[data-horario-estufa="dia"] { --cristal-periodo: .40; }
 #banner-horta-conteudo {
   position: absolute;
   inset: 0 auto auto 50%;
-  width: var(--banner-largura, 404px);
+  width: var(--banner-largura, 444px);
+  min-height: 98px;
   transform: translateX(-50%);
 }
 

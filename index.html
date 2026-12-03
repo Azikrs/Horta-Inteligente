@@ -897,12 +897,7 @@
         </div>
       </section>
       <section id="central-notificacoes" aria-label="Notificações da horta" hidden>
-        <button class="central-contagem notificacao-vidro" id="central-contagem" type="button" aria-expanded="false" aria-controls="central-cartoes"></button>
-        <header class="central-acoes">
-          <button type="button" id="central-recolher" aria-expanded="true" aria-controls="central-cartoes">Recolher</button>
-          <button type="button" id="central-ler">Marcar como lidas</button>
-          <button type="button" id="central-limpar">Limpar Painel</button>
-        </header>
+        <button class="central-limpar notificacao-vidro" id="central-limpar" type="button" aria-label="Limpar notificações" aria-controls="central-lista">Limpar</button>
         <div class="central-rolagem" id="central-cartoes">
           <ol id="central-lista" aria-label="Painel"></ol>
         </div>
@@ -994,7 +989,6 @@
                 <label class="item-configuracao"><span><strong>Banners</strong></span><input class="interruptor" type="checkbox" data-configuracao="notificacoes.banners" /></label>
                 <label class="item-configuracao"><span><strong>Som das notificações</strong></span><input class="interruptor" type="checkbox" data-configuracao="notificacoes.som" /></label>
                 <label class="item-configuracao item-configuracao--volume"><span><strong>Volume das notificações</strong></span><div><input type="range" min="0" max="100" data-tipo-configuracao="percentual" data-configuracao="notificacoes.volume" /><output></output></div></label>
-                <label class="item-configuracao"><span><strong>Visualização no Ambiente</strong></span><select data-configuracao="notificacoes.exibicao"><option value="contagem">Contagem</option><option value="pilha">Pilha</option><option value="lista">Lista</option></select></label>
                 <label class="item-configuracao"><span><strong>Agrupar notificações</strong></span><input class="interruptor" type="checkbox" data-configuracao="notificacoes.agrupar" /></label>
                 <label class="item-configuracao"><span><strong>Não Perturbe</strong></span><input class="interruptor" type="checkbox" data-configuracao="notificacoes.naoPerturbe" /></label>
                 <label class="item-configuracao"><span><strong>Permitir banners críticos no Não Perturbe</strong></span><input class="interruptor" type="checkbox" data-configuracao="notificacoes.permitirCriticas" /></label>

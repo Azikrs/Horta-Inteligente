@@ -302,3 +302,7 @@ O portátil publicado é a candidata `v1.2.0-beta.2`, com runtime `1f748e7`. Os 
 - Base `561511c`. A largura útil permanece fixa ao entrar e sair do Ambiente. Player e central cresceram de 520 para 608 px em desktop. O relógio refrata o próprio cenário pelos algarismos, com recorte de folha limitado a pequenas interseções. O banner usa 850 ms na entrada e 310 ms no recolhimento.
 - Electron em 1440 × 810, 1366 × 768 e 820 × 590, com música local e Arduino simulado. Conferidos eixo, rolagem interna, indicador e tempos do player, pilha, lista e expansão da gota. Os 65 testes passaram.
 - Próxima ação: avaliar as capturas e o vídeo `lock-screen-crystal-pass` em `Documents/Horta-Inteligente-Evidencias`. A captura nova mencionada não estava disponível. O acabamento usou o recorte da Revisão 02 e a referência oficial do iOS 26.
+
+## Ambiente — Refinamento óptico e notificações
+- Base `77c7b7c`. Relógio com pigmento e bisel mais suaves. Lista permanente em ordem cronológica inversa, com rolagem interna, máscara inferior e limpeza escalonada. O banner cresceu para 444 px em desktop e evolui de 7 px de desfoque até o foco em 1120 ms.
+- Revisão no Electron com simulação e reprodução local. Conferidos rolagem, inserções consecutivas, dispensa, leitura por teclado, limpeza e movimento reduzido. Os 65 testes passaram. Próxima ação: aguardar avaliação.

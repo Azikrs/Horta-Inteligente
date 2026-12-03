@@ -34,7 +34,7 @@ html body[data-edicao="living"] #modo-ambiente {
   padding-bottom: clamp(0px, 4vh, 38px);
 }
 
-html body[data-edicao="living"] #modo-ambiente:has(#central-notificacoes:not([hidden])[data-exibicao="lista"]) {
+html body[data-edicao="living"] #modo-ambiente:has(#central-notificacoes:not([hidden])) {
   --ambiente-intervalo: clamp(10px, 1.7vh, 15px);
   padding-top: clamp(55px, 7.7vh, 74px);
 }
@@ -64,7 +64,7 @@ html body[data-edicao="living"] #modo-ambiente .ambiente-relogio > time {
   text-shadow: 0 1px 6px #0d1c17;
 }
 
-html body[data-edicao="living"] #modo-ambiente:has(#central-notificacoes:not([hidden])[data-exibicao="lista"])
+html body[data-edicao="living"] #modo-ambiente:has(#central-notificacoes:not([hidden]))
 .ambiente-relogio { --ambiente-hora: clamp(3.35rem, min(9.3vw, 16vh), 7.6rem); }
 
 #ambiente-relogio-cristal {
@@ -226,8 +226,8 @@ html body[data-edicao="living"] #modo-ambiente #ambiente-player:has(.ambiente-re
 
 #central-notificacoes[hidden] { display: none; }
 
-.central-rolagem { min-height: 0; }
-#central-notificacoes[data-exibicao="lista"] .central-rolagem {
+.central-rolagem {
+  min-height: 0;
   overflow: auto;
   overscroll-behavior: contain;
   scrollbar-width: none;
@@ -247,6 +247,10 @@ html body[data-edicao="living"] #modo-ambiente #ambiente-player:has(.ambiente-re
   border-radius: 24px;
   touch-action: pan-y;
   user-select: none;
+}
+
+#central-lista > li[data-atenuado]:not(:focus-within) {
+  mask-image: linear-gradient(to bottom, #000 calc(var(--central-fim-visivel) - 46px), transparent var(--central-fim-visivel));
 }
 
 #central-lista .notificacao-abrir {
@@ -275,71 +279,22 @@ html body[data-edicao="living"] #modo-ambiente #ambiente-player:has(.ambiente-re
   background: #d4f4e2;
 }
 
-#central-notificacoes[data-exibicao="pilha"] .central-rolagem { position: relative; }
-#central-notificacoes[data-exibicao="pilha"]:not([data-cartas="1"]) .central-rolagem { padding-bottom: 11px; }
-#central-notificacoes[data-exibicao="pilha"][data-cartas="3"] .central-rolagem { padding-bottom: 20px; }
-
-#central-notificacoes[data-exibicao="pilha"]:not([data-cartas="1"]) .central-rolagem::before,
-#central-notificacoes[data-exibicao="pilha"][data-cartas="3"] .central-rolagem::after {
-  content: "";
-  position: absolute;
-  inset: auto 11px 0;
-  height: 29px;
-  z-index: 1;
-  border: 1px solid #dcf6ee4d;
-  border-radius: 0 0 21px 21px;
-  clip-path: inset(18px 0 0);
-  background: linear-gradient(170deg,#cde7dd38,#6d8e844d 74%,#d8f3e345);
-  box-shadow: inset 0 -3px 4px #d0eadd26;
-  pointer-events: none;
-}
-
-#central-notificacoes[data-exibicao="pilha"][data-cartas="3"] .central-rolagem::before { bottom: 9px; }
-#central-notificacoes[data-exibicao="pilha"][data-cartas="3"] .central-rolagem::after {
-  inset-inline: 22px;
-  z-index: 0;
-  opacity: .63;
-}
-
-#central-notificacoes[data-exibicao="pilha"] li:not([data-profundidade="0"]) { display: none; }
-
-.central-contagem {
-  display: none;
-  align-self: center;
-  min-height: 40px;
-  padding: 7px 18px;
-  border-radius: 999px;
-  font: inherit;
-  font-size: .84rem;
-  cursor: pointer;
-}
-
-.central-acoes {
-  display: none;
-  flex: 0 0 auto;
-  flex-wrap: wrap;
-  justify-content: end;
-  gap: 5px;
-  margin-bottom: 8px;
-}
-
-.central-acoes button {
+.central-limpar {
+  --cristal-contraste: .37;
+  align-self: flex-end;
+  flex: none;
   min-height: 30px;
-  padding: 4px 9px;
-  border: 1px solid #f0fff02c;
+  margin: 0 0 8px;
+  padding: 4px 12px;
   border-radius: 999px;
-  background: #13291fba;
-  color: inherit;
   font: inherit;
-  font-size: .76rem;
+  font-size: .75rem;
+  font-weight: 600;
   cursor: pointer;
 }
-.central-acoes button:hover { background: #2a473ae6; }
-.central-acoes button:disabled { opacity: .5; cursor: default; }
-
-#central-notificacoes[data-exibicao="lista"] .central-acoes { display: flex; }
-#central-notificacoes[data-exibicao="contagem"] .central-contagem { display: block; }
-#central-notificacoes[data-exibicao="contagem"] .central-rolagem { display: none; }
+.central-limpar:hover { --cristal-contraste: .55; }
+.central-limpar:focus-visible { outline: 2px solid #ecfff1; outline-offset: 2px; }
+.central-limpar:disabled { opacity: .5; cursor: default; }
 
 @media (max-width: 515px) {
   html body[data-edicao="living"] #modo-ambiente #ambiente-player {
@@ -347,7 +302,6 @@ html body[data-edicao="living"] #modo-ambiente #ambiente-player:has(.ambiente-re
     grid-template-areas: "capa ficha" "andamento andamento" "controles controles";
   }
   #modo-ambiente #ambiente-player .ambiente-controles { justify-content: center; }
-  .central-acoes { justify-content: center; }
 }
 
 @media (max-height: 620px) {

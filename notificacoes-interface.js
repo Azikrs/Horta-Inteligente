@@ -15,7 +15,7 @@
     agua: "M12 2.7c3.7 4.7 7 8.2 7 12a7 7 0 0 1-14 0c0-3.8 3.3-7.3 7-12Z",
     sair: "m6 6 12 12M18 6 6 18",
   };
-  const tempoEntrada = 850;
+  const tempoEntrada = 1120;
   const tempoSaida = 310;
   const fila = [];
   const gruposSonoros = new Set();
@@ -149,27 +149,28 @@
 
   function animarForma(entrada) {
     const { largura, altura } = ativo;
-    const moldura = (w, h, queda, raio, opacity, reflexo, offset, easing) => ({
+    const moldura = (w, h, queda, raio, opacity, reflexo, foco, offset, easing) => ({
       width: `${w}px`, height: `${h}px`, borderRadius: `${raio}px`,
-      transform: `translateY(${queda}px)`, opacity, "--cristal-reflexo": `${reflexo}%`, offset, easing,
+      transform: `translateY(${queda}px)`, opacity, filter: `blur(${foco}px)`,
+      "--cristal-reflexo": `${reflexo}%`, offset, easing,
     });
     if (!animacoes()) return banner.animate([{ opacity: entrada ? 0 : 1 }, { opacity: entrada ? 1 : 0 }], 100);
-    const expandida = moldura(largura, altura, 0, 25, 1, 22);
+    const expandida = moldura(largura, altura, 0, 25, 1, 22, 0);
     const quadros = entrada ? [
-      moldura(15, 17, -30, 11, .05, 37, 0, "cubic-bezier(.17,.61,.34,1)"),
-      moldura(23, 24, -25, 14, 1, 24, .176, "cubic-bezier(.47,.02,.69,.72)"),
-      moldura(23, 41, -10, 15, 1, 18, .33, "cubic-bezier(.29,.38,.47,1)"),
-      moldura(41, 54, 3, 21, 1, 21, .411, "cubic-bezier(.15,.54,.42,1)"),
-      moldura(largura * .61, altura * .82, 7, 25, 1, 37, .55, "cubic-bezier(.26,.54,.51,1)"),
-      moldura(largura * 1.065, altura * 1.04, 5, 27, 1, 55, .706, "cubic-bezier(.2,.52,.38,1)"),
-      moldura(largura * .989, altura * 1.006, -1, 24.7, 1, 30, .87, "cubic-bezier(.25,.6,.41,1)"),
+      moldura(17, 19, -29, 12, .12, 37, 7, 0, "cubic-bezier(.2,.52,.48,1)"),
+      moldura(24, 26, -24, 15, .92, 26, 6.1, .16, "cubic-bezier(.37,.09,.61,.72)"),
+      moldura(24, 45, -9, 16, 1, 20, 4.7, .325, "cubic-bezier(.29,.33,.47,.84)"),
+      moldura(53, 57, 3, 22, 1, 24, 3.7, .42, "cubic-bezier(.29,.39,.49,.86)"),
+      moldura(largura * .7, altura * .84, 7, 26, 1, 40, 2.6, .58, "cubic-bezier(.28,.58,.51,1)"),
+      moldura(largura * 1.052, altura * 1.035, 4, 28, 1, 52, 1.55, .735, "cubic-bezier(.32,.15,.39,1)"),
+      moldura(largura * .994, altura * 1.004, -.6, 24.8, 1, 29, .45, .885, "cubic-bezier(.18,.59,.4,1)"),
       { ...expandida, offset: 1 },
     ] : [
       { ...expandida, offset: 0, easing: "cubic-bezier(.52,.04,.71,.9)" },
-      moldura(largura * .56, altura * .81, 2, 25, 1, 34, .38, "cubic-bezier(.36,.16,.42,1)"),
-      moldura(30, 41, -8, 16, .97, 25, .69, "cubic-bezier(.35,.33,.63,1)"),
-      moldura(23, 24, -24, 14, .86, 19, .88, "ease-in"),
-      moldura(17, 19, -32, 11, 0, 19, 1),
+      moldura(largura * .56, altura * .81, 2, 25, 1, 34, .8, .38, "cubic-bezier(.36,.16,.42,1)"),
+      moldura(30, 41, -8, 16, .97, 25, 2.1, .69, "cubic-bezier(.35,.33,.63,1)"),
+      moldura(23, 24, -24, 14, .86, 19, 3.8, .88, "ease-in"),
+      moldura(17, 19, -29, 11, 0, 19, 5, 1),
     ];
     return banner.animate(quadros, { duration: entrada ? tempoEntrada : tempoSaida, fill: "forwards" });
   }
@@ -179,7 +180,7 @@
     antesDoFoco = document.activeElement;
     conteudo.replaceChildren(...criarConteudo(item));
     conteudo.inert = true;
-    banner.style.setProperty("--banner-largura", `${Math.min(404, window.innerWidth - 40)}px`);
+    banner.style.setProperty("--banner-largura", `${Math.min(444, window.innerWidth - 40)}px`);
     banner.style.removeProperty("--banner-altura");
     banner.showPopover();
     ativo.largura = conteudo.offsetWidth;
@@ -193,8 +194,8 @@
     tocar(item, chaves);
     const entradaTexto = movimentoTexto = conteudo.animate(animacoes() ? [
       { opacity: 0, clipPath: "inset(12% 15%)", offset: 0 },
-      { opacity: 0, clipPath: "inset(5% 6%)", offset: .68 },
-      { opacity: .96, clipPath: "inset(0)", offset: .91 },
+      { opacity: 0, clipPath: "inset(5% 6%)", offset: .65, easing: "cubic-bezier(.36,.55,.39,1)" },
+      { opacity: .96, clipPath: "inset(0)", offset: .91, easing: "ease-out" },
       { opacity: 1, clipPath: "inset(0)", offset: 1 },
     ] : [{ opacity: 0 }, { opacity: 1 }], animacoes() ? tempoEntrada : 100);
     await entrada.finished.catch(() => {});
@@ -209,7 +210,7 @@
     if (!ativo || ativo.saindo) return;
     ativo.saindo = true;
     const estilo = getComputedStyle(banner);
-    const { width, height, borderRadius, transform, opacity } = estilo;
+    const { width, height, borderRadius, transform, opacity, filter } = estilo;
     const reflexo = estilo.getPropertyValue("--cristal-reflexo");
     const opacidadeTexto = getComputedStyle(conteudo).opacity;
     clearTimeout(relogio);
@@ -221,7 +222,7 @@
     if (animacoes()) {
       const efeito = movimento.effect;
       const [, ...restantes] = efeito.getKeyframes();
-      efeito.setKeyframes([{ width, height, borderRadius, transform, opacity, "--cristal-reflexo": reflexo, offset: 0 }, ...restantes]);
+      efeito.setKeyframes([{ width, height, borderRadius, transform, opacity, filter, "--cristal-reflexo": reflexo, offset: 0 }, ...restantes]);
     }
     const saidaTexto = movimentoTexto = conteudo.animate([{ opacity: opacidadeTexto }, { opacity: 0 }],
       { duration: animacoes() ? 116 : 90, fill: "forwards" });

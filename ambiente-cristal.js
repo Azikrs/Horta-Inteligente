@@ -70,7 +70,7 @@
     const fundo = fotografiaNoRelogio(caixa, foto, escala);
     const recorte = mascaraDaFolha(caixa, foto, escala, digitos);
     const imagem = superficie.createImageData(largura, altura);
-    const passo = Math.max(2, Math.round(2.5 * escala));
+    const passo = Math.max(2, Math.round(2.8 * escala));
     const maxX = largura - 1, maxY = altura - 1;
     for (let py = 0; py < altura; py++) {
       const linha = py * largura;
@@ -84,18 +84,18 @@
         const nx = (digitos[(linha + Math.max(0, px - passo)) * 4 + 3] -
           digitos[(linha + Math.min(maxX, px + passo)) * 4 + 3]) / 255;
         const ny = (digitos[(cima + px) * 4 + 3] - digitos[(baixo + px) * 4 + 3]) / 255;
-        const desvio = 5.5 * escala;
+        const desvio = 4.4 * escala;
         const bx = Math.round(limitado(px - nx * desvio + 1.5, maxX));
         const by = Math.round(limitado(py - ny * desvio - 2, maxY));
         const pixel = (by * largura + bx) * 4;
         const luma = (fundo[pixel] * .22 + fundo[pixel + 1] * .71 + fundo[pixel + 2] * .07) / 255;
-        const reflexo = limitado(-nx * .18 - ny * .29);
-        const biselEscuro = limitado(nx * .08 + ny * .13);
-        const face = .38 + .23 * (1 - luma) + .12 * luzVertical;
+        const reflexo = limitado(-nx * .08 - ny * .15);
+        const biselEscuro = limitado(nx * .04 + ny * .07);
+        const face = .17 + .31 * (1 - luma) + .07 * luzVertical;
         const tinta = limitado(face + reflexo - biselEscuro);
-        imagem.data[indice] = fundo[pixel] * (1 - tinta) + 226 * tinta + 22 * reflexo;
-        imagem.data[indice + 1] = fundo[pixel + 1] * (1 - tinta) + 246 * tinta + 8 * reflexo;
-        imagem.data[indice + 2] = fundo[pixel + 2] * (1 - tinta) + 241 * tinta + 12 * reflexo;
+        imagem.data[indice] = fundo[pixel] * (1 - tinta) + 223 * tinta + 12 * reflexo;
+        imagem.data[indice + 1] = fundo[pixel + 1] * (1 - tinta) + 238 * tinta + 6 * reflexo;
+        imagem.data[indice + 2] = fundo[pixel + 2] * (1 - tinta) + 231 * tinta + 8 * reflexo;
         imagem.data[indice + 3] = recorte ? alfa * (1 - .94 * recorte[indice + 3] / 255) : alfa;
       }
     }
