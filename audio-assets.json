@@ -1565,6 +1565,34 @@
         "picoDbFS": -7.1,
         "rmsDbFS": -26.7
       }
+    },
+    {
+      "id": "ui.notification.universfield.056",
+      "arquivo": "recursos/acustica/notificacao-universfield-reverb.wav",
+      "titulo": "New Notification 056",
+      "autor": "Universfield",
+      "fonte": "https://pixabay.com/sound-effects/technology-new-notification-056-494256/",
+      "licenca": "Pixabay Content License",
+      "arquivoFornecido": {
+        "nome": "universfield-new-notification-056-494256.mp3",
+        "sha256": "abe3a00464d9050fb1fa236f4e330ffaa5eb2a4035cdf04922529db11664c410",
+        "bytes": 60186
+      },
+      "distribuicao": {
+        "sha256": "8e95d393244c233f17d3b5f4beb9eaf67e31bf7cd7cdc2b3ed968711c2101ecf",
+        "bytes": 541782,
+        "formato": "WAV PCM 24-bit",
+        "segundos": 1.881,
+        "canais": 2,
+        "amostragemHz": 48000,
+        "incluidoEm": ["Horta Inteligente"]
+      },
+      "edicao": {
+        "tecnica": "Reverberação de convolução sobre a gravação fornecida",
+        "respostaDeImpulso": "music.room.ir",
+        "preAtrasoSegundos": 0.016,
+        "picoDbFS": -2.2
+      }
     }
   ]
 }
