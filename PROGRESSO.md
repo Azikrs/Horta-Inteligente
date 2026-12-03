@@ -363,3 +363,9 @@ O portátil publicado é a candidata `v1.2.0-beta.2`, com runtime `1f748e7`. Os 
 - Rampas via AudioContext e caudas preservadas pelo retorno contínuo de cada sala. Painel ↔ Santuário em 480 ms. Estação em 580 ms na entrada e 650 ms na saída. Montagem em 920 ms na entrada e 780 ms na saída. Estação e Ambiente interativo em sinal direto; perfil contemplativo de celular e rampa de 2,8 s preservados.
 - Electron offline com Serial simulada confirmou navegação rápida na mesma faixa, sem pausa, reinício ou mudança de posição forçada. Renderização do grafo Web Audio com voz, baixo/bateria e instrumental teve pico máximo de cerca de −1,4 dBFS. Foi possível entregar as três amostras de 22 s em `Horta-Inteligente-Evidencias/Acoustic-Experience-II`. Audição subjetiva e medição no PC do SENAC ficam pendentes. Nenhum pacote Windows foi gerado nesta etapa.
 - Revisão solicitada após `1c35fbf`. Painel, Santuário, Estação e Ambiente retornaram à acústica anterior. Permanecem as rampas suaves, as caudas naturais e o reverb longo da Montagem, com envio de 41% para a resposta de 2,85 s.
+
+## Origin — Light & Matter
+
+- Produção independente na branch local `eden-origin-light-matter`. Fontes e créditos em `producao/origin`. Arquivos de avaliação e cena editável em `../Eden-Origin`.
+- Living Leaf vetorizada em três formas, com sobreposição de máscaras de 99,51% frente à referência. Cena com câmera ortográfica fixa, cristal físico no Cycles e três fontes de área. Animatic em 960 × 540 e master em 1920 × 1080, com 108 quadros a 30 fps, 48 samples e denoise. ÉDEN composto em 2D em Manrope Regular.
+- Próxima ação: obter o MP3 original de **Elegant Logo Reveal**, de Universfield. O endpoint do Pixabay devolveu HTTP 403. A sessão sonora e o WAV de montagem ainda dependem de obter e ouvir a fonte. A produção permanece separada do aplicativo.
