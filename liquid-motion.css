@@ -284,10 +284,21 @@ body[data-edicao="living"] #santuario .santuario-intro .santuario-convite {
   color: #e0eadf;
   max-width: 31ch;
 }
-body[data-edicao="living"] .santuario-cena::after {
-  background: linear-gradient(90deg,#091911e6,#0a1a1278 32%,transparent 66%),
-    linear-gradient(0deg,#06120ba3,transparent 30%),
+body[data-edicao="living"][data-pagina-ativa="santuario"] #santuario .santuario-cena::after {
+  --lm-luz-do-piso: radial-gradient(ellipse 0 0 at 50% 100%, transparent, transparent);
+  background: var(--lm-luz-do-piso),
+    radial-gradient(ellipse 65% 55% at 9% 51%,#0a1712eb 5%,#0b1913cd 34%,#0b19134f 61%,transparent 88%),
+    linear-gradient(90deg,#09191173,transparent 47%),
     linear-gradient(180deg,#06110d83,transparent 19%);
+}
+body[data-edicao="living"][data-pagina-ativa="santuario"]:not(.modo-ambiente-ativo,[data-experiencia],[data-exp-troca="entrada"]) #santuario .santuario-cena::after {
+  --lm-luz-do-piso:
+    radial-gradient(ellipse min(29vw, 380px) 67px at 50% calc(100% + 5px),#eef9e74d,transparent 98%),
+    radial-gradient(ellipse min(44vw, 560px) 133px at 50% calc(100% + 16px),#d8ecd52b,transparent 98%);
+}
+html body[data-edicao="living"][data-pagina-ativa="santuario"]:not(.modo-ambiente-ativo) nav.dock-principal.lm-vidro {
+  --lm-cima: #f3fce77a;
+  box-shadow: 0 2px 5px #0a1413a3, 0 9px 19px #111e1b61, inset 0 -1px 2px #edffe125;
 }
 html body[data-edicao="living"] #santuario #experiencia-entrar {
   position: relative;
@@ -296,11 +307,19 @@ html body[data-edicao="living"] #santuario #experiencia-entrar {
   border-radius: 32px;
   min-height: 52px;
   font-size: .94rem;
-  --lm-transmissao: #1b2f24bd;
+  --lm-transmissao: rgb(42 61 50 / .83);
+  --lm-cima: #f1ffe6a0;
+  background: radial-gradient(ellipse 85% 120% at 13% 0%,#eefde035,transparent 75%),
+    linear-gradient(168deg,#d7ecc61c,transparent 52%,#e4f7d517),var(--lm-transmissao);
+  box-shadow: inset 0 1px 1px #ecffd52c, inset 0 -1px 2px #d7eac82e,
+    0 2px 5px #050e0bc9, 0 10px 25px #07130e69;
   justify-content: space-between;
 }
 html body[data-edicao="living"] #santuario #experiencia-entrar:is(:hover,:focus-visible) {
-  --lm-transmissao: #2b4435d9;
+  --lm-transmissao: rgb(56 76 63 / .86);
+}
+#santuario #experiencia-entrar .lm-seta {
+  box-shadow: inset 0 1px 1px #fff9, 0 2px 6px #08160f70;
 }
 #santuario #experiencia-entrar:focus-visible { outline-offset: 4px; }
 .santuario-cena img { user-select: none; -webkit-user-drag: none; }
@@ -439,9 +458,10 @@ html:is([data-transparencias-ativas="false"], [data-alto-contraste="true"]) body
     padding-top: clamp(132px, 30dvh, 245px);
   }
   body[data-edicao="living"] #santuario .santuario-intro h2 { font-size: clamp(2.6rem, 10.5vw, 4.25rem); }
-  body[data-edicao="living"] .santuario-cena::after {
-    background: linear-gradient(90deg,#091911eb,#0a1a1280 58%,#0b1c1336),
-      linear-gradient(0deg,#06120bc9,transparent 37%);
+  body[data-edicao="living"][data-pagina-ativa="santuario"] #santuario .santuario-cena::after {
+    background: var(--lm-luz-do-piso),
+      radial-gradient(ellipse 94% 56% at 12% 47%,#0a1712f0,#0b1913b8 45%,transparent 96%),
+      linear-gradient(180deg,#06110d83,transparent 22%);
   }
 }
 
