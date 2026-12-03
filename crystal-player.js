@@ -204,7 +204,7 @@
     void animacao.finished.then(limpar, limpar);
   }
 
-  function transformar(origem, { duracao = 580, curva = curvaAbrir } = {}) {
+  function transformar(origem, { duracao = 580, curva = curvaAbrir, revelarMetadados = false } = {}) {
     if (!origem.has(vidro) || !animacoesAtivas()) return;
     const reduzida = !podeMover();
     if (reduzida) { duracao = 120; curva = "ease-out"; }
@@ -221,11 +221,19 @@
     ], { duration: duracao, easing: curva });
 
     const l = layout.getBoundingClientRect();
-    const capaAntes = origem.get(arte)?.caixa;
-    const capaDepois = destino.get(arte)?.caixa;
     const quadros = partes.map(no => [no, origem.get(no), destino.get(no)]);
     for (const [no, antes, depois] of quadros) {
       if (antes && depois) {
+        if (no === metadados && revelarMetadados && !reduzida) {
+          // O novo layout tipográfico só entra quando a capa já abriu espaço.
+          animar(no, [
+            { opacity: 0, translate: "0 4px" },
+            { opacity: 0, translate: "0 4px", offset: .84 },
+            { opacity: .6, translate: "0 1px", offset: .95 },
+            { opacity: 1, translate: "none" },
+          ], { duration: duracao, easing: curva, fill: "backwards" });
+          continue;
+        }
         const p = antes.caixa, q = depois.caixa;
         const escalar = no.dataset.crystalMover === "escala";
         const rx = escalar ? p.width / q.width : 1;
@@ -233,8 +241,7 @@
         const temCurva = no === arte || no === reproduzir;
         const raioInicial = temCurva ? parseFloat(antes.raio) * p.width / antes.larguraLayout : 0;
         const raioFinal = temCurva ? parseFloat(depois.raio) : 0;
-        const cruzamento = no === metadados && !reduzida && capaAntes && capaDepois;
-        const passos = temCurva ? [0, .3, .65, 1] : cruzamento ? [0, .12, .25, .4, .55, .7, .85, 1] : [0, 1];
+        const passos = temCurva ? [0, .3, .65, 1] : [0, 1];
         animar(no, passos.map(t => {
           const restante = 1 - t;
           const escalaX = 1 + (rx - 1) * restante;
@@ -243,13 +250,6 @@
             transform: `translate(${(p.x - q.x) * restante}px, ${(p.y - q.y) * restante}px) scale(${escalaX}, ${1 + (ry - 1) * restante})`,
             opacity: antes.opacidade * restante + t,
           };
-          if (cruzamento && t > 0 && t < 1) {
-            // O texto perde foco só enquanto a capa cruza sua trajetória.
-            const horizontal = (capaAntes.right - p.left) * restante + (capaDepois.right - q.left) * t;
-            const vertical = (capaAntes.bottom - p.top) * restante + (capaDepois.bottom - q.top) * t;
-            const sobreposicao = limitar((Math.min(horizontal, vertical) + 22) / 20, 0, 1);
-            quadro.opacity = Math.min(quadro.opacity, 1 - sobreposicao ** 2 * (3 - 2 * sobreposicao));
-          }
           if (temCurva) quadro.borderRadius = px((raioInicial * restante + raioFinal * t) / escalaX);
           if (no === reproduzir && (t === 0 || t === 1)) {
             const estilo = t === 0 ? antes : depois;
@@ -309,7 +309,9 @@
       if (peloUsuario) window.HortaInteligente.interfaceSistema.navegar("estacao", { focar: true });
       return;
     }
-    if (encaixado) transformar(origem, ativo ? undefined : { duracao: 480, curva: curvaRecolher });
+    if (encaixado) transformar(origem, ativo
+      ? { revelarMetadados: true }
+      : { duracao: 480, curva: curvaRecolher, revelarMetadados: true });
     if (peloUsuario) document.dispatchEvent(new CustomEvent("eventohorta", { detail: {
       tipo: "mini-player", acao: ativo ? "expandiu" : "recolheu",
     } }));
