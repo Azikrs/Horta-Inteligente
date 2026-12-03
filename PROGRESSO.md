@@ -281,3 +281,8 @@ O portátil publicado é a candidata `v1.2.0-beta.2`, com runtime `1f748e7`. Os 
 - Base `948e76c`. Dock Padrão de 588 × 74 px, com magnificação por proximidade, lente sincronizada, menus contextuais, prévias e ocultação opcional. Os quatro ajustes ficam no armazenamento local da interface.
 - Electron em 1366 × 768 e 1920 × 1080 com Arduino simulado. Conferidos cancelamento do clique, menus e foco, atalhos para diagnóstico e biblioteca, reprodução contínua, ocultação e movimento reduzido. Os 62 testes passaram.
 - Próxima ação: aguardar avaliação do comparativo e do vídeo em `Documents/Horta-Inteligente-Evidencias`.
+
+## Dock Experience — Precision Pass
+- Base `224cefa`. Cápsula estável de 588 × 74 px. Medidos até 8% de ampliação no item central e 2,5% no vizinho. Uma única superfície de vidro muda de posição e tamanho em 115 ms. A Estação usa o progresso do player, e o Painel adapta a prévia à disponibilidade de telemetria.
+- Revisão no Electron em 1366 × 768 e 1920 × 1080, com música local de teste e Arduino simulado. Conferidos ponteiro, teclado, foco, reprodução, conexão e movimento reduzido. Os 62 testes passaram. Captura local em `Documents/Horta-Inteligente-Evidencias/dock-precision-pass.png`.
+- Próxima ação: aguardar avaliação do refinamento.

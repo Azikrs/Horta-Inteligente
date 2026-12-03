@@ -80,6 +80,8 @@
 
   // O mapa guarda a normal do bisel. Só o fundo se desloca, e a face plana conserva a leitura.
   const criarFiltro = CSS.supports("backdrop-filter", "url(#lm-refrao)") ? prepararFiltros() : null;
+  const contextoDock = document.getElementById("dock-contexto");
+  document.addEventListener("geometriadockcontexto", ({ detail }) => criarFiltro?.(contextoDock, detail));
   function prepararFiltros() {
     const ns = "http://www.w3.org/2000/svg";
     const svg = document.createElementNS(ns, "svg");
@@ -95,8 +97,9 @@
     if (!contexto) return null;
     const filtros = new Map();
 
-    return (alvo) => {
-      const w = alvo.offsetWidth, h = alvo.offsetHeight;
+    return (alvo, tamanho) => {
+      const w = tamanho?.largura ?? alvo.offsetWidth;
+      const h = tamanho?.altura ?? alvo.offsetHeight;
       if (!w || !h) return;
       const anterior = filtros.get(alvo);
       if (anterior?.largura === w && anterior.altura === h) return;

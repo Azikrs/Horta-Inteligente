@@ -6,6 +6,7 @@
   const lente = dock.querySelector(".lm-lente");
   const itens = [...dock.querySelectorAll(":scope > button")];
   const contexto = porId("dock-contexto");
+  const conteudoContexto = contexto.querySelector(".dock-contexto-conteudo");
   const dadosContexto = porId("dock-contexto-dados");
   const acoesContexto = porId("dock-contexto-acoes");
   const borda = porId("dock-borda");
@@ -13,7 +14,7 @@
   const ajustes = [...document.querySelectorAll("[data-ajuste-dock]")];
   const preferenciasPadrao = { tamanho: "padrao", ampliacao: "suave", previas: true, ocultar: false };
   const tamanhos = { compacto: 490, padrao: 588, grande: 613 };
-  const ganhos = { desligada: 0, suave: .17, intensa: .22 };
+  const ganhos = { desligada: 0, suave: .065, intensa: .08 };
   const chaveAjustes = "horta-inteligente.dock";
   const movimentoReduzido = matchMedia("(prefers-reduced-motion: reduce)");
   const horarios = new Intl.DateTimeFormat("pt-BR", { hour: "2-digit", minute: "2-digit" });
@@ -29,13 +30,15 @@
     fila: '<path d="M4 6h16M4 12h13M4 18h9"/>',
     diagnostico: '<path d="m12 22 5-5m-3-3 5-5M2 22l5-5m0 0 10-10m0 0V3m0 4h4M7 17H3m4 0v4"/>',
     ajustes: '<path d="M4 7h16M4 17h16M8 4v6m8 4v6"/>',
+    conexao: '<path d="M9 15 15 9m-7 8-1 1a4 4 0 0 1-5-5l4-4a4 4 0 0 1 6 0m4-2 1-1a4 4 0 0 1 5 5l-4 4a4 4 0 0 1-6 0"/>',
+    semConexao: '<path d="m3 3 18 18m-7-14 2-2a4 4 0 0 1 6 6l-3 3m-5 5-2 2a4 4 0 0 1-6-6l3-3"/>',
   };
 
   let preferencias = lerAjustes();
   let medidas, ponteiro, perto = false, quadro = 0, ultimoQuadro = 0;
   let indiceAtivo = 0, posicaoLente = 0;
   let influencia = itens.map(() => 0);
-  let aberto = null, candidato = null, esperaPrevia, esperaFechar, esperaRecolher;
+  let aberto = null, indiceSobPonteiro = -1, esperaRecolher, esperaRelogio, trocaConteudo;
   let pressao, esperaToque, cliqueCancelado, arrastando = false;
   let musica = {}, leitura = {};
   let enderecoPrevia = "";
@@ -67,7 +70,6 @@
       else controle.value = valor;
     }
     if (!preferencias.previas) {
-      cancelarPrevia();
       if (aberto?.tipo === "previa") fecharContexto();
     }
     if (!preferencias.ocultar) revelar();
@@ -99,7 +101,6 @@
       medidas = null;
       perto = false;
       revelar();
-      cancelarPrevia();
       fecharContexto();
       return;
     }
@@ -108,8 +109,7 @@
     medidas = {
       largura, centro, topo: base - altura, base, altura, meio, tamanhosItens,
       inicioLente: lente.offsetLeft, larguraLente: lente.offsetWidth,
-      maxExpansao: Math.min(limite / largura, 1.115),
-      sigma: (meio[1] - meio[0]) * .79,
+      sigma: (meio[1] - meio[0]) * .65,
     };
     desenhar();
     if (aberto) posicionarContexto();
@@ -121,46 +121,30 @@
 
   function desenhar() {
     if (!medidas) return;
-    const { largura, centro, tamanhosItens, inicioLente, larguraLente, maxExpansao } = medidas;
-    const extra = influencia.reduce((soma, ganho, i) => soma + ganho * tamanhosItens[i].largura, 0);
-    const expansao = Math.max(1, Math.min(1 + extra / largura, maxExpansao));
-    const reducao = extra ? (expansao - 1) * largura / extra : 1;
-    dock.style.setProperty("--dock-expansao", expansao.toFixed(5));
-
-    const larguraVisual = largura * expansao;
-    const inicioVisual = centro - larguraVisual / 2;
-    let cursor = tamanhosItens[0].x;
-    const limites = itens.map((item, i) => {
-      const base = tamanhosItens[i];
-      const larguraItem = base.largura * (1 + influencia[i] * reducao);
-      const centroItem = cursor + larguraItem / 2;
-      const deslocamento = centroItem / expansao - (base.x + base.largura / 2);
-      item.style.setProperty("--dock-passo", `${deslocamento.toFixed(3)}px`);
-      item.style.setProperty("--dock-x", (larguraItem / base.largura / expansao).toFixed(5));
-      item.style.setProperty("--dock-y", (1 + influencia[i]).toFixed(5));
-      const caixa = { x: cursor, largura: larguraItem, altura: 1 + influencia[i] };
-      cursor += larguraItem;
-      if (ponteiro && perto && !aberto && !pressao) {
-        item.style.setProperty("--lm-luz-x", `${Math.round(Math.max(0, Math.min(1, (ponteiro.x - inicioVisual - caixa.x) / larguraItem)) * 100)}%`);
+    const { largura, centro, tamanhosItens, inicioLente, larguraLente } = medidas;
+    const inicio = centro - largura / 2;
+    for (const [i, item] of itens.entries()) {
+      item.style.setProperty("--dock-magnetismo", (1 + influencia[i]).toFixed(4));
+      item.style.setProperty("--dock-elevacao", `${(-influencia[i] * 12).toFixed(2)}px`);
+      if (ponteiro && perto && !pressao) {
+        const caixa = tamanhosItens[i];
+        item.style.setProperty("--lm-luz-x", `${Math.round(Math.max(0, Math.min(1, (ponteiro.x - inicio - caixa.x) / caixa.largura)) * 100)}%`);
         item.style.setProperty("--lm-luz-y", `${Math.round(Math.max(0, Math.min(1, (ponteiro.y - medidas.topo) / medidas.altura)) * 100)}%`);
       }
-      return caixa;
-    });
+    }
 
     const esquerda = Math.floor(posicaoLente);
-    const origem = limites[esquerda];
-    const destino = limites[Math.min(esquerda + 1, limites.length - 1)];
+    const origem = tamanhosItens[esquerda];
+    const destino = tamanhosItens[Math.min(esquerda + 1, tamanhosItens.length - 1)];
     const mistura = posicaoLente - esquerda;
     const x = origem.x + (destino.x - origem.x) * mistura;
     const larguraAtiva = origem.largura + (destino.largura - origem.largura) * mistura;
-    const alongamento = Math.min(3.5, Math.abs(indiceAtivo - posicaoLente) * 2.4);
-    lente.style.setProperty("--dock-lente-x", `${(x / expansao - inicioLente - alongamento / 2).toFixed(3)}px`);
-    lente.style.setProperty("--dock-lente-largura", ((larguraAtiva / expansao + alongamento) / larguraLente).toFixed(5));
-    lente.style.setProperty("--dock-lente-altura", (origem.altura + (destino.altura - origem.altura) * mistura).toFixed(5));
+    lente.style.setProperty("--dock-lente-x", `${(x - inicioLente).toFixed(3)}px`);
+    lente.style.setProperty("--dock-lente-largura", (larguraAtiva / larguraLente).toFixed(5));
   }
 
   function alvosDeProximidade() {
-    if (!medidas || !ponteiro || !perto || !podeMover() || aberto || dock.hasAttribute("data-recolhido")) {
+    if (!medidas || !ponteiro || !perto || !podeMover() || aberto?.tipo === "menu" || dock.hasAttribute("data-recolhido")) {
       return influencia.map(() => 0);
     }
     const ganho = ganhos[preferencias.ampliacao];
@@ -178,8 +162,8 @@
     const dt = ultimoQuadro ? Math.min(40, agora - ultimoQuadro) : 16;
     ultimoQuadro = agora;
     const move = podeMover();
-    const alvos = (pressao || aberto) && move ? influencia : alvosDeProximidade();
-    influencia = influencia.map((valor, i) => interpolar(valor, alvos[i], move ? 1 - Math.exp(-dt / 38) : 1));
+    const alvos = pressao && move ? influencia : alvosDeProximidade();
+    influencia = influencia.map((valor, i) => interpolar(valor, alvos[i], move ? 1 - Math.exp(-dt / 32) : 1));
     posicaoLente = interpolar(posicaoLente, indiceAtivo, move ? 1 - Math.exp(-dt / 47) : 1);
     desenhar();
     if (posicaoLente !== indiceAtivo || influencia.some((valor, i) => valor !== alvos[i])) solicitarQuadro();
@@ -304,10 +288,19 @@
       pai.append(elemento);
       return elemento;
     };
+    const simbolo = (pai, icone) => {
+      const marca = escrever("span", "", pai);
+      marca.className = "dock-previa-simbolo";
+      marca.innerHTML = icone;
+    };
     if (tipo === "menu") return;
     if (indice === 0) {
-      escrever("p", leitura.atual ? leitura.santuario.titulo : "Aquário e reposição automática.");
-      if (leitura.atual) escrever("p", leitura.origem);
+      const linha = escrever("div", "");
+      linha.className = "dock-previa-destaque";
+      simbolo(linha, itens[0].querySelector("svg").outerHTML);
+      const resumo = escrever("div", "", linha);
+      escrever("strong", leitura.atual ? leitura.santuario.titulo : "Santuário", resumo);
+      escrever("p", leitura.atual ? leitura.origem : "Aquário e reposição automática.", resumo);
     } else if (indice === 1) {
       if (!musica.duracao && !musica.capa && !musica.tocando && (!musica.titulo || musica.titulo === "Estação em repouso")) {
         escrever("p", "Nenhuma faixa selecionada.");
@@ -323,20 +316,39 @@
       if (musica.capa) {
         const imagem = new Image();
         imagem.alt = "";
-        imagem.addEventListener("load", () => capa.replaceWith(imagem), { once: true });
+        imagem.addEventListener("load", () => capa.replaceChildren(imagem), { once: true });
         imagem.src = musica.capa;
       }
       const identificacao = escrever("div", "", faixa);
-      escrever("strong", musica.titulo, identificacao);
-      escrever("small", musica.artista, identificacao);
-      escrever("small", musica.carregando ? "Carregando" : musica.tocando ? "Reproduzindo" : "Pausada", identificacao);
+      escrever("strong", musica.titulo, identificacao).title = musica.titulo;
+      escrever("small", musica.artista, identificacao).title = musica.artista;
+      const estado = escrever("small", "", identificacao);
+      estado.className = "dock-faixa-estado";
+      if (musica.tocando && !musica.carregando) {
+        const indicador = escrever("span", "", estado);
+        indicador.className = "dock-reproducao-sinal";
+        indicador.setAttribute("aria-hidden", "true");
+        for (let barra = 0; barra < 3; barra++) escrever("i", "", indicador);
+      }
+      estado.append(document.createTextNode(musica.carregando ? "Carregando" : musica.tocando ? "Reproduzindo" : "Pausada"));
+      const progresso = escrever("progress", "");
+      progresso.id = "dock-progresso-musica";
+      progresso.setAttribute("aria-label", "Progresso da faixa");
+      atualizarProgressoMusica();
     } else if (indice === 2) {
-      escrever("p", leitura.conexao ?? "Aguardando Arduino");
+      const linha = escrever("div", "");
+      linha.className = "dock-previa-destaque";
+      linha.dataset.conexao = leitura.atual ? "atual" : "ausente";
+      const icone = leitura.atual ? icones.conexao : icones.semConexao;
+      simbolo(linha, svg(icone));
+      const resumo = escrever("div", "", linha);
+      escrever("strong", leitura.conexao ?? "Aguardando Arduino", resumo);
       if (!leitura.atual) {
-        escrever("p", "Sem dados atuais.");
-        if (leitura.santuario?.observacao) escrever("p", leitura.fase);
+        escrever("p", "Sem telemetria atual", resumo);
+        if (leitura.santuario?.observacao) escrever("p", leitura.fase).className = "dock-leitura-anterior";
       } else {
-        escrever("strong", leitura.santuario.titulo);
+        const { fase, titulo, contagem } = leitura.santuario;
+        if (fase !== "NORMAL") escrever("p", `${titulo}${contagem ? ` · ${contagem.segundos} s` : ""}`, resumo);
         const lista = escrever("dl", "");
         for (const [rotulo, valor] of [["Nível da água", leitura.nivel], ["Bomba (comando)", leitura.bomba]]) {
           const linha = escrever("div", "", lista);
@@ -344,11 +356,41 @@
           escrever("dd", valor, linha);
         }
       }
-      if (leitura.origem) escrever("p", leitura.origem);
+      if (leitura.origem && (leitura.atual || document.body.dataset.origemTelemetria === "simulador")) {
+        escrever("p", leitura.origem).className = "dock-previa-origem";
+      }
     } else {
-      escrever("strong", horarios.format(new Date())).className = "dock-hora-previa";
-      escrever("p", lerPeriodo());
+      const linha = escrever("div", "");
+      linha.className = "dock-previa-destaque";
+      linha.dataset.periodo = document.body.dataset.horarioEstufa;
+      simbolo(linha, itens[3].querySelector("svg").outerHTML);
+      const resumo = escrever("div", "", linha);
+      escrever("time", horarios.format(new Date()), resumo).className = "dock-hora-previa";
+      escrever("p", lerPeriodo(), resumo);
+      atualizarHoraPrevia();
     }
+  }
+
+  function svg(caminho) {
+    return `<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${caminho}</svg>`;
+  }
+
+  function atualizarProgressoMusica() {
+    const progresso = porId("dock-progresso-musica");
+    if (!progresso) return;
+    const duracao = musica.duracao;
+    progresso.hidden = !Number.isFinite(duracao) || duracao <= 0;
+    if (progresso.hidden) return;
+    progresso.max = duracao;
+    progresso.value = Math.min(duracao, Math.max(0, musica.tempoAtual || 0));
+  }
+
+  function atualizarHoraPrevia() {
+    clearTimeout(esperaRelogio);
+    const relogio = dadosContexto.querySelector("time");
+    if (!relogio) return;
+    relogio.textContent = horarios.format(new Date());
+    esperaRelogio = setTimeout(atualizarHoraPrevia, 60030 - Date.now() % 60000);
   }
 
   function atualizarContexto(construir = false) {
@@ -356,7 +398,8 @@
     const { indice, tipo } = aberto;
     const assinatura = tipo === "menu" ? ""
       : indice === 1 ? JSON.stringify([musica.titulo, musica.artista, musica.capa, musica.carregando, musica.tocando])
-        : indice === 3 ? lerPeriodo() : JSON.stringify([leitura.fase, leitura.atual, leitura.conexao, leitura.nivel, leitura.bomba, leitura.origem]);
+        : indice === 3 ? lerPeriodo()
+          : JSON.stringify([leitura.fase, leitura.atual, leitura.conexao, leitura.nivel, leitura.bomba, leitura.origem, leitura.santuario?.contagem?.segundos]);
     if (construir || assinatura !== enderecoPrevia) {
       enderecoPrevia = assinatura;
       dadosContexto.replaceChildren();
@@ -373,14 +416,14 @@
           if (!aberto) return;
           const atual = acoes(aberto.indice, aberto.tipo)[posicao];
           if (!atual || atual[3]) return;
-          fecharContexto(true);
+          if (aberto.tipo === "menu") fecharContexto(true);
           atual[2]();
         });
         acoesContexto.append(botao);
       }
       if (botao.dataset.icone !== icone) {
         botao.dataset.icone = icone;
-        botao.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${icones[icone]}</svg>`;
+        botao.innerHTML = svg(icones[icone]);
         if (tipo === "menu") botao.append(document.createTextNode(rotulo));
         botao.setAttribute("aria-label", rotulo);
         if (tipo === "previa") botao.title = rotulo;
@@ -390,44 +433,79 @@
   }
 
   function posicionarContexto() {
-    const item = itens[aberto.indice].getBoundingClientRect();
+    if (!aberto || !medidas) return;
+    const { indice, tipo } = aberto;
+    const item = itens[indice].getBoundingClientRect();
     const centro = item.left + item.width / 2;
     const larguraTela = document.documentElement.clientWidth;
-    const largura = Math.min(272, larguraTela - 24);
+    const larguraPrevia = [244, 304, leitura.atual ? 292 : 248, 222];
+    const largura = Math.min(tipo === "menu" ? 272 : larguraPrevia[indice], larguraTela - 24);
     const inicio = Math.max(12, Math.min(centro - largura / 2, larguraTela - largura - 12));
-    const topo = Math.min(item.top, medidas.topo);
-    const alturaOcupada = window.innerHeight - topo + 10;
-    const raioOrigem = Math.min(40, item.width / 2 - 6);
-    const eixo = Math.max(raioOrigem, Math.min(largura - raioOrigem, centro - inicio));
-    contexto.style.setProperty("--dock-contexto-base", `${alturaOcupada}px`);
+    const base = medidas.topo - 9;
+    contexto.style.setProperty("--dock-contexto-base", `${window.innerHeight - base}px`);
     contexto.style.setProperty("--dock-contexto-x", `${inicio}px`);
-    contexto.style.setProperty("--dock-contexto-origem", `${eixo}px`);
-    contexto.style.setProperty("--dock-contexto-esquerda", `${eixo - raioOrigem}px`);
-    contexto.style.setProperty("--dock-contexto-direita", `${largura - eixo - raioOrigem}px`);
-    contexto.style.setProperty("--dock-contexto-trecho", `${item.height / 2 + 10}px`);
+    contexto.style.setProperty("--dock-contexto-largura", `${largura}px`);
+    contexto.style.setProperty("--dock-contexto-origem", `${centro - inicio}px`);
+    const altura = conteudoContexto.offsetHeight;
+    contexto.style.setProperty("--dock-contexto-altura", `${altura}px`);
+    aberto.area = { inicio, fim: inicio + largura, topo: base - altura, base };
+    document.dispatchEvent(new CustomEvent("geometriadockcontexto", { detail: { largura, altura } }));
   }
 
-  function abrirContexto(indice, tipo) {
+  function abrirContexto(indice, tipo, peloTeclado = false) {
     if (!medidas || dock.hasAttribute("data-recolhido")) return;
-    cancelarPrevia();
-    clearTimeout(esperaFechar);
-    fecharContexto();
+    if (aberto?.indice === indice && aberto.tipo === tipo) {
+      if (peloTeclado) focarContexto();
+      return;
+    }
+    const anterior = aberto;
+    const focoAnterior = focoDeTecladoNaPrevia() || anterior?.tipo === "menu" && contexto.contains(document.activeElement);
+    if (anterior) {
+      itens[anterior.indice].setAttribute("aria-expanded", "false");
+      itens[anterior.indice].setAttribute("aria-controls", "dock-contexto-acoes");
+    }
+    clearTimeout(esperaRelogio);
     aberto = { indice, tipo };
     const origem = itens[indice];
     porId("dock-contexto-titulo").textContent = origem.querySelector(".dock-destino span").textContent;
     contexto.dataset.tipo = tipo;
+    contexto.dataset.area = indice;
+    origem.setAttribute("aria-expanded", "true");
+    origem.setAttribute("aria-controls", tipo === "menu" ? "dock-contexto-acoes" : contexto.id);
     contexto.setAttribute("role", tipo === "menu" ? "region" : "group");
     if (tipo === "menu") {
       acoesContexto.setAttribute("role", "menu");
       acoesContexto.setAttribute("aria-labelledby", "dock-contexto-titulo");
-      origem.setAttribute("aria-expanded", "true");
     } else acoesContexto.removeAttribute("role");
     atualizarContexto(true);
+    if (!anterior && !contexto.getAnimations().length) {
+      contexto.style.setProperty("--dock-contexto-posicao-tempo", "0ms");
+    }
     posicionarContexto();
     contexto.inert = false;
+    // A primeira face nasce na âncora nova. Trocas abertas interpolam da geometria visível.
+    if (!anterior) {
+      contexto.getBoundingClientRect();
+      contexto.style.removeProperty("--dock-contexto-posicao-tempo");
+    }
     contexto.dataset.aberto = "";
     revelar();
-    if (tipo === "menu") acoesContexto.querySelector("button:enabled")?.focus({ preventScroll: true });
+    if (anterior && podeMover()) {
+      trocaConteudo?.cancel();
+      trocaConteudo = conteudoContexto.animate([{ opacity: .68 }, { opacity: 1 }], {
+        duration: 105, easing: "ease-out",
+      });
+    }
+    if (tipo === "menu" || peloTeclado || focoAnterior) focarContexto();
+  }
+
+  function focarContexto() {
+    (acoesContexto.querySelector("button:enabled") ?? contexto).focus({ preventScroll: true });
+  }
+
+  function focoDeTecladoNaPrevia() {
+    const foco = document.activeElement;
+    return foco?.matches(":focus-visible") && contexto.contains(foco);
   }
 
   function fecharContexto(restaurarFoco = false) {
@@ -435,33 +513,22 @@
     const origem = itens[aberto.indice];
     const possuiaFoco = contexto.contains(document.activeElement);
     aberto = null;
+    clearTimeout(esperaRelogio);
     contexto.inert = true;
     contexto.removeAttribute("data-aberto");
     origem.setAttribute("aria-expanded", "false");
+    origem.setAttribute("aria-controls", "dock-contexto-acoes");
     if (restaurarFoco || possuiaFoco) origem.focus({ preventScroll: true });
     solicitarQuadro();
     agendarRecolhimento();
   }
 
-  function cancelarPrevia() {
-    clearTimeout(esperaPrevia);
-    candidato = null;
-  }
-
-  function considerarPrevia(indice, evento) {
-    if (indice < 0 || !preferencias.previas || aberto || pressao || arrastando) {
-      cancelarPrevia();
-      return;
-    }
-    const x = evento.clientX;
-    const y = evento.clientY;
-    if (candidato?.indice === indice && Math.hypot(candidato.x - x, candidato.y - y) < 11) return;
-    cancelarPrevia();
-    candidato = { indice, x, y };
-    esperaPrevia = setTimeout(() => {
-      candidato = null;
-      if (itens[indice].matches(":hover") && !aberto && !pressao) abrirContexto(indice, "previa");
-    }, 730);
+  function sobrePrevia(evento) {
+    if (aberto?.tipo !== "previa" || !aberto.area) return false;
+    const { x, y } = ponteiro;
+    const { inicio, fim, topo } = aberto.area;
+    return contexto.contains(evento.target) ||
+      (x >= inicio - 5 && x <= fim + 5 && y >= topo && y <= medidas.topo + 4);
   }
 
   function revelar() {
@@ -481,7 +548,6 @@
       esperaRecolher = null;
       if (podeRecolher()) {
         dock.dataset.recolhido = "";
-        cancelarPrevia();
         solicitarQuadro();
       }
     }, 1200);
@@ -490,26 +556,27 @@
   function atualizarPonteiro(evento) {
     if (!medidas || !["mouse", "pen"].includes(evento.pointerType)) return;
     const estavaPerto = perto;
-    const areaDoContexto = aberto && contexto.contains(evento.target);
     ponteiro = { x: evento.clientX, y: evento.clientY };
-    const { centro, largura, topo, base, maxExpansao } = medidas;
+    const { centro, largura, topo, base } = medidas;
     const tolerancia = estavaPerto ? 9 : 0;
     const distanciaX = Math.abs(ponteiro.x - centro);
     const sobreBorda = preferencias.ocultar && ponteiro.y >= window.innerHeight - 12 && distanciaX <= Math.min(245, centro);
-    const juntoAoDock = distanciaX <= largura * maxExpansao / 2 + 8 + tolerancia &&
+    const juntoAoDock = distanciaX <= largura / 2 + 8 + tolerancia &&
       ponteiro.y >= topo - 31 - tolerancia && ponteiro.y <= base + 8 + tolerancia;
     perto = !dock.hasAttribute("data-recolhido") && (sobreBorda || juntoAoDock);
     const indice = itens.indexOf(evento.target.closest(".dock-principal > button"));
-    if (aberto?.tipo === "previa") {
-      clearTimeout(esperaFechar);
-      if (!areaDoContexto && indice !== aberto.indice) esperaFechar = setTimeout(() => {
-        if (aberto?.tipo === "previa" && !contexto.contains(document.activeElement)) fecharContexto();
-      }, 190);
+    const mudouItem = indice !== indiceSobPonteiro;
+    indiceSobPonteiro = indice;
+    const areaDoContexto = sobrePrevia(evento);
+    if (preferencias.previas && indice >= 0 && mudouItem && !pressao && !arrastando && aberto?.tipo !== "menu") {
+      abrirContexto(indice, "previa");
+    } else if (aberto?.tipo === "previa" && indice !== aberto.indice && !areaDoContexto &&
+               !focoDeTecladoNaPrevia()) {
+      fecharContexto();
     }
     if (perto || areaDoContexto || pressao) revelar();
     else agendarRecolhimento();
     if (perto || estavaPerto) solicitarQuadro();
-    considerarPrevia(indice, evento);
   }
 
   function terminarPressao(evento) {
@@ -530,6 +597,7 @@
     item.setAttribute("aria-haspopup", "menu");
     item.setAttribute("aria-controls", "dock-contexto-acoes");
     item.setAttribute("aria-expanded", "false");
+    item.setAttribute("aria-keyshortcuts", "ArrowUp Shift+F10");
     item.addEventListener("contextmenu", evento => {
       evento.preventDefault();
       if (pressao?.toqueLongo) return;
@@ -540,13 +608,17 @@
       abrirContexto(indice, "menu");
     });
     item.addEventListener("keydown", evento => {
+      if (evento.key === "ArrowUp" && preferencias.previas) {
+        evento.preventDefault();
+        abrirContexto(indice, "previa", true);
+        return;
+      }
       if (evento.key !== "ContextMenu" && !(evento.shiftKey && evento.key === "F10")) return;
       evento.preventDefault();
       abrirContexto(indice, "menu");
     });
     item.addEventListener("pointerdown", evento => {
       if (evento.button !== 0 || pressao) return;
-      cancelarPrevia();
       cliqueCancelado = null;
       pressao = { id: evento.pointerId, tipo: evento.pointerType, item, x: evento.clientX, y: evento.clientY, toqueLongo: false };
       item.dataset.pressionado = "";
@@ -562,7 +634,6 @@
         evento.stopImmediatePropagation();
         return;
       }
-      cancelarPrevia();
       fecharContexto();
     }, true);
   });
@@ -574,8 +645,10 @@
     perto = true;
     revelar();
   });
-  contexto.addEventListener("focusout", evento => {
-    if (aberto?.tipo === "menu" && !contexto.contains(evento.relatedTarget)) fecharContexto();
+  contexto.addEventListener("focusout", () => {
+    queueMicrotask(() => {
+      if (aberto && !contexto.contains(document.activeElement) && !itens[aberto.indice].matches(":hover")) fecharContexto();
+    });
   });
   contexto.addEventListener("keydown", evento => {
     if (aberto?.tipo !== "menu") return;
@@ -593,7 +666,7 @@
     }
   });
 
-  document.addEventListener("keydown", evento => {
+  window.addEventListener("keydown", evento => {
     if (evento.key !== "Escape" || !aberto) return;
     evento.preventDefault();
     evento.stopPropagation();
@@ -612,8 +685,8 @@
   function perderPonteiro() {
     perto = false;
     ponteiro = null;
-    cancelarPrevia();
-    if (aberto?.tipo === "previa") fecharContexto();
+    indiceSobPonteiro = -1;
+    if (aberto?.tipo === "previa" && !focoDeTecladoNaPrevia()) fecharContexto();
     solicitarQuadro();
     agendarRecolhimento();
   }
@@ -631,7 +704,6 @@
   });
   document.addEventListener("dragenter", () => {
     arrastando = true;
-    cancelarPrevia();
   });
   for (const nome of ["dragend", "drop", "dragleave"]) {
     document.addEventListener(nome, evento => {
@@ -651,21 +723,23 @@
   });
   for (const nome of ["mudancapaginaaplicacao", "mudancamodoambiente"]) {
     document.addEventListener(nome, () => {
-      cancelarPrevia();
       fecharContexto();
       medir();
     });
   }
 
   document.addEventListener("dadoshortaatualizados", ({ detail }) => {
+    const mudouDisponibilidade = leitura.atual !== detail.atual;
     leitura = detail;
     atualizarSinais();
     if (aberto?.indice === 0 || aberto?.indice === 2) atualizarContexto();
+    if (mudouDisponibilidade && aberto?.indice === 2 && aberto.tipo === "previa") posicionarContexto();
   });
   document.addEventListener("estadomusicaatualizado", ({ detail }) => {
     const anterior = musica;
     musica = detail;
     if (musica.tocando !== anterior.tocando) atualizarSinais();
+    if (aberto?.indice === 1 && aberto.tipo === "previa") atualizarProgressoMusica();
     if (aberto?.indice === 1 &&
         ["tocando", "capa", "titulo", "artista", "carregando", "duracao"].some(chave => musica[chave] !== anterior[chave])) {
       atualizarContexto();
@@ -697,6 +771,7 @@
     agendarRecolhimento();
   });
   for (const elemento of [dock, mini, ...itens]) redimensionar.observe(elemento);
+  new ResizeObserver(posicionarContexto).observe(conteudoContexto);
   window.addEventListener("resize", medir);
   document.fonts.ready.then(medir);
   atualizarSinais();
