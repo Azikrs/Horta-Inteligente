@@ -283,6 +283,14 @@ html body[data-edicao="living"] #mini-player:has(> #crystal-player-layout):not([
   text-align: start;
   pointer-events: none;
 }
+#mini-player {
+  --crystal-raio-capa: 11px;
+  --crystal-recuo-capa: 10px;
+}
+#mini-player[data-expandido="true"] {
+  --crystal-raio-capa: 16px;
+  --crystal-recuo-capa: 16px;
+}
 #mini-player::before, #mini-player::after { display: none; }
 #mini-player:is([data-sem-espaco], :not([data-posicionado])) { visibility: hidden; }
 html body[data-edicao="living"] #mini-player .crystal-player-vidro {
@@ -290,11 +298,10 @@ html body[data-edicao="living"] #mini-player .crystal-player-vidro {
   position: absolute;
   inset: 0;
   box-sizing: border-box;
-  border-radius: clamp(18px, calc(var(--crystal-altura-dock, 74px) / 2 - 9px), 28px);
+  border-radius: calc(var(--crystal-raio-capa) + var(--crystal-recuo-capa));
   box-shadow: var(--crystal-sombra-dock, 0 1px 3px #07100c66);
   pointer-events: auto;
 }
-html body[data-edicao="living"] #mini-player[data-expandido="true"] .crystal-player-vidro { border-radius: 25px; }
 #mini-player .crystal-player-vidro::after {
   background: radial-gradient(ellipse 115% 85% at 28% 0%,
     color-mix(in srgb, var(--musica-acento-fonte) 16%, #f4fff240), transparent 72%);
@@ -311,7 +318,6 @@ html body[data-edicao="living"] #mini-player[data-expandido="true"] .crystal-pla
   box-sizing: border-box;
   display: grid;
   --crystal-capa: clamp(42px, calc(var(--crystal-altura-dock, 74px) - 20px), 54px);
-  --crystal-raio-capa: 11px;
   align-items: center;
   grid-template-columns: var(--crystal-capa) minmax(0, 1fr) 38px;
   grid-template-rows: 1fr 10px;
@@ -319,7 +325,7 @@ html body[data-edicao="living"] #mini-player[data-expandido="true"] .crystal-pla
   height: var(--crystal-altura-dock, 74px);
   max-height: var(--crystal-altura, 100dvh);
   gap: 0 11px;
-  padding: 10px 11px 10px 10px;
+  padding: 10px 11px 10px var(--crystal-recuo-capa);
   transform-origin: top left;
   scrollbar-width: thin;
   scrollbar-color: #e1f8ee70 transparent;
@@ -335,7 +341,6 @@ html body[data-edicao="living"] #mini-player[data-crystal-modo="reduzido"] :is(.
   display: none;
 }
 #mini-player[data-expandido="true"] .crystal-player-layout {
-  --crystal-raio-capa: 16px;
   height: auto;
   max-height: none;
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -344,7 +349,7 @@ html body[data-edicao="living"] #mini-player[data-crystal-modo="reduzido"] :is(.
     "arte arte arte arte" "meta meta meta fav" "barra barra barra barra" "tempos tempos tempos tempos"
     "anterior play play proxima" "secundarios secundarios secundarios secundarios";
   gap: 5px 4px;
-  padding: 15px 16px 12px;
+  padding: 15px var(--crystal-recuo-capa) 12px;
 }
 #mini-player-extras { display: contents; }
 
