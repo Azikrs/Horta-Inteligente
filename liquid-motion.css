@@ -1,11 +1,11 @@
 body[data-edicao="living"] {
   --lm-claro: #f6f8f2;
   --lm-meta: #d2ded4;
-  --lm-transmissao: rgb(12 20 17 / .46);
+  --lm-transmissao: rgb(10 17 14 / .30);
   --lm-fosco: #29342e;
-  --lm-cima: #f7fff5a6;
-  --lm-lado: #d8ebdf60;
-  --lm-baixo: #c0d3c448;
+  --lm-cima: #f7fff569;
+  --lm-bisel: conic-gradient(from 0deg, #effff224, transparent 13% 30%,
+    #effff230 42%, transparent 64% 75%, var(--lm-cima) 87%, #effff224);
   --lm-ease: cubic-bezier(.16,1,.3,1);
   --lm-saida: cubic-bezier(.4,0,1,1);
   --lm-lente-tempo: 310ms;
@@ -23,29 +23,29 @@ body[data-edicao="living"] {
 
 body[data-edicao="living"]:has(#santuario:not([hidden]) .santuario-cena img[src$="-noite.webp"]),
 body[data-edicao="living"][data-pagina-ativa="estacao"]:has(.estacao-cena img[src$="-noite.webp"]) {
-  --lm-transmissao: rgb(11 16 15 / .43);
-  --lm-cima: #e9f5ebb5;
+  --lm-transmissao: rgb(11 16 15 / .28);
 }
 
 /* Uma borda recortada distribui a luz na espessura da lente. */
 html body[data-edicao="living"] :is(.lm-vidro, #experiencia-mais.lm-vidro, #santuario #experiencia-entrar.lm-vidro) {
   isolation: isolate;
   color: var(--lm-claro);
-  background: linear-gradient(165deg, #fff2, transparent 43%, #fff1), var(--lm-transmissao);
+  background: linear-gradient(159deg, #f4fff412, transparent 47%, #e8fff00a), var(--lm-transmissao);
   border: 1px solid transparent;
-  box-shadow: inset 0 1px 1px #fff4, inset 0 -1px 2px #ffffff24,
-    0 1px 3px #07100c73, 0 6px 19px #06100d45;
+  box-shadow: 0 1px 3px #07100c66, 0 5px 16px #06100d39;
   backdrop-filter: var(--lm-refracao, ) var(--lm-backdrop, blur(5px) saturate(118%));
 }
-.lm-vidro::before {
+:is(.lm-vidro,.central-configuracoes)::before,
+.pagina-dashboard :is(.grade-painel > .cartao, #aviso-sistema)::after {
   content: "";
+  display: block;
   position: absolute;
   inset: 0;
   border-radius: inherit;
   padding: 1px;
   background:
-    radial-gradient(ellipse at var(--lm-luz-x, 21%) var(--lm-luz-y, 0%), #f7fff7bd, transparent 59%),
-    conic-gradient(from 225deg, #e2f0e12c, #f6fff369 30%, #edf9ec26 52%, #dfeee04f 77%, #e2f0e12c);
+    radial-gradient(ellipse at var(--lm-luz-x, 15%) var(--lm-luz-y, 0%), #f7fff73b, transparent 45%),
+    var(--lm-bisel);
   mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
   mask-composite: exclude;
   pointer-events: none;
@@ -164,7 +164,8 @@ html body[data-edicao="living"] .dock-principal {
   --lm-slot: 0;
 }
 html body[data-edicao="living"] nav.dock-principal.lm-vidro:where(:not([hidden])) {
-  --lm-backdrop: blur(2.6px) saturate(121%);
+  --lm-backdrop: blur(1.25px) saturate(115%);
+  background: linear-gradient(170deg, #e9fff018, transparent 45%), rgb(11 19 16 / .21);
 }
 html body[data-edicao="living"] :is(#experiencia-mais, #santuario #experiencia-entrar).lm-vidro {
   --lm-backdrop: blur(1.8px) saturate(122%);
@@ -178,12 +179,21 @@ html body[data-edicao="living"] :is(#experiencia-mais, #santuario #experiencia-e
   width: var(--lm-lente-largura, calc((100% - 14px)/4));
   transform: translateX(var(--lm-lente-x, calc(var(--lm-slot) * 100%)));
   border-radius: 24px;
-  background: linear-gradient(155deg, #f7fff747, #efffee17 56%, #d7eddd32);
-  box-shadow: inset 0 1px #fbfffabd, inset 1px 0 2px #fbfff83a,
-    inset 0 -1px 2px #edfff865, 0 1px 5px #07100d60;
+  background: linear-gradient(143deg, #f7fff73b, #efffee14 46%, #d7eddd25);
+  box-shadow: 0 1px 5px #07100d60;
   pointer-events: none;
   transition: transform var(--lm-lente-tempo) cubic-bezier(.22,.74,.24,1),
     width var(--lm-lente-tempo) cubic-bezier(.22,.74,.24,1);
+}
+.dock-principal > .lm-lente::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  padding: 1px;
+  border-radius: inherit;
+  background: var(--lm-bisel);
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  mask-composite: exclude;
 }
 html body[data-edicao="living"] .dock-principal button {
   z-index: 1;
@@ -434,7 +444,7 @@ html:is([data-transparencias-ativas="false"], [data-alto-contraste="true"]) body
 /* O fundo compartilhado encontra áreas de leitura densas no Painel. */
 html body[data-edicao="living"][data-pagina-ativa="dashboard"] .painel-aplicacao {
   background:
-    linear-gradient(135deg,#0b1610ec,#101b15e7 55%,#0c1711df),
+    linear-gradient(172deg,#0a1610c9,#101b1588 39%,#0c1711a0 75%,#0c1711c7),
     var(--san-cena, url("recursos/apresentacao/santuario.webp")) center / cover fixed no-repeat,
     #142018;
 }
@@ -444,7 +454,25 @@ body[data-edicao="living"] :is(.pagina-dashboard #titulo-painel,.pagina-estacao 
   color: var(--lm-claro);
 }
 body[data-edicao="living"] .pagina-dashboard :is(.subtitulo-painel,.descricao-painel) { color: var(--lm-meta); }
-html body[data-edicao="living"] .pagina-dashboard .grade-painel > .cartao { border-color: #93b29b42; }
+body[data-edicao][data-painel-santuario="true"] .pagina-dashboard .grade-painel { gap: 14px 16px; }
+html body[data-edicao="living"] .pagina-dashboard :is(.grade-painel > .cartao, #aviso-sistema) {
+  --lm-painel: rgb(13 25 21 / .51);
+  position: relative;
+  margin-block-start: 0;
+  border: 1px solid transparent;
+  border-radius: 20px;
+  background: linear-gradient(151deg,#e0fff026,transparent 42%,#b9e5d010), var(--lm-painel);
+  box-shadow: 0 2px 5px #070e0c5c, 0 12px 28px #070e0c3b;
+  backdrop-filter: var(--lm-refracao, ) blur(6px) saturate(115%);
+}
+html body[data-edicao="living"] .pagina-dashboard #aviso-sistema {
+  --lm-painel: rgb(12 23 19 / .68);
+  border-radius: 14px;
+}
+html[data-modo-cor="claro"] body[data-edicao="living"] .pagina-dashboard :is(.grade-painel > .cartao, #aviso-sistema) {
+  --lm-painel: rgb(245 249 242 / .83);
+  color: #1d3228;
+}
 html body[data-edicao="living"] #botao-pausar {
   position: relative;
   --lm-transmissao: #233127df;
@@ -509,6 +537,21 @@ html body[data-edicao="living"] :is(.central-configuracoes,.painel-detalhes,.san
 html[data-modo-cor="claro"] body[data-edicao="living"] :is(.central-configuracoes,.painel-detalhes,.santuario-dialogo,.paleta-comandos) {
   --lm-painel: color-mix(in srgb, var(--ie-glass-solid, #f5f7f5) 94%, transparent);
 }
+html body[data-edicao="living"] #central-configuracoes {
+  --lm-painel: rgb(15 25 21 / .61);
+  border-color: transparent;
+  backdrop-filter: var(--lm-refracao, ) blur(16px) saturate(113%);
+}
+html[data-modo-cor="claro"] body[data-edicao="living"] #central-configuracoes {
+  --lm-painel: rgb(248 250 245 / .85);
+}
+html body[data-edicao="living"] .central-configuracoes::backdrop { background: #07120d55; }
+html body[data-edicao="living"] #central-configuracoes :is(.estrutura-configuracoes,.cabecalho-configuracoes,.corpo-configuracoes,.paineis-configuracoes,.rodape-configuracoes) {
+  background: transparent;
+}
+html body[data-edicao="living"] .central-configuracoes .categorias-configuracoes {
+  background: color-mix(in srgb,var(--ie-bar) 48%,transparent);
+}
 html body[data-edicao="living"] .central-configuracoes .categorias-configuracoes button[aria-selected="true"] {
   color: var(--ie-ink);
   background: color-mix(in srgb, var(--ie-ink) 15%, var(--ie-bar));
@@ -517,11 +560,23 @@ html body[data-edicao="living"] .central-configuracoes .categorias-configuracoes
 html:is([data-efeitos-fundo-ativos="false"],[data-transparencias-ativas="false"],[data-alto-contraste="true"]) body[data-edicao="living"] :is(.lm-vidro,.central-configuracoes,.painel-detalhes,.santuario-dialogo,.paleta-comandos) {
   backdrop-filter: none !important;
 }
-html:is([data-transparencias-ativas="false"],[data-alto-contraste="true"]) body[data-edicao="living"] :is(.central-configuracoes,.painel-detalhes,.santuario-dialogo,.paleta-comandos) {
+html:is([data-efeitos-fundo-ativos="false"],[data-transparencias-ativas="false"],[data-alto-contraste="true"]) body[data-edicao="living"] :is(.pagina-dashboard :is(.grade-painel > .cartao,#aviso-sistema),#central-configuracoes) {
+  --lm-painel: var(--ie-glass-solid);
+  backdrop-filter: none;
+}
+html:is([data-transparencias-ativas="false"],[data-alto-contraste="true"]) body[data-edicao="living"] nav.dock-principal.lm-vidro {
+  background: var(--lm-fosco);
+}
+html:is([data-transparencias-ativas="false"],[data-alto-contraste="true"]) body[data-edicao="living"] :is(#central-configuracoes,.painel-detalhes,.santuario-dialogo,.paleta-comandos) {
   --lm-painel: var(--ie-glass-solid, #25302b);
 }
 @media (prefers-reduced-transparency: reduce) {
-  html body[data-edicao="living"] :is(.central-configuracoes,.painel-detalhes,.santuario-dialogo,.paleta-comandos) {
+  html body[data-edicao="living"] nav.dock-principal.lm-vidro { background: var(--lm-fosco); }
+  html body[data-edicao="living"] .pagina-dashboard :is(.grade-painel > .cartao,#aviso-sistema) {
+    --lm-painel: var(--ie-glass-solid);
+    backdrop-filter: none;
+  }
+  html body[data-edicao="living"] :is(#central-configuracoes,.painel-detalhes,.santuario-dialogo,.paleta-comandos) {
     --lm-painel: var(--ie-glass-solid, #25302b);
     backdrop-filter: none;
   }

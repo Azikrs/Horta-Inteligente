@@ -790,7 +790,10 @@
 
   function aoEventoDaHorta({ detail = {} }) {
     if (!document.body.classList.contains("painel-visivel")) return;
-    if (detail.tipo === "pagina" && detail.acao === "navegou") tocarNavegacao();
+    if (detail.tipo === "pagina" && detail.acao === "navegou") {
+      if (detail.peloDock) tocarEfeito("vidro-toque");
+      else tocarNavegacao();
+    }
     else if (detail.tipo === "aba" && detail.acao === "ativou") tocarEfeito("vidro-toque");
     else if (detail.tipo === "monitoramento") tocarEfeito(detail.acao === "pausou" ? "vidro-desligar" : "vidro-ligar");
     else if (["detalhes", "configuracoes", "gaveta-musical"].includes(detail.tipo)) {
@@ -805,7 +808,8 @@
 
   function aoMudarModoAmbiente({ detail }) {
     atualizarAmbientacaoMusical();
-    if (!detail?.porNavegacao) tocarNavegacao();
+    if (detail?.peloDock) tocarEfeito("vidro-toque");
+    else if (!detail?.porNavegacao) tocarNavegacao();
   }
 
   function aoMudarInspecao() {

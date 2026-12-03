@@ -6,6 +6,9 @@
   const mais = document.querySelector("#experiencia-mais");
   const menu = document.querySelector("#experiencia-utilidades");
   const entrada = document.querySelector("#experiencia-entrar");
+  const superficies = new Set([dock, mais, entrada, ...document.querySelectorAll(
+    ".pagina-dashboard .grade-painel > .cartao, #central-configuracoes",
+  )]);
 
   function alinharLente() {
     for (const grupo of [dock, abas]) {
@@ -20,7 +23,7 @@
   const redimensionar = new ResizeObserver(alteracoes => {
     alinharLente();
     for (const { target } of alteracoes) {
-      if (target !== dock && target !== mais && target !== entrada) continue;
+      if (!superficies.has(target)) continue;
       if (target === mais) {
         menu.style.setProperty("--lm-origem-largura", `${mais.offsetWidth}px`);
         menu.style.setProperty("--lm-origem-altura", `${mais.offsetHeight}px`);
@@ -28,7 +31,7 @@
       if (criarFiltro) criarFiltro(target);
     }
   });
-  for (const elemento of [dock, mais, entrada, ...document.querySelectorAll(".dock-principal button, .abas-cartao button")]) {
+  for (const elemento of [...superficies, ...document.querySelectorAll(".dock-principal button, .abas-cartao button")]) {
     redimensionar.observe(elemento, { box: "border-box" });
   }
   const observarSelecao = new MutationObserver(alinharLente);
@@ -100,20 +103,23 @@
       if (!w || !h) return;
       const anterior = filtros.get(alvo);
       if (anterior?.largura === w && anterior.altura === h) return;
-      const raio = h / 2;
-      const escala = alvo === dock ? 12 : 10;
-      const faixa = alvo === dock ? 9 : 6;
-      canvas.width = w;
-      canvas.height = h;
-      const mapa = contexto.createImageData(w, h);
-      for (let y = 0; y < h; y++) {
-        for (let x = 0; x < w; x++) {
-          const dx = x + .5 - Math.max(raio, Math.min(w - raio, x + .5));
-          const dy = y + .5 - raio;
+      const raio = Math.min(w / 2, h / 2, parseFloat(getComputedStyle(alvo).borderTopLeftRadius));
+      const amplo = h >= 100;
+      const escala = amplo ? 9 : alvo === dock ? 13 : 10;
+      const faixa = amplo || alvo === dock ? 9 : 6;
+      canvas.width = amplo ? Math.ceil(w / 2) : w;
+      canvas.height = amplo ? Math.ceil(h / 2) : h;
+      const mapa = contexto.createImageData(canvas.width, canvas.height);
+      for (let y = 0; y < mapa.height; y++) {
+        for (let x = 0; x < mapa.width; x++) {
+          const px = (x + .5) * w / mapa.width;
+          const py = (y + .5) * h / mapa.height;
+          const dx = px - Math.max(raio, Math.min(w - raio, px));
+          const dy = py - Math.max(raio, Math.min(h - raio, py));
           const distancia = Math.hypot(dx, dy);
           const borda = raio - distancia;
           const forca = borda >= 0 && borda < faixa ? (1 - borda / faixa) ** 1.7 : 0;
-          const indice = (y * w + x) * 4;
+          const indice = (y * mapa.width + x) * 4;
           const deslocamento = distancia ? 127.5 * forca / distancia : 0;
           mapa.data[indice] = 127.5 - dx * deslocamento;
           mapa.data[indice + 1] = 127.5 - dy * deslocamento;

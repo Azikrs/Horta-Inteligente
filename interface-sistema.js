@@ -315,7 +315,7 @@
     }
     if (nomeAnterior !== nomePagina && opcoes.emitir !== false) {
       emitirEvento("mudancapaginaaplicacao", { pagina: nomePagina, paginaAnterior: nomeAnterior });
-      emitirEvento("eventohorta", { tipo: "pagina", acao: "navegou", alvo: nomePagina });
+      emitirEvento("eventohorta", { tipo: "pagina", acao: "navegou", alvo: nomePagina, peloDock: opcoes.peloDock });
     }
     if (fusao) fundirCenarios(fotoAnterior, paginaAlvo);
     if (animar) {
@@ -340,7 +340,9 @@
     const nome = normalizarIdentificador(nomePagina, "santuario");
     const alvo = elementos.paginas.find((pagina) => pagina.dataset.pagina === nome);
     if (!alvo) return false;
-    if (estado.modoAmbienteAtivo) sairModoAmbiente({ restaurarFoco: false });
+    if (estado.modoAmbienteAtivo) {
+      sairModoAmbiente({ restaurarFoco: false, peloDock: opcoes.peloDock && nome === estado.paginaAtiva });
+    }
     const pedido = invalidarNavegacao();
     if (nome === estado.paginaAtiva && !alvo.hidden) {
       atualizarBotoesNavegacao();
@@ -1030,7 +1032,7 @@
     atualizarDadosAmbiente("data", formatadorDataAmbiente.format(agora));
   }
 
-  function entrarModoAmbiente() {
+  function entrarModoAmbiente({ peloDock = false } = {}) {
     if (estado.modoAmbienteAtivo || !ambientePodeAbrir()) return false;
     escopoAplicacao.clearTimeout(estado.temporizadorModoAmbiente);
     estado.temporizadorModoAmbiente = null;
@@ -1049,11 +1051,11 @@
     escopoAplicacao.requestAnimationFrame(() => {
       if (estado.modoAmbienteAtivo) elementos.modoAmbiente.classList.add("esta-visivel");
     });
-    emitirEvento("mudancamodoambiente", { ativo: true });
+    emitirEvento("mudancamodoambiente", { ativo: true, peloDock });
     return true;
   }
 
-  function sairModoAmbiente({ restaurarFoco = true } = {}) {
+  function sairModoAmbiente({ restaurarFoco = true, peloDock = false } = {}) {
     if (!estado.modoAmbienteAtivo) return false;
     estado.modoAmbienteAtivo = false;
     elementos.modoAmbiente?.classList.remove("esta-visivel");
@@ -1076,7 +1078,7 @@
 
     if (restaurarFoco) focarComSeguranca(estado.elementoAnteriorModoAmbiente);
     estado.elementoAnteriorModoAmbiente = null;
-    emitirEvento("mudancamodoambiente", { ativo: false, porNavegacao: !restaurarFoco });
+    emitirEvento("mudancamodoambiente", { ativo: false, porNavegacao: !restaurarFoco, peloDock });
     agendarModoAmbiente();
     return true;
   }
@@ -1713,7 +1715,10 @@
   function tratarCliqueDocumento(evento) {
     const botaoPagina = evento.target.closest?.("[data-abrir-pagina]");
     if (botaoPagina) {
-      navegar(botaoPagina.dataset.abrirPagina, { focar: evento.detail === 0 });
+      navegar(botaoPagina.dataset.abrirPagina, {
+        focar: evento.detail === 0,
+        peloDock: Boolean(botaoPagina.closest(".dock-principal")),
+      });
       return;
     }
 
@@ -1920,8 +1925,8 @@
     }
     documento.querySelector("#nav-santuario-ambiente")?.addEventListener("click", () => {
       invalidarNavegacao();
-      if (estado.modoAmbienteAtivo) sairModoAmbiente();
-      else entrarModoAmbiente();
+      if (estado.modoAmbienteAtivo) sairModoAmbiente({ peloDock: true });
+      else entrarModoAmbiente({ peloDock: true });
     });
     documento.addEventListener("input", tratarEntradaDocumento);
     documento.addEventListener("change", tratarEntradaDocumento);
