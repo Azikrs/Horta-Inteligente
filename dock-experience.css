@@ -69,7 +69,6 @@ html body[data-edicao="living"] nav.dock-principal.lm-vidro > button:enabled:act
   justify-content: center;
   gap: var(--dock-nome-gap, 0px);
   white-space: nowrap;
-  transform: translateY(var(--dock-elevacao, 0px)) scale(var(--dock-magnetismo, 1));
   scale: 1;
   transition: scale 185ms var(--lm-ease);
 }
@@ -92,6 +91,8 @@ html body[data-edicao="living"] .dock-principal .dock-destino svg {
   height: var(--dock-icone);
   flex: none;
   transform: none;
+  scale: var(--dock-magnetismo, 1);
+  transform-origin: center;
 }
 
 .dock-principal button[data-pressionado]::before { opacity: 1; }

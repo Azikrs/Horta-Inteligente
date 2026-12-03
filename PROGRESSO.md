@@ -322,3 +322,7 @@ O portátil publicado é a candidata `v1.2.0-beta.2`, com runtime `1f748e7`. Os 
 - Base `060ec7b`. O dock e o efeito musical compartilham o disparo após 10 s. O Ambiente interativo usa sinal direto. Na contemplação, a rampa de 2,5 s combina cortes de 470 Hz e 7,55 kHz, presença nos médios, estéreo estreito e reflexões da estufa.
 - Calibração por espectro e largura estéreo do vídeo de referência. O Electron confirmou a continuidade da faixa e o retorno ao sinal direto ao inverter a transição. Os 66 testes passaram.
 - Refinamento sobre `84a7511`. Curva de 2,8 s com começo e acomodação graduais, preservando o ajuste do efeito em repouso. A renderização no Electron confirmou o retorno ao sinal direto após uma inversão antecipada. Os 66 testes passaram.
+
+## Crystal Dynamics — Revisão 02
+
+1. Elastic Dock. Base `4b6e2f7`. No Electron, a ampliação Suave foi de 13% no centro e 2,58% nos vizinhos. A cápsula e o centro dos ícones mantiveram suas coordenadas. Próximo capítulo: Crystal Labels.

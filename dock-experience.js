@@ -15,7 +15,7 @@
   const ajustes = [...document.querySelectorAll("[data-ajuste-dock]")];
   const preferenciasPadrao = { tamanho: "padrao", ampliacao: "suave", previas: true, ocultar: false };
   const tamanhos = ["compacto", "padrao", "grande"];
-  const ganhos = { desligada: 0, suave: .12, intensa: .14 };
+  const ganhos = { desligada: 0, suave: .13, intensa: .15 };
   const chaveAjustes = "horta-inteligente.dock";
   const movimentoReduzido = matchMedia("(prefers-reduced-motion: reduce)");
   const horarios = new Intl.DateTimeFormat("pt-BR", { hour: "2-digit", minute: "2-digit" });
@@ -117,6 +117,18 @@
       largura, centro, topo: base - altura, base, altura, margem, larguraIcone, extra,
     };
     desenhar();
+    const topoRenderizado = dock.getBoundingClientRect().top;
+    medidas.icones = itens.map(item => {
+      const destino = item.querySelector(".dock-destino");
+      const icone = destino.querySelector("svg");
+      const caixa = icone.getBoundingClientRect();
+      const altura = parseFloat(getComputedStyle(icone).height);
+      return {
+        y: medidas.topo + caixa.top - topoRenderizado + caixa.height / 2, raio: altura / 2,
+        nome: destino.lastElementChild.scrollWidth,
+        coluna: getComputedStyle(destino).flexDirection === "column",
+      };
+    });
     if (aberto) posicionarContexto();
   }
 
@@ -140,37 +152,41 @@
     return true;
   }
 
-  function desenhar() {
+  function desenhar(geometria = true) {
     if (!medidas) return;
     const { largura, centro, margem, larguraIcone, extra } = medidas;
     const inicio = centro - largura / 2 + margem;
-    const pesos = expansoes.map(mola => Math.max(0, mola.valor));
-    const soma = pesos.reduce((total, peso) => total + peso, 0);
-    let x = 0;
-    const caixas = pesos.map(peso => {
-      const fracao = peso / soma;
-      const largura = larguraIcone + fracao * extra;
-      const caixa = { x, largura, fracao };
-      x += largura;
-      return caixa;
-    });
-    medidas.caixas = caixas;
-    dock.style.setProperty("--dock-colunas", caixas.map(caixa => `${caixa.largura.toFixed(3)}px`).join(" "));
+    if (geometria) {
+      const pesos = expansoes.map(mola => Math.max(0, mola.valor));
+      const soma = pesos.reduce((total, peso) => total + peso, 0);
+      let x = 0;
+      medidas.caixas = pesos.map(peso => {
+        const fracao = peso / soma;
+        const largura = larguraIcone + fracao * extra;
+        const caixa = { x, largura, fracao };
+        x += largura;
+        return caixa;
+      });
+      dock.style.setProperty("--dock-colunas", medidas.caixas.map(caixa => `${caixa.largura.toFixed(3)}px`).join(" "));
+    }
+    const caixas = medidas.caixas;
     for (const [i, item] of itens.entries()) {
       const caixa = caixas[i];
-      const ganho = Math.max(0, Math.min(.143, magnetismo[i].valor));
+      const ganho = Math.max(0, Math.min(.153, magnetismo[i].valor));
       item.style.setProperty("--dock-magnetismo", (1 + ganho).toFixed(4));
-      item.style.setProperty("--dock-elevacao", `${(-ganho * 21).toFixed(2)}px`);
-      item.style.setProperty("--dock-nome-espaco", `${(caixa.fracao * (extra + 5)).toFixed(2)}px`);
-      item.style.setProperty("--dock-nome-visibilidade", Math.max(0, Math.min(1, (caixa.fracao - .25) / .55)).toFixed(3));
-      item.style.setProperty("--dock-nome-gap", `${(8 * caixa.fracao).toFixed(2)}px`);
-      item.style.setProperty("--dock-nome-fim", Math.max(0, Math.min(1, (caixa.fracao - .82) / .15)).toFixed(3));
+      if (geometria) {
+        item.style.setProperty("--dock-nome-espaco", `${(caixa.fracao * (extra + 5)).toFixed(2)}px`);
+        item.style.setProperty("--dock-nome-visibilidade", Math.max(0, Math.min(1, (caixa.fracao - .25) / .55)).toFixed(3));
+        item.style.setProperty("--dock-nome-gap", `${(8 * caixa.fracao).toFixed(2)}px`);
+        item.style.setProperty("--dock-nome-fim", Math.max(0, Math.min(1, (caixa.fracao - .82) / .15)).toFixed(3));
+      }
       if (ponteiro && perto && !pressao) {
         item.style.setProperty("--lm-luz-x", `${Math.round(Math.max(0, Math.min(1, (ponteiro.x - inicio - caixa.x) / caixa.largura)) * 100)}%`);
         item.style.setProperty("--lm-luz-y", `${Math.round(Math.max(0, Math.min(1, (ponteiro.y - medidas.topo) / medidas.altura)) * 100)}%`);
       }
     }
 
+    if (!geometria) return;
     const indice = Math.max(0, Math.min(itens.length - 1, posicaoLente.valor));
     const esquerda = Math.floor(indice);
     const origem = caixas[esquerda];
@@ -180,25 +196,36 @@
     const meioDestino = destino.x + destino.largura / 2;
     const meioLente = meioOrigem + (meioDestino - meioOrigem) * mistura;
     const larguraLente = larguraIcone + extra * (1 - .24 * Math.min(1, Math.abs(indice - indiceAtivo)));
-    const xLente = Math.max(0, Math.min(x - larguraLente, meioLente - larguraLente / 2));
+    const xLente = Math.max(0, Math.min(largura - 2 * margem - larguraLente, meioLente - larguraLente / 2));
     lente.style.setProperty("--dock-lente-x", `${xLente.toFixed(3)}px`);
     lente.style.setProperty("--dock-lente-largura", `${larguraLente.toFixed(3)}px`);
   }
 
   function alvosDeProximidade() {
-    if (!medidas || !ponteiro || !perto || !podeMover() || aberto?.tipo === "menu" || dock.hasAttribute("data-recolhido")) {
+    if (!medidas?.icones || !ponteiro || !perto || !podeMover() ||
+        aberto?.tipo === "menu" || dock.hasAttribute("data-recolhido") ||
+        document.body.hasAttribute("data-ambiente-contemplativo")) {
       return itens.map(() => 0);
     }
     const ganho = ganhos[preferencias.ampliacao];
-    const distanciaVertical = Math.max(0, medidas.topo - ponteiro.y, ponteiro.y - medidas.base);
-    const intensidade = ganho * (1 - Math.min(1, distanciaVertical / 34)) ** 1.5;
-    const inicio = medidas.centro - medidas.largura / 2 + medidas.margem;
-    return medidas.caixas.map((caixa, i, caixas) => {
-      const centro = caixa.x + caixa.largura / 2;
-      const distancia = ponteiro.x - inicio - centro;
-      const vizinho = caixas[i + (distancia < 0 ? -1 : 1)];
-      const sigma = .69 * (vizinho ? (vizinho.largura + caixa.largura) / 2 : caixa.largura);
-      return intensidade * Math.exp(-.5 * (distancia / sigma) ** 2);
+    const { centro, largura, margem, larguraIcone, extra, icones } = medidas;
+    const inicio = centro - largura / 2 + margem;
+    // A referência é a geometria de repouso da seleção. O SVG animado nunca é medido nesta etapa.
+    const centros = icones.map(({ coluna, nome }, indice) => {
+      const ativo = indice === indiceAtivo;
+      const recuo = ativo ? (coluna ? 0 : (Math.min(nome, extra + 5) + 8) / 2) : 0;
+      return inicio + (indice + .5) * larguraIcone + (indice > indiceAtivo ? extra : ativo ? extra / 2 : 0) - recuo;
+    });
+    const perfil = distancia => {
+      const t = Math.min(1, distancia);
+      return (1 - t) ** 2 * (1 + 2 * t);
+    };
+    return icones.map(({ y, raio }, i) => {
+      const dx = ponteiro.x - centros[i];
+      const vizinho = centros[i + (dx < 0 ? -1 : 1)];
+      const alcance = 1.4 * (vizinho == null ? larguraIcone : Math.abs(vizinho - centros[i]));
+      const dy = Math.max(0, Math.abs(ponteiro.y - y) - raio * .65);
+      return ganho * perfil(Math.abs(dx) / alcance) * perfil(dy / 15);
     });
   }
 
@@ -210,13 +237,17 @@
     const move = podeMover();
     const tempo = move ? dt : 0;
     const alvos = alvosDeProximidade();
+    const lenteAnterior = posicaoLente.valor;
     let animando = moverMola(posicaoLente, indiceAtivo, tempo, 23, .98);
+    let geometria = lenteAnterior !== posicaoLente.valor;
     for (const [i, expansao] of expansoes.entries()) {
+      const anterior = expansao.valor;
       animando = moverMola(expansao, Number(i === indiceAtivo), tempo, 24, .98) || animando;
-      if (!pressao || !move) animando = moverMola(magnetismo[i], alvos[i], tempo, 24, .82) || animando;
+      geometria ||= anterior !== expansao.valor;
+      if (!pressao || !move) animando = moverMola(magnetismo[i], alvos[i], tempo, 25, .91) || animando;
     }
     const caixaAnterior = aberto && medidas.caixas[aberto.indice];
-    desenhar();
+    desenhar(geometria);
     if (aberto && (caixaAnterior.x !== medidas.caixas[aberto.indice].x ||
                    caixaAnterior.largura !== medidas.caixas[aberto.indice].largura || aberto.tipo === "rotulo")) {
       ancorarContexto();
