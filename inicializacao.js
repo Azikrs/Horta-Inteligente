@@ -31,21 +31,36 @@
   }
 
   function atualizarOpcoes() {
-    if (!saindo) opcoes.hidden = !essencialPronto || telemetriaValida;
+    if (!saindo) {
+      opcoes.hidden = !essencialPronto;
+      continuar.disabled = telemetriaValida;
+      opcoes.dataset.conectado = String(telemetriaValida);
+    }
   }
 
   function concluir() {
     tela.hidden = true;
     tela.setAttribute("aria-hidden", "true");
-    audio?.pause?.();
-    tela.dispatchEvent(new CustomEvent("encerramentoinicializacao"));
     painel.removeAttribute("inert");
     painel.setAttribute("aria-hidden", "false");
     document.body.classList.remove("inicializacao-ativa", "origin-saindo");
     document.body.classList.add("painel-visivel");
     const titulo = document.querySelector("#santuario-titulo");
     titulo?.focus({ preventScroll: true });
-    tela.dispatchEvent(new CustomEvent("originconcluida"));
+  }
+
+  async function acompanharChegada() {
+    const tocando = await escopo.HortaInteligente?.estacao?.iniciarMusicaDaChegada?.().catch(() => false);
+    if (!tocando || !audio || audio.paused) return;
+    const volume = audio.volume;
+    const inicio = escopo.performance.now();
+    function reduzir(agora) {
+      const parte = Math.min(1, (agora - inicio) / 1200);
+      audio.volume = volume * (1 - parte);
+      if (parte < 1 && !audio.ended) escopo.requestAnimationFrame(reduzir);
+      else audio.pause();
+    }
+    escopo.requestAnimationFrame(reduzir);
   }
 
   function entrar() {
@@ -53,17 +68,15 @@
     saindo = true;
     continuar.disabled = true;
     tela.setAttribute("aria-busy", "false");
+    tela.dispatchEvent(new CustomEvent("encerramentoinicializacao"));
+    void acompanharChegada();
     if (movimentoReduzido()) {
       concluir();
       return;
     }
 
     document.body.classList.add("origin-saindo");
-    escopo.setTimeout(() => {
-      document.body.classList.add("origin-chegada");
-      concluir();
-      escopo.setTimeout(() => document.body.classList.remove("origin-chegada"), 520);
-    }, 800);
+    escopo.setTimeout(concluir, 1400);
   }
 
   function tentarEntradaAutomatica() {
@@ -75,11 +88,11 @@
     if (comecou || saindo) return;
     comecou = true;
     tela.classList.add("origin-reproduzindo");
-    // Os 800 ms de dissolução cabem no tempo restante da assinatura.
+    // A cauda de 1,2 s da assinatura acompanha a chegada.
     escopo.setTimeout(() => {
       podeEntrarAutomaticamente = true;
       tentarEntradaAutomatica();
-    }, 5550);
+    }, 5150);
   }
 
   function iniciarAssinatura() {
@@ -148,6 +161,8 @@
     },
     confirmarPrimeiraLeitura() {
       telemetriaValida = true;
+      estado.textContent = demonstracao ? "Demonstração ativa" : "Arduino conectado";
+      descricao.textContent = demonstracao ? "Dados simulados recebidos." : "Telemetria recebida.";
       tentarEntradaAutomatica();
     },
     informarEstadoDaFonte(dados) {

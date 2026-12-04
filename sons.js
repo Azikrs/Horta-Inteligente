@@ -1509,6 +1509,14 @@
     definirVolumeAmbiente,
     definirMusicaAtiva,
     definirVolumeMusica,
+    definirGanhoDaChegada(valor, duracao = 0) {
+      const ganho = nosAudio.ganhoMusicaInicializacao?.gain;
+      if (!ganho || !contextoAudio) return;
+      const agora = contextoAudio.currentTime;
+      ganho.cancelAndHoldAtTime(agora);
+      if (duracao) ganho.linearRampToValueAtTime(valor, agora + duracao);
+      else ganho.setValueAtTime(valor, agora);
+    },
     aplicarTratamentoMusicaInicializacao,
     removerTratamentoMusicaInicializacao,
     conectarElementoMusica,

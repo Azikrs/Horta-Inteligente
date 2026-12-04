@@ -131,7 +131,7 @@ test("a abertura permite continuar sem Arduino e a busca confirma telemetria dep
   assert.equal(p.no(".origin-opcoes").hidden, false);
   assert.equal(p.pronto(), false);
   p.no("pular-abertura").click();
-  p.relogio(800);
+  p.relogio(1400);
   assert.equal(p.pronto(), true);
   assert.equal(p.no("painel-aplicacao").hidden, false);
   p.estado("sincronizando");
@@ -156,8 +156,9 @@ test("a abertura automática exige telemetria válida e atual mesmo com a porta 
   assert.equal(p.pronto(), false);
   assert.equal(p.no(".origin-opcoes").hidden, false);
   p.ler();
+  assert.equal(p.no("estado-inicializacao").textContent, "Arduino conectado");
   assert.equal(p.pronto(), true);
-  p.relogio(800);
+  p.relogio(1400);
   assert.equal(p.no("tela-inicializacao").hidden, true);
 });
 

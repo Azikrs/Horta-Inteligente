@@ -1471,6 +1471,24 @@
     return tentarProximaMusicaInicializacao(token);
   }
 
+  async function iniciarMusicaDaChegada() {
+    if (!estado.musicaAtualId || elementos.audio.muted
+        || !obterConfiguracao("audio.somGeralAtivo", true)
+        || !obterConfiguracao("audio.musica.ativo", true)
+        || obterConfiguracao("audio.musica.volume", 0.62) <= 0
+        || obterConfiguracao("acessibilidade.silenciarTudo", false)) return false;
+
+    if (!elementos.audio.paused) return true;
+    const sons = raiz.sons;
+    await sons?.conectarElementoMusica?.(elementos.audio);
+    sons?.definirGanhoDaChegada?.(0);
+    try {
+      return await reproduzir(false, estado.tokenTroca, { silencioso: true });
+    } finally {
+      sons?.definirGanhoDaChegada?.(1, 1.2);
+    }
+  }
+
   function atualizarBotoesModos() {
     document.querySelectorAll('[data-acao-player="aleatorio"]').forEach((botao) => botao.setAttribute("aria-pressed", String(estado.aleatorio)));
     document.querySelectorAll('[data-acao-player="repeticao"]').forEach((botao) => {
@@ -2018,9 +2036,7 @@
     await carregarBiblioteca();
     await promessaConexaoAudio;
     const tela = elementos.telaInicializacao;
-    if (tela?.classList.contains("origin-nativa") && !tela.hidden) {
-      tela.addEventListener("originconcluida", () => { void iniciarMusicaDaInicializacao(); }, { once: true });
-    } else await iniciarMusicaDaInicializacao();
+    if (!tela?.classList.contains("origin-nativa")) await iniciarMusicaDaInicializacao();
   }
 
   const pronto = Promise.resolve().then(iniciar);
@@ -2029,6 +2045,7 @@
     carregarBiblioteca,
     escolherPasta,
     iniciarMusicaDaInicializacao,
+    iniciarMusicaDaChegada,
     reproduzir,
     pausar,
     alternarReproducao,

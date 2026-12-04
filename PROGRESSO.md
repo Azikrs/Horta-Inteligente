@@ -383,3 +383,9 @@ O portátil publicado é a candidata `v1.2.0-beta.2`, com runtime `1f748e7`. Os 
 - Abertura do aplicativo com Living Leaf, wordmark Éden e Nature Logo, de BreakzStudios, a partir do MP3 original fornecido pelo usuário. Os arquivos e checkpoints da produção em Blender foram preservados.
 - O Santuário é preparado em segundo plano. A entrada automática requer telemetria válida. A ação manual fica disponível após o carregamento essencial e preserva a busca Serial. A música opcional da Estação começa depois da abertura.
 - A especificação disponível foi o pedido da Native Edition. O documento 02 não foi localizado. Validação no Electron com Arduino V6 simulado e com ausência de placa seguida de reconexão simulada. A placa física não estava disponível.
+
+## Origin — Arrival Polish
+
+- Revelação escalonada das três formas, máscara suave no wordmark e chegada em camadas ao Santuário. A busca confirma conexão somente após telemetria válida.
+- O crossfade usa a faixa já selecionada na sessão da Estação e entra pelo perfil acústico do Santuário, respeitando o volume e o silêncio configurados.
+- Demonstrações com áudio em `../Eden-Origin/Arrival-Polish`. Entrada automática com V6 simulado e entrada manual sem placa, seguida de reconexão simulada. Faixa de teste usada apenas nos vídeos.
