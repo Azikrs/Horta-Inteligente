@@ -548,10 +548,11 @@
     const altura = tipo === "rotulo" ? rotuloFlutuante.offsetHeight : conteudoContexto.offsetHeight;
     contexto.style.setProperty("--dock-contexto-largura", `${largura}px`);
     contexto.style.setProperty("--dock-contexto-altura", `${altura}px`);
-    contexto.style.setProperty("--dock-contexto-raio", tipo === "rotulo" ? `${altura / 2}px` : "22px");
+    const raio = tipo === "rotulo" ? altura / 2 : 22;
+    contexto.style.setProperty("--dock-contexto-raio", `${raio}px`);
     Object.assign(aberto, { largura, altura });
     ancorarContexto();
-    document.dispatchEvent(new CustomEvent("geometriadockcontexto", { detail: { largura, altura } }));
+    document.dispatchEvent(new CustomEvent("geometriadockcontexto", { detail: { largura, altura, raio } }));
   }
 
   function guardarConteudo(anterior) {
@@ -938,4 +939,26 @@
   atualizarSinais();
   aplicarAjustes();
   atualizarSelecao();
+
+  horta.aquecerDockDaOrigin = async (proximoQuadro, sinal) => {
+    medir();
+    if (!medidas || !podeMover() || sinal.aborted) return;
+    const indice = 1;
+    const caixa = medidas.caixas[indice];
+    perto = true;
+    ponteiro = { x: medidas.centro - medidas.largura / 2 + medidas.margem + caixa.x + caixa.largura / 2,
+      y: medidas.icones[indice].y };
+    try {
+      if (preferencias.previas) abrirContexto(indice, "previa");
+      solicitarQuadro();
+      await proximoQuadro();
+      await proximoQuadro();
+    } finally {
+      fecharContexto();
+      perto = false;
+      ponteiro = null;
+      for (const mola of magnetismo) Object.assign(mola, { valor: 0, velocidade: 0 });
+      desenhar(false);
+    }
+  };
 })();

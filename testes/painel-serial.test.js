@@ -10,7 +10,7 @@ const { validar } = require("../telemetria-v5");
 const { fases, linhaV5 } = require("./fixture-v5");
 const { linhaV6 } = require("./fixture-v6");
 
-function preparar({ demo = false, restaurarPonte = false, aoIniciarMusica, configuracoesProntas } = {}) {
+function preparar({ demo = false, restaurarPonte = false, aoIniciarMusica, configuracoesProntas, animacoesDaOrigin } = {}) {
   const eventos = [], quadros = [], temporizadores = new Map(), intervalos = new Map(), nos = new Map();
   let agora = 1800000000000;
   let id = 0;
@@ -38,6 +38,7 @@ function preparar({ demo = false, restaurarPonte = false, aoIniciarMusica, confi
     return nos.get(chave);
   };
   const documento = new Alvo();
+  if (animacoesDaOrigin) no("tela-inicializacao").getAnimations = () => animacoesDaOrigin;
   Object.assign(documento, {
     body: no("body"), documentElement: no("html"), getElementById: no,
     querySelector: seletor => no(seletor.replace(/^#/, "")), querySelectorAll: () => [], createElement: () => new Alvo(),
@@ -217,6 +218,28 @@ test("a busca Serial segue enquanto as configurações carregam e a Origin exige
   for (let i = 0; i < 4; i++) await Promise.resolve();
   assert.equal(p.pronto(), false);
   assert.equal(p.no("estado-inicializacao").textContent, "Dados desatualizados");
+  p.lerV6();
+  assert.equal(p.pronto(), true);
+});
+
+test("a mensagem de preparo permanece quando os recursos essenciais atrasam", async () => {
+  let liberar, pausas = 0, retomadas = 0, musica = 0;
+  const animacao = animationName => ({ animationName, pause: () => { pausas++; }, play: () => { retomadas++; } });
+  const p = preparar({
+    configuracoesProntas: new Promise(resolve => { liberar = resolve; }),
+    animacoesDaOrigin: [animacao("origin-texto-sair"), animacao("origin-entrada"), animacao("origin-texto-subir")],
+    aoIniciarMusica: () => { musica++; },
+  });
+  p.relogio(3150);
+  assert.equal(pausas, 2);
+  p.relogio(2500);
+  assert.equal(musica, 0);
+  liberar();
+  for (let i = 0; i < 4; i++) await Promise.resolve();
+  assert.equal(retomadas, 2);
+  p.relogio(1650);
+  assert.equal(musica, 1);
+  assert.equal(p.pronto(), false);
   p.lerV6();
   assert.equal(p.pronto(), true);
 });

@@ -1488,7 +1488,7 @@
       iniciou = await reproduzir(false, estado.tokenTroca, { silencioso: true });
       return iniciou;
     } finally {
-      sons?.definirGanhoDaChegada(1, iniciou ? 0.65 : 0);
+      sons?.definirGanhoDaChegada(1, iniciou ? 1.8 : 0);
     }
   }
 

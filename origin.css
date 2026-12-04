@@ -14,6 +14,10 @@ body[data-painel-santuario="true"] .tela-inicializacao.origin-nativa {
 body[data-painel-santuario="true"] .origin-nativa[hidden] { display: none; }
 body[data-painel-santuario="true"] .origin-nativa::before { content: none; }
 body.inicializacao-ativa .painel-aplicacao { isolation: isolate; }
+/* A diferença de alpha fica abaixo de um nível em 8 bits e permite compor a cena real. */
+body.inicializacao-ativa[data-origin-aquecendo] .origin-nativa { opacity: .999; }
+body.inicializacao-ativa[data-origin-dock-medido] .dock-principal { display: grid; }
+body.inicializacao-ativa[data-origin-aquecendo] .dock-principal { opacity: 1; }
 
 .origin-portal, .origin-marca {
   position: absolute;
@@ -111,7 +115,7 @@ body[data-painel-santuario="true"].origin-fallback .origin-nativa {
   pointer-events: none;
 }
 .origin-opcoes p { margin: 4px 0 0; }
-.origin-reproduzindo .origin-opcoes { animation: origin-opcoes 220ms ease-out 4800ms both; }
+.origin-reproduzindo .origin-opcoes { animation: origin-opcoes 220ms ease-out var(--origin-opcoes-atraso, 4800ms) both; }
 .origin-opcoes:focus-within { animation: none; opacity: 1; pointer-events: auto; }
 @keyframes origin-opcoes { to { opacity: 1; pointer-events: auto; } }
 .origin-sinal {

@@ -139,11 +139,15 @@
     clearTimeout(esperaVidro);
     esperaVidro = setTimeout(() => {
       if (!vidro.offsetWidth || efeitos.has(vidro) || player.hasAttribute("data-sem-espaco")) return;
-      document.dispatchEvent(new CustomEvent("geometriacrystalplayer", { detail: {
-        alvo: vidro, largura: vidro.offsetWidth, altura: vidro.offsetHeight,
-        raio: parseFloat(getComputedStyle(vidro).borderTopLeftRadius), familiaDock: true,
-      } }));
+      prepararRefracao();
     }, 100);
+  }
+
+  function prepararRefracao() {
+    document.dispatchEvent(new CustomEvent("geometriacrystalplayer", { detail: {
+      alvo: vidro, largura: vidro.offsetWidth, altura: vidro.offsetHeight,
+      raio: parseFloat(getComputedStyle(vidro).borderTopLeftRadius), familiaDock: true,
+    } }));
   }
 
   function agendarPosicao() {
@@ -295,13 +299,13 @@
     if (!ativo && focoNosDetalhes && player.offsetWidth) arte.focus({ preventScroll: true });
   }
 
-  function definirExpandido(ativo, peloUsuario = false) {
+  function definirExpandido(ativo, peloUsuario = false, aquecendo = false) {
     if (ativo === (player.dataset.expandido === "true")) return;
     if (ativo && !faixaAtual?.expande) {
       if (peloUsuario) window.HortaInteligente.interfaceSistema.navegar("estacao", { focar: true });
       return;
     }
-    const origem = peloUsuario && animacoesAtivas() ? capturar() : new Map();
+    const origem = (peloUsuario || aquecendo) && animacoesAtivas() ? capturar() : new Map();
     cancelar();
     aplicarModo(ativo);
     const encaixado = posicionar();
@@ -391,4 +395,20 @@
     });
   }
   agendarPosicao();
+
+  window.HortaInteligente.aquecerCrystalDaOrigin = async (proximoQuadro, sinal) => {
+    if (sinal.aborted || player.hidden || !posicionar() || !faixaAtual?.expande || !animacoesAtivas()) return;
+    prepararRefracao();
+    try {
+      definirExpandido(true, false, true);
+      await proximoQuadro();
+      await proximoQuadro();
+      cancelar();
+      prepararRefracao();
+    } finally {
+      definirExpandido(false);
+      cancelar();
+      if (!player.hidden && player.offsetWidth) prepararRefracao();
+    }
+  };
 })();

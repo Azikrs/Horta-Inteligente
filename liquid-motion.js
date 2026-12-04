@@ -105,32 +105,49 @@
     const contexto = canvas.getContext("2d");
     if (!contexto) return null;
     const filtros = new Map();
+    let proximoId = 0;
 
     return (alvo, tamanho) => {
       const w = tamanho?.largura ?? alvo.offsetWidth;
       const h = tamanho?.altura ?? alvo.offsetHeight;
       if (!w || !h) return;
-      const anterior = filtros.get(alvo);
-      if (anterior?.largura === w && anterior.altura === h) return;
       const raio = Math.min(w / 2, h / 2, tamanho?.raio ?? parseFloat(getComputedStyle(alvo).borderTopLeftRadius));
       const amplo = h >= 100;
       const familiaDock = alvo === dock || tamanho?.familiaDock;
       const escala = tamanho?.escala ?? (tamanho?.familiaDock ? (h > 92 ? 11 : 13) : amplo ? 9 : alvo === dock ? 13 : 10);
       const faixa = tamanho?.faixa ?? (amplo || familiaDock ? 9 : 6);
+      const chave = `${w}/${h}/${raio}/${escala}/${faixa}`;
+      const cache = filtros.get(alvo) ?? new Map();
+      const existente = cache.get(chave);
+      if (existente) {
+        cache.delete(chave);
+        cache.set(chave, existente);
+        const url = `url("#${existente.id}")`;
+        if (alvo.style.getPropertyValue("--lm-refracao") !== url) alvo.style.setProperty("--lm-refracao", url);
+        return;
+      }
       canvas.width = amplo ? Math.ceil(w / 2) : w;
       canvas.height = amplo ? Math.ceil(h / 2) : h;
       const mapa = contexto.createImageData(canvas.width, canvas.height);
+      const desviosX = Array.from({ length: mapa.width }, (_, x) => {
+        const px = (x + .5) * w / mapa.width;
+        return px - Math.max(raio, Math.min(w - raio, px));
+      });
+      const inicioFaixa2 = Math.max(0, raio - faixa) ** 2;
+      const raio2 = raio ** 2;
       for (let y = 0; y < mapa.height; y++) {
+        const py = (y + .5) * h / mapa.height;
+        const dy = py - Math.max(raio, Math.min(h - raio, py));
         for (let x = 0; x < mapa.width; x++) {
-          const px = (x + .5) * w / mapa.width;
-          const py = (y + .5) * h / mapa.height;
-          const dx = px - Math.max(raio, Math.min(w - raio, px));
-          const dy = py - Math.max(raio, Math.min(h - raio, py));
-          const distancia = Math.hypot(dx, dy);
-          const borda = raio - distancia;
-          const forca = borda >= 0 && borda < faixa ? (1 - borda / faixa) ** 1.7 : 0;
+          const dx = desviosX[x];
+          const distancia2 = dx * dx + dy * dy;
+          let deslocamento = 0;
+          if (distancia2 > inicioFaixa2 && distancia2 <= raio2) {
+            const distancia = Math.sqrt(distancia2);
+            const forca = (1 - (raio - distancia) / faixa) ** 1.7;
+            deslocamento = 127.5 * forca / distancia;
+          }
           const indice = (y * mapa.width + x) * 4;
-          const deslocamento = distancia ? 127.5 * forca / distancia : 0;
           mapa.data[indice] = 127.5 - dx * deslocamento;
           mapa.data[indice + 1] = 127.5 - dy * deslocamento;
           mapa.data[indice + 2] = 128;
@@ -138,7 +155,7 @@
         }
       }
       contexto.putImageData(mapa, 0, 0);
-      const id = anterior?.filtro.id ?? `lm-refrao-${filtros.size}`;
+      const id = `lm-refrao-${proximoId++}`;
       const filtro = document.createElementNS(ns, "filter");
       filtro.id = id;
       filtro.setAttribute("color-interpolation-filters", "sRGB");
@@ -152,9 +169,15 @@
         in: "SourceGraphic", in2: "bisel", xChannelSelector: "R", yChannelSelector: "G", scale: escala,
       })) refracao.setAttribute(nome, valor);
       filtro.append(imagem, refracao);
-      if (anterior) anterior.filtro.replaceWith(filtro);
-      else defs.append(filtro);
-      filtros.set(alvo, { filtro, largura: w, altura: h });
+      const capacidade = alvo === contextoDock || tamanho?.familiaDock ? 2 : 1;
+      if (cache.size >= capacidade) {
+        const [maisAntigo, descartar] = cache.entries().next().value;
+        descartar.remove();
+        cache.delete(maisAntigo);
+      }
+      defs.append(filtro);
+      cache.set(chave, filtro);
+      filtros.set(alvo, cache);
       alvo.style.setProperty("--lm-refracao", `url("#${id}")`);
     };
   }

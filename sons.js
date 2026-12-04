@@ -1527,8 +1527,16 @@
       if (!ganho || !contextoAudio) return;
       const agora = contextoAudio.currentTime;
       ganho.cancelAndHoldAtTime(agora);
-      if (duracao) ganho.linearRampToValueAtTime(valor, agora + duracao);
-      else ganho.setValueAtTime(valor, agora);
+      if (!duracao) {
+        ganho.setValueAtTime(valor, agora);
+        return;
+      }
+      // Degraus inaudíveis e velocidade zero nas extremidades da curva.
+      const curva = Float32Array.from({ length: 64 }, (_, i) => {
+        const t = i / 63;
+        return valor * t * t * (3 - 2 * t);
+      });
+      ganho.setValueCurveAtTime(curva, agora, duracao);
     },
     aplicarTratamentoMusicaInicializacao,
     removerTratamentoMusicaInicializacao,

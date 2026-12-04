@@ -19,6 +19,8 @@
   let introducaoTerminou = false;
   let comecou = false;
   let pediuEntrada = false;
+  const duracaoIntro = 4800;
+  let inicioMarca, terminoMarca, quadrosPausados = [], tempoRestante;
 
   function temTelemetriaRecente() {
     return ultimaLeituraEm !== null && Date.now() - ultimaLeituraEm < validadeMs;
@@ -47,6 +49,7 @@
     painel.removeAttribute("inert");
     painel.setAttribute("aria-hidden", "false");
     document.body.classList.remove("inicializacao-ativa", "origin-saindo", "origin-fallback");
+    delete document.body.dataset.originDockMedido;
     document.body.classList.add("painel-visivel");
     const titulo = document.querySelector("#santuario-titulo");
     titulo?.focus({ preventScroll: true });
@@ -92,11 +95,61 @@
   function iniciarMarca() {
     if (comecou) return;
     comecou = true;
+    inicioMarca = Date.now();
     tela.classList.add("origin-reproduzindo");
     Promise.resolve(configuracoes?.pronto).catch(() => {}).then(() => {
       if (!saindo) escopo.HortaInteligente?.sons?.iniciarAmbienteDaOrigin();
     });
-    escopo.setTimeout(concluirIntroducao, 4800);
+    terminoMarca = escopo.setTimeout(concluirIntroducao, duracaoIntro);
+    escopo.setTimeout(() => {
+      if (essencialPronto || movimentoReduzido()) return;
+      quadrosPausados = (tela.getAnimations?.({ subtree: true }) ?? []).filter(animacao =>
+        ["origin-texto-sair", "origin-entrada"].includes(animacao.animationName));
+      if (!quadrosPausados.length) return;
+      tempoRestante = Math.max(0, duracaoIntro - (Date.now() - inicioMarca));
+      escopo.clearTimeout(terminoMarca);
+      for (const animacao of quadrosPausados) animacao.pause();
+    }, 3150);
+  }
+
+  async function aquecerInterface() {
+    const horta = escopo.HortaInteligente;
+    if ((!horta.aquecerDockDaOrigin && !horta.aquecerCrystalDaOrigin) || movimentoReduzido()) return;
+    const controlador = new AbortController();
+    const sinal = controlador.signal;
+    const limite = escopo.setTimeout(() => controlador.abort(), Math.max(0, 3100 - (Date.now() - (inicioMarca ?? Date.now()))));
+    const proximoQuadro = () => new Promise(resolve => {
+      if (sinal.aborted) return resolve();
+      const id = escopo.requestAnimationFrame(() => {
+        sinal.removeEventListener("abort", aoCancelar);
+        resolve();
+      });
+      function aoCancelar() {
+        escopo.cancelAnimationFrame(id);
+        resolve();
+      }
+      sinal.addEventListener("abort", aoCancelar, { once: true });
+    });
+    document.body.dataset.originAquecendo = "";
+    document.body.dataset.originDockMedido = "";
+    try {
+      await proximoQuadro();
+      await new Promise(resolve => {
+        if (sinal.aborted) return resolve();
+        const terminar = () => {
+          sinal.removeEventListener("abort", terminar);
+          resolve();
+        };
+        sinal.addEventListener("abort", terminar, { once: true });
+        Promise.resolve(horta.estacao?.pronto).then(terminar, terminar);
+      });
+      await horta.aquecerDockDaOrigin?.(proximoQuadro, sinal);
+      await proximoQuadro();
+      await horta.aquecerCrystalDaOrigin?.(proximoQuadro, sinal);
+    } finally {
+      escopo.clearTimeout(limite);
+      delete document.body.dataset.originAquecendo;
+    }
   }
 
   function prepararSantuario() {
@@ -105,10 +158,26 @@
     const liberar = () => {
       essencialPronto = true;
       tela.setAttribute("aria-busy", "false");
+      if (comecou) {
+        const restante = quadroRestante();
+        opcoes.style?.setProperty("--origin-opcoes-atraso", `${restante}ms`);
+        if (quadrosPausados.length) {
+          for (const animacao of quadrosPausados) animacao.play();
+          quadrosPausados = [];
+          terminoMarca = escopo.setTimeout(concluirIntroducao, restante);
+        }
+      }
       tentarEntradaAutomatica();
     };
-    if (cena?.decode || configuracoes?.pronto) {
-      Promise.allSettled([cena?.decode?.(), configuracoes?.pronto]).then(liberar);
+    function quadroRestante() {
+      return tempoRestante ?? Math.max(0, duracaoIntro - (Date.now() - inicioMarca));
+    }
+    if (cena?.decode || configuracoes?.pronto || document.fonts?.ready) {
+      const recursos = [cena?.decode?.(), configuracoes?.pronto, document.fonts?.ready];
+      const pronto = Promise.allSettled(recursos);
+      if (escopo.HortaInteligente.aquecerDockDaOrigin || escopo.HortaInteligente.aquecerCrystalDaOrigin) {
+        pronto.then(aquecerInterface).then(liberar, liberar);
+      } else pronto.then(liberar);
     } else liberar();
 
     function comJanelaVisivel() {

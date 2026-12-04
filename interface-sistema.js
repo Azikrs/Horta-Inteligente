@@ -302,6 +302,7 @@
     });
     estado.paginaAtiva = nomePagina;
     corpoDocumento.dataset.paginaAtiva = nomePagina;
+    agendarModoAmbiente();
     if (sairAmbiente) sairModoAmbiente({ restaurarFoco: false });
     else atualizarBotoesNavegacao();
 
@@ -1011,7 +1012,7 @@
   function agendarModoAmbiente(atrasoPersonalizado = null) {
     escopoAplicacao.clearTimeout(estado.temporizadorModoAmbiente);
     estado.temporizadorModoAmbiente = null;
-    if (estado.modoAmbienteAtivo) return;
+    if (estado.modoAmbienteAtivo || estado.paginaAtiva === "estacao") return;
     const minutos = obterMinutosModoAmbiente();
     if (minutos <= 0) return;
 

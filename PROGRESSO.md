@@ -419,3 +419,10 @@ O portátil publicado é a candidata `v1.2.0-beta.2`, com runtime `1f748e7`. Os 
 - A entrada automática em modo Arduino exige telemetria V6 recebida nos últimos 3 segundos. A entrada manual mantém a busca ativa. As duas usam a transição existente. A faixa selecionada, quando habilitada, começa ao fim da introdução com fade de aproximadamente 650 ms e pode tocar durante a espera.
 - `npm.cmd test`: 72 testes passaram. No Electron com Serial simulado, confirmei V6 presente desde a abertura, V6 chegando durante a abertura e entrada manual com V6 posterior. No último caso, o tempo da faixa avançou antes do clique e continuou após a entrada e a conexão.
 - Próxima ação: validar com a placa V6, inclusive reconexão em outra USB e recuperação após fechar o Monitor Serial. Nenhum pacote Windows gerado nesta etapa.
+
+## Éden — Origin Final Polish
+
+- Base `f85332f`. A Living Leaf do cabeçalho perdeu a superfície verde. O ícone Windows mantém a folha branca sobre preto. A faixa restaurada inicia ao fim da introdução com curva contínua de 1,8 s. A Estação fica fora da abertura automática do Ambiente por inatividade.
+- A Origin prepara o cenário, fontes, sessão e efeitos já carregados pelo motor de áudio. O dock e o Crystal Player passam pelo layout e pelas animações reais entre frames, com aquecimento opcional limitado à janela da introdução. Se um recurso essencial atrasar, a mensagem de preparo permanece até liberar a sequência.
+- Comparação no Electron com composição por software, em uma rodada de 20 frames por interação: o pior intervalo inicial do dock passou de 60,6 para 42,4 ms. Intervalos acima de 25 ms na mesma janela passaram de 3 para 5. O Crystal Player ficou em 30,3 ms no primeiro uso. O computador do SENAC ainda precisa ser medido.
+- `npm.cmd test`: 73 testes aprovados. Firmware e transporte Serial preservados. A validação elétrica e USB permanece pendente no Arduino físico.
