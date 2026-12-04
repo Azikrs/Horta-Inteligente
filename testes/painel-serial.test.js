@@ -131,12 +131,15 @@ test("trocar de fonte descarta o histórico anterior e mantém um assinante ativ
   assert.equal(p.no("fase-automacao").textContent, "Nível normal");
 });
 
-test("a abertura permite continuar sem Arduino e a busca confirma telemetria depois", () => {
+test("a abertura registra a entrada manual antecipada e mantém a busca pelo Arduino", async () => {
   const p = preparar();
   assert.equal(p.no(".origin-opcoes").hidden, false);
   assert.equal(p.pronto(), false);
   p.no("pular-abertura").click();
-  p.relogio(1300);
+  assert.equal(p.pronto(), false);
+  await Promise.resolve();
+  p.relogio(6350);
+  p.relogio(1250);
   assert.equal(p.pronto(), true);
   assert.equal(p.no("painel-aplicacao").hidden, false);
   p.estado("sincronizando");
@@ -163,7 +166,7 @@ test("a abertura automática exige telemetria válida e atual mesmo com a porta 
   p.ler();
   assert.equal(p.no("estado-inicializacao").textContent, "Arduino conectado");
   assert.equal(p.pronto(), true);
-  p.relogio(1300);
+  p.relogio(1250);
   assert.equal(p.no("tela-inicializacao").hidden, true);
 });
 
@@ -186,7 +189,7 @@ test("o fim da assinatura inicia a música uma vez enquanto a entrada continua p
   assert.equal(p.pronto(), false);
   p.relogio(5000);
   p.no("pular-abertura").click();
-  p.relogio(1300);
+  p.relogio(1250);
   assert.equal(inicios, 1);
   assert.equal(p.pronto(), true);
 });

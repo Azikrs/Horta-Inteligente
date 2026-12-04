@@ -24,6 +24,7 @@
   let saindo = false;
   let introducaoTerminou = false;
   let comecou = false;
+  let pediuEntrada = false;
 
   function movimentoReduzido() {
     const { movimentoReduzido, animacoesAtivas } = document.documentElement.dataset;
@@ -33,7 +34,7 @@
   function atualizarOpcoes() {
     if (!saindo) {
       opcoes.hidden = !essencialPronto;
-      continuar.disabled = telemetriaValida;
+      continuar.disabled = telemetriaValida || pediuEntrada;
       opcoes.dataset.conectado = String(telemetriaValida);
     }
   }
@@ -58,66 +59,63 @@
     tentarEntradaAutomatica();
   }
 
-  function atravessarSimbolo() {
-    const simbolo = tela.querySelector?.(".origin-simbolo");
-    const recorte = document.querySelector("#origin-travessia");
-    const folha = document.querySelector("#origin-peca-1");
-    if (!simbolo || !recorte?.animate || !folha?.isPointInFill
-        || !escopo.CSS?.supports("mask-image", "url(#origin-recorte)")) return false;
-
-    const area = tela.getBoundingClientRect();
-    const marca = simbolo.getBoundingClientRect();
-    const escala = marca.height / 580;
-    if (!escala) return false;
-    const foco = { x: 340, y: 245 };
-    // O quadrado ao redor do foco fica inteiro no corpo da folha superior.
-    // Seu raio inscrito garante a cobertura mesmo nos cantos da janela.
-    const raio = 26;
-    for (const dx of [-raio, raio]) {
-      for (const dy of [-raio, raio]) {
-        if (!folha.isPointInFill(new escopo.DOMPoint(foco.x + dx, foco.y + dy))) return false;
-      }
-    }
-    const x = marca.left - area.left + (foco.x - 126) * escala;
-    const y = marca.top - area.top + (foco.y - 117) * escala;
-    const destinoX = area.width / 2;
-    const destinoY = area.height / 2;
-    const final = Math.max(escala, Math.hypot(destinoX, destinoY) / raio) * 1.04;
-    const transformar = (px, py, tamanho) =>
-      `translate(${px}px, ${py}px) scale(${tamanho}) translate(${-foco.x}px, ${-foco.y}px)`;
-    recorte.animate([
-      { transform: transformar(x, y, escala), offset: 0 },
-      { transform: transformar(x, y, escala), offset: 300 / 1050,
-        easing: "cubic-bezier(.64, 0, .90, .48)" },
-      { transform: transformar(destinoX, destinoY, final), offset: 1 },
-    ], { duration: 1050, fill: "both" });
+  function abrirCirculo() {
+    const circulo = document.querySelector("#origin-circulo");
+    if (!circulo?.animate || !escopo.CSS?.supports("r", "1px")) return false;
+    const { width, height } = tela.getBoundingClientRect();
+    const raio = Math.hypot(width / 2, height * 0.57) + 2;
+    circulo.animate([{ r: "0px" }, { r: `${raio}px` }], {
+      delay: 120, duration: 880, easing: "cubic-bezier(.65, 0, .2, 1)", fill: "both",
+    });
     return true;
   }
 
   function entrar() {
-    if (!essencialPronto || saindo) return;
+    if (!essencialPronto || !introducaoTerminou || saindo) return;
     saindo = true;
     continuar.disabled = true;
     tela.setAttribute("aria-busy", "false");
     tela.dispatchEvent(new CustomEvent("encerramentoinicializacao"));
-    if (movimentoReduzido()) {
-      concluir();
-      return;
-    }
-
-    if (!atravessarSimbolo()) document.body.classList.add("origin-fallback");
+    const dissolver = movimentoReduzido() || !abrirCirculo();
+    if (dissolver) document.body.classList.add("origin-fallback");
     document.body.classList.add("origin-saindo");
-    escopo.setTimeout(concluir, 1300);
+    escopo.setTimeout(concluir, dissolver ? 500 : 1250);
   }
 
   function tentarEntradaAutomatica() {
     atualizarOpcoes();
-    if (introducaoTerminou && telemetriaValida) entrar();
+    if (telemetriaValida || pediuEntrada) entrar();
+  }
+
+  function prepararTracos() {
+    for (const traco of document.querySelectorAll("[data-origin-traco]")) {
+      const original = document.querySelector(`#origin-peca-${traco.dataset.originTraco}`).getAttribute("d");
+      const ponta = traco.dataset.ponta.split(",").map(Number);
+      const comandos = original.match(/[MCL][^MCLZ]+/g);
+      const segmentos = [];
+      for (const trecho of comandos.slice(1)) {
+        const valores = trecho.slice(1).match(/-?\d+(?:\.\d+)?/g);
+        const tamanho = trecho[0] === "C" ? 6 : 2;
+        for (let i = 0; i < valores.length; i += tamanho) {
+          const coords = valores.slice(i, i + tamanho);
+          segmentos.push({ comando: trecho[0] + coords.join(" "), fim: coords.slice(-2).map(Number) });
+        }
+      }
+      // O contorno fechado só muda de ponto de partida, no vértice da ponta.
+      const vertice = segmentos.findIndex(({ fim }) => fim[0] === ponta[0] && fim[1] === ponta[1]);
+      if (vertice < 0) {
+        traco.setAttribute("d", original);
+        continue;
+      }
+      const ordem = segmentos.slice(vertice + 1).concat(segmentos.slice(0, vertice + 1));
+      traco.setAttribute("d", `M${ponta.join(" ")}${ordem.map(({ comando }) => comando).join("")}Z`);
+    }
   }
 
   function iniciarMarca(comAudio = false) {
     if (comecou) return;
     comecou = true;
+    prepararTracos();
     tela.classList.add("origin-reproduzindo");
     if (comAudio) {
       audio.addEventListener("ended", concluirIntroducao, { once: true });
@@ -172,12 +170,19 @@
     } else comJanelaVisivel();
   }
 
-  continuar.addEventListener("click", entrar);
+  function pedirEntrada() {
+    if (!essencialPronto || saindo) return;
+    pediuEntrada = true;
+    continuar.disabled = true;
+    tentarEntradaAutomatica();
+  }
+
+  continuar.addEventListener("click", pedirEntrada);
   escopo.addEventListener("keydown", evento => {
     if (!essencialPronto || saindo || evento.key !== "Escape" || evento.defaultPrevented
         || document.querySelector("dialog[open]")?.open) return;
     evento.preventDefault();
-    entrar();
+    pedirEntrada();
   });
 
   const horta = escopo.HortaInteligente ?? {};

@@ -395,3 +395,9 @@ O portátil publicado é a candidata `v1.2.0-beta.2`, com runtime `1f748e7`. Os 
 - A Living Leaf ganha preenchimento por máscaras animadas nos três paths originais. A mesma geometria recorta o cenário na entrada automática e manual a partir da espera. Só a máscara cresce, com escala final calculada para a janela.
 - O fim de Nature Logo inicia uma única vez a faixa restaurada pela Estação, com fade de 600 ms e o perfil acústico do Santuário. O clique e a telemetria autorizam a navegação independentemente.
 - 70 testes aprovados. Electron com V6 simulado e com ausência de placa. A segunda gravação confirmou pelo menos cinco segundos de música durante a espera e continuidade da posição após o clique. Vídeos com áudio em `../Eden-Origin/Through-Nature`. Validação com Arduino físico pendente.
+
+## Origin — Quiet Prestige
+
+- Alternativa em branch local a partir de `7f1f25f`. Semente, dois eixos, contornos reparametrizados, uma máscara oblíqua de preenchimento e redução para a assinatura. A chegada revela o Santuário por uma abertura circular. O clique antecipado fica registrado até o fim da introdução. O áudio da Estação continua independente da entrada.
+- Consultei os quatro trechos de Refreshed no filme do Studio Dumbar e os quadros oficiais de 0–8 s e 83–89 s de Introducing GPT-5. O player contínuo do segundo filme não ficou disponível.
+- 70 testes passaram. No Electron, o símbolo final ocupou 28% da altura com centro em 43% e coincidiu com a silhueta original na sobreposição. Validei a espera com música, a entrada antecipada e a dissolução de 500 ms com movimento reduzido, em 390 px, no mudo e sem faixa. As duas gravações estão em `../Eden-Origin/Quiet-Prestige`, com V6 simulado quando conectado. Hardware físico pendente.
