@@ -70,7 +70,7 @@ function preparar({ demo = false, restaurarPonte = false, aoIniciarMusica } = {}
   escopo.window = escopo;
   if (aoIniciarMusica) {
     escopo.HortaInteligente = {
-      estacao: { iniciarMusicaNaOrigin: async () => aoIniciarMusica() },
+      estacao: { retomarMusicaAposOrigin: async () => aoIniciarMusica() },
     };
   }
   const contexto = vm.createContext(escopo);
@@ -138,7 +138,7 @@ test("a abertura registra a entrada manual antecipada e mantém a busca pelo Ard
   p.no("pular-abertura").click();
   assert.equal(p.pronto(), false);
   await Promise.resolve();
-  p.relogio(6420);
+  p.relogio(4800);
   p.relogio(1250);
   assert.equal(p.pronto(), true);
   assert.equal(p.no("painel-aplicacao").hidden, false);
@@ -160,7 +160,7 @@ test("a abertura automática exige telemetria válida e atual mesmo com a porta 
   p.estado("sincronizando");
   p.estado("conectado");
   await Promise.resolve();
-  p.relogio(6420);
+  p.relogio(4800);
   assert.equal(p.pronto(), false);
   assert.equal(p.no(".origin-opcoes").hidden, false);
   p.ler();
@@ -175,21 +175,22 @@ test("perder a conexão durante a marca impede a saída automática", async () =
   p.ler();
   p.estado("desconectado");
   await Promise.resolve();
-  p.relogio(6420);
+  p.relogio(4800);
   assert.equal(p.pronto(), false);
   assert.equal(p.no(".origin-opcoes").hidden, false);
 });
 
-test("a música começa com a abertura e não reinicia na entrada manual", async () => {
+test("a música só começa após a entrada manual no Santuário", async () => {
   let inicios = 0;
   const p = preparar({ aoIniciarMusica: () => { inicios++; } });
   await Promise.resolve();
-  assert.equal(inicios, 1);
+  assert.equal(inicios, 0);
   assert.equal(p.pronto(), false);
-  p.relogio(5000);
+  p.relogio(4000);
   p.no("pular-abertura").click();
   assert.equal(p.pronto(), false);
-  p.relogio(1420);
+  p.relogio(800);
+  assert.equal(inicios, 0);
   p.relogio(1250);
   assert.equal(inicios, 1);
   assert.equal(p.pronto(), true);

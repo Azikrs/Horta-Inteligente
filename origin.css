@@ -41,24 +41,31 @@ body[data-painel-santuario="true"].origin-fallback .origin-nativa {
   place-items: center;
   margin: 0;
   color: #fff;
-  font: 500 clamp(1.8rem, 7.6vmin, 5.25rem)/1.15 Inter, system-ui, "Segoe UI", sans-serif;
-  letter-spacing: -.038em;
+  padding-inline: 1rem;
+  font: 400 clamp(1.45rem, 5.6vmin, 3.75rem)/1.2 Inter, system-ui, "Segoe UI", sans-serif;
+  text-align: center;
+  letter-spacing: -.025em;
   opacity: 0;
 }
 
 .origin-reproduzindo .origin-apresentacao {
-  animation: origin-texto-subir 1050ms cubic-bezier(.30,.58,.30,1) var(--origin-entrada-texto) both,
-    origin-texto-sair 520ms cubic-bezier(.4,0,.55,1) var(--origin-saida-texto) forwards;
+  animation: origin-texto-subir 1160ms cubic-bezier(.06,.83,.14,1) var(--origin-entrada-texto) both,
+    origin-texto-aparecer 980ms cubic-bezier(.2,.5,.25,1) var(--origin-entrada-texto) both,
+    origin-texto-sair 340ms cubic-bezier(.4,0,.55,1) var(--origin-saida-texto) forwards;
 }
-.origin-ola { --origin-entrada-texto: 200ms; --origin-saida-texto: 1850ms; }
+.origin-ola { --origin-entrada-texto: 160ms; --origin-saida-texto: 1360ms; }
 .origin-boas-vindas {
-  --origin-entrada-texto: 2440ms;
-  --origin-saida-texto: 4100ms;
-  font-size: clamp(1.55rem, 6.3vmin, 4.6rem);
+  --origin-entrada-texto: 1760ms;
+  --origin-saida-texto: 3230ms;
+  font-size: clamp(1.25rem, 4.7vmin, 3.2rem);
 }
 @keyframes origin-texto-subir {
-  from { opacity: 0; transform: translateY(clamp(12px, 1.85dvh, 22px)); }
-  to { opacity: 1; transform: translateY(0); }
+  from { transform: translateY(5px); }
+  to { transform: translateY(0); }
+}
+@keyframes origin-texto-aparecer {
+  from { opacity: 0; }
+  to { opacity: 1; }
 }
 @keyframes origin-texto-sair {
   from { opacity: 1; }
@@ -67,7 +74,7 @@ body[data-painel-santuario="true"].origin-fallback .origin-nativa {
 
 .origin-marca { opacity: 0; }
 .origin-reproduzindo .origin-marca {
-  animation: origin-entrada 1050ms cubic-bezier(.27,0,.23,1) 4680ms both;
+  animation: origin-entrada 820ms cubic-bezier(.27,0,.23,1) 3630ms both;
 }
 .origin-simbolo {
   position: absolute;
@@ -104,7 +111,7 @@ body[data-painel-santuario="true"].origin-fallback .origin-nativa {
   pointer-events: none;
 }
 .origin-opcoes p { margin: 4px 0 0; }
-.origin-reproduzindo .origin-opcoes { animation: origin-opcoes 220ms ease-out 6420ms both; }
+.origin-reproduzindo .origin-opcoes { animation: origin-opcoes 220ms ease-out 4800ms both; }
 .origin-opcoes:focus-within { animation: none; opacity: 1; pointer-events: auto; }
 @keyframes origin-opcoes { to { opacity: 1; pointer-events: auto; } }
 .origin-sinal {

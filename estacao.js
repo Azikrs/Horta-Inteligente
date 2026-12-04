@@ -1471,7 +1471,7 @@
     return tentarProximaMusicaInicializacao(token);
   }
 
-  async function iniciarMusicaNaOrigin(liberarEm) {
+  async function retomarMusicaAposOrigin() {
     if (!estado.musicaAtualId) await pronto;
     if (!estado.musicaAtualId || elementos.audio.muted
         || !obterConfiguracao("audio.somGeralAtivo", true)
@@ -1482,14 +1482,13 @@
     if (!elementos.audio.paused) return true;
     const sons = raiz.sons;
     await sons?.conectarElementoMusica?.(elementos.audio);
-    const tratar = Date.now() < liberarEm - 650;
-    const abrir = sons?.prepararMusicaDaOrigin(tratar);
+    sons?.definirGanhoDaChegada(0);
     let iniciou = false;
     try {
       iniciou = await reproduzir(false, estado.tokenTroca, { silencioso: true });
       return iniciou;
     } finally {
-      abrir?.(iniciou ? Math.max(0.65, (liberarEm - Date.now()) / 1000) : 0);
+      sons?.definirGanhoDaChegada(1, iniciou ? 0.65 : 0);
     }
   }
 
@@ -2049,7 +2048,7 @@
     carregarBiblioteca,
     escolherPasta,
     iniciarMusicaDaInicializacao,
-    iniciarMusicaNaOrigin,
+    retomarMusicaAposOrigin,
     reproduzir,
     pausar,
     alternarReproducao,

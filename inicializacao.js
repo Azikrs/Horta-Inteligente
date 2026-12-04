@@ -41,6 +41,7 @@
     document.body.classList.add("painel-visivel");
     const titulo = document.querySelector("#santuario-titulo");
     titulo?.focus({ preventScroll: true });
+    void escopo.HortaInteligente?.estacao?.retomarMusicaAposOrigin().catch(() => {});
   }
 
   function concluirIntroducao() {
@@ -81,11 +82,8 @@
     if (comecou) return;
     comecou = true;
     tela.classList.add("origin-reproduzindo");
-    const { sons, estacao } = escopo.HortaInteligente ?? {};
-    sons?.prepararSalaDaOrigin();
-    const liberarEm = Date.now() + 6420;
-    escopo.setTimeout(concluirIntroducao, 6420);
-    void estacao?.iniciarMusicaNaOrigin(liberarEm).catch(() => {});
+    escopo.HortaInteligente?.sons?.iniciarAmbienteDaOrigin();
+    escopo.setTimeout(concluirIntroducao, 4800);
   }
 
   function prepararSantuario() {
