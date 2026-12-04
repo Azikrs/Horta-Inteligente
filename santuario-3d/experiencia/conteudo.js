@@ -28,6 +28,21 @@ export function recursoDaVista(atual) {
   return listaDeVistas(atual)[atual.vista];
 }
 
+// Transformação da câmera original para o novo render de 1600 × 900 no Blender.
+const mapaBancada = [.9, 1, -.049, .008];
+const projetarBancada = ([x,y]) => [.9*x-.049, y+.008];
+const bancadaInspection = {
+  ...vistasBancada[0], arquivo:"inspection-bancada.webp", base:vistasBancada[0],
+  transformacao:mapaBancada, visor:vistasBancada[0].visor.map(projetarBancada),
+};
+
+export function recursoInspection(atual) {
+  if (atual.tela==="bancada" && atual.vista===0) return bancadaInspection;
+  const foto=recursoDaVista(atual);
+  if (atual.id==="boia" && foto) return { ...foto, arquivo:`inspection-boia-${atual.vista}.webp` };
+  return foto;
+}
+
 // Contornos normalizados no render frontal da bancada, do fundo para a frente.
 const frontal = {
   aquario:"M386 245L526 207 612 226 619 489 551 564 393 527Z",
@@ -42,6 +57,7 @@ const frontal = {
 };
 
 export function formaDaPeca(foto, id) {
+  foto=foto.base ?? foto;
   if (foto===vistasBancada[0]) return frontal[id];
   const caixa=foto.areas?.[id];
   if (caixa) {

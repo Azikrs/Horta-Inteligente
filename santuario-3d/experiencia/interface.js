@@ -1,6 +1,6 @@
 import { iniciarExperiencia, mudarExperiencia } from "./estado.js";
 import { capitulos, capituloVizinho } from "./capitulos.js";
-import { formaDaPeca, leituraVisivel, listaDeVistas, pecas, recorteBancada, recursoDaVista } from "./conteudo.js";
+import { formaDaPeca, leituraVisivel, listaDeVistas, pecas, recorteBancada, recursoDaVista, recursoInspection } from "./conteudo.js";
 import { cicloReal, etapas } from "./flow.js";
 import { criarVisor, linhasDoVisor } from "./lcd.js";
 import { visorEstufa, visorEstacao } from "./visor-estufa.js";
@@ -11,6 +11,7 @@ const raiz=no("experiencia"), palco=no("experiencia-palco"), quadro=no("experien
 const menu=no("experiencia-menu"), rotulo=no("anatomy-alvo"), dock=raiz.querySelector(".experiencia-doca");
 const entrada=no("experiencia-entrar"), area=no("experiencia-area"), santuario=no("santuario");
 const cabecalho=document.querySelector(".painel-aplicacao > .cabecalho-aplicacao");
+const dockEstufa=document.querySelector(".dock-principal");
 const mais=no("experiencia-mais"), utilidades=no("experiencia-utilidades");
 const vistas=no("anatomy-vistas"), componentes=no("experiencia-componentes");
 const anterior=no("experiencia-anterior"), proxima=no("experiencia-proxima");
@@ -63,7 +64,8 @@ sincronizarCenario();
 const reduzido=matchMedia("(prefers-reduced-motion: reduce)");
 const arquivos=new Map();
 const svgNS="http://www.w3.org/2000/svg";
-const visaoGeral="O Éden reúne peças simples que trabalham juntas para repor a água da nossa planta. Explore a montagem para entender o que cada uma faz e como elas se comunicam.";
+const visaoGeral="Explore as peças e entenda como a água chega até a planta.";
+const textoBoia="A boia funciona como um interruptor que acompanha a água. Quando o nível baixa, ela muda de posição e o Arduino recebe essa informação. Quando a água volta ao nível normal, o Arduino desliga a bomba.";
 const conclusao="Peças simples, trabalhando juntas. O Éden acompanha o circuito e torna seu funcionamento mais fácil de entender.";
 const dois=n=>String(n).padStart(2,"0");
 let estado=iniciarExperiencia(), dados={}, imagem, vista, camada, mapa;
@@ -162,14 +164,20 @@ function construirMapa(tela) {
   if(!interativo && tela!=="ciclo" && estado.atual.id!=="mangueira") return null;
   const desenho=svg("svg",{viewBox:"0 0 1000 1000",preserveAspectRatio:"none",class:"anatomy-mapa"});
   desenho.setAttribute("aria-label",interativo ? "Componentes da bancada" : "Trajetos na bancada");
-  if(interativo) desenho.append(svg("path",{class:"anatomy-atenuacao","fill-rule":"evenodd","aria-hidden":"true"}));
+  const grupo=svg("g",{});
+  if(vista.transformacao) {
+    const [sx,sy,x,y]=vista.transformacao;
+    grupo.setAttribute("transform",`translate(${1000*x} ${1000*y}) scale(${sx} ${sy})`);
+  }
+  desenho.append(grupo);
+  if(interativo) grupo.append(svg("path",{class:"anatomy-atenuacao","fill-rule":"evenodd","aria-hidden":"true"}));
   // A ordem visual garante que as peças menores fiquem acima dos recipientes.
   const ordem=["aquario","reservatorio","arduino","lcd","rele","jiboia","boia","bomba","mangueira"];
   if(interativo || tela==="ciclo") for(const id of ordem) {
     const d=formaDaPeca(vista,id);
     if(!d) continue;
     const forma=svg("path",{d,class:"anatomy-peca", "data-peca":id, "vector-effect":"non-scaling-stroke"});
-    desenho.append(forma);
+    grupo.append(forma);
     if(!interativo) continue;
     forma.setAttribute("role","button");
     forma.setAttribute("tabindex","0");
@@ -199,9 +207,17 @@ function construirMapa(tela) {
 function posicionarImagem() {
   if(!vista || !camada || raiz.hidden || !palco.clientWidth) { atualizarVisores(); return; }
   const { tela, zoom }=estado.atual;
-  const [x,y,w,h]=vista.recorte ?? (tela==="peca" ? [.30,.14,.67,.74] : recorteBancada);
+  const imersiva=raiz.hasAttribute("data-inspection");
+  const larguraEstreita=palco.clientWidth < 760;
+  const recorte=imersiva
+    ? vista.arquivo.startsWith("inspection-") ? [.015,.01,.97,.94] : [.20,.065,.78,.88]
+    : tela==="peca" ? [.30,.14,.67,.74] : recorteBancada;
+  const [x,y,w,h]=vista.recorte ?? recorte;
   const proporcao=(imagem.naturalWidth*w)/(imagem.naturalHeight*h);
-  const largura=Math.min(palco.clientWidth,palco.clientHeight*proporcao), altura=largura/proporcao;
+  const largura=imersiva && !larguraEstreita && palco.clientWidth/palco.clientHeight<=2.15
+    ? Math.max(palco.clientWidth,palco.clientHeight*proporcao)
+    : Math.min(palco.clientWidth,palco.clientHeight*proporcao);
+  const altura=largura/proporcao;
   const limitar=(v,max)=>Math.max(-max,Math.min(0,v));
   pan.x=limitar(pan.x,largura*(zoom-1));
   pan.y=limitar(pan.y,altura*(zoom-1));
@@ -307,6 +323,13 @@ function navegar(passo) {
 }
 function atualizarVistas() {
   const lista=["bancada","peca"].includes(estado.atual.tela) ? listaDeVistas(estado.atual) : [];
+  const imersiva=raiz.hasAttribute("data-inspection");
+  no("inspection-vista").hidden=!imersiva || lista.length<2;
+  if(imersiva) {
+    vistas.replaceChildren();
+    escrever("inspection-vista-atual",lista[estado.atual.vista]?.nome ?? "");
+    return;
+  }
   vistas.replaceChildren(...lista.map((foto,i)=>{
     const b=botao(foto.nome,()=>mover({tipo:"vista",vista:i}));
     b.setAttribute("aria-pressed",String(i===estado.atual.vista));
@@ -320,6 +343,8 @@ function atualizarEditorial() {
   const { tela,id }=estado.atual, peca=pecas.get(id);
   raiz.toggleAttribute("data-apresentacao",apresentacao!==null);
   raiz.dataset.tela=tela;
+  raiz.toggleAttribute("data-inspection",tela==="bancada" || id==="boia");
+  no("inspection-gestos").hidden=id!=="boia" || raiz.hasAttribute("data-gesto-usado");
   dock.querySelector("[data-anatomy=apresentar]").setAttribute("aria-pressed",String(apresentacao!==null));
   const aba=tela==="peca"?"pecas":tela==="ciclo"?"ciclo":"geral";
   const ativa=dock.querySelector(`[data-anatomy=${apresentacao!==null?"apresentar":aba}]`);
@@ -329,13 +354,14 @@ function atualizarEditorial() {
   for(const b of menu.querySelectorAll("button")) {
     if(b.dataset.id===id) b.setAttribute("aria-current","true"); else b.removeAttribute("aria-current");
   }
+  no("anatomy-identificacao").hidden=tela==="bancada" || id==="boia";
   escrever("anatomy-identificacao",peca?.titulo ?? (tela==="conclusao"?"Conclusão":"Montagem"));
-  escrever("experiencia-titulo",peca?.chamada ?? (tela==="conclusao"?"Peças simples, trabalhando juntas.":"Cada peça tem uma função."));
-  escrever("experiencia-descricao",peca?.funcao ?? (tela==="conclusao"?conclusao.slice(conclusao.indexOf(". ")+2):visaoGeral));
-  escrever("anatomy-resumo",peca?.resumo ?? "");
+  escrever("experiencia-titulo",id==="boia" ? peca.titulo : peca?.chamada ?? (tela==="conclusao"?"Peças simples, trabalhando juntas.":"Montagem"));
+  escrever("experiencia-descricao",id==="boia" ? textoBoia : peca?.funcao ?? (tela==="conclusao"?conclusao.slice(conclusao.indexOf(". ")+2):visaoGeral));
+  escrever("anatomy-resumo",id==="boia" ? "Ela não mede a quantidade de água. Só indica se o nível está baixo ou normal." : peca?.resumo ?? "");
   no("anatomy-resumo").hidden=!peca;
-  no("anatomy-estados-boia").hidden=id!=="boia";
-  no("anatomy-acoes").hidden=tela!=="bancada" || apresentacao!==null;
+  no("anatomy-estados-boia").hidden=true;
+  no("anatomy-acoes").hidden=true;
   no("anatomy-fluxo-acoes").hidden=tela!=="ciclo";
   no("anatomy-legenda").hidden=tela!=="ciclo";
   no("experiencia-observacao").hidden=true;
@@ -349,8 +375,49 @@ function cancelarTransicao() {
   limpezaTransicao?.();
   limpezaTransicao=null;
 }
+function animarTravessia(entrando) {
+  const curva="cubic-bezier(.36,.04,.18,1)";
+  const animar=(elemento,quadros,opcoes)=>elemento.animate(quadros,{easing:curva,fill:"both",...opcoes});
+  document.body.dataset.travessiaMontagem=entrando?"entrada":"retorno";
+  const fundo=animar(cenaEstufa,entrando ? [{scale:1},{scale:1.19}] : [{scale:1.19},{scale:1}],
+    {duration:entrando?860:800});
+  const hudEstufa=santuario.querySelector(".santuario-hud");
+  const hud=animar(hudEstufa,entrando ? [{opacity:1,translate:"0 0"},{opacity:0,translate:"0 7px"}]
+    : [{opacity:0,translate:"0 7px"},{opacity:1,translate:"0 0"}],
+    {duration:entrando?210:300,delay:entrando?0:490});
+  const capa=animar(raiz,entrando ? [{opacity:0},{opacity:.45,offset:.37},{opacity:1}]
+    : [{opacity:1},{opacity:.52,offset:.55},{opacity:0}],{duration:entrando?670:780,delay:entrando?115:0});
+  const enquadramentoEstufa={scale:.94,translate:"9vw 2vh"};
+  const enquadramentoBancada={scale:1,translate:"0 0"};
+  const palcoCam=animar(quadro,entrando ? [enquadramentoEstufa,enquadramentoBancada] : [enquadramentoBancada,enquadramentoEstufa],
+    {duration:entrando?865:780});
+  const controles=animar(raiz.querySelector(".experiencia-base"),entrando
+    ? [{opacity:0,transform:"translateY(8px)"},{opacity:1,transform:"translateY(0)"}]
+    : [{opacity:1,transform:"translateY(0)"},{opacity:0,transform:"translateY(6px)"}],
+  {duration:entrando?300:180,delay:entrando?660:0});
+  const editorial=animar(raiz.querySelector(".experiencia-editorial"),entrando
+    ? [{opacity:0,transform:"translateY(10px)"},{opacity:1,transform:"translateY(0)"}]
+    : [{opacity:1},{opacity:0}],{duration:entrando?315:180,delay:entrando?595:0});
+  const navegacao=animar(dockEstufa,entrando ? [{opacity:1},{opacity:0}] : [{opacity:0},{opacity:1}],
+    {duration:entrando?165:260,delay:entrando?0:530});
+  const limpar=()=>{
+    [fundo,hud,capa,palcoCam,controles,editorial,navegacao].forEach(animacao=>animacao.cancel());
+    delete document.body.dataset.travessiaMontagem;
+  };
+  limpezaTransicao=limpar;
+  return Promise.allSettled([fundo.finished,capa.finished,palcoCam.finished,controles.finished,editorial.finished]);
+}
+
+function focoDaBoia(elemento) {
+  const ponto=elemento?.querySelector('[data-peca="boia"]')?.getBoundingClientRect();
+  if(!ponto?.width) return "50% 50%";
+  const base=elemento.getBoundingClientRect();
+  return `${ponto.left+ponto.width/2-base.left}px ${ponto.top+ponto.height/2-base.top}px`;
+}
+
 function aplicar(img,foto,origem) {
   const { atual }=estado;
+  const revisaoAplicada=estado.revisao;
   limparSelecao();
   if(atual.tela==="santuario") {
     raiz.hidden=true;
@@ -360,6 +427,8 @@ function aplicar(img,foto,origem) {
     document.dispatchEvent(new Event("mudancainspecao"));
     imagem=vista=camada=mapa=null;
     quadro.replaceChildren();
+    raiz.removeAttribute("data-inspection");
+    raiz.removeAttribute("data-gesto-usado");
     arquivos.clear();
     atualizarVisores();
     if(entrada.checkVisibility()) entrada.focus({preventScroll:true});
@@ -389,14 +458,28 @@ function aplicar(img,foto,origem) {
   pan={x:0,y:0};
   atualizarEditorial();
   posicionarImagem();
-  if(podeAnimar() && (anterior || origem.tela!==atual.tela || origem.id!==atual.id)) {
-    const sempre={easing:"cubic-bezier(.22,1,.36,1)",fill:"backwards"};
-    const foto=quadro.animate([{opacity:anterior?0:.55},{opacity:1}],{...sempre,duration:500,delay:115});
+  if(podeAnimar() && entrou) {
+    void animarTravessia(true).then(()=>{if(estado.revisao===revisaoAplicada) cancelarTransicao();});
+  } else if(podeAnimar() && (anterior || origem.tela!==atual.tela || origem.id!==atual.id)) {
+    const entrandoBoia=atual.id==="boia" && origem.tela==="bancada";
+    const voltandoBoia=origem.id==="boia" && atual.tela==="bancada";
+    const foco=entrandoBoia ? focoDaBoia(anterior) : voltandoBoia ? focoDaBoia(quadro) : "50% 50%";
+    const sempre={easing:"cubic-bezier(.34,.08,.21,1)",fill:"both"};
+    const entradaFoto=quadro.animate([
+      {opacity:0,scale:voltandoBoia?1.42:entrandoBoia?.91:.98,transformOrigin:foco},
+      {opacity:1,scale:1,transformOrigin:foco},
+    ],{...sempre,duration:entrandoBoia||voltandoBoia?570:380,delay:entrandoBoia||voltandoBoia?170:30});
     const texto=raiz.querySelector(".experiencia-editorial").animate(
-      [{opacity:0,translate:"0 10px"},{opacity:1,translate:"0 0"}],{...sempre,duration:300,delay:385});
-    const saida=anterior?.animate([{opacity:1},{opacity:0}],{...sempre,delay:115,duration:480,fill:"both"});
-    limpezaTransicao=()=>{foto.cancel();texto.cancel();saida?.cancel();anterior?.remove();};
-    void texto.finished.then(cancelarTransicao,()=>{});
+      [{opacity:0,translate:"0 9px"},{opacity:1,translate:"0 0"}],{...sempre,duration:280,delay:410});
+    const saida=anterior?.animate([
+      {opacity:1,scale:1,transformOrigin:foco},
+      {opacity:1,offset:.36},
+      {opacity:0,scale:entrandoBoia?1.47:voltandoBoia?.91:1.02,transformOrigin:foco},
+    ],{...sempre,duration:entrandoBoia||voltandoBoia?690:420});
+    limpezaTransicao=()=>{entradaFoto.cancel();texto.cancel();saida?.cancel();anterior?.remove();};
+    void Promise.allSettled([entradaFoto.finished,texto.finished,saida?.finished]).then(()=>{
+      if(estado.revisao===revisaoAplicada) cancelarTransicao();
+    });
   }
   const alvo=atual.tela==="bancada" && origem.tela==="peca" &&
     mapa?.querySelector(`[data-peca="${atual.selecionado}"]`);
@@ -425,18 +508,29 @@ async function mover(evento) {
     }
     return;
   }
-  const revisao=estado.revisao, alvo=estado.destino.atual, foto=recursoDaVista(alvo);
+  const revisao=estado.revisao, alvo=estado.destino.atual, foto=recursoInspection(alvo);
   entrada.setAttribute("aria-busy","true");
   try {
     if(alvo.tela!=="santuario" && !foto) throw Error("Vista indisponível");
+    if(evento.tipo==="explorar") somDaMontagem("entrada");
     const img=foto ? await decodificar(foto) : null;
     if(estado.revisao!==revisao) return;
+    if(alvo.tela==="santuario") {
+      somDaMontagem("saida");
+      await fotoEstufa.decode().catch(()=>{});
+      if(estado.revisao!==revisao) return;
+      if(podeAnimar()) await animarTravessia(false);
+      if(estado.revisao!==revisao) return;
+    }
     estado=mudarExperiencia(estado,{tipo:"pronto",revisao});
     aplicar(img,foto,origem);
-    const som={explorar:"entrada",inspecionar:"peca",capitulo:"troca",vista:"vista",geral:"retorno",ciclo:"troca",conclusao:"troca"};
+    if(alvo.tela==="santuario") cancelarTransicao();
+    const som={inspecionar:"peca",capitulo:"troca",vista:"vista",geral:"retorno",ciclo:"troca",conclusao:"troca"};
     if(som[evento.tipo] && (origem.tela!==alvo.tela || origem.id!==alvo.id || origem.vista!==alvo.vista)) somDaMontagem(som[evento.tipo]);
     escrever("experiencia-status","");
-    const proximo=alvo.tela==="peca" && recursoDaVista({tela:"peca",id:capituloVizinho(alvo.id,1),vista:0});
+    const proximo=alvo.tela==="bancada" ? recursoInspection({tela:"peca",id:"boia",vista:0})
+      : alvo.id==="boia" ? recursoInspection({...alvo,vista:alvo.vista===0?1:0})
+      : alvo.tela==="peca" && recursoDaVista({tela:"peca",id:capituloVizinho(alvo.id,1),vista:0});
     if(proximo) preCarga=requestIdleCallback(()=>void decodificar(proximo).catch(()=>{}));
   } catch {
     if(estado.revisao!==revisao) return;
@@ -452,12 +546,22 @@ function zoom(fator,x=palco.getBoundingClientRect().x+palco.clientWidth/2,y=palc
   const nova=mudarExperiencia(estado,{tipo:"zoom",fator});
   if(nova.atual.zoom===antiga) return;
   estado=nova;
+  raiz.dataset.gestoUsado="";
+  no("inspection-gestos").hidden=true;
   const escala=estado.atual.zoom/antiga;
   pan.x=(x-caixa.left)*(1-escala)+pan.x*escala;
   pan.y=(y-caixa.top)*(1-escala)+pan.y*escala;
   limparSelecao();
   posicionarImagem();
   somDaMontagem("zoom");
+}
+function trocarPerspectiva(passo) {
+  const { atual, destino }=estado;
+  const quantidade=listaDeVistas(atual).length;
+  if(quantidade<2) return;
+  const anterior=destino?.atual.tela===atual.tela && destino.atual.id===atual.id ? destino.atual.vista : atual.vista;
+  raiz.dataset.gestoUsado="";
+  void mover({tipo:"vista",vista:(anterior+passo+quantidade)%quantidade});
 }
 palco.addEventListener("wheel",evento=>{
   if(evento.ctrlKey || evento.metaKey || !["peca","bancada"].includes(estado.atual.tela)) return;
@@ -484,7 +588,7 @@ for(const tipo of ["pointerup","pointercancel","lostpointercapture"]) palco.addE
 for(const alvo of [entrada,area]) {
   alvo.addEventListener("click",()=>mover({tipo:"explorar"}));
   for(const nome of ["pointerenter","focus"]) alvo.addEventListener(nome,()=>{
-    if(estado.atual.tela==="santuario" && !estado.destino) void decodificar(recursoDaVista({tela:"bancada",vista:0})).catch(()=>{});
+    if(estado.atual.tela==="santuario" && !estado.destino) void decodificar(recursoInspection({tela:"bancada",vista:0})).catch(()=>{});
   });
 }
 for(const peca of capitulos) {
@@ -502,6 +606,7 @@ raiz.addEventListener("click",evento=>{
   const acao=alvo.dataset.anatomy;
   if(acao==="pecas") alternarSeletor();
   else if(acao==="mostrar") hud(true);
+  else if(acao==="vista-anterior" || acao==="vista-proxima") trocarPerspectiva(acao==="vista-anterior"?-1:1);
   else if(acao==="demo" || acao==="real") {
     if(fonte===acao) return;
     fonte=acao; renderizarFluxo(); atualizarVisores(); somDaMontagem("troca");
@@ -511,7 +616,7 @@ raiz.addEventListener("click",evento=>{
   } else {
     apresentacao=null;
     if(acao==="ciclo") {fonte="demo";etapa=0;}
-    void mover({tipo:acao});
+    void mover({tipo:acao==="sair"?"santuario":acao});
   }
 });
 anterior.addEventListener("click",()=>navegar(-1));
@@ -526,7 +631,8 @@ document.addEventListener("keydown",evento=>{
     if(!menu.hidden) fecharSeletor(true);
     else if(raiz.hasAttribute("data-sem-hud")) hud(true);
     else if(apresentacao!==null) {apresentacao=null;void mover({tipo:"geral"});}
-    else void mover({tipo:estado.atual.tela==="bancada"?"sair":"geral"});
+    else if(estado.atual.tela==="bancada" && estado.destino?.atual.tela==="peca") void mover({tipo:"voltar"});
+    else void mover({tipo:estado.atual.tela==="bancada"?"santuario":"geral"});
     return;
   }
   if(evento.target.closest("input,textarea,select,[contenteditable=true]") || !menu.hidden ||
@@ -536,7 +642,9 @@ document.addEventListener("keydown",evento=>{
   if(tecla==="+" || tecla==="-") {evento.preventDefault();zoom(tecla==="+"?1.16:1/1.16);}
   if(tecla==="arrowleft" || tecla==="arrowright") {
     evento.preventDefault();
-    navegar(tecla==="arrowleft"?-1:1);
+    const passo=tecla==="arrowleft"?-1:1;
+    if(estado.atual.tela==="bancada" && apresentacao===null) trocarPerspectiva(passo);
+    else navegar(passo);
   }
 },true);
 document.addEventListener("dadoshortaatualizados",evento=>{

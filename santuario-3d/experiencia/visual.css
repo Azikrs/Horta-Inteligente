@@ -376,3 +376,163 @@ html[data-alto-contraste="true"] .experiencia { --exp-secundario: #eef5ec; --exp
   :is(.anatomy-alvo,.anatomy-agua.anatomy-pulso) { animation: none; }
 }
 html:is([data-movimento-reduzido="true"],[data-animacoes-ativas="false"]) :is(.anatomy-alvo,.anatomy-agua.anatomy-pulso) { animation: none; }
+
+
+/* A prova usa as bordas da janela como limites de câmera. */
+body[data-travessia-montagem] #santuario .santuario-cena { transform-origin: 58% 57%; }
+body[data-travessia-montagem][data-experiencia] nav.dock-principal.lm-vidro {
+  display: grid;
+  z-index: 71;
+  pointer-events: none;
+}
+#experiencia[data-inspection] {
+  inset: 0;
+  overflow: hidden;
+  background: #020403;
+}
+#experiencia[data-inspection] .anatomy-layout { display: block; min-height: 100%; padding: 0; }
+#experiencia[data-inspection] .anatomy-visual, #experiencia[data-inspection] .experiencia-palco {
+  position: absolute;
+  inset: 0;
+}
+#experiencia[data-inspection] .experiencia-palco { height: auto; }
+#experiencia[data-inspection] .experiencia-palco::after {
+  content: "";
+  position: absolute;
+  z-index: 2;
+  inset: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(0deg,#030705df, #050a074e 23%, transparent 47%),
+    radial-gradient(ellipse at 52% 43%, transparent 41%, #01050372 100%);
+}
+#experiencia[data-inspection] .anatomy-alvo { z-index: 5; }
+#experiencia[data-inspection] .anatomy-alvo.lm-vidro {
+  padding: 5px 10px;
+  font-size: .88rem;
+  font-weight: 550;
+  --lm-transmissao: #18231cbf;
+}
+#experiencia[data-inspection] .anatomy-alvo::after {
+  height: 14px;
+  background: linear-gradient(#e2eed4bd,#e2eed426);
+}
+#experiencia[data-inspection] .anatomy-peca:is([data-apontado],:focus-visible) {
+  stroke: transparent;
+  fill: #e7f5c52a;
+}
+#experiencia[data-inspection] .anatomy-peca:focus-visible { stroke: #e8f0d980; stroke-width: 1px; }
+#experiencia[data-inspection] .anatomy-atenuacao { fill: #02060324; }
+#experiencia[data-inspection] .experiencia-editorial {
+  position: absolute;
+  z-index: 4;
+  inset: auto auto clamp(88px,13.1dvh,125px) var(--anatomy-margem);
+  width: min(28vw, 430px);
+  margin: 0;
+  filter: drop-shadow(0 2px 10px #010403d0);
+}
+#experiencia[data-inspection][data-tela="bancada"] .experiencia-editorial {
+  inset-block: calc(var(--exp-topo,72px) + clamp(22px, 6vw, 86px)) auto;
+  width: min(245px, 19vw);
+}
+#experiencia[data-inspection] .experiencia-editorial h2 {
+  margin: 0 0 12px;
+  color: #f3f0e4;
+  font: 540 clamp(31px, 3.35vw, 51px)/1.06 Georgia, serif;
+  letter-spacing: -.027em;
+  text-wrap: pretty;
+}
+#experiencia[data-inspection] #experiencia-descricao {
+  font-size: clamp(16px, 1.3vw, 20px);
+  line-height: 1.48;
+}
+#experiencia[data-inspection] .anatomy-resumo { margin-top: 12px; font-size: .83rem; }
+#experiencia[data-inspection] .experiencia-observacao { margin-top: 13px; padding-top: 8px; }
+#experiencia[data-inspection] .experiencia-observacao strong { font-size: .8rem; }
+#experiencia[data-inspection]:not([data-apresentacao]) .anatomy-navegador { display: none; }
+.inspection-vista.lm-vidro, .inspection-gestos {
+  position: absolute;
+  z-index: 4;
+  right: clamp(20px,4.4vw,70px);
+}
+.inspection-vista.lm-vidro {
+  bottom: max(25px,env(safe-area-inset-bottom));
+  display: flex;
+  align-items: center;
+  border-radius: 21px;
+  padding: 3px;
+  gap: 3px;
+  --lm-transmissao: #202c24ac;
+}
+.inspection-vista button { min-height: 34px; min-width: 36px; padding: 0 8px; font-size: 1.3rem; border-radius: 17px; }
+.inspection-vista span { min-width: 82px; padding-inline: 2px; font-size: .77rem; color: var(--exp-secundario); text-align: center; }
+.inspection-gestos {
+  bottom: 76px;
+  margin: 0;
+  max-width: 21ch;
+  text-align: right;
+  color: var(--exp-secundario);
+  font-size: .72rem;
+  line-height: 1.32;
+}
+#experiencia .experiencia-doca button svg { display: none; }
+#experiencia[data-inspection] .experiencia-doca button svg {
+  display: block;
+  width: 19px;
+  height: 19px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.45;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  scale: var(--anatomy-magnetismo,1);
+}
+html body[data-edicao="living"] #experiencia[data-inspection] .experiencia-doca button {
+  display: grid;
+  place-items: center;
+  min-width: 43px;
+  padding-inline: 10px;
+}
+#experiencia[data-inspection] .experiencia-doca button:not(#experiencia-voltar) > span {
+  position: absolute;
+  pointer-events: none;
+  left: 50%;
+  bottom: calc(100% + 10px);
+  translate: -50% 3px;
+  opacity: 0;
+  padding: 5px 9px;
+  background: #1d2b22ee;
+  border: 1px solid #e4eee72b;
+  border-radius: 13px;
+  font-size: .76rem;
+  transition: opacity 140ms, translate 140ms;
+  scale: none;
+}
+#experiencia[data-inspection] .experiencia-doca button:is(:hover,:focus-visible) > svg + span {
+  opacity: 1;
+  translate: -50% 0;
+}
+#experiencia[data-inspection][data-sem-hud] :is(.inspection-vista,.inspection-gestos) { visibility: hidden; }
+html[data-textos-aumentados="true"] #experiencia[data-inspection] #experiencia-descricao { font-size: clamp(18px,1.6vw,22px); }
+@media (min-width: 901px) {
+  #experiencia[data-inspection] .experiencia-editorial { width: min(30vw, 425px); }
+}
+@media (max-width: 760px), (max-height: 490px) {
+  #experiencia[data-inspection] { inset-block-start: var(--exp-topo,72px); overflow: hidden auto; }
+  #experiencia[data-inspection] .anatomy-layout {
+    display: flex;
+    flex-direction: column-reverse;
+    padding: 2px clamp(12px,4vw,30px) 93px;
+  }
+  #experiencia[data-inspection] .anatomy-visual { position: relative; inset: auto; min-width: 0; overflow: clip; }
+  #experiencia[data-inspection] .experiencia-palco { position: relative; height: clamp(220px,57vw,405px); }
+  #experiencia[data-inspection] .experiencia-editorial,
+  #experiencia[data-inspection][data-tela="bancada"] .experiencia-editorial {
+    position: relative;
+    inset: auto;
+    width: auto;
+    margin: 15px 0 0;
+  }
+  .inspection-vista.lm-vidro { position: relative; inset: auto; width: max-content; margin: 4px 0 0 auto; }
+  .inspection-gestos { position: static; max-width: none; margin-top: 5px; }
+}

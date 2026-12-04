@@ -78,6 +78,17 @@ test("Esc e saídas invalidam carregamentos atrasados, e falhar conserva a vista
   assert.equal(mudar(saida,{tipo:"pronto",revisao:nova.revisao}),saida);
 });
 
+test("o retorno cinematográfico mantém a bancada montada até seu término", async () => {
+  const { iniciarExperiencia, mudarExperiencia:mudar } = await modulo();
+  let estado=mudar(iniciarExperiencia(),{tipo:"explorar"});
+  estado=mudar(estado,{tipo:"pronto",revisao:estado.revisao});
+  const retorno=mudar(estado,{tipo:"santuario"});
+  assert.equal(retorno.atual.tela,"bancada");
+  assert.equal(retorno.destino.atual.tela,"santuario");
+  assert.equal(mudar(retorno,{tipo:"santuario"}),retorno);
+  assert.equal(mudar(retorno,{tipo:"pronto",revisao:retorno.revisao}).atual.tela,"santuario");
+});
+
 test("a órbita só recua após uma janela ativa lenta e ignora os intervalos parados", async () => {
   const { vigiarOrbita } = await import("../santuario-3d/experiencia/ritmo.js");
   const observar=vigiarOrbita();

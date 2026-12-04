@@ -48,6 +48,7 @@ const arquivosObrigatorios = [
   "santuario-3d/experiencia/visor-estufa.js",
   "santuario-3d/experiencia/conteudo.js",
   "santuario-3d/experiencia/flow.js",
+  ...["bancada","boia-0","boia-1"].map(vista=>`recursos/apresentacao/inspection-${vista}.webp`),
   "santuario-3d/experiencia/interface.js",
   "santuario-3d/experiencia/visual.css",
   "santuario-3d/experiencia/ritmo.js",

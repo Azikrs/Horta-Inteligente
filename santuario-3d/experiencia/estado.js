@@ -29,6 +29,8 @@ export function mudarExperiencia(estado, evento) {
     }
     case "geral":
       return preparar(estado,atual.tela==="bancada" ? atual : retorno ?? { tela:"bancada", vista:0, selecionado:null, zoom:1 },null);
+    case "santuario":
+      return atual.tela!=="santuario" && destino?.atual.tela!=="santuario" ? preparar(estado,origem,null) : estado;
     case "ciclo":
     case "conclusao":
       return preparar(estado,{ tela:evento.tipo, vista:0, zoom:1 },atual.tela==="bancada" ? atual : retorno);

@@ -682,6 +682,12 @@
             <span class="anatomy-alvo lm-vidro" id="anatomy-alvo" aria-hidden="true" hidden></span>
           </div>
           <div class="anatomy-vistas" id="anatomy-vistas" aria-label="Perspectivas"></div>
+          <div class="inspection-vista lm-vidro" id="inspection-vista" aria-label="Perspectiva da peça" hidden>
+            <button type="button" data-anatomy="vista-anterior" aria-label="Vista anterior" title="Vista anterior">‹</button>
+            <span id="inspection-vista-atual" aria-live="polite"></span>
+            <button type="button" data-anatomy="vista-proxima" aria-label="Próxima vista" title="Próxima vista">›</button>
+          </div>
+          <p class="inspection-gestos" id="inspection-gestos" hidden>Role para aproximar · Clique duas vezes para restaurar</p>
           <div class="anatomy-legenda" id="anatomy-legenda" hidden>
             <span><i class="anatomy-chave-sinal"></i>Sinal elétrico</span>
             <span><i></i>Caminho da água</span>
@@ -699,10 +705,10 @@
         <nav class="experiencia-doca lm-vidro" aria-label="Controles da montagem">
           <span class="anatomy-lente" aria-hidden="true"></span>
           <button id="experiencia-voltar" type="button" data-anatomy="sair" aria-label="Voltar ao Santuário" title="Voltar ao Santuário"><span aria-hidden="true">←</span></button>
-          <button type="button" data-anatomy="geral"><span>Visão geral</span></button>
-          <button id="experiencia-componentes" type="button" data-anatomy="pecas" aria-expanded="false" aria-controls="experiencia-menu"><span>Peças</span></button>
-          <button type="button" data-anatomy="ciclo"><span>Ciclo</span></button>
-          <button type="button" data-anatomy="apresentar" aria-pressed="false"><span>Apresentar</span></button>
+          <button type="button" data-anatomy="geral" aria-label="Visão geral"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M7 14l3-3 3 3 3-3 2 2"/></svg><span>Visão geral</span></button>
+          <button id="experiencia-componentes" type="button" data-anatomy="pecas" aria-label="Peças" aria-expanded="false" aria-controls="experiencia-menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9L12 3Zm-8 4.5 8 4.5 8-4.5M12 12v9"/></svg><span>Peças</span></button>
+          <button type="button" data-anatomy="ciclo" aria-label="Ciclo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 9a8 8 0 0 0-13-4L4 8m0-5v5h5m-5 7a8 8 0 0 0 13 4l3-3m0 5v-5h-5"/></svg><span>Ciclo</span></button>
+          <button type="button" data-anatomy="apresentar" aria-label="Apresentar" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8m-4-4v4m-2-13 5 3-5 3Z"/></svg><span>Apresentar</span></button>
         </nav>
       </div>
       <button id="experiencia-mostrar" data-anatomy="mostrar" type="button" hidden>Mostrar interface</button>
