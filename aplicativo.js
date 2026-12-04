@@ -439,6 +439,9 @@ function criarJanelaPrincipal() {
     }
   });
 
+  // O nome comercial tem acento. Cabeçalhos HTTP do protocolo local usam ASCII.
+  const agente = janelaPrincipal.webContents.getUserAgent().replace(/[^\x20-\x7e]/g, "");
+  janelaPrincipal.webContents.setUserAgent(agente);
   janelaPrincipal.loadURL(URL_PRINCIPAL);
 
   // Evita exibir um quadro vazio enquanto o HTML e os estilos estão carregando.
