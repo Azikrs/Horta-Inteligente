@@ -62,6 +62,7 @@ sincronizarCenario();
 const reduzido=matchMedia("(prefers-reduced-motion: reduce)");
 const descricaoMontagem=no("experiencia-descricao").textContent;
 const arquivos=new Map();
+const animacoesDissolucao=[];
 let estado=iniciarExperiencia(), dados={}, imagem, vista, preCarga, camada, animacao, acionadorMenu, sobrePeca;
 
 function escrever(id,valor) { const el=no(id); if(el.textContent!==valor) el.textContent=valor; }
@@ -284,6 +285,7 @@ function aplicar(img, novaVista, origem) {
 function cancelarAnimacao() {
   animacao?.cancel();
   animacao=null;
+  for(const efeito of animacoesDissolucao.splice(0)) efeito.cancel();
   camada?.remove();
   camada=null;
   document.body.removeAttribute("data-exp-troca");
@@ -294,18 +296,34 @@ function animarCamada(de, para, duracao) {
   return animacao.finished.catch(()=>{});
 }
 function dissolverMontagem(entrada) {
-  animacao=raiz.animate(entrada ? [{opacity:0},{opacity:1}] : [{opacity:1},{opacity:0}],
-    {duration:440,easing:"cubic-bezier(.42,0,.24,1)",fill:"both"});
+  const inicio=document.timeline.currentTime;
+  const duracao=480;
+  const fluxo=entrada ? [{opacity:0},{opacity:1}] : [{opacity:1},{opacity:0}];
+  const cena={duration:duracao,easing:"cubic-bezier(.42,0,.24,1)",fill:"both"};
+  animacao=raiz.animate(fluxo,cena);
+  const opacidadeMontagem=entrada ? [{opacity:0},{opacity:0,offset:.45},{opacity:1}]
+    : [{opacity:1},{opacity:0,offset:.36},{opacity:0}];
+  const opacidadeSantuario=entrada ? [{opacity:1},{opacity:0,offset:.36},{opacity:0}]
+    : [{opacity:0},{opacity:0,offset:.49},{opacity:1}];
+  const detalhes={duration:duracao,easing:"cubic-bezier(.16,1,.3,1)",fill:"both"};
+  animacoesDissolucao.push(cabecalho.animate(fluxo,{...cena,pseudoElement:"::before"}),
+    santuario.querySelector(".santuario-hud").animate(opacidadeSantuario,detalhes));
+  for (const parte of raiz.querySelectorAll(".experiencia-editorial,.experiencia-base,.experiencia-marcadores")) {
+    animacoesDissolucao.push(parte.animate(opacidadeMontagem,detalhes));
+  }
+  if (inicio!==null) {
+    animacao.startTime=inicio;
+    for(const efeito of animacoesDissolucao) efeito.startTime=inicio;
+  }
   return animacao.finished.catch(()=>{});
 }
-function prepararTransicao(alvo) {
+function prepararTransicao() {
   camada=document.createElement("div");
   camada.className="experiencia-transicao";
   camada.setAttribute("aria-hidden","true");
   camada.style.setProperty("--exp-topo",Math.max(0,cabecalho.getBoundingClientRect().bottom)+"px");
   document.body.append(camada);
-  document.body.dataset.expTroca=estado.atual.tela==="santuario" ? "entrada"
-    : alvo.tela==="santuario" ? "saida" : "vista";
+  document.body.dataset.expTroca="vista";
 }
 function somDaMontagem(acao) {
   document.dispatchEvent(new CustomEvent("eventohorta",{detail:{tipo:"montagem",acao}}));
@@ -349,7 +367,7 @@ async function mover(evento) {
       if(!manter()) return;
       await dissolverMontagem(false);
     } else if(animar && !entrando) {
-      prepararTransicao(alvo);
+      prepararTransicao();
       await animarCamada(0,1,110);
     }
     if(!manter()) return;

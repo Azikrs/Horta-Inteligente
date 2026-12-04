@@ -78,9 +78,8 @@ html body[data-edicao="living"][data-pagina-ativa="santuario"] .painel-aplicacao
   pointer-events: none;
   background: #000;
   opacity: 0;
-  transition: opacity var(--lm-lente-tempo) var(--lm-ease);
 }
-html body[data-edicao="living"]:is([data-experiencia],[data-exp-troca="entrada"]) .painel-aplicacao > .cabecalho-aplicacao::before {
+html body[data-edicao="living"][data-experiencia] .painel-aplicacao > .cabecalho-aplicacao::before {
   opacity: 1;
 }
 html body[data-edicao="living"] .cabecalho-aplicacao .cabecalho-conteudo {

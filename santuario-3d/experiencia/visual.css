@@ -1,7 +1,6 @@
 .experiencia[hidden], .experiencia [hidden] { display:none !important; }
 :root:has(body[data-experiencia]), body[data-experiencia] { overflow:hidden; }
 body[data-experiencia] .painel-aplicacao > .cabecalho-aplicacao {
-  background:#000;
   border:0;
 }
 body[data-experiencia] .cabecalho-aplicacao .navegacao-principal,
@@ -67,6 +66,7 @@ body[data-painel-santuario="true"] #estado-cabecalho .ponto-estado { transition:
 #santuario :is(.santuario-marcadores,.santuario-ferramentas,#santuario-diagnostico,#santuario-contemplar) { display:none; }
 #santuario .santuario-intro p { max-width:29ch; }
 #santuario-titulo:focus { outline:none; }
+body[data-experiencia] #santuario .santuario-hud { opacity:0; }
 body[data-experiencia] #santuario .santuario-luz,
 body[data-experiencia] #santuario .santuario-agua::before,
 body[data-experiencia] #santuario .san-folhagem::before { animation-play-state:paused; }
