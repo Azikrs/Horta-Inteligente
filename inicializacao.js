@@ -10,14 +10,19 @@
   const estado = document.querySelector("#estado-inicializacao");
   const descricao = document.querySelector("#descricao-inicializacao");
   const configuracoes = escopo.HortaInteligente?.configuracoes;
+  const validadeMs = escopo.HortaInteligente.telemetriaV5.validadeMs;
   const preferenciaMovimento = escopo.matchMedia("(prefers-reduced-motion: reduce)");
   let essencialPronto = false;
-  let telemetriaValida = false;
+  let ultimaLeituraEm = null;
   let demonstracao = false;
   let saindo = false;
   let introducaoTerminou = false;
   let comecou = false;
   let pediuEntrada = false;
+
+  function temTelemetriaRecente() {
+    return ultimaLeituraEm !== null && Date.now() - ultimaLeituraEm < validadeMs;
+  }
 
   function movimentoReduzido() {
     const { movimentoReduzido, animacoesAtivas } = document.documentElement.dataset;
@@ -26,6 +31,10 @@
 
   function atualizarOpcoes() {
     if (!saindo) {
+      const telemetriaValida = temTelemetriaRecente();
+      if (!telemetriaValida && ultimaLeituraEm !== null) {
+        informarIndisponibilidade("Dados desatualizados", "A busca continua automaticamente.");
+      }
       opcoes.hidden = !essencialPronto;
       continuar.disabled = telemetriaValida || pediuEntrada;
       opcoes.dataset.conectado = String(telemetriaValida);
@@ -41,12 +50,14 @@
     document.body.classList.add("painel-visivel");
     const titulo = document.querySelector("#santuario-titulo");
     titulo?.focus({ preventScroll: true });
-    void escopo.HortaInteligente?.estacao?.retomarMusicaAposOrigin().catch(() => {});
   }
 
   function concluirIntroducao() {
     if (introducaoTerminou) return;
     introducaoTerminou = true;
+    const horta = escopo.HortaInteligente;
+    horta.sons?.prepararSalaMusicalDaOrigin();
+    void horta.estacao?.retomarMusicaAposOrigin().catch(() => {});
     tentarEntradaAutomatica();
   }
 
@@ -75,14 +86,16 @@
 
   function tentarEntradaAutomatica() {
     atualizarOpcoes();
-    if (telemetriaValida || pediuEntrada) entrar();
+    if (temTelemetriaRecente() || pediuEntrada) entrar();
   }
 
   function iniciarMarca() {
     if (comecou) return;
     comecou = true;
     tela.classList.add("origin-reproduzindo");
-    escopo.HortaInteligente?.sons?.iniciarAmbienteDaOrigin();
+    Promise.resolve(configuracoes?.pronto).catch(() => {}).then(() => {
+      if (!saindo) escopo.HortaInteligente?.sons?.iniciarAmbienteDaOrigin();
+    });
     escopo.setTimeout(concluirIntroducao, 4800);
   }
 
@@ -94,18 +107,14 @@
       tela.setAttribute("aria-busy", "false");
       tentarEntradaAutomatica();
     };
-    if (cena?.decode) cena.decode().then(liberar, liberar);
-    else liberar();
+    if (cena?.decode || configuracoes?.pronto) {
+      Promise.allSettled([cena?.decode?.(), configuracoes?.pronto]).then(liberar);
+    } else liberar();
 
     function comJanelaVisivel() {
       if (document.visibilityState === "hidden") return;
       document.removeEventListener?.("visibilitychange", comJanelaVisivel);
-      const limite = escopo.setTimeout(iniciarMarca, 700);
-      Promise.resolve(configuracoes?.pronto).then(() => {
-        if (comecou) return;
-        escopo.clearTimeout(limite);
-        iniciarMarca();
-      }, () => iniciarMarca());
+      iniciarMarca();
     }
     if (document.visibilityState === "hidden") {
       document.addEventListener("visibilitychange", comJanelaVisivel);
@@ -128,6 +137,12 @@
   });
 
   const horta = escopo.HortaInteligente ?? {};
+  function informarIndisponibilidade(titulo, mensagem) {
+    ultimaLeituraEm = null;
+    estado.textContent = titulo;
+    descricao.textContent = mensagem;
+  }
+
   horta.inicializacao = Object.freeze({
     configurarFonte(fonte) {
       demonstracao = (fonte?.tipoFonte ?? fonte?.tipo) === "simulador";
@@ -137,29 +152,36 @@
         continuar.textContent = "Continuar para o Santuário";
       }
     },
-    confirmarPrimeiraLeitura() {
-      telemetriaValida = true;
+    informarLeituraValida(versao, recebidoEm) {
+      if (saindo || Date.now() - recebidoEm >= validadeMs) return;
+      if (!demonstracao && versao !== "V6") {
+        informarIndisponibilidade("Telemetria V5 recebida", "A entrada automática requer o Arduino com firmware V6.");
+        atualizarOpcoes();
+        return;
+      }
+      ultimaLeituraEm = recebidoEm;
       estado.textContent = demonstracao ? "Demonstração ativa" : "Arduino conectado";
       descricao.textContent = demonstracao ? "Dados simulados recebidos." : "Telemetria recebida.";
       tentarEntradaAutomatica();
     },
     informarEstadoDaFonte(dados) {
-      telemetriaValida = false;
+      if (saindo) return;
       const titulos = {
         sincronizando: "Aguardando telemetria",
         "sem-telemetria": "Sem telemetria válida",
         "acesso-porta": "Porta ocupada ou acesso negado",
         incompativel: "Protocolo incompatível",
         erro: "Falha de comunicação",
+        desatualizado: "Dados desatualizados",
+        desconectado: "Conexão interrompida",
       };
-      estado.textContent = demonstracao ? "Demonstração" : titulos[dados?.estado] ?? "Procurando Arduino";
-      descricao.textContent = dados?.mensagem || "A busca continuará no Santuário.";
+      informarIndisponibilidade(demonstracao ? "Demonstração" : titulos[dados?.estado] ?? "Procurando Arduino",
+        dados?.mensagem || "A busca continuará no Santuário.");
       atualizarOpcoes();
     },
     informarFalha(mensagem) {
-      telemetriaValida = false;
-      estado.textContent = "Falha de comunicação";
-      descricao.textContent = mensagem;
+      if (saindo) return;
+      informarIndisponibilidade("Falha de comunicação", mensagem);
       atualizarOpcoes();
     },
     estaConcluida: () => saindo,

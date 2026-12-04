@@ -225,6 +225,7 @@
     const instante = Date.parse(dados.ultimaAtualizacao);
     if (!Number.isFinite(instante)) return false;
     const recebidoEm = Math.min(instante, Date.now());
+    if (Date.now() - recebidoEm >= validadeMs) return false;
     const anterior = ultimo;
     const mesmaOrigem = anterior && anterior.versao === dados.versao && dados.estadoArduino.porta === anterior.estadoArduino.porta;
     const continua = haviaTelemetria && mesmaOrigem && recebidoEm - anterior.recebidoEm < validadeMs;
@@ -250,8 +251,8 @@
         emitir("atuador", { alvo: "bomba", ligado: dados.bombaLigada });
       }
     }
+    horta.inicializacao?.informarLeituraValida(dados.versao, recebidoEm);
     if (!continua) {
-      horta.inicializacao?.confirmarPrimeiraLeitura();
       emitir("conexao", { estado: "conectado" });
     }
     haviaTelemetria = true;

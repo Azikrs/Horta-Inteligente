@@ -4,8 +4,8 @@ const assert = require("node:assert/strict");
 const { EventEmitter } = require("node:events");
 const { setTimeout: esperar } = require("node:timers/promises");
 const { criarServicoSerial } = require("../serial-arduino");
-const { linhaV5 } = require("./fixture-v5");
-const mensagem = Buffer.from(linhaV5() + "\r\n");
+const { linhaV6 } = require("./fixture-v6");
+const mensagem = Buffer.from(linhaV6() + "\r\n");
 const usb = (path, extras = {}) => ({ path, vendorId: "1234", ...extras });
 
 async function aguardar(condicao) {
@@ -41,6 +41,18 @@ test("encontra Arduino fora da COM7 e ignora portas internas e Bluetooth", async
   await aguardar(() => teste.leituras().length === 1);
   assert.deepEqual(teste.portas.map(p => p.path), ["COM12"]);
   assert.equal(teste.leituras()[0].dados.estadoArduino.porta, "COM12");
+});
+
+test("telemetria V6 recebida antes do callback de abertura não volta para sincronização", async t => {
+  const teste = preparar(t, {
+    listar: async () => [usb("COM12")],
+    aoAbrir: (porta, concluir) => { porta.enviar(); concluir(); },
+  });
+  teste.servico.iniciar();
+  await aguardar(() => teste.leituras().length === 1);
+  assert.equal(teste.leituras()[0].dados.versao, "V6");
+  assert.deepEqual(teste.eventos.filter(e => e.tipo === "estado").map(e => e.dados.estado).slice(-2),
+    ["abrindo", "conectado"]);
 });
 
 test("ignora porta ocupada e dispositivo com mensagens de outro protocolo", async t => {

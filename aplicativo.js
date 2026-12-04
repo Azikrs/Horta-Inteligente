@@ -327,7 +327,7 @@ async function concluirEncerramentoSeguro() {
   if (janelaPrincipal && !janelaPrincipal.isDestroyed()) janelaPrincipal.close();
 }
 
-function registrarComunicacaoInterna() {
+function registrarComunicacaoInterna(configuracoesProntas, bibliotecaPronta) {
   registrarManipuladorSeguro("serial:iniciar", () => servicoSerial.iniciar());
   registrarManipuladorSeguro("serial:diagnostico", () => ({
     ...servicoSerial.diagnostico(), aplicativo: app.getVersion(), commit: commitBuild,
@@ -339,7 +339,10 @@ function registrarComunicacaoInterna() {
     }
     await servicoSerial.selecionarPorta(porta);
   });
-  registrarManipuladorSeguro("configuracoes:carregar", () => servicoConfiguracoes.carregar());
+  registrarManipuladorSeguro("configuracoes:carregar", async () => {
+    await configuracoesProntas;
+    return servicoConfiguracoes.carregar();
+  });
   registrarManipuladorSeguro("configuracoes:salvar", (estadoCompleto) => {
     if (!estadoCompleto || typeof estadoCompleto !== "object" || Array.isArray(estadoCompleto)) {
       throw new TypeError("Estado de configurações inválido.");
@@ -347,13 +350,21 @@ function registrarComunicacaoInterna() {
     return servicoConfiguracoes.salvarDoRenderer(estadoCompleto);
   });
 
-  registrarManipuladorSeguro("biblioteca:escolher-pasta", () =>
-    servicoBiblioteca.escolherPasta(janelaPrincipal),
-  );
-  registrarManipuladorSeguro("biblioteca:obter", () => servicoBiblioteca.obter());
-  registrarManipuladorSeguro("biblioteca:reescanear", () => servicoBiblioteca.reescanear());
+  registrarManipuladorSeguro("biblioteca:escolher-pasta", async () => {
+    await bibliotecaPronta;
+    return servicoBiblioteca.escolherPasta(janelaPrincipal);
+  });
+  registrarManipuladorSeguro("biblioteca:obter", async () => {
+    await bibliotecaPronta;
+    return servicoBiblioteca.obter();
+  });
+  registrarManipuladorSeguro("biblioteca:reescanear", async () => {
+    await bibliotecaPronta;
+    return servicoBiblioteca.reescanear();
+  });
 
   registrarManipuladorSeguro("sistema:obter-informacoes", async () => {
+    await bibliotecaPronta;
     const biblioteca = await servicoBiblioteca.obter();
     return {
       versao: app.getVersion(),
@@ -458,7 +469,7 @@ function criarJanelaPrincipal() {
   });
 }
 
-async function prepararServicos() {
+function prepararServicos() {
   servicoSerial = criarServicoSerial({
     publicar: (evento) => {
       if (janelaPrincipal && !janelaPrincipal.isDestroyed()) {
@@ -468,17 +479,21 @@ async function prepararServicos() {
   });
   const diretorioDados = app.getPath("userData");
   servicoConfiguracoes = criarServicoConfiguracoes(diretorioDados);
-  await servicoConfiguracoes.inicializar();
 
   servicoBiblioteca = criarServicoBiblioteca({
     diretorioDados,
     servicoConfiguracoes,
     notificarProgresso: publicarProgressoBiblioteca,
   });
-  await servicoBiblioteca.inicializar();
+  const configuracoesProntas = servicoConfiguracoes.inicializar().catch(erro => {
+    console.warn("Não foi possível restaurar as configurações na abertura.", erro);
+  });
+  const bibliotecaPronta = configuracoesProntas
+    .then(() => servicoBiblioteca.inicializar())
+    .catch(erro => console.warn("Não foi possível restaurar a biblioteca na abertura.", erro));
 
   registrarProtocoloLocal();
-  registrarComunicacaoInterna();
+  registrarComunicacaoInterna(configuracoesProntas, bibliotecaPronta);
   aplicarRestricoesDaSessao();
 }
 
@@ -492,8 +507,8 @@ function iniciarAplicativo() {
   });
 
   app.whenReady()
-    .then(async () => {
-      await prepararServicos();
+    .then(() => {
+      prepararServicos();
       criarJanelaPrincipal();
 
       app.on("activate", () => {

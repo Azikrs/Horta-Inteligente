@@ -412,3 +412,10 @@ O portátil publicado é a candidata `v1.2.0-beta.2`, com runtime `1f748e7`. Os 
 
 - “Olá” e “seja bem-vindo ao” sobem e desaparecem em sequência antes da marca Éden. A chegada pode começar após 6,42 s. O SFX saiu da abertura.
 - A faixa selecionada da Estação começa durante a abertura, inicialmente com passa-baixas a 420 Hz. A frequência de corte sobe até o limite audível do grafo, e o ganho converge ao volume configurado. A chegada mantém a faixa na mesma sessão.
+
+## Origin — Seamless Arrival
+
+- Base visual aprovada em `3d9144d`, na branch `eden-origin-opening-type`. A abertura restaurada usa a ambientação do Santuário durante a marca. A janela abre enquanto as configurações e o índice musical são restaurados. A busca Serial e a decodificação do cenário acontecem durante a Origin.
+- A entrada automática em modo Arduino exige telemetria V6 recebida nos últimos 3 segundos. A entrada manual mantém a busca ativa. As duas usam a transição existente. A faixa selecionada, quando habilitada, começa ao fim da introdução com fade de aproximadamente 650 ms e pode tocar durante a espera.
+- `npm.cmd test`: 72 testes passaram. No Electron com Serial simulado, confirmei V6 presente desde a abertura, V6 chegando durante a abertura e entrada manual com V6 posterior. No último caso, o tempo da faixa avançou antes do clique e continuou após a entrada e a conexão.
+- Próxima ação: validar com a placa V6, inclusive reconexão em outra USB e recuperação após fechar o Monitor Serial. Nenhum pacote Windows gerado nesta etapa.

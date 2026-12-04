@@ -250,7 +250,7 @@ function criarServicoSerial({
                 : `Não foi possível abrir ${caminho}. Confira a conexão USB e a porta selecionada.`, caminho);
             concluir();
           } else if (!ativo || fechamentoSolicitado) fechar();
-          else {
+          else if (!recebendo) {
             informar("sincronizando", `Porta ${caminho} aberta. Aguardando o Arduino iniciar e enviar telemetria.`, caminho);
             armarLimites();
           }

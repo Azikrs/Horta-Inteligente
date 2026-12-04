@@ -8,8 +8,9 @@ const vm = require("node:vm");
 const { interpretarLinhaArduino } = require("../serial-arduino");
 const { validar } = require("../telemetria-v5");
 const { fases, linhaV5 } = require("./fixture-v5");
+const { linhaV6 } = require("./fixture-v6");
 
-function preparar({ demo = false, restaurarPonte = false, aoIniciarMusica } = {}) {
+function preparar({ demo = false, restaurarPonte = false, aoIniciarMusica, configuracoesProntas } = {}) {
   const eventos = [], quadros = [], temporizadores = new Map(), intervalos = new Map(), nos = new Map();
   let agora = 1800000000000;
   let id = 0;
@@ -68,11 +69,12 @@ function preparar({ demo = false, restaurarPonte = false, aoIniciarMusica } = {}
     },
   } };
   escopo.window = escopo;
-  if (aoIniciarMusica) {
-    escopo.HortaInteligente = {
+  escopo.HortaInteligente = {
+    ...(aoIniciarMusica && {
       estacao: { retomarMusicaAposOrigin: async () => aoIniciarMusica() },
-    };
-  }
+    }),
+    ...(configuracoesProntas && { configuracoes: { pronto: configuracoesProntas } }),
+  };
   const contexto = vm.createContext(escopo);
   for (const js of ["telemetria-v5", "simulador", "fonte-serial", "inicializacao", "principal"]) {
     vm.runInContext(fs.readFileSync(path.join(__dirname, "..", js + ".js"), "utf8"), contexto, { filename: js + ".js" });
@@ -93,6 +95,10 @@ function preparar({ demo = false, restaurarPonte = false, aoIniciarMusica } = {}
     ler(fase = "NORMAL", campos) {
       const dados = interpretarLinhaArduino(linhaV5(fase, campos), "COM17");
       publicar({ tipo: "leitura", dados: { ...dados, ultimaAtualizacao: new Date(agora).toISOString() } });
+    },
+    lerV6(idade = 0) {
+      const dados = interpretarLinhaArduino(linhaV6(), "COM17");
+      publicar({ tipo: "leitura", dados: { ...dados, ultimaAtualizacao: new Date(agora - idade).toISOString() } });
     },
     estado: estado => publicar({ tipo: "estado", dados: { estado, porta: "COM17", mensagem: estado } }),
     trocarFonte(tipo) {
@@ -164,6 +170,11 @@ test("a abertura automática exige telemetria válida e atual mesmo com a porta 
   assert.equal(p.pronto(), false);
   assert.equal(p.no(".origin-opcoes").hidden, false);
   p.ler();
+  assert.equal(p.pronto(), false);
+  assert.equal(p.no("estado-inicializacao").textContent, "Telemetria V5 recebida");
+  p.lerV6(4800);
+  assert.equal(p.pronto(), false);
+  p.lerV6();
   assert.equal(p.no("estado-inicializacao").textContent, "Arduino conectado");
   assert.equal(p.pronto(), true);
   p.relogio(1250);
@@ -172,7 +183,7 @@ test("a abertura automática exige telemetria válida e atual mesmo com a porta 
 
 test("perder a conexão durante a marca impede a saída automática", async () => {
   const p = preparar();
-  p.ler();
+  p.lerV6();
   p.estado("desconectado");
   await Promise.resolve();
   p.relogio(4800);
@@ -180,19 +191,33 @@ test("perder a conexão durante a marca impede a saída automática", async () =
   assert.equal(p.no(".origin-opcoes").hidden, false);
 });
 
-test("a música só começa após a entrada manual no Santuário", async () => {
+test("a música começa ao terminar a abertura, mesmo durante a espera sem Arduino", async () => {
   let inicios = 0;
   const p = preparar({ aoIniciarMusica: () => { inicios++; } });
   await Promise.resolve();
   assert.equal(inicios, 0);
   assert.equal(p.pronto(), false);
-  p.relogio(4000);
-  p.no("pular-abertura").click();
+  p.relogio(4800);
+  assert.equal(inicios, 1);
   assert.equal(p.pronto(), false);
-  p.relogio(800);
-  assert.equal(inicios, 0);
+  p.no("pular-abertura").click();
   p.relogio(1250);
   assert.equal(inicios, 1);
+  assert.equal(p.pronto(), true);
+});
+
+test("a busca Serial segue enquanto as configurações carregam e a Origin exige leitura recente", async () => {
+  let liberar;
+  const p = preparar({ configuracoesProntas: new Promise(r => { liberar = r; }) });
+  assert.equal(p.quantidadeOuvintes(), 1);
+  p.lerV6();
+  p.relogio(4800);
+  assert.equal(p.pronto(), false);
+  liberar();
+  for (let i = 0; i < 4; i++) await Promise.resolve();
+  assert.equal(p.pronto(), false);
+  assert.equal(p.no("estado-inicializacao").textContent, "Dados desatualizados");
+  p.lerV6();
   assert.equal(p.pronto(), true);
 });
 
