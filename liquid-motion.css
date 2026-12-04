@@ -76,7 +76,7 @@ html body[data-edicao="living"][data-pagina-ativa="santuario"] .painel-aplicacao
   inset: 0;
   z-index: -1;
   pointer-events: none;
-  background: var(--exp-fundo-topo, #000);
+  background: #000;
   opacity: 0;
   transition: opacity var(--lm-lente-tempo) var(--lm-ease);
 }

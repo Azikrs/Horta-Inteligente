@@ -58,6 +58,14 @@ test("cada ângulo permite clicar diretamente no Arduino e na bomba", async () =
   }
 });
 
+test("passar o cursor fora dos pontos não destaca o aquário pela área de clique", async () => {
+  const { alvoDaFoto, listaDeVistas } = await import("../santuario-3d/experiencia/conteudo.js");
+  const [vista] = listaDeVistas({tela:"bancada"});
+  assert.equal(alvoDaFoto(vista,.39,.24,1080,675),"aquario");
+  assert.equal(alvoDaFoto(vista,.39,.24,1080,675,{apenasPontos:true}),undefined);
+  assert.equal(alvoDaFoto(vista,...vista.pontos.aquario,1080,675,{apenasPontos:true}),"aquario");
+});
+
 test("Esc e saídas invalidam carregamentos atrasados, e falhar conserva a vista atual", async () => {
   const { iniciarExperiencia, mudarExperiencia:mudar } = await modulo();
   const inicial=iniciarExperiencia();

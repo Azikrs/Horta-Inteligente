@@ -206,7 +206,7 @@ function mostrarMarcadores() {
   for(const {id,titulo} of capitulos) {
     const xy=vista.pontos[id];
     if(!xy) continue;
-    const b=botao("",()=>mover({tipo:"inspecionar",id}),id===atual.selecionado);
+    const b=botao("",()=>mover({tipo:"inspecionar",id}));
     b.className="experiencia-ponto";
     b.dataset.peca=id;
     b.ancora=xy;
@@ -382,14 +382,14 @@ function apagarHover() {
   sobrePeca=null;
   palco.removeAttribute("data-apontado");
 }
-function detectarPeca(evento) {
+function detectarPeca(evento, opcoes) {
   if(evento.target!==imagem || estado.atual.tela!=="bancada" || raiz.hasAttribute("data-sem-hud")) return;
   const caixa=imagem.getBoundingClientRect();
   return alvoDaFoto(vista,(evento.clientX-caixa.left)/caixa.width,(evento.clientY-caixa.top)/caixa.height,
-    caixa.width,caixa.height);
+    caixa.width,caixa.height,opcoes);
 }
 palco.addEventListener("pointermove",evento=>{
-  const id=detectarPeca(evento);
+  const id=detectarPeca(evento,{apenasPontos:true});
   if(id===sobrePeca?.dataset.peca) return;
   apagarHover();
   if(!id) return;

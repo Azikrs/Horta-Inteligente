@@ -18,7 +18,7 @@ export function recursoDaVista(atual) {
   return listaDeVistas(atual)[atual.vista];
 }
 
-export function alvoDaFoto(foto, x, y, largura, altura) {
+export function alvoDaFoto(foto, x, y, largura, altura, { apenasPontos = false } = {}) {
   const raio=32;
   const areas=[];
   const pontos=[];
@@ -29,7 +29,7 @@ export function alvoDaFoto(foto, x, y, largura, altura) {
         const d=Math.hypot((x-xy[0])*largura,(y-xy[1])*altura);
         if (d<=raio) pontos.push({id,d});
       }
-      const area=foto.areas?.[parte];
+      const area=apenasPontos ? null : foto.areas?.[parte];
       if (!area) continue;
       const [x1,y1,x2,y2]=area;
       if (x>=x1 && x<=x2 && y>=y1 && y<=y2) areas.push({id,d:(x2-x1)*(y2-y1)});
