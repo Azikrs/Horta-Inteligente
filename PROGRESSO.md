@@ -371,3 +371,9 @@ O portátil publicado é a candidata `v1.2.0-beta.2`, com runtime `1f748e7`. Os 
 - Revisão Nature Logo. Assinatura oficial aprovada: **Nature Logo**, de BreakzStudios, com o MP3 fornecido pelo usuário. Tomada original preservada. A revisão usa 190 quadros alinhados a 279936 amostras de áudio a 44,1 kHz, com 6,347755 s. O contraste e a escala da marca aumentaram. O destaque da Living Leaf coincide com o acento perto de 3,30 s e a leitura do nome se completa perto de 3,74 s.
 - Arquivos da revisão em `../Eden-Origin/Nature-Logo`. Próxima ação: aguardar avaliação do vídeo antes de tratar integração.
 - Produção final para aprovação em `../Eden-Origin/Nature-Logo-Wordmark`. O SVG oficial define o wordmark marfim, e a câmera ortográfica recua de 108% a 100% até o quadro 113. O áudio Nature Logo é copiado do master anterior. A aprovação da integração permanece em aberto.
+
+## Origin — Refraction
+
+- Revisão independente em `../Eden-Origin/Refraction`, preservando as malhas, o wordmark e a trilha aprovados. Câmera de 85 mm faz a passagem contínua de 167% no macro a 73% durante o recuo e 34% no enquadramento frontal. No repouso a câmera fica estática, com variação suave dos reflexos.
+- Apple TV e bastidores orientaram os painéis de luz. Os quadros de desenvolvimento, filme e animatic do Studio Gobo informaram a progressão do macro à marca. Os clipes e testes publicados pela Found Studio orientaram transparência, refração e leitura de espessura. O corte do diretor de The Corner no Vimeo não disponibilizou o vídeo.
+- Prévia em 960 × 540 com Nature Logo copiado do master anterior. Próxima ação: aguardar avaliação para autorizar um render maior. Abertura ainda independente do aplicativo.
