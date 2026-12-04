@@ -9,7 +9,7 @@ const { interpretarLinhaArduino } = require("../serial-arduino");
 const { validar } = require("../telemetria-v5");
 const { fases, linhaV5 } = require("./fixture-v5");
 
-function preparar({ demo = false, restaurarPonte = false, aoTerminarOrigin } = {}) {
+function preparar({ demo = false, restaurarPonte = false, aoIniciarMusica } = {}) {
   const eventos = [], quadros = [], temporizadores = new Map(), intervalos = new Map(), nos = new Map();
   let agora = 1800000000000;
   let id = 0;
@@ -68,9 +68,9 @@ function preparar({ demo = false, restaurarPonte = false, aoTerminarOrigin } = {
     },
   } };
   escopo.window = escopo;
-  if (aoTerminarOrigin) {
+  if (aoIniciarMusica) {
     escopo.HortaInteligente = {
-      estacao: { iniciarMusicaAposOrigin: async () => aoTerminarOrigin() },
+      estacao: { iniciarMusicaNaOrigin: async () => aoIniciarMusica() },
     };
   }
   const contexto = vm.createContext(escopo);
@@ -138,7 +138,7 @@ test("a abertura registra a entrada manual antecipada e mantém a busca pelo Ard
   p.no("pular-abertura").click();
   assert.equal(p.pronto(), false);
   await Promise.resolve();
-  p.relogio(2920);
+  p.relogio(6420);
   p.relogio(1250);
   assert.equal(p.pronto(), true);
   assert.equal(p.no("painel-aplicacao").hidden, false);
@@ -160,7 +160,7 @@ test("a abertura automática exige telemetria válida e atual mesmo com a porta 
   p.estado("sincronizando");
   p.estado("conectado");
   await Promise.resolve();
-  p.relogio(2920);
+  p.relogio(6420);
   assert.equal(p.pronto(), false);
   assert.equal(p.no(".origin-opcoes").hidden, false);
   p.ler();
@@ -175,20 +175,21 @@ test("perder a conexão durante a marca impede a saída automática", async () =
   p.ler();
   p.estado("desconectado");
   await Promise.resolve();
-  p.relogio(2920);
+  p.relogio(6420);
   assert.equal(p.pronto(), false);
   assert.equal(p.no(".origin-opcoes").hidden, false);
 });
 
-test("o fim da abertura inicia a música uma vez enquanto a entrada continua pendente", async () => {
+test("a música começa com a abertura e não reinicia na entrada manual", async () => {
   let inicios = 0;
-  const p = preparar({ aoTerminarOrigin: () => { inicios++; } });
+  const p = preparar({ aoIniciarMusica: () => { inicios++; } });
   await Promise.resolve();
-  p.relogio(2920);
   assert.equal(inicios, 1);
   assert.equal(p.pronto(), false);
   p.relogio(5000);
   p.no("pular-abertura").click();
+  assert.equal(p.pronto(), false);
+  p.relogio(1420);
   p.relogio(1250);
   assert.equal(inicios, 1);
   assert.equal(p.pronto(), true);

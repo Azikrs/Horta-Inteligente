@@ -5,13 +5,6 @@
   const painel = document.querySelector("#painel-aplicacao");
   if (!tela || !painel) return;
 
-  const audio = typeof escopo.Audio === "function"
-    ? new escopo.Audio("recursos/origin/entrada-texto.wav") : null;
-  if (audio) {
-    audio.id = "origin-audio";
-    audio.hidden = true;
-    tela.append(audio);
-  }
   const opcoes = document.querySelector(".origin-opcoes");
   const continuar = document.querySelector("#pular-abertura");
   const estado = document.querySelector("#estado-inicializacao");
@@ -53,9 +46,6 @@
   function concluirIntroducao() {
     if (introducaoTerminou) return;
     introducaoTerminou = true;
-    const { sons, estacao } = escopo.HortaInteligente ?? {};
-    sons?.prepararSalaDaOrigin();
-    void estacao?.iniciarMusicaAposOrigin().catch(() => {});
     tentarEntradaAutomatica();
   }
 
@@ -91,20 +81,11 @@
     if (comecou) return;
     comecou = true;
     tela.classList.add("origin-reproduzindo");
-    escopo.setTimeout(tocarEntradaDoTexto, 180);
-    escopo.setTimeout(concluirIntroducao, 2920);
-  }
-
-  function tocarEntradaDoTexto() {
-    const volume = configuracoes?.obter("audio.efeitos.volume", .32) ?? .32;
-    const permitido = volume > 0
-      && configuracoes?.obter("audio.somGeralAtivo", true) !== false
-      && configuracoes?.obter("audio.efeitos.ativo", true) !== false
-      && !configuracoes?.obter("acessibilidade.silenciarTudo", false);
-    if (!permitido || !audio) return;
-
-    audio.volume = volume;
-    void audio.play().catch(() => {});
+    const { sons, estacao } = escopo.HortaInteligente ?? {};
+    sons?.prepararSalaDaOrigin();
+    const liberarEm = Date.now() + 6420;
+    escopo.setTimeout(concluirIntroducao, 6420);
+    void estacao?.iniciarMusicaNaOrigin(liberarEm).catch(() => {});
   }
 
   function prepararSantuario() {

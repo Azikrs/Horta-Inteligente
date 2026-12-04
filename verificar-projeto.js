@@ -11,7 +11,6 @@ const arquivosObrigatorios = [
   "recursos/origin/living-leaf.svg",
   "recursos/origin/eden.svg",
   "recursos/origin/nature-logo.mp3",
-  "recursos/origin/entrada-texto.wav",
   "estilos.css",
   "interface-edition.css",
   "liquid-motion.css",

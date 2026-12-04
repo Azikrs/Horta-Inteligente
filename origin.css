@@ -47,8 +47,14 @@ body[data-painel-santuario="true"].origin-fallback .origin-nativa {
 }
 
 .origin-reproduzindo .origin-apresentacao {
-  animation: origin-texto-subir 700ms cubic-bezier(.22,.76,.24,1) 180ms both,
-    origin-texto-sair 320ms cubic-bezier(.4,0,.55,1) 1410ms forwards;
+  animation: origin-texto-subir 1050ms cubic-bezier(.30,.58,.30,1) var(--origin-entrada-texto) both,
+    origin-texto-sair 520ms cubic-bezier(.4,0,.55,1) var(--origin-saida-texto) forwards;
+}
+.origin-ola { --origin-entrada-texto: 200ms; --origin-saida-texto: 1850ms; }
+.origin-boas-vindas {
+  --origin-entrada-texto: 2440ms;
+  --origin-saida-texto: 4100ms;
+  font-size: clamp(1.55rem, 6.3vmin, 4.6rem);
 }
 @keyframes origin-texto-subir {
   from { opacity: 0; transform: translateY(clamp(12px, 1.85dvh, 22px)); }
@@ -61,7 +67,7 @@ body[data-painel-santuario="true"].origin-fallback .origin-nativa {
 
 .origin-marca { opacity: 0; }
 .origin-reproduzindo .origin-marca {
-  animation: origin-entrada 630ms cubic-bezier(.27,0,.23,1) 1790ms both;
+  animation: origin-entrada 1050ms cubic-bezier(.27,0,.23,1) 4680ms both;
 }
 .origin-simbolo {
   position: absolute;
@@ -98,7 +104,7 @@ body[data-painel-santuario="true"].origin-fallback .origin-nativa {
   pointer-events: none;
 }
 .origin-opcoes p { margin: 4px 0 0; }
-.origin-reproduzindo .origin-opcoes { animation: origin-opcoes 220ms ease-out 2920ms both; }
+.origin-reproduzindo .origin-opcoes { animation: origin-opcoes 220ms ease-out 6420ms both; }
 .origin-opcoes:focus-within { animation: none; opacity: 1; pointer-events: auto; }
 @keyframes origin-opcoes { to { opacity: 1; pointer-events: auto; } }
 .origin-sinal {

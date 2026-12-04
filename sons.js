@@ -1516,13 +1516,38 @@
       salaOriginPronta = true;
       atualizarSalaMusical(areaSonoraAtual());
     },
-    definirGanhoDaChegada(valor, duracao = 0) {
-      const ganho = nosAudio.ganhoMusicaInicializacao?.gain;
-      if (!ganho || !contextoAudio) return;
-      const agora = contextoAudio.currentTime;
-      ganho.cancelAndHoldAtTime(agora);
-      if (duracao) ganho.linearRampToValueAtTime(valor, agora + duracao);
-      else ganho.setValueAtTime(valor, agora);
+    prepararMusicaDaOrigin(abafar) {
+      if (!contextoAudio || !nosAudio.ganhoMusicaInicializacao) return;
+      const contexto = contextoAudio;
+      const nos = nosAudio;
+      const { ganhoMusicaInicializacao, filtroMusicaInicializacao } = nos;
+      const ganho = ganhoMusicaInicializacao.gain;
+      const corte = filtroMusicaInicializacao.frequency;
+      const agora = contexto.currentTime;
+      ganho.cancelScheduledValues(agora);
+      ganho.setValueAtTime(0, agora);
+      if (abafar) {
+        filtroMusicaInicializacao.type = "lowpass";
+        filtroMusicaInicializacao.Q.setValueAtTime(Math.SQRT1_2, agora);
+        corte.cancelScheduledValues(agora);
+        corte.setValueAtTime(420, agora);
+      }
+      return (duracao) => {
+        if (contextoAudio !== contexto || nosAudio !== nos) return;
+        if (!duracao) {
+          normalizarTratamentoMusicaInicializacao(contexto, nos);
+          return;
+        }
+        const inicio = contexto.currentTime;
+        const fim = inicio + duracao;
+        ganho.setValueAtTime(0, inicio);
+        ganho.linearRampToValueAtTime(abafar ? 0.72 : 1, inicio + Math.min(0.65, duracao));
+        if (abafar) {
+          ganho.linearRampToValueAtTime(1, fim);
+          corte.setValueAtTime(420, inicio);
+          corte.exponentialRampToValueAtTime(contexto.sampleRate / 2, fim);
+        }
+      };
     },
     aplicarTratamentoMusicaInicializacao,
     removerTratamentoMusicaInicializacao,

@@ -407,3 +407,8 @@ O portátil publicado é a candidata `v1.2.0-beta.2`, com runtime `1f748e7`. Os 
 - Revisão isolada após `173e3ba`. Preto por 180 ms, subida de “Apresentando” por 700 ms, pausa de 530 ms, fade de 320 ms e entrada da marca por 630 ms a partir de 1,79 s. A abertura libera a próxima etapa em 2,92 s, conforme disponibilidade da cena e da fonte.
 - SFX exclusivo da subida em `recursos/origin/entrada-texto.wav`, uma edição de `recursos/acustica/vidro-ligar.wav`. A origem registrada em `audio-assets.json` é a gravação CC0 de CJspellsfish, Freesound 668383. Consultei o quadro oficial de 0:06. O áudio do vídeo de referência não ficou disponível.
 - Prévia com áudio, gravada no Electron com V6 simulado, em `../Eden-Origin/Abertura-Tipografica/Origin-Abertura-Tipografica.mp4`. O fluxo de chegada e a busca do Arduino continuam a partir da nova abertura.
+
+### Boas-vindas
+
+- “Olá” e “seja bem-vindo ao” sobem e desaparecem em sequência antes da marca Éden. A chegada pode começar após 6,42 s. O SFX saiu da abertura.
+- A faixa selecionada da Estação começa durante a abertura, inicialmente com passa-baixas a 420 Hz. A frequência de corte sobe até o limite audível do grafo, e o ganho converge ao volume configurado. A chegada mantém a faixa na mesma sessão.
