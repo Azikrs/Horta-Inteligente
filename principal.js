@@ -198,8 +198,7 @@
     }
 
     document.dispatchEvent(new CustomEvent("dadoshortaatualizados", { detail: {
-      ...info, atual, origem, demonstracao, pausado, versao: atual ? visto.versao : null,
-      conexao: rotulo, tomFase: atual ? tonsFase[visto.fase] : "",
+      ...info, atual, origem, conexao: rotulo, tomFase: atual ? tonsFase[visto.fase] : "",
       linhasLCD: atual ? visto.linhasLCD : undefined,
       ultimaAtualizacao: ultimo?.ultimaAtualizacao, totalLeituras,
       santuario: {

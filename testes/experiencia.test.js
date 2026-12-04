@@ -14,19 +14,21 @@ test("o retorno de uma peça restaura a vista, a seleção e o zoom da bancada",
   assert.equal(estado.atual.tela,"peca");
   estado=pronto(mudar(estado,{tipo:"vista",vista:1}));
   estado=pronto(mudar(estado,{tipo:"capitulo",passo:1}));
-  assert.deepEqual(estado.atual,{tela:"peca",id:"boia",vista:0,zoom:1});
+  assert.deepEqual(estado.atual,{tela:"peca",id:"rele",vista:0,zoom:1});
   estado=pronto(mudar(estado,{tipo:"voltar"}));
   assert.deepEqual(estado.atual,{tela:"bancada",vista:2,selecionado:"arduino",zoom:1.2});
   assert.equal(pronto(mudar(estado,{tipo:"voltar"})).atual.tela,"santuario");
 });
 
-test("há nove capítulos na ordem da apresentação e todos têm vistas locais", async () => {
+test("há sete capítulos públicos com vistas locais e nenhuma subdivisão de placa", async () => {
   const { existsSync } = require("node:fs");
   const { join } = require("node:path");
   const { pecas } = await import("../santuario-3d/experiencia/conteudo.js");
-  assert.deepEqual([...pecas.keys()],["arduino","boia","rele","bomba","lcd","reservatorio","mangueira","aquario","jiboia"]);
+  assert.deepEqual([...pecas.keys()],["aquario","boia","arduino","rele","bomba","reservatorio","lcd"]);
+  assert.deepEqual(pecas.get("aquario").partes,["aquario","jiboia"]);
+  assert.deepEqual(pecas.get("reservatorio").partes,["reservatorio","mangueira"]);
   for (const { id,vistas } of pecas.values()) {
-    assert.equal(vistas.length,2,id);
+    assert.equal(vistas.length,id==="reservatorio"?3:2);
     for (const { arquivo } of vistas) {
       assert.ok(existsSync(join(__dirname,"..","recursos","apresentacao",arquivo)),arquivo);
     }
@@ -44,23 +46,16 @@ test("telemetria antiga usa horário, perde a cor atual e remove a contagem", as
   assert.equal(leituraVisivel({},pecas.get("reservatorio")).observacao,"O sistema não mede esse nível.");
 });
 
-test("cada ângulo tem uma área própria para os nove componentes", async () => {
-  const { formaDaPeca, listaDeVistas, pecas } = await import("../santuario-3d/experiencia/conteudo.js");
+test("cada ângulo permite clicar diretamente no Arduino e na bomba", async () => {
+  const { alvoDaFoto, listaDeVistas } = await import("../santuario-3d/experiencia/conteudo.js");
   for (const vista of listaDeVistas({tela:"bancada"})) {
-    for (const id of pecas.keys()) assert.match(formaDaPeca(vista,id),/^M.+Z$/);
+    for (const id of ["arduino","bomba"]) {
+      for (const [largura,altura] of [[1080,675],[440,275]]) {
+        assert.equal(alvoDaFoto(vista,...vista.pontos[id],largura,altura),id);
+      }
+    }
+    assert.equal(alvoDaFoto(vista,.08,.1,1080,675),undefined);
   }
-});
-
-test("Flow ao vivo não usa telemetria simulada, antiga ou pausada e só destaca água com comando ativo", async () => {
-  const { cicloReal } = await import("../santuario-3d/experiencia/flow.js");
-  const base={atual:true,versao:"V6",bomba:"Ligada",santuario:{fase:"REPONDO"}};
-  assert.deepEqual(cicloReal(base).trajetos,["agua"]);
-  for (const alteracao of [{atual:false},{versao:"V5"},{demonstracao:true},{pausado:true},{bomba:"Desligada"}]) {
-    assert.deepEqual(cicloReal({...base,...alteracao}).trajetos,[]);
-  }
-  const protecao=cicloReal({...base,bomba:"Desligada",santuario:{fase:"PROTECAO"}});
-  assert.equal(protecao.nome,"Proteção ativa");
-  assert.deepEqual(protecao.trajetos,[]);
 });
 
 test("Esc e saídas invalidam carregamentos atrasados, e falhar conserva a vista atual", async () => {
@@ -76,17 +71,6 @@ test("Esc e saídas invalidam carregamentos atrasados, e falhar conserva a vista
   assert.equal(erro.destino,null);
   const saida=mudar(nova,{tipo:"sair"});
   assert.equal(mudar(saida,{tipo:"pronto",revisao:nova.revisao}),saida);
-});
-
-test("o retorno cinematográfico mantém a bancada montada até seu término", async () => {
-  const { iniciarExperiencia, mudarExperiencia:mudar } = await modulo();
-  let estado=mudar(iniciarExperiencia(),{tipo:"explorar"});
-  estado=mudar(estado,{tipo:"pronto",revisao:estado.revisao});
-  const retorno=mudar(estado,{tipo:"santuario"});
-  assert.equal(retorno.atual.tela,"bancada");
-  assert.equal(retorno.destino.atual.tela,"santuario");
-  assert.equal(mudar(retorno,{tipo:"santuario"}),retorno);
-  assert.equal(mudar(retorno,{tipo:"pronto",revisao:retorno.revisao}).atual.tela,"santuario");
 });
 
 test("a órbita só recua após uma janela ativa lenta e ignora os intervalos parados", async () => {

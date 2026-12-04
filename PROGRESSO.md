@@ -439,3 +439,8 @@ O portátil publicado é a candidata `v1.2.0-beta.2`, com runtime `1f748e7`. Os 
 - A composição ocupa o palco inteiro. A travessia entre Santuário e bancada mantém a origem até o destino estar pronto. A aproximação da boia usa a própria região selecionada e a HUD chega depois. O dock tem rótulos contextuais, e as perspectivas da bancada e da boia ficam num seletor lateral. O Flow e o roteiro anterior continuam disponíveis.
 - Consultei a galeria e quadros do trailer de The Room, as capturas Gear e Game Menu e os clipes de AmirSalar Solimani. O reel de Emilio Serrano Garcia estava identificado no portfólio, mas a reprodução não ficou disponível. [The Room](https://store.steampowered.com/app/288160/The_Room/) · [Clipes de Hogwarts Legacy](https://amirsalarsoley.artstation.com/projects/dy4AEX) · [Reel](https://milio_serrano.artstation.com/projects/Ge6kPB)
 - Electron com composição por software e resolução de 1366 × 768. Validei o percurso, hover de Arduino, LCD e boia, duas vistas, zoom, retorno rápido, tela estreita, movimento reduzido e continuidade com faixa de ensaio e V6 simulado. Vídeo com a saída de áudio do aplicativo e três capturas em `../Eden-Anatomy-Inspection`. Próxima ação é avaliar a prova com o usuário. Validação física pendente.
+
+## Éden — Restauração da Montagem
+
+- Branch `eden-montagem-restaurada`. A Montagem voltou ao código, recursos e comportamento do checkpoint `3e468f9`. Anatomy e Anatomy Inspection seguem preservadas em `b4dae4c` e `aa5e01c`. As alterações posteriores do acrílico da Estação e do cabeçalho principal foram mantidas.
+- Suíte executada com 73 testes aprovados. Validação física do Arduino fica pendente.

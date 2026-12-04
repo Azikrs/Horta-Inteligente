@@ -200,7 +200,7 @@
           if (familia !== "alerta" && familia !== "confirmar") return false;
           pararVoz(ativas[0]);
         }
-        criarVoz(buffer, saidaInterface, (ganhosEfeitos[familia] ?? 1) * volume * (montagem ? 1.41 : 1), 0,
+        criarVoz(buffer, saidaInterface, (ganhosEfeitos[familia] ?? 1) * volume, 0,
           vidro ? "vidro" : montagem ? "montagem" : "interface");
         return true;
       } finally {

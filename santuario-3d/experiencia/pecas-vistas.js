@@ -15,7 +15,7 @@ export const vistasPecas = Object.freeze({
       "arquivo": "boia-0.webp"
     },
     {
-      "nome": "Haste e flutuador",
+      "nome": "Outra vista",
       "arquivo": "boia-1.webp"
     }
   ],
@@ -35,7 +35,7 @@ export const vistasPecas = Object.freeze({
       "arquivo": "rele-0.webp"
     },
     {
-      "nome": "Bornes e módulo",
+      "nome": "Outra vista",
       "arquivo": "rele-1.webp"
     }
   ],
@@ -45,7 +45,7 @@ export const vistasPecas = Object.freeze({
       "arquivo": "bomba-0.webp"
     },
     {
-      "nome": "Saída da mangueira",
+      "nome": "Outra vista",
       "arquivo": "bomba-1.webp"
     }
   ],
@@ -55,7 +55,7 @@ export const vistasPecas = Object.freeze({
       "arquivo": "reservatorio-0.webp"
     },
     {
-      "nome": "Bomba dentro do reservatório",
+      "nome": "Outra vista",
       "arquivo": "reservatorio-1.webp"
     }
   ],

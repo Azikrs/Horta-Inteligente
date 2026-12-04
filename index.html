@@ -82,7 +82,6 @@
             <svg viewBox="0 0 64 64"><image href="recursos/origin/living-leaf.svg" x="8" y="1" width="48" height="62" /></svg>
           </div>
           <h1 class="rotulo-oculto">Éden</h1>
-          <span class="anatomy-marca" aria-hidden="true">Éden</span>
         </div>
 
         <div class="acoes-cabecalho">
@@ -650,68 +649,31 @@
     </div>
 
     <section class="experiencia" id="experiencia" aria-labelledby="experiencia-titulo" tabindex="-1" hidden>
-      <div class="anatomy-layout">
-        <div class="experiencia-editorial">
-          <p class="anatomy-identificacao" id="anatomy-identificacao">Montagem</p>
-          <h2 id="experiencia-titulo">Cada peça tem uma função.</h2>
-          <p id="experiencia-descricao">O Éden reúne peças simples que trabalham juntas para repor a água da nossa planta. Explore a montagem para entender o que cada uma faz e como elas se comunicam.</p>
-          <p class="anatomy-resumo" id="anatomy-resumo" hidden></p>
-          <div class="anatomy-estados-boia" id="anatomy-estados-boia" hidden>
-            <span><i aria-hidden="true"></i>Nível baixo</span>
-            <span><i aria-hidden="true"></i>Nível normal</span>
-          </div>
-          <div class="anatomy-acoes" id="anatomy-acoes">
-            <button class="lm-vidro" type="button" data-anatomy="ciclo">Entender o ciclo <span aria-hidden="true">↗</span></button>
-            <button type="button" data-anatomy="pecas">Explorar componentes</button>
-          </div>
-          <div class="experiencia-observacao" id="experiencia-observacao" hidden>
-            <strong id="experiencia-estado"></strong>
-            <p id="experiencia-validade"></p>
-          </div>
-          <div class="anatomy-fluxo-acoes" id="anatomy-fluxo-acoes" hidden>
-            <div class="anatomy-modo lm-vidro" aria-label="Fonte do ciclo">
-              <button type="button" data-anatomy="demo" aria-pressed="true">Demonstração</button>
-              <button type="button" data-anatomy="real" aria-pressed="false">Circuito ao vivo</button>
-            </div>
-            <div class="anatomy-etapas" id="anatomy-etapas" aria-label="Etapas do ciclo"></div>
-          </div>
-        </div>
-        <div class="anatomy-visual">
-          <div class="experiencia-palco" id="experiencia-palco">
-            <div class="experiencia-quadro" id="experiencia-quadro"></div>
-            <span class="anatomy-alvo lm-vidro" id="anatomy-alvo" aria-hidden="true" hidden></span>
-          </div>
-          <div class="anatomy-vistas" id="anatomy-vistas" aria-label="Perspectivas"></div>
-          <div class="inspection-vista lm-vidro" id="inspection-vista" aria-label="Perspectiva da peça" hidden>
-            <button type="button" data-anatomy="vista-anterior" aria-label="Vista anterior" title="Vista anterior">‹</button>
-            <span id="inspection-vista-atual" aria-live="polite"></span>
-            <button type="button" data-anatomy="vista-proxima" aria-label="Próxima vista" title="Próxima vista">›</button>
-          </div>
-          <p class="inspection-gestos" id="inspection-gestos" hidden>Role para aproximar · Clique duas vezes para restaurar</p>
-          <div class="anatomy-legenda" id="anatomy-legenda" hidden>
-            <span><i class="anatomy-chave-sinal"></i>Sinal elétrico</span>
-            <span><i></i>Caminho da água</span>
-          </div>
+      <div class="experiencia-palco" id="experiencia-palco">
+        <div class="experiencia-quadro" id="experiencia-quadro"></div>
+        <div class="experiencia-marcadores" id="experiencia-marcadores" aria-label="Pontos de inspeção"></div>
+      </div>
+      <div class="experiencia-editorial">
+        <h2 id="experiencia-titulo">Montagem</h2>
+        <p id="experiencia-descricao">Selecione uma peça para conhecer sua função.</p>
+        <p id="experiencia-nota-lcd" hidden>Visor reconstruído pela telemetria. Em nível normal, mostra a página de ciclos.</p>
+        <div class="experiencia-observacao" id="experiencia-observacao" hidden>
+          <strong id="experiencia-estado" role="status"></strong>
+          <p id="experiencia-validade"></p>
         </div>
       </div>
-      <p class="experiencia-status rotulo-oculto" id="experiencia-status" role="status"></p>
+      <p class="experiencia-status" id="experiencia-status" role="status"></p>
       <div class="experiencia-base">
-        <div class="anatomy-seletor lm-vidro" id="experiencia-menu" aria-label="Escolher componente" hidden></div>
-        <div class="anatomy-navegador" id="anatomy-navegador" hidden>
-          <button type="button" id="experiencia-anterior" aria-label="Anterior">←</button>
-          <output id="anatomy-contador"></output>
-          <button type="button" id="experiencia-proxima" aria-label="Próximo">→</button>
+        <div class="experiencia-menu lm-vidro" id="experiencia-menu" aria-label="Opções da vista" hidden></div>
+        <div class="experiencia-doca lm-vidro" aria-label="Controles da montagem">
+          <button id="experiencia-voltar" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 19-7-7 7-7M5 12h14"/></svg>Voltar</button>
+          <button id="experiencia-anterior" type="button" aria-label="Capítulo anterior" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>Anterior</button>
+          <button id="experiencia-proxima" type="button" aria-label="Próximo capítulo" hidden>Próxima<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button>
+          <button id="experiencia-vistas" type="button" aria-expanded="false" aria-controls="experiencia-menu">Vistas</button>
+          <button id="experiencia-componentes" type="button" aria-expanded="false" aria-controls="experiencia-menu">Componentes</button>
         </div>
-        <nav class="experiencia-doca lm-vidro" aria-label="Controles da montagem">
-          <span class="anatomy-lente" aria-hidden="true"></span>
-          <button id="experiencia-voltar" type="button" data-anatomy="sair" aria-label="Voltar ao Santuário" title="Voltar ao Santuário"><span aria-hidden="true">←</span></button>
-          <button type="button" data-anatomy="geral" aria-label="Visão geral"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M7 14l3-3 3 3 3-3 2 2"/></svg><span>Visão geral</span></button>
-          <button id="experiencia-componentes" type="button" data-anatomy="pecas" aria-label="Peças" aria-expanded="false" aria-controls="experiencia-menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9L12 3Zm-8 4.5 8 4.5 8-4.5M12 12v9"/></svg><span>Peças</span></button>
-          <button type="button" data-anatomy="ciclo" aria-label="Ciclo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 9a8 8 0 0 0-13-4L4 8m0-5v5h5m-5 7a8 8 0 0 0 13 4l3-3m0 5v-5h-5"/></svg><span>Ciclo</span></button>
-          <button type="button" data-anatomy="apresentar" aria-label="Apresentar" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8m-4-4v4m-2-13 5 3-5 3Z"/></svg><span>Apresentar</span></button>
-        </nav>
       </div>
-      <button id="experiencia-mostrar" data-anatomy="mostrar" type="button" hidden>Mostrar interface</button>
+      <button id="experiencia-mostrar" type="button" hidden>Mostrar interface</button>
     </section>
 
     <section id="inspection-studio" class="inspection-studio" aria-labelledby="studio-titulo" hidden>
