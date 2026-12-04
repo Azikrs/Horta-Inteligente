@@ -751,7 +751,7 @@ body[data-edicao="living"][data-painel-santuario="true"][data-pagina-ativa="esta
       radial-gradient(ellipse 96% 78% at 14% -17%, #f7fff54a, transparent 82%),
       radial-gradient(ellipse 61% 53% at 100% 112%, #e2f4ee30, transparent 85%),
       linear-gradient(165deg, #f1faf01a, transparent 41%, #08130f23 76%, #eef9f011),
-      linear-gradient(155deg, rgb(46 54 51 / .40), rgb(25 33 31 / .29) 62%, rgb(39 49 46 / .37));
+      linear-gradient(155deg, rgb(46 54 51 / .14), rgb(25 33 31 / .06) 62%, rgb(39 49 46 / .12));
     box-shadow: 0 3px 9px #06100d48, inset 0 2px 4px #f5fff217, inset 0 -2px 4px #dff6e915;
     backdrop-filter: var(--lm-refracao, ) blur(2.4px) saturate(112%);
   }

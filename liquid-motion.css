@@ -104,6 +104,9 @@ body[data-edicao="living"] .cabecalho-aplicacao .marca-simbolo {
   box-shadow: none;
   filter: none;
 }
+body[data-edicao="living"]:not([data-experiencia]) .cabecalho-aplicacao .marca-simbolo {
+  display: none;
+}
 html body[data-edicao="living"] .cabecalho-aplicacao .acoes-cabecalho {
   display: flex;
   align-items: center;
