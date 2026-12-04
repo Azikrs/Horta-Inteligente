@@ -6,7 +6,7 @@
   if (!tela || !painel) return;
 
   const audio = typeof escopo.Audio === "function"
-    ? new escopo.Audio("recursos/origin/nature-logo.mp3") : null;
+    ? new escopo.Audio("recursos/origin/entrada-texto.wav") : null;
   if (audio) {
     audio.id = "origin-audio";
     audio.hidden = true;
@@ -87,61 +87,24 @@
     if (telemetriaValida || pediuEntrada) entrar();
   }
 
-  function prepararTracos() {
-    for (const traco of document.querySelectorAll("[data-origin-traco]")) {
-      const original = document.querySelector(`#origin-peca-${traco.dataset.originTraco}`).getAttribute("d");
-      const ponta = traco.dataset.ponta.split(",").map(Number);
-      const comandos = original.match(/[MCL][^MCLZ]+/g);
-      const segmentos = [];
-      for (const trecho of comandos.slice(1)) {
-        const valores = trecho.slice(1).match(/-?\d+(?:\.\d+)?/g);
-        const tamanho = trecho[0] === "C" ? 6 : 2;
-        for (let i = 0; i < valores.length; i += tamanho) {
-          const coords = valores.slice(i, i + tamanho);
-          segmentos.push({ comando: trecho[0] + coords.join(" "), fim: coords.slice(-2).map(Number) });
-        }
-      }
-      // O contorno fechado só muda de ponto de partida, no vértice da ponta.
-      const vertice = segmentos.findIndex(({ fim }) => fim[0] === ponta[0] && fim[1] === ponta[1]);
-      if (vertice < 0) {
-        traco.setAttribute("d", original);
-        continue;
-      }
-      const ordem = segmentos.slice(vertice + 1).concat(segmentos.slice(0, vertice + 1));
-      traco.setAttribute("d", `M${ponta.join(" ")}${ordem.map(({ comando }) => comando).join("")}Z`);
-    }
-  }
-
-  function iniciarMarca(comAudio = false) {
+  function iniciarMarca() {
     if (comecou) return;
     comecou = true;
-    prepararTracos();
     tela.classList.add("origin-reproduzindo");
-    if (comAudio) {
-      audio.addEventListener("ended", concluirIntroducao, { once: true });
-      audio.addEventListener("error", concluirIntroducao, { once: true });
-      if (audio.ended) concluirIntroducao();
-    } else escopo.setTimeout(concluirIntroducao, 6350);
+    escopo.setTimeout(tocarEntradaDoTexto, 180);
+    escopo.setTimeout(concluirIntroducao, 2920);
   }
 
-  function iniciarAssinatura() {
+  function tocarEntradaDoTexto() {
     const volume = configuracoes?.obter("audio.efeitos.volume", .32) ?? .32;
     const permitido = volume > 0
       && configuracoes?.obter("audio.somGeralAtivo", true) !== false
       && configuracoes?.obter("audio.efeitos.ativo", true) !== false
       && !configuracoes?.obter("acessibilidade.silenciarTudo", false);
-    if (!permitido || !audio?.play) {
-      iniciarMarca();
-      return;
-    }
+    if (!permitido || !audio) return;
 
     audio.volume = volume;
-    const limite = escopo.setTimeout(() => {
-      audio.pause();
-      iniciarMarca();
-    }, 350);
-    audio.play().then(() => iniciarMarca(true), () => iniciarMarca())
-      .finally(() => escopo.clearTimeout(limite));
+    void audio.play().catch(() => {});
   }
 
   function prepararSantuario() {
@@ -162,7 +125,7 @@
       Promise.resolve(configuracoes?.pronto).then(() => {
         if (comecou) return;
         escopo.clearTimeout(limite);
-        iniciarAssinatura();
+        iniciarMarca();
       }, () => iniciarMarca());
     }
     if (document.visibilityState === "hidden") {

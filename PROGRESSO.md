@@ -401,3 +401,9 @@ O portátil publicado é a candidata `v1.2.0-beta.2`, com runtime `1f748e7`. Os 
 - Alternativa em branch local a partir de `7f1f25f`. Semente, dois eixos, contornos reparametrizados, uma máscara oblíqua de preenchimento e redução para a assinatura. A chegada revela o Santuário por uma abertura circular. O clique antecipado fica registrado até o fim da introdução. O áudio da Estação continua independente da entrada.
 - Consultei os quatro trechos de Refreshed no filme do Studio Dumbar e os quadros oficiais de 0–8 s e 83–89 s de Introducing GPT-5. O player contínuo do segundo filme não ficou disponível.
 - 70 testes passaram. No Electron, o símbolo final ocupou 28% da altura com centro em 43% e coincidiu com a silhueta original na sobreposição. Validei a espera com música, a entrada antecipada e a dissolução de 500 ms com movimento reduzido, em 390 px, no mudo e sem faixa. As duas gravações estão em `../Eden-Origin/Quiet-Prestige`, com V6 simulado quando conectado. Hardware físico pendente.
+
+## Origin — Abertura tipográfica
+
+- Revisão isolada após `173e3ba`. Preto por 180 ms, subida de “Apresentando” por 700 ms, pausa de 530 ms, fade de 320 ms e entrada da marca por 630 ms a partir de 1,79 s. A abertura libera a próxima etapa em 2,92 s, conforme disponibilidade da cena e da fonte.
+- SFX exclusivo da subida em `recursos/origin/entrada-texto.wav`, uma edição de `recursos/acustica/vidro-ligar.wav`. A origem registrada em `audio-assets.json` é a gravação CC0 de CJspellsfish, Freesound 668383. Consultei o quadro oficial de 0:06. O áudio do vídeo de referência não ficou disponível.
+- Prévia com áudio, gravada no Electron com V6 simulado, em `../Eden-Origin/Abertura-Tipografica/Origin-Abertura-Tipografica.mp4`. O fluxo de chegada e a busca do Arduino continuam a partir da nova abertura.

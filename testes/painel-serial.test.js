@@ -138,7 +138,7 @@ test("a abertura registra a entrada manual antecipada e mantém a busca pelo Ard
   p.no("pular-abertura").click();
   assert.equal(p.pronto(), false);
   await Promise.resolve();
-  p.relogio(6350);
+  p.relogio(2920);
   p.relogio(1250);
   assert.equal(p.pronto(), true);
   assert.equal(p.no("painel-aplicacao").hidden, false);
@@ -160,7 +160,7 @@ test("a abertura automática exige telemetria válida e atual mesmo com a porta 
   p.estado("sincronizando");
   p.estado("conectado");
   await Promise.resolve();
-  p.relogio(6350);
+  p.relogio(2920);
   assert.equal(p.pronto(), false);
   assert.equal(p.no(".origin-opcoes").hidden, false);
   p.ler();
@@ -175,16 +175,16 @@ test("perder a conexão durante a marca impede a saída automática", async () =
   p.ler();
   p.estado("desconectado");
   await Promise.resolve();
-  p.relogio(6350);
+  p.relogio(2920);
   assert.equal(p.pronto(), false);
   assert.equal(p.no(".origin-opcoes").hidden, false);
 });
 
-test("o fim da assinatura inicia a música uma vez enquanto a entrada continua pendente", async () => {
+test("o fim da abertura inicia a música uma vez enquanto a entrada continua pendente", async () => {
   let inicios = 0;
   const p = preparar({ aoTerminarOrigin: () => { inicios++; } });
   await Promise.resolve();
-  p.relogio(6350);
+  p.relogio(2920);
   assert.equal(inicios, 1);
   assert.equal(p.pronto(), false);
   p.relogio(5000);
