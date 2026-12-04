@@ -1,263 +1,179 @@
-/*
- * Controla somente a experiência de abertura. Este arquivo não conhece os
- * cartões do painel nem cria dados: ele reage aos estados informados pela fonte
- * sem condicionar o acesso à interface à presença de hardware.
- */
-(function prepararInicializacao(escopoAplicacao) {
+(function prepararInicializacao(escopo) {
   "use strict";
 
   const tela = document.querySelector("#tela-inicializacao");
   const painel = document.querySelector("#painel-aplicacao");
-
-  // Se a tela for removida no futuro, o restante do projeto continua iniciando.
   if (!tela || !painel) return;
 
-  const elementos = {
-    estado: document.querySelector("#estado-inicializacao"),
-    descricao: document.querySelector("#descricao-inicializacao"),
-    mensagem: document.querySelector("#mensagem-inicializacao"),
-    modo: document.querySelector("#modo-inicializacao"),
-    conteudoPrincipal: document.querySelector("#conteudo-principal"),
-  };
+  const audio = typeof escopo.Audio === "function"
+    ? new escopo.Audio("recursos/origin/nature-logo.mp3") : null;
+  if (audio) {
+    audio.id = "origin-audio";
+    audio.hidden = true;
+    tela.append(audio);
+  }
+  const opcoes = document.querySelector(".origin-opcoes");
+  const continuar = document.querySelector("#pular-abertura");
+  const estado = document.querySelector("#estado-inicializacao");
+  const descricao = document.querySelector("#descricao-inicializacao");
+  const configuracoes = escopo.HortaInteligente?.configuracoes;
+  const preferenciaMovimento = escopo.matchMedia("(prefers-reduced-motion: reduce)");
+  let essencialPronto = false;
+  let telemetriaValida = false;
+  let demonstracao = false;
+  let saindo = false;
+  let podeEntrarAutomaticamente = false;
+  let comecou = false;
 
-  const prefereMovimentoReduzido = escopoAplicacao.matchMedia(
-    "(prefers-reduced-motion: reduce)",
-  ).matches;
-
-  const tempos = prefereMovimentoReduzido
-    ? { introducao: 50, transicao: 50 }
-    : { introducao: 900, transicao: 1450 };
-
-  const estadosVisuais = {
-    iniciando: {
-      etapa: 1,
-      titulo: "Iniciando",
-      descricao: "Preparando a interface.",
-    },
-    aguardando: {
-      etapa: 2,
-      titulo: "Procurando Arduino",
-      descricao: "O Painel abre mesmo sem o Arduino.",
-    },
-    sincronizando: {
-      etapa: 3,
-      titulo: "Arduino encontrado",
-      descricao: "Aguardando a primeira telemetria válida.",
-    },
-    conectado: {
-      etapa: 4,
-      titulo: "Telemetria recebida",
-      descricao: "Abrindo o Painel.",
-    },
-    erro: {
-      etapa: 2,
-      titulo: "Falha na inicialização",
-      descricao: "Não foi possível preparar a fonte de dados.",
-    },
-  };
-
-  let estadoAtual = "iniciando";
-  let modoFonte = "arduino";
-  let comunicacaoIniciada = false;
-  let primeiraLeituraConfirmada = false;
-  let inicializacaoFalhou = false;
-  let painelLiberado = false;
-  const temporizadores = new Set();
-
-  function agendar(acao, espera) {
-    const identificador = escopoAplicacao.setTimeout(() => {
-      temporizadores.delete(identificador);
-      acao();
-    }, espera);
-
-    temporizadores.add(identificador);
-    return identificador;
+  function movimentoReduzido() {
+    const { movimentoReduzido, animacoesAtivas } = document.documentElement.dataset;
+    return preferenciaMovimento.matches || movimentoReduzido === "true" || animacoesAtivas === "false";
   }
 
-  function obterEstadoVisual(nomeEstado) {
-    const estadoBase = { ...estadosVisuais[nomeEstado] };
-
-    // O modo de demonstração é identificado com clareza para não fingir que o
-    // Arduino físico está conectado enquanto os dados ainda vêm do simulador.
-    if (modoFonte === "simulador") {
-      if (nomeEstado === "aguardando") {
-        estadoBase.titulo = "Preparando a demonstração";
-        estadoBase.descricao = "Aguardando os dados simulados.";
-      }
-
-      if (nomeEstado === "sincronizando") {
-        estadoBase.titulo = "Simulador encontrado";
-        estadoBase.descricao = "Validando a primeira leitura simulada.";
-      }
-    }
-
-    return estadoBase;
+  function atualizarOpcoes() {
+    if (!saindo) opcoes.hidden = !essencialPronto || telemetriaValida;
   }
 
-  function definirEstadoVisual(nomeEstado, descricaoPersonalizada) {
-    if (!estadosVisuais[nomeEstado] || painelLiberado) return;
-    if (estadoAtual === "conectado" && nomeEstado !== "conectado") return;
-
-    const estado = obterEstadoVisual(nomeEstado);
-    estadoAtual = nomeEstado;
-
-    tela.dataset.estado = nomeEstado;
-    tela.dataset.etapa = String(estado.etapa);
-    elementos.estado.textContent = estado.titulo;
-    elementos.descricao.textContent = descricaoPersonalizada || estado.descricao;
-
-    elementos.mensagem.classList.remove("esta-mudando");
-    escopoAplicacao.requestAnimationFrame(() => {
-      elementos.mensagem.classList.add("esta-mudando");
-    });
-
-    tela.dispatchEvent(
-      new CustomEvent("mudancaestadoinicializacao", {
-        detail: { estado: nomeEstado, etapa: estado.etapa },
-      }),
-    );
-  }
-
-  function revelarPainel(imediato = false) {
-    if (painelLiberado) {
-      if (imediato) concluirAbertura();
-      return;
-    }
-    painelLiberado = true;
-
-    // Informa aos recursos complementares que a transição visual começou.
-    // O som usa este evento para desaparecer sem controlar o tempo do painel.
-    tela.dispatchEvent(new CustomEvent("encerramentoinicializacao"));
-
-    // O painel só é renderizado neste momento. Ele já recebeu a leitura válida
-    // por trás da tela, mas permaneceu oculto e fora da navegação por teclado.
-    painel.hidden = false;
-    document.body.classList.add("painel-preparado");
-
-    if (imediato) {
-      concluirAbertura();
-      return;
-    }
-
-    escopoAplicacao.requestAnimationFrame(() => {
-      escopoAplicacao.requestAnimationFrame(() => {
-        if (tela.hidden) return;
-        tela.classList.add("esta-saindo");
-        document.body.classList.add("inicializacao-saindo");
-      });
-    });
-
-    agendar(concluirAbertura, tempos.transicao);
-  }
-
-  function concluirAbertura() {
-    if (tela.hidden) return;
+  function concluir() {
     tela.hidden = true;
-    tela.setAttribute("aria-busy", "false");
     tela.setAttribute("aria-hidden", "true");
+    audio?.pause?.();
+    tela.dispatchEvent(new CustomEvent("encerramentoinicializacao"));
     painel.removeAttribute("inert");
     painel.setAttribute("aria-hidden", "false");
-    document.body.classList.remove(
-      "inicializacao-ativa",
-      "inicializacao-saindo",
-      "painel-preparado",
-    );
+    document.body.classList.remove("inicializacao-ativa", "origin-saindo");
     document.body.classList.add("painel-visivel");
-
-    // O foco é movido uma única vez, depois da abertura, para que leitores de
-    // tela encontrem diretamente o conteúdo que acabou de ficar disponível.
-    if (elementos.conteudoPrincipal) {
-      elementos.conteudoPrincipal.setAttribute("tabindex", "-1");
-      elementos.conteudoPrincipal.focus({ preventScroll: true });
-    }
-
-    temporizadores.forEach((identificador) => escopoAplicacao.clearTimeout(identificador));
-    temporizadores.clear();
+    const titulo = document.querySelector("#santuario-titulo");
+    titulo?.focus({ preventScroll: true });
+    tela.dispatchEvent(new CustomEvent("originconcluida"));
   }
 
-  document.querySelector("#pular-abertura")?.addEventListener("click", () => revelarPainel(true));
-  escopoAplicacao.addEventListener("keydown", (evento) => {
-    if (tela.hidden || evento.key !== "Escape" || evento.defaultPrevented || document.querySelector("dialog[open]")) return;
-    evento.preventDefault();
-    revelarPainel(true);
-  });
-
-  function interpretarEstadoDaFonte(estadoRecebido) {
-    if (typeof estadoRecebido === "string") return estadoRecebido.toLowerCase();
-    if (!estadoRecebido || typeof estadoRecebido !== "object") return "aguardando";
-
-    const estado = estadoRecebido.estado ?? estadoRecebido.conexao ?? estadoRecebido.status;
-    return typeof estado === "string" ? estado.toLowerCase() : "aguardando";
-  }
-
-  /**
-   * Recebe apenas indícios da fonte: procura de porta, porta aberta ou bytes em
-   * trânsito. Até mesmo o texto "conectado" vira sincronização aqui; nenhum
-   * estado técnico isolado possui permissão para liberar o painel.
-   */
-  function informarEstadoDaFonte(estadoRecebido) {
-    if (primeiraLeituraConfirmada || inicializacaoFalhou || painelLiberado) return;
-
-    const estado = interpretarEstadoDaFonte(estadoRecebido);
-    const estadosComComunicacao = new Set([
-      "arduino-encontrado",
-      "conectando",
-      "conectado",
-      "dados-recebidos",
-      "encontrado",
-      "porta-aberta",
-      "sincronizando",
-    ]);
-
-    comunicacaoIniciada = estadosComComunicacao.has(estado);
-
-    if (estadoAtual === "iniciando") return;
-    if (["erro", "desconectado"].includes(estado)) {
-      definirEstadoVisual("aguardando", estadoRecebido?.mensagem || "Confira a conexão do Arduino.");
+  function entrar() {
+    if (!essencialPronto || saindo) return;
+    saindo = true;
+    continuar.disabled = true;
+    tela.setAttribute("aria-busy", "false");
+    if (movimentoReduzido()) {
+      concluir();
       return;
     }
-    definirEstadoVisual(comunicacaoIniciada ? "sincronizando" : "aguardando");
+
+    document.body.classList.add("origin-saindo");
+    escopo.setTimeout(() => {
+      document.body.classList.add("origin-chegada");
+      concluir();
+      escopo.setTimeout(() => document.body.classList.remove("origin-chegada"), 520);
+    }, 800);
   }
 
-  function confirmarPrimeiraLeitura() {
-    if (primeiraLeituraConfirmada || inicializacaoFalhou || painelLiberado) return;
-    primeiraLeituraConfirmada = true;
-    definirEstadoVisual("conectado");
+  function tentarEntradaAutomatica() {
+    atualizarOpcoes();
+    if (podeEntrarAutomaticamente && telemetriaValida) entrar();
   }
 
-  function informarFalha(mensagem) {
-    if (painelLiberado || estadoAtual === "conectado") return;
-    inicializacaoFalhou = true;
-    definirEstadoVisual("erro", mensagem);
+  function iniciarMarca() {
+    if (comecou || saindo) return;
+    comecou = true;
+    tela.classList.add("origin-reproduzindo");
+    // Os 800 ms de dissolução cabem no tempo restante da assinatura.
+    escopo.setTimeout(() => {
+      podeEntrarAutomaticamente = true;
+      tentarEntradaAutomatica();
+    }, 5550);
   }
 
-  function configurarFonte(fonteDados) {
-    const tipoInformado = fonteDados?.tipoFonte ?? fonteDados?.tipo ?? "arduino";
-    modoFonte = String(tipoInformado).toLowerCase() === "simulador" ? "simulador" : "arduino";
-    elementos.modo.textContent = modoFonte === "simulador"
-      ? "Demonstração · Simulador"
-      : "Arduino USB";
+  function iniciarAssinatura() {
+    if (saindo) return;
+    const volume = configuracoes?.obter("audio.efeitos.volume", .32) ?? .32;
+    const permitido = volume > 0
+      && configuracoes?.obter("audio.somGeralAtivo", true) !== false
+      && configuracoes?.obter("audio.efeitos.ativo", true) !== false
+      && !configuracoes?.obter("acessibilidade.silenciarTudo", false);
+    if (!permitido || !audio?.play) {
+      iniciarMarca();
+      return;
+    }
+
+    audio.volume = volume;
+    const limite = escopo.setTimeout(() => {
+      audio.pause();
+      iniciarMarca();
+    }, 350);
+    audio.play().then(iniciarMarca, iniciarMarca).finally(() => escopo.clearTimeout(limite));
   }
 
-  const controlador = Object.freeze({
-    configurarFonte,
-    confirmarPrimeiraLeitura,
-    informarEstadoDaFonte,
-    informarFalha,
-    estaConcluida: () => painelLiberado,
-    obterEstado: () => estadoAtual,
+  function prepararSantuario() {
+    painel.hidden = false;
+    const cena = document.querySelector("#santuario .santuario-cena img");
+    const liberar = () => {
+      essencialPronto = true;
+      tela.setAttribute("aria-busy", "false");
+      tentarEntradaAutomatica();
+    };
+    if (cena?.decode) cena.decode().then(liberar, liberar);
+    else liberar();
+
+    function comJanelaVisivel() {
+      if (document.visibilityState === "hidden") return;
+      document.removeEventListener?.("visibilitychange", comJanelaVisivel);
+      const limite = escopo.setTimeout(iniciarMarca, 700);
+      Promise.resolve(configuracoes?.pronto).then(() => {
+        if (comecou || saindo) return;
+        escopo.clearTimeout(limite);
+        iniciarAssinatura();
+      }, iniciarMarca);
+    }
+    if (document.visibilityState === "hidden") {
+      document.addEventListener("visibilitychange", comJanelaVisivel);
+    } else comJanelaVisivel();
+  }
+
+  continuar.addEventListener("click", entrar);
+  escopo.addEventListener("keydown", evento => {
+    if (!essencialPronto || saindo || evento.key !== "Escape" || evento.defaultPrevented
+        || document.querySelector("dialog[open]")?.open) return;
+    evento.preventDefault();
+    entrar();
   });
 
-  const hortaInteligente = escopoAplicacao.HortaInteligente ?? {};
-  hortaInteligente.inicializacao = controlador;
-  escopoAplicacao.HortaInteligente = hortaInteligente;
+  const horta = escopo.HortaInteligente ?? {};
+  horta.inicializacao = Object.freeze({
+    configurarFonte(fonte) {
+      demonstracao = (fonte?.tipoFonte ?? fonte?.tipo) === "simulador";
+      if (demonstracao) {
+        estado.textContent = "Preparando demonstração";
+        descricao.textContent = "Aguardando os dados simulados.";
+        continuar.textContent = "Continuar para o Santuário";
+      }
+    },
+    confirmarPrimeiraLeitura() {
+      telemetriaValida = true;
+      tentarEntradaAutomatica();
+    },
+    informarEstadoDaFonte(dados) {
+      telemetriaValida = false;
+      const titulos = {
+        sincronizando: "Aguardando telemetria",
+        "sem-telemetria": "Sem telemetria válida",
+        "acesso-porta": "Porta ocupada ou acesso negado",
+        incompativel: "Protocolo incompatível",
+        erro: "Falha de comunicação",
+      };
+      estado.textContent = demonstracao ? "Demonstração" : titulos[dados?.estado] ?? "Procurando Arduino";
+      descricao.textContent = dados?.mensagem || "A busca continuará no Santuário.";
+      atualizarOpcoes();
+    },
+    informarFalha(mensagem) {
+      telemetriaValida = false;
+      estado.textContent = "Falha de comunicação";
+      descricao.textContent = mensagem;
+      atualizarOpcoes();
+    },
+    estaConcluida: () => saindo,
+  });
+  escopo.HortaInteligente = horta;
 
-  // Mantém a abertura visual e a janela para a música opcional. A busca
-  // serial continua no painel, inclusive quando o Arduino ainda não chegou.
-  agendar(() => {
-    if (!primeiraLeituraConfirmada && !inicializacaoFalhou) {
-      definirEstadoVisual(comunicacaoIniciada ? "sincronizando" : "aguardando");
-    }
-    revelarPainel();
-  }, tempos.introducao);
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", prepararSantuario, { once: true });
+  } else prepararSantuario();
 })(window);

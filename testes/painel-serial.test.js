@@ -126,10 +126,12 @@ test("trocar de fonte descarta o histórico anterior e mantém um assinante ativ
   assert.equal(p.no("fase-automacao").textContent, "Nível normal");
 });
 
-test("interface fica acessível sem Arduino e só confirma após pacote válido", () => {
+test("a abertura permite continuar sem Arduino e a busca confirma telemetria depois", () => {
   const p = preparar();
-  p.relogio(900);
-  p.relogio(1450);
+  assert.equal(p.no(".origin-opcoes").hidden, false);
+  assert.equal(p.pronto(), false);
+  p.no("pular-abertura").click();
+  p.relogio(800);
   assert.equal(p.pronto(), true);
   assert.equal(p.no("painel-aplicacao").hidden, false);
   p.estado("sincronizando");
@@ -143,6 +145,30 @@ test("interface fica acessível sem Arduino e só confirma após pacote válido"
   p.ler();
   p.quadro();
   assert.equal(p.no("estado-arduino").textContent, "Telemetria recebida");
+});
+
+test("a abertura automática exige telemetria válida e atual mesmo com a porta aberta", async () => {
+  const p = preparar();
+  p.estado("sincronizando");
+  p.estado("conectado");
+  await Promise.resolve();
+  p.relogio(5550);
+  assert.equal(p.pronto(), false);
+  assert.equal(p.no(".origin-opcoes").hidden, false);
+  p.ler();
+  assert.equal(p.pronto(), true);
+  p.relogio(800);
+  assert.equal(p.no("tela-inicializacao").hidden, true);
+});
+
+test("perder a conexão durante a marca impede a saída automática", async () => {
+  const p = preparar();
+  p.ler();
+  p.estado("desconectado");
+  await Promise.resolve();
+  p.relogio(5550);
+  assert.equal(p.pronto(), false);
+  assert.equal(p.no(".origin-opcoes").hidden, false);
 });
 
 test("registra cada transição antes do quadro, inclusive durante pausa", () => {

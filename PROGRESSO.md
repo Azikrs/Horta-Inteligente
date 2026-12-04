@@ -377,3 +377,9 @@ O portátil publicado é a candidata `v1.2.0-beta.2`, com runtime `1f748e7`. Os 
 - Revisão independente em `../Eden-Origin/Refraction`, preservando as malhas, o wordmark e a trilha aprovados. Câmera de 85 mm faz a passagem contínua de 167% no macro a 73% durante o recuo e 34% no enquadramento frontal. No repouso a câmera fica estática, com variação suave dos reflexos.
 - Apple TV e bastidores orientaram os painéis de luz. Os quadros de desenvolvimento, filme e animatic do Studio Gobo informaram a progressão do macro à marca. Os clipes e testes publicados pela Found Studio orientaram transparência, refração e leitura de espessura. O corte do diretor de The Corner no Vimeo não disponibilizou o vídeo.
 - Prévia em 960 × 540 com Nature Logo copiado do master anterior. Próxima ação: aguardar avaliação para autorizar um render maior. Abertura ainda independente do aplicativo.
+
+## Origin — Native Edition
+
+- Abertura do aplicativo com Living Leaf, wordmark Éden e Nature Logo, de BreakzStudios, a partir do MP3 original fornecido pelo usuário. Os arquivos e checkpoints da produção em Blender foram preservados.
+- O Santuário é preparado em segundo plano. A entrada automática requer telemetria válida. A ação manual fica disponível após o carregamento essencial e preserva a busca Serial. A música opcional da Estação começa depois da abertura.
+- A especificação disponível foi o pedido da Native Edition. O documento 02 não foi localizado. Validação no Electron com Arduino V6 simulado e com ausência de placa seguida de reconexão simulada. A placa física não estava disponível.

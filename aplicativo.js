@@ -48,6 +48,7 @@ const amostrasAcusticas = new Map(
     "/" + arquivo, tiposAudioAcustica[caminho.extname(arquivo)],
   ]),
 );
+amostrasAcusticas.set("/recursos/origin/nature-logo.mp3", "audio/mpeg");
 const arquivosPrivados = new Set([
   "aplicativo.js",
   "precarregamento.js",

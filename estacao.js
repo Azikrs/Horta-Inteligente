@@ -1180,8 +1180,9 @@
   }
 
   function introducaoPermiteMusica({ exigirVisibilidade = true } = {}) {
-    const introducaoAtiva = document.body.classList.contains("inicializacao-ativa")
-      && !raiz.inicializacao?.estaConcluida?.();
+    const origin = elementos.telaInicializacao?.classList.contains("origin-nativa");
+    const introducaoAtiva = origin ? elementos.telaInicializacao.hidden
+      : document.body.classList.contains("inicializacao-ativa") && !raiz.inicializacao?.estaConcluida?.();
     const musicaSilenciada = elementos.audio.muted
       || obterConfiguracao("estacao.musicaSilenciada", false);
     const configuracaoPermite = Boolean(
@@ -1391,6 +1392,9 @@
         || id !== estado.musicaInicializacao.idTentativa
       ) return false;
       if (!reproduziu) return concluirTentativasMusicaInicializacao();
+      if (elementos.telaInicializacao?.classList.contains("origin-nativa")) {
+        finalizarMusicaInicializacao();
+      }
       return true;
     } catch (erro) {
       if (
@@ -1426,7 +1430,8 @@
       registrarHistorico: false,
       posicaoInicial: 0,
     });
-    if (!raiz.sons?.aplicarTratamentoMusicaInicializacao?.({ entrada: true })) {
+    if (!elementos.telaInicializacao?.classList.contains("origin-nativa")
+        && !raiz.sons?.aplicarTratamentoMusicaInicializacao?.({ entrada: true })) {
       return concluirTentativasMusicaInicializacao();
     }
     return tentarReproduzirCandidatoInicializacao(token, id);
@@ -2012,7 +2017,10 @@
     ).catch(() => null);
     await carregarBiblioteca();
     await promessaConexaoAudio;
-    await iniciarMusicaDaInicializacao();
+    const tela = elementos.telaInicializacao;
+    if (tela?.classList.contains("origin-nativa") && !tela.hidden) {
+      tela.addEventListener("originconcluida", () => { void iniciarMusicaDaInicializacao(); }, { once: true });
+    } else await iniciarMusicaDaInicializacao();
   }
 
   const pronto = Promise.resolve().then(iniciar);

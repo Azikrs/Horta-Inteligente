@@ -7,6 +7,10 @@ const { spawnSync } = require("node:child_process");
 const diretorioProjeto = __dirname;
 const arquivosObrigatorios = [
   "index.html",
+  "origin.css",
+  "recursos/origin/living-leaf.svg",
+  "recursos/origin/eden.svg",
+  "recursos/origin/nature-logo.mp3",
   "estilos.css",
   "interface-edition.css",
   "liquid-motion.css",
