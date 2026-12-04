@@ -239,10 +239,6 @@ body[data-edicao="living"] .experiencia .experiencia-base > .experiencia-doca {
   box-shadow: inset 0 1px var(--living-reflexo), var(--living-sombra);
   border-radius: var(--living-dock-raio);
 }
-body[data-edicao="living"] .experiencia .experiencia-editorial h2 {
-  font-family: "Segoe UI",system-ui,sans-serif;
-  font-weight: 620;
-}
 body[data-edicao="living"] .estacao-cena::after {
   background: linear-gradient(90deg,#0a1712 0%,#101f18fa 23%,#10221ad4 38%,#12241b2b 59%,transparent 76%),
               linear-gradient(0deg,#0e1b1540,transparent 30%);

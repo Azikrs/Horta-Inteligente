@@ -6,6 +6,7 @@ body[data-edicao="living"] {
   --lm-cima: #f7fff569;
   --lm-bisel: conic-gradient(from 0deg, #effff224, transparent 13% 30%,
     #effff230 42%, transparent 64% 75%, var(--lm-cima) 87%, #effff224);
+  --lm-material-lente: linear-gradient(143deg, #f7fff74a, #efffee25 46%, #d7eddd35);
   --lm-ease: cubic-bezier(.16,1,.3,1);
   --lm-saida: cubic-bezier(.4,0,1,1);
   --lm-lente-tempo: 310ms;
@@ -75,7 +76,7 @@ html body[data-edicao="living"][data-pagina-ativa="santuario"] .painel-aplicacao
   inset: 0;
   z-index: -1;
   pointer-events: none;
-  background: #000;
+  background: var(--exp-fundo-topo, #000);
   opacity: 0;
   transition: opacity var(--lm-lente-tempo) var(--lm-ease);
 }
@@ -185,13 +186,13 @@ html body[data-edicao="living"] :is(#experiencia-mais, #santuario #experiencia-e
   width: var(--lm-lente-largura, calc((100% - 14px)/4));
   transform: translateX(var(--lm-lente-x, calc(var(--lm-slot) * 100%)));
   border-radius: 24px;
-  background: linear-gradient(143deg, #f7fff74a, #efffee25 46%, #d7eddd35);
+  background: var(--lm-material-lente);
   box-shadow: 0 1px 5px #07100d60;
   pointer-events: none;
   transition: transform var(--lm-lente-tempo) cubic-bezier(.22,.74,.24,1),
     width var(--lm-lente-tempo) cubic-bezier(.22,.74,.24,1);
 }
-.dock-principal > .lm-lente::before {
+:is(.dock-principal > .lm-lente,.experiencia-doca button[aria-expanded="true"])::before {
   content: "";
   position: absolute;
   inset: 0;
@@ -506,32 +507,38 @@ html body[data-edicao="living"] #botao-pausar {
   border-radius: 23px;
 }
 html body[data-edicao="living"] #botao-pausar[aria-pressed="true"] { --lm-transmissao: #445646; }
-html body[data-edicao="living"] :is(.experiencia-doca,.experiencia-menu,.acoes-estacao,#mini-player).lm-vidro {
+html body[data-edicao="living"] :is(.acoes-estacao,#mini-player).lm-vidro {
   --lm-transmissao: #1b2820cf;
 }
 .acoes-estacao.lm-vidro { position: relative; }
 html body[data-edicao="living"] .experiencia .experiencia-base > .experiencia-doca {
   position: relative;
-  min-height: 58px;
-  gap: 3px;
-  border-radius: 29px;
+  border-radius: 999px;
+  --lm-backdrop: blur(2.6px) saturate(110%);
+  --lm-cima: #f3fce77a;
+  --lm-transmissao: rgb(26 34 32 / .49);
+  box-shadow: 0 2px 5px #0a1413a3, 0 9px 19px #111e1b61, inset 0 -1px 2px #edffe125;
 }
 html body[data-edicao="living"] .experiencia .experiencia-doca button {
+  position: relative;
+  color: var(--lm-meta);
+}
+html body[data-edicao="living"] .experiencia .experiencia-doca button:is(:hover,[aria-expanded="true"]) {
   color: var(--lm-claro);
 }
 html body[data-edicao="living"] .experiencia .experiencia-doca button[aria-expanded="true"] {
-  background: #dceddc27;
-  box-shadow: inset 0 1px #eaf5e542;
+  background: var(--lm-material-lente);
+  box-shadow: 0 1px 5px #07100d60;
 }
 html body[data-edicao="living"] .experiencia .experiencia-base > .experiencia-menu.lm-vidro {
-  --lm-transmissao: #26342cd9;
-  --lm-backdrop: blur(7px) saturate(113%);
-  border-radius: 18px;
+  --lm-transmissao: rgb(19 29 25 / .75);
+  --lm-backdrop: blur(12px) saturate(112%);
+  border-radius: 23px;
 }
 html body[data-edicao="living"] .experiencia .experiencia-ponto span.lm-vidro {
-  --lm-transmissao: #24342bbd;
-  --lm-backdrop: blur(4px) saturate(113%);
-  border-radius: 18px;
+  --lm-transmissao: rgb(26 34 32 / .62);
+  --lm-backdrop: blur(5px) saturate(118%);
+  border-radius: 999px;
 }
 html body[data-edicao="living"] #voltar-ambiente {
   position: relative;

@@ -449,3 +449,8 @@ O portátil publicado é a candidata `v1.2.0-beta.2`, com runtime `1f748e7`. Os 
 
 - Textos dos sete componentes revisados para leitura em sala. Marcadores circulares, menus e estrutura da Montagem original preservados. Tooltips usam o material Liquid Glass, e a entrada e a saída do Santuário usam dissolução de 440 ms quando o movimento está habilitado.
 - Os SFX da Montagem mantêm os arquivos originais e recebem aproximadamente +3 dB na saída de efeitos com o limitador existente. Firmware e transporte Serial preservados.
+
+## Éden — Consistência da Montagem
+
+- Base `b8f0299`. Comparação no Electron com Santuário e Estação em 1366 × 768, seguida de revisão de tipografia, contraste do cenário, controles Liquid Glass e dos textos dos sete componentes. Capturas em `../Eden-Montagem-Comparativo`.
+- Os 73 testes passaram. No Electron, o roteiro sem Arduino percorreu as sete peças, menus, zoom, foco, ocultação da interface, retorno ao Santuário e dock da Montagem a 400 px. A faixa de teste permaneceu em reprodução. Validação física fora deste refinamento visual.

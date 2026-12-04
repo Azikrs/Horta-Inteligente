@@ -60,6 +60,7 @@ const relogioCenario=window.setInterval(sincronizarCenario,60000);
 window.addEventListener("pagehide",()=>clearInterval(relogioCenario),{once:true});
 sincronizarCenario();
 const reduzido=matchMedia("(prefers-reduced-motion: reduce)");
+const descricaoMontagem=no("experiencia-descricao").textContent;
 const arquivos=new Map();
 let estado=iniciarExperiencia(), dados={}, imagem, vista, preCarga, camada, animacao, acionadorMenu, sobrePeca;
 
@@ -263,7 +264,7 @@ function aplicar(img, novaVista, origem) {
   quadro.replaceChildren(imagem);
   raiz.style.setProperty("--exp-zoom",atual.zoom);
   escrever("experiencia-titulo",peca?.titulo ?? "Montagem");
-  escrever("experiencia-descricao",peca?.funcao ?? "Selecione uma peça para conhecer sua função.");
+  escrever("experiencia-descricao",peca?.funcao ?? descricaoMontagem);
   no("experiencia-nota-lcd").hidden=peca?.id!=="lcd";
   componentes.hidden=Boolean(peca);
   anterior.hidden=proxima.hidden=!peca;

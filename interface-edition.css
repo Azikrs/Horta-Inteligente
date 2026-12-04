@@ -244,8 +244,7 @@ body[data-edicao="living"] .pagina-aplicacao h2[tabindex="-1"]:focus {
 /* Textos editoriais ficam diretamente sobre o cenário. */
 body[data-edicao="living"] #santuario .santuario-intro h2,
 body[data-edicao="living"] .pagina-estacao .cabecalho-estacao h2,
-body[data-edicao="living"] .pagina-dashboard .abertura-painel h2,
-body[data-edicao="living"] .experiencia .experiencia-editorial h2 {
+body[data-edicao="living"] .pagina-dashboard .abertura-painel h2 {
   font-family: var(--ie-editorial);
   font-weight: 400;
   letter-spacing: -.045em;
@@ -302,27 +301,6 @@ body[data-edicao="living"] :is(#experiencia-entrar, .experiencia-doca, .categori
   stroke-width: 1.75;
   stroke-linecap: round;
   stroke-linejoin: round;
-}
-body[data-edicao="living"] .experiencia .experiencia-doca {
-  padding: 5px;
-  gap: 2px;
-  border-radius: var(--ie-ornament);
-}
-body[data-edicao="living"] .experiencia-doca button:not([hidden]) {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 7px;
-}
-body[data-edicao="living"] .experiencia .experiencia-base { bottom: var(--equilibrio-dock); }
-body[data-edicao="living"] .experiencia .experiencia-editorial h2 { font-size: clamp(2.5rem, 4vw, 3.6rem); }
-body[data-edicao="living"] .experiencia .experiencia-editorial p { max-width: 28ch; }
-body[data-edicao="living"] .experiencia .experiencia-observacao { border-color: var(--ie-edge); }
-body[data-edicao="living"] .experiencia .experiencia-ponto span {
-  border-radius: 16px;
-  padding-inline: 11px;
-  font-size: .85em;
-  box-shadow: var(--ie-depth);
 }
 
 /* O monitoramento tem duas regiões de leitura, cada qual com uma divisão interna. */
