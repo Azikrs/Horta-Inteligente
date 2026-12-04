@@ -211,6 +211,7 @@ function mostrarMarcadores() {
     b.ancora=xy;
     b.setAttribute("aria-label",titulo);
     const rotulo=document.createElement("span");
+    rotulo.className="lm-vidro";
     rotulo.textContent=titulo;
     rotulo.setAttribute("aria-hidden","true");
     b.append(rotulo);
@@ -291,6 +292,11 @@ function animarCamada(de, para, duracao) {
     {duration:duracao,easing:"cubic-bezier(.16,1,.3,1)",fill:"both"});
   return animacao.finished.catch(()=>{});
 }
+function dissolverMontagem(entrada) {
+  animacao=raiz.animate(entrada ? [{opacity:0},{opacity:1}] : [{opacity:1},{opacity:0}],
+    {duration:440,easing:"cubic-bezier(.42,0,.24,1)",fill:"both"});
+  return animacao.finished.catch(()=>{});
+}
 function prepararTransicao(alvo) {
   camada=document.createElement("div");
   camada.className="experiencia-transicao";
@@ -335,7 +341,13 @@ async function mover(evento) {
     const img=foto ? await decodificar(foto) : null;
     if(!manter()) return;
     const animar=podeAnimar() && img!==imagem;
-    if(animar) {
+    const entrando=animar && origem.tela==="santuario";
+    const saindo=animar && alvo.tela==="santuario";
+    if(saindo) {
+      await fotoEstufa.decode().catch(()=>{});
+      if(!manter()) return;
+      await dissolverMontagem(false);
+    } else if(animar && !entrando) {
       prepararTransicao(alvo);
       await animarCamada(0,1,110);
     }
@@ -348,7 +360,8 @@ async function mover(evento) {
     if(evento.tipo==="vista" && alvo.vista!==origem.vista) somDaMontagem("vista");
     if(evento.tipo==="voltar") somDaMontagem(alvo.tela==="bancada"?"retorno":"saida");
     escrever("experiencia-status","");
-    if(animar) {
+    if(entrando) await dissolverMontagem(true);
+    else if(animar && !saindo) {
       animacao.cancel();
       await animarCamada(1,0,180);
     }

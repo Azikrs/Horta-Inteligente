@@ -523,9 +523,14 @@ html body[data-edicao="living"] .experiencia .experiencia-doca button[aria-expan
   background: #dceddc27;
   box-shadow: inset 0 1px #eaf5e542;
 }
-html body[data-edicao="living"] .experiencia .experiencia-ponto span {
-  background: #202b25;
-  border-color: #b8cbb875;
+html body[data-edicao="living"] .experiencia .experiencia-base > .experiencia-menu.lm-vidro {
+  --lm-transmissao: #26342cd9;
+  --lm-backdrop: blur(7px) saturate(113%);
+  border-radius: 18px;
+}
+html body[data-edicao="living"] .experiencia .experiencia-ponto span.lm-vidro {
+  --lm-transmissao: #24342bbd;
+  --lm-backdrop: blur(4px) saturate(113%);
   border-radius: 18px;
 }
 html body[data-edicao="living"] #voltar-ambiente {

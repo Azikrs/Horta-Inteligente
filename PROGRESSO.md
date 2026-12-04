@@ -444,3 +444,8 @@ O portátil publicado é a candidata `v1.2.0-beta.2`, com runtime `1f748e7`. Os 
 
 - Branch `eden-montagem-restaurada`. A Montagem voltou ao código, recursos e comportamento do checkpoint `3e468f9`. Anatomy e Anatomy Inspection seguem preservadas em `b4dae4c` e `aa5e01c`. As alterações posteriores do acrílico da Estação e do cabeçalho principal foram mantidas.
 - Suíte executada com 73 testes aprovados. Validação física do Arduino fica pendente.
+
+## Éden — Refinamento final da Montagem
+
+- Textos dos sete componentes revisados para leitura em sala. Marcadores circulares, menus e estrutura da Montagem original preservados. Tooltips usam o material Liquid Glass, e a entrada e a saída do Santuário usam dissolução de 440 ms quando o movimento está habilitado.
+- Os SFX da Montagem mantêm os arquivos originais e recebem aproximadamente +3 dB na saída de efeitos com o limitador existente. Firmware e transporte Serial preservados.
