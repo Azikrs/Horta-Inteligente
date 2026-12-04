@@ -8,7 +8,14 @@ const fixas = {
 
 export function linhasDoVisor(dados={}) {
   if(dados.atual!==true) return null;
-  if(dados.linhasLCD) return dados.linhasLCD;
+  if(dados.linhasLCD) {
+    const [primeira, segunda]=dados.linhasLCD;
+    // A identificação antiga vira Éden no visor virtual. Os pacotes e as demais páginas permanecem intactos.
+    if (primeira.trim()==="Horta" && segunda.trim()==="Inteligente") {
+      return ["      EDEN      ", "                "];
+    }
+    return dados.linhasLCD;
+  }
   if(dados.lcd!=="Disponível") return null;
   const { fase, contagem, acionamentos }=dados.santuario ?? {};
   const segundos=Number.isInteger(contagem?.segundos) && contagem.segundos>=0
@@ -21,7 +28,7 @@ export function linhasDoVisor(dados={}) {
     const digitos=String(acionamentos ?? "").replace(/\D/g,"");
     const ciclos=Number(digitos);
     // O V5 não transmite qual das três páginas normais está aberta.
-    return ["HORTA INTELIG.",digitos ? `Ciclos: ${ciclos<=99999999 ? ciclos : Math.floor(ciclos/1000000)+"M"}` : ""];
+    return ["EDEN",digitos ? `Ciclos: ${ciclos<=99999999 ? ciclos : Math.floor(ciclos/1000000)+"M"}` : ""];
   }
   return fixas[fase] ?? null;
 }

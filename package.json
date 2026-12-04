@@ -1,7 +1,7 @@
 {
   "name": "eden",
   "productName": "Éden",
-  "version": "1.2.0-beta.3",
+  "version": "1.2.0",
   "description": "Aplicativo desktop para monitoramento do Éden.",
   "main": "aplicativo.js",
   "scripts": {

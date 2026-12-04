@@ -48,7 +48,6 @@ const amostrasAcusticas = new Map(
     "/" + arquivo, tiposAudioAcustica[caminho.extname(arquivo)],
   ]),
 );
-amostrasAcusticas.set("/recursos/origin/nature-logo.mp3", "audio/mpeg");
 const arquivosPrivados = new Set([
   "aplicativo.js",
   "precarregamento.js",
@@ -455,14 +454,8 @@ function criarJanelaPrincipal() {
     if (encerramentoSolicitado) return;
     encerramentoSolicitado = true;
     janelaPrincipal.webContents.send("sistema:preparar-encerramento");
-    // Se o renderer estiver travado, o aplicativo ainda encerra depois de
-    // drenar o que já chegou ao processo principal. Este caminho é independente
-    // da finalização normal para também cobrir uma varredura de disco bloqueada.
-    temporizadorEncerramento = setTimeout(() => {
-      encerramentoLiberado = true;
-      temporizadorEncerramento = null;
-      if (janelaPrincipal && !janelaPrincipal.isDestroyed()) janelaPrincipal.close();
-    }, 1800);
+    // Sem resposta do renderer, ainda dá tempo para salvar e fechar a Serial.
+    temporizadorEncerramento = setTimeout(concluirEncerramentoSeguro, 300);
   });
 
   janelaPrincipal.on("closed", () => {

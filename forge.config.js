@@ -20,12 +20,17 @@ module.exports = {
     ignore: [
       /^[/\\]out(?:[/\\]|$)/,
       /^[/\\]\.git(?:[/\\]|$)/,
-      /^[/\\](?:Horta_Entrega_Final_v2|Botanical_Sanctuary_Codex|documentacao-visual|renderizacao-santuario)(?:[/\\]|$)/,
+      /^[/\\](?:Horta_Entrega_Final_v2|Botanical_Sanctuary_Codex|documentacao-visual|renderizacao-santuario|producao)(?:[/\\]|$)/,
+      // A Montagem usa os renders em apresentacao e o módulo experiencia. As
+      // cenas WebGL e os renders anteriores ficam disponíveis no repositório.
+      /^[/\\]recursos[/\\]experiencia(?:[/\\]|$)/,
+      /^[/\\]santuario-3d[/\\](?:studio[/\\])?[^/\\]+\.js$/,
+      /^[/\\]recursos[/\\]origin[/\\](?:entrada-texto\.wav|nature-logo\.mp3)$/,
       // A biblioteca musical é externa e nunca acompanha o executável.
       /^[/\\]musicas(?:[/\\]|$)/i,
       /^[/\\]ferramentas(?:[/\\]|$)/,
       /^[/\\]testes(?:[/\\]|$)/,
-      /^[/\\](?:README\.md|verificar-projeto\.js|\.gitignore|\.gitattributes)$/,
+      /^[/\\](?:README\.md|PROGRESSO\.md|CORE_AUDITORIA\.md|AGENTS\.md|verificar-projeto\.js|\.gitignore|\.gitattributes)$/,
     ],
   },
   // SerialPort já inclui binários Node-API compatíveis com Node e Electron.

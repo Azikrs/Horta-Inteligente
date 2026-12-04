@@ -7,7 +7,7 @@ const modulo=()=>import("../santuario-3d/experiencia/lcd.js");
 test("o visor visual representa as sete fases com linhas de até 16 caracteres",async()=>{
   const { linhasDoVisor }=await modulo();
   const fases={
-    NORMAL:["HORTA INTELIG.","Ciclos: 12450"],
+    NORMAL:["EDEN","Ciclos: 12450"],
     CONFIRMACAO:["Nivel agua baixo","Confirmando..."],
     REPOSICAO:["Repondo agua...","Restam: 04s"],
     REARME:["Nivel atingido!","Rearme em: 04s"],
@@ -21,7 +21,15 @@ test("o visor visual representa as sete fases com linhas de até 16 caracteres",
     assert.ok(linhas.every(linha=>linha.length<=16));
   }
   assert.deepEqual(linhasDoVisor({atual:true,lcd:"Disponível",santuario:{fase:"NORMAL",acionamentos:"4.294.967.295"}}),
-    ["HORTA INTELIG.","Ciclos: 4294M"]);
+    ["EDEN","Ciclos: 4294M"]);
+});
+
+test("o visor troca somente a página de marca do V6",async()=>{
+  const { linhasDoVisor }=await modulo();
+  const marca=["     Horta      ","  Inteligente   "];
+  const estado=["Repondo agua... ","   Restam: 8s   "];
+  assert.deepEqual(linhasDoVisor({atual:true,linhasLCD:marca}),["      EDEN      ","                "]);
+  assert.equal(linhasDoVisor({atual:true,linhasLCD:estado}),estado);
 });
 
 test("em pausa, desconectado ou com LCD indisponível não mantém luz nem contagem antiga",async()=>{

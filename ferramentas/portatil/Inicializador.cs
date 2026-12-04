@@ -12,6 +12,13 @@ using System.Windows.Forms;
 internal static class Inicializador
 {
     private const string Executavel = "Éden.exe";
+    private static readonly string[] ArquivosEssenciais = {
+        Executavel,
+        "icudtl.dat",
+        "resources.pak",
+        @"resources\app.asar",
+        @"resources\app.asar.unpacked\node_modules\@serialport\bindings-cpp\prebuilds\win32-x64\@serialport+bindings-cpp.node"
+    };
 
     [STAThread]
     private static int Main()
@@ -24,7 +31,7 @@ internal static class Inicializador
 
             string versao = Assembly.GetExecutingAssembly().GetCustomAttribute<AssemblyDescriptionAttribute>().Description;
             string pasta = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-                "HortaInteligente", "Portatil", versao);
+                "Eden", "Portatil", versao);
             string programa = Path.Combine(pasta, Executavel);
             string trava = pasta.Replace(Path.DirectorySeparatorChar, '_').ToUpperInvariant();
 
@@ -35,7 +42,7 @@ internal static class Inicializador
 
                 try
                 {
-                    if (!File.Exists(CaminhoEstendido(programa)))
+                    if (!PacoteCompleto(pasta))
                         Extrair(pasta);
                 }
                 finally { mutex.ReleaseMutex(); }
@@ -56,6 +63,13 @@ internal static class Inicializador
         }
     }
 
+    private static bool PacoteCompleto(string pasta)
+    {
+        foreach (string arquivo in ArquivosEssenciais)
+            if (!File.Exists(CaminhoEstendido(Path.Combine(pasta, arquivo)))) return false;
+        return true;
+    }
+
     private static string CaminhoEstendido(string caminho)
     {
         if (caminho.StartsWith(@"\\", StringComparison.Ordinal))
@@ -72,7 +86,7 @@ internal static class Inicializador
         Directory.CreateDirectory(temporarioEstendido);
         try
         {
-            using (Stream dados = Assembly.GetExecutingAssembly().GetManifestResourceStream("Horta.zip"))
+            using (Stream dados = Assembly.GetExecutingAssembly().GetManifestResourceStream("Eden.zip"))
             using (var pacote = new ZipArchive(dados, ZipArchiveMode.Read))
             {
                 foreach (ZipArchiveEntry entrada in pacote.Entries)
@@ -96,7 +110,7 @@ internal static class Inicializador
                 }
             }
 
-            if (!File.Exists(CaminhoEstendido(Path.Combine(temporario, Executavel))))
+            if (!PacoteCompleto(temporario))
                 throw new InvalidDataException("O pacote está incompleto. Baixe o arquivo novamente.");
 
             if (Directory.Exists(destinoEstendido))

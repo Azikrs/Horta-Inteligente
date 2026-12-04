@@ -454,3 +454,9 @@ O portátil publicado é a candidata `v1.2.0-beta.2`, com runtime `1f748e7`. Os 
 
 - Base `b8f0299`. Comparação no Electron com Santuário e Estação em 1366 × 768, seguida de revisão de tipografia, contraste do cenário, controles Liquid Glass e dos textos dos sete componentes. Capturas em `../Eden-Montagem-Comparativo`.
 - Os 73 testes passaram. No Electron, o roteiro sem Arduino percorreu as sete peças, menus, zoom, foco, ocultação da interface, retorno ao Santuário e dock da Montagem a 400 px. A faixa de teste permaneceu em reprodução. Validação física fora deste refinamento visual.
+
+## Éden — Final Release 1.2.0
+
+- Branch `eden-final-release` a partir de `3bdeb74`. O V6 oficial mantém o hash de [PROTOCOLO.md](arduino/PROTOCOLO.md). Compilação para Uno com AVR 1.8.8 e LiquidCrystal I2C 1.1.2 aprovada com 9.932 bytes de flash e 979 bytes de SRAM global. A máquina só enumerou a COM1 interna. Nenhuma placa foi gravada.
+- Foram ajustados a prioridade da mesma placa em uma nova COM, o fechamento sem resposta do renderer, a marca no LCD virtual e a recuperação da extração portátil incompleta. O instalador portátil mantém seu formato e separa os materiais históricos do pacote.
+- Próxima ação desta etapa: validar o Electron com V6 simulado, reproduzir a build em um clone limpo, executar o portátil fora do clone e verificar os artefatos antes da publicação.

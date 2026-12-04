@@ -54,9 +54,10 @@ function interpretarLinhaArduino(linha, porta) {
 
 function selecionarPortasUsb(portas, ultimaPorta) {
   const prioridade = (porta) => {
-    if (ultimaPorta && ((porta.serialNumber && porta.serialNumber === ultimaPorta.serialNumber)
-      || porta.path === ultimaPorta.path)) return 0;
-    return /arduino/i.test(porta.manufacturer ?? "") || /^(2341|2a03)$/i.test(porta.vendorId ?? "") ? 1 : 2;
+    if (ultimaPorta && porta.serialNumber && porta.serialNumber === ultimaPorta.serialNumber
+      && porta.vendorId === ultimaPorta.vendorId && porta.productId === ultimaPorta.productId) return 0;
+    if (porta.path === ultimaPorta?.path) return 1;
+    return /arduino/i.test(porta.manufacturer ?? "") || /^(2341|2a03)$/i.test(porta.vendorId ?? "") ? 2 : 3;
   };
   return portas.filter((porta) => typeof porta.path === "string" && (
     porta.vendorId || /USB/i.test(porta.pnpId ?? "")

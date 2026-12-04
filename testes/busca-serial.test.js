@@ -83,7 +83,7 @@ test("encontra placa conectada depois da inicialização e reconecta em outra CO
   await aguardar(() => teste.eventos.some(e => e.dados.estado === "aguardando"));
   lista = [usb("COM9", { serialNumber: "HORTA" })];
   await aguardar(() => teste.leituras().length === 1);
-  lista = [usb("COM2"), usb("COM14", { serialNumber: "HORTA" })];
+  lista = [usb("COM9", { serialNumber: "OUTRO" }), usb("COM14", { serialNumber: "HORTA" })];
   teste.portas[0].close();
   await aguardar(() => teste.leituras().length === 2);
   assert.deepEqual(teste.portas.map(p => p.path), ["COM9", "COM14"]);
