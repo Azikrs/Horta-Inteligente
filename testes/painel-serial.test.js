@@ -9,7 +9,7 @@ const { interpretarLinhaArduino } = require("../serial-arduino");
 const { validar } = require("../telemetria-v5");
 const { fases, linhaV5 } = require("./fixture-v5");
 
-function preparar({ demo = false, restaurarPonte = false } = {}) {
+function preparar({ demo = false, restaurarPonte = false, aoTerminarOrigin } = {}) {
   const eventos = [], quadros = [], temporizadores = new Map(), intervalos = new Map(), nos = new Map();
   let agora = 1800000000000;
   let id = 0;
@@ -68,6 +68,11 @@ function preparar({ demo = false, restaurarPonte = false } = {}) {
     },
   } };
   escopo.window = escopo;
+  if (aoTerminarOrigin) {
+    escopo.HortaInteligente = {
+      estacao: { iniciarMusicaAposOrigin: async () => aoTerminarOrigin() },
+    };
+  }
   const contexto = vm.createContext(escopo);
   for (const js of ["telemetria-v5", "simulador", "fonte-serial", "inicializacao", "principal"]) {
     vm.runInContext(fs.readFileSync(path.join(__dirname, "..", js + ".js"), "utf8"), contexto, { filename: js + ".js" });
@@ -131,7 +136,7 @@ test("a abertura permite continuar sem Arduino e a busca confirma telemetria dep
   assert.equal(p.no(".origin-opcoes").hidden, false);
   assert.equal(p.pronto(), false);
   p.no("pular-abertura").click();
-  p.relogio(1400);
+  p.relogio(1300);
   assert.equal(p.pronto(), true);
   assert.equal(p.no("painel-aplicacao").hidden, false);
   p.estado("sincronizando");
@@ -152,13 +157,13 @@ test("a abertura automática exige telemetria válida e atual mesmo com a porta 
   p.estado("sincronizando");
   p.estado("conectado");
   await Promise.resolve();
-  p.relogio(5550);
+  p.relogio(6350);
   assert.equal(p.pronto(), false);
   assert.equal(p.no(".origin-opcoes").hidden, false);
   p.ler();
   assert.equal(p.no("estado-inicializacao").textContent, "Arduino conectado");
   assert.equal(p.pronto(), true);
-  p.relogio(1400);
+  p.relogio(1300);
   assert.equal(p.no("tela-inicializacao").hidden, true);
 });
 
@@ -167,9 +172,23 @@ test("perder a conexão durante a marca impede a saída automática", async () =
   p.ler();
   p.estado("desconectado");
   await Promise.resolve();
-  p.relogio(5550);
+  p.relogio(6350);
   assert.equal(p.pronto(), false);
   assert.equal(p.no(".origin-opcoes").hidden, false);
+});
+
+test("o fim da assinatura inicia a música uma vez enquanto a entrada continua pendente", async () => {
+  let inicios = 0;
+  const p = preparar({ aoTerminarOrigin: () => { inicios++; } });
+  await Promise.resolve();
+  p.relogio(6350);
+  assert.equal(inicios, 1);
+  assert.equal(p.pronto(), false);
+  p.relogio(5000);
+  p.no("pular-abertura").click();
+  p.relogio(1300);
+  assert.equal(inicios, 1);
+  assert.equal(p.pronto(), true);
 });
 
 test("registra cada transição antes do quadro, inclusive durante pausa", () => {

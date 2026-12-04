@@ -13,17 +13,27 @@ body[data-painel-santuario="true"] .tela-inicializacao.origin-nativa {
 body[data-painel-santuario="true"] .origin-nativa[hidden] { display: none; }
 body[data-painel-santuario="true"] .origin-nativa::before { content: none; }
 body.inicializacao-ativa .painel-aplicacao { isolation: isolate; }
+.origin-portal {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+}
+.origin-portal > rect { opacity: 0; }
+
 body[data-painel-santuario="true"].origin-saindo .origin-nativa {
   background: transparent;
   pointer-events: none;
 }
-body[data-painel-santuario="true"].origin-saindo .origin-nativa::before {
+body.origin-saindo:not(.origin-fallback) .origin-portal > rect { opacity: 1; }
+#origin-travessia { transform-origin: 0 0; transform-box: view-box; }
+
+body[data-painel-santuario="true"].origin-saindo.origin-fallback .origin-nativa::before {
   content: "";
   position: absolute;
   inset: 0;
   z-index: -1;
   background: #000;
-  animation: origin-dissolver 900ms cubic-bezier(.33, 0, .25, 1) 250ms both;
+  animation: origin-dissolver 800ms ease 120ms both;
 }
 
 .origin-marca {
@@ -36,10 +46,28 @@ body[data-painel-santuario="true"].origin-saindo .origin-nativa::before {
   display: block;
   height: min(25dvh, 80vw);
   width: auto;
+  fill: #fff;
 }
-.origin-simbolo path { opacity: 0; }
-.origin-simbolo path:nth-of-type(2) { --origin-atraso: 100ms; --origin-x: -4px; --origin-y: 7px; }
-.origin-simbolo path:nth-of-type(3) { --origin-atraso: 200ms; --origin-x: 5px; --origin-y: 6px; }
+
+.origin-rastro {
+  fill: none;
+  stroke: white;
+  stroke-linecap: round;
+  stroke-dasharray: 1 2;
+  stroke-dashoffset: 1;
+}
+
+.origin-reproduzindo .origin-rastro {
+  animation: origin-formar var(--duracao) cubic-bezier(.58, .06, .28, 1)
+    var(--atraso) both;
+}
+.origin-rastro--superior { --atraso: 400ms; --duracao: 1080ms; }
+.origin-rastro--interna { --atraso: 720ms; --duracao: 1150ms; }
+.origin-rastro--inferior { --atraso: 940ms; --duracao: 1160ms; }
+@keyframes origin-formar {
+  0% { stroke-dashoffset: 1; stroke-linecap: butt; }
+  100% { stroke-dashoffset: 0; stroke-linecap: round; }
+}
 
 .origin-wordmark {
   width: min(16dvh, 60vw);
@@ -52,18 +80,8 @@ body[data-painel-santuario="true"].origin-saindo .origin-nativa::before {
   opacity: 0;
 }
 
-.origin-reproduzindo .origin-simbolo path {
-  animation: origin-simbolo 1560ms cubic-bezier(.24, .72, .26, 1)
-    calc(600ms + var(--origin-atraso, 0ms)) both;
-}
-
 .origin-reproduzindo .origin-wordmark {
-  animation: origin-wordmark 1340ms cubic-bezier(.4, 0, .2, 1) 2400ms both;
-}
-
-@keyframes origin-simbolo {
-  from { opacity: 0; transform: translate(var(--origin-x, 1px), var(--origin-y, -8px)); filter: blur(4px); }
-  to { opacity: 1; transform: none; filter: none; }
+  animation: origin-wordmark 440ms cubic-bezier(.32, 0, .21, 1) 3300ms both;
 }
 
 @keyframes origin-wordmark {
@@ -85,7 +103,6 @@ body[data-painel-santuario="true"].origin-saindo .origin-nativa::before {
 
 .origin-opcoes p { margin: 4px 0 0; }
 .origin-reproduzindo .origin-opcoes { animation: origin-opcoes 220ms ease-out 3740ms both; }
-.origin-reproduzindo .origin-opcoes[data-conectado="true"] { animation-delay: 3300ms; }
 .origin-sinal {
   display: inline-block;
   width: 7px;
@@ -115,32 +132,36 @@ body.inicializacao-ativa :is(.cabecalho-aplicacao, #santuario .santuario-hud, .d
   opacity: 0;
 }
 
-body.origin-saindo .origin-nativa .origin-opcoes > * { animation: origin-dissolver 250ms ease both; }
-body.origin-saindo .origin-marca { animation: origin-dissolver 600ms ease 150ms both; }
-body.origin-saindo #santuario .santuario-cena { animation: origin-cena 900ms cubic-bezier(.22,.55,.28,1) 250ms both; }
-body.origin-saindo :is(.cabecalho-aplicacao, #santuario .santuario-hud) {
-  animation: origin-entrada 600ms cubic-bezier(.22,.55,.28,1) 650ms both;
+body.origin-saindo .origin-nativa .origin-opcoes > * { animation: origin-dissolver 180ms ease both; }
+body.origin-saindo .origin-assinatura {
+  animation: origin-dissolver 180ms ease both;
 }
-body.origin-saindo .dock-principal { animation: origin-entrada 500ms ease-out 900ms both; }
+body.origin-saindo .origin-peca { mask: none; }
+body.origin-saindo .origin-simbolo { animation: origin-dissolver 280ms ease 120ms both; }
+body.origin-saindo :is(.cabecalho-aplicacao, #santuario .santuario-hud) {
+  animation: origin-entrada 450ms cubic-bezier(.22,.55,.28,1) 850ms both;
+}
+body.origin-saindo .dock-principal { animation: origin-entrada 360ms ease-out 940ms both; }
 @keyframes origin-dissolver { to { opacity: 0; } }
-@keyframes origin-cena { from { transform: scale(1.025); } to { transform: none; } }
 @keyframes origin-entrada { from { opacity: 0; } to { opacity: 1; } }
 
 html:is([data-movimento-reduzido="true"], [data-animacoes-ativas="false"])
-  .origin-nativa :is(.origin-simbolo path, .origin-wordmark, .origin-opcoes) {
+  .origin-nativa :is(.origin-wordmark, .origin-opcoes) {
   animation: none;
   opacity: 1;
   pointer-events: auto;
 }
+html:is([data-movimento-reduzido="true"], [data-animacoes-ativas="false"]) .origin-peca { mask: none; }
 html:is([data-movimento-reduzido="true"], [data-animacoes-ativas="false"]) .origin-wordmark {
   mask-position: center, center top;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .origin-nativa :is(.origin-simbolo path, .origin-wordmark, .origin-opcoes) {
+  .origin-nativa :is(.origin-wordmark, .origin-opcoes) {
     animation: none;
     opacity: 1;
     pointer-events: auto;
   }
+  .origin-peca { mask: none; }
   .origin-wordmark { mask-position: center, center top; }
 }

@@ -389,3 +389,9 @@ O portátil publicado é a candidata `v1.2.0-beta.2`, com runtime `1f748e7`. Os 
 - Revelação escalonada das três formas, máscara suave no wordmark e chegada em camadas ao Santuário. A busca confirma conexão somente após telemetria válida.
 - O crossfade usa a faixa já selecionada na sessão da Estação e entra pelo perfil acústico do Santuário, respeitando o volume e o silêncio configurados.
 - Demonstrações com áudio em `../Eden-Origin/Arrival-Polish`. Entrada automática com V6 simulado e entrada manual sem placa, seguida de reconexão simulada. Faixa de teste usada apenas nos vídeos.
+
+## Origin — Through Nature
+
+- A Living Leaf ganha preenchimento por máscaras animadas nos três paths originais. A mesma geometria recorta o cenário na entrada automática e manual a partir da espera. Só a máscara cresce, com escala final calculada para a janela.
+- O fim de Nature Logo inicia uma única vez a faixa restaurada pela Estação, com fade de 600 ms e o perfil acústico do Santuário. O clique e a telemetria autorizam a navegação independentemente.
+- 70 testes aprovados. Electron com V6 simulado e com ausência de placa. A segunda gravação confirmou pelo menos cinco segundos de música durante a espera e continuidade da posição após o clique. Vídeos com áudio em `../Eden-Origin/Through-Nature`. Validação com Arduino físico pendente.

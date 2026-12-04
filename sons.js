@@ -141,10 +141,13 @@
     });
   }
 
+  let salaOriginPronta = false;
+
   function atualizarSalaMusical(area) {
     const sala = escopoAplicacao.HortaInteligente.ambienteMusical;
     nosAudio.salaMusical?.ajustar(sala.perfilDaSala({
-      ativa: introducaoEncerrada && obterConfiguracoesCentrais()?.obter("audio.musica.ambientacao", true),
+      ativa: (introducaoEncerrada || salaOriginPronta)
+        && obterConfiguracoesCentrais()?.obter("audio.musica.ambientacao", true),
       area,
       contemplativo: document.body.dataset.ambienteContemplativo !== undefined,
     }));
@@ -1509,6 +1512,10 @@
     definirVolumeAmbiente,
     definirMusicaAtiva,
     definirVolumeMusica,
+    prepararSalaDaOrigin() {
+      salaOriginPronta = true;
+      atualizarSalaMusical(areaSonoraAtual());
+    },
     definirGanhoDaChegada(valor, duracao = 0) {
       const ganho = nosAudio.ganhoMusicaInicializacao?.gain;
       if (!ganho || !contextoAudio) return;
