@@ -17,7 +17,7 @@ function item(id, titulo, descricao, ancora, alvo, posicao, minimo, campos) {
 export const componentes = Object.freeze([
   item("aquario", "Aquário", "O aquário da montagem mede 15 × 15 × 15 cm. A imagem da água é ilustrativa.",
     [-.65,2.80,.65], [-.64,2.53,.12], [.25,3.52,4.45], 3.15, ["nivel"]),
-  item("jiboia", "Jiboia", "As raízes ficam em água com pedras decorativas. A horta não mede parâmetros da planta.",
+  item("jiboia", "Jiboia", "As raízes ficam em água com pedras decorativas. O Éden não mede parâmetros da planta.",
     [-.67,3.66,.40], [-.65,3.23,.10], [-.45,4.25,3.94], 3.1, []),
   item("boia", "Boia de nível", "A boia indica nível baixo ou normal. Ela não mede a altura da água.",
     [.08,3.25,.60], [.08,2.96,.59], [1.62,3.92,3.75], 2.6, ["nivel"]),

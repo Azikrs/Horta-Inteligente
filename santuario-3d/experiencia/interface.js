@@ -258,7 +258,7 @@ function aplicar(img, novaVista, origem) {
   if (entrouNaInspecao) document.dispatchEvent(new Event("mudancainspecao"));
   imagem=img;
   vista=novaVista;
-  imagem.alt=peca?.titulo ?? "Bancada completa da Horta Inteligente";
+  imagem.alt=peca?.titulo ?? "Bancada completa do Éden";
   quadro.replaceChildren(imagem);
   raiz.style.setProperty("--exp-zoom",atual.zoom);
   escrever("experiencia-titulo",peca?.titulo ?? "Montagem");

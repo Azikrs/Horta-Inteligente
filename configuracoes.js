@@ -1,5 +1,5 @@
 /*
- * Estado central de configurações da Horta Inteligente.
+ * Estado central de configurações do Éden.
  *
  * No Electron, o renderer nunca acessa o sistema de arquivos diretamente: a
  * ponte segura carrega e salva o documento mantido pelo processo principal.
@@ -27,7 +27,7 @@
     versaoEsquema: 2,
 
     geral: {
-      nomeSistema: "Horta Inteligente",
+      nomeSistema: "Éden",
       perfilSistema: "padrao",
     },
 
@@ -326,7 +326,7 @@
       versaoEsquema: padrao.versaoEsquema,
       geral: {
         nomeSistema: normalizarTexto(
-          geral.nomeSistema,
+          /^horta(?:[ -]?inteligente)?$/i.test(String(geral.nomeSistema).trim()) ? padrao.geral.nomeSistema : geral.nomeSistema,
           padrao.geral.nomeSistema,
           80,
         ),
@@ -592,7 +592,7 @@
       try {
         assinante.callback(obter(assinante.caminho), detalhe);
       } catch (erroAssinante) {
-        console.error("[Horta Inteligente] Falha em observador de configurações.", erroAssinante);
+        console.error("[Éden] Falha em observador de configurações.", erroAssinante);
       }
     });
 
@@ -647,7 +647,7 @@
     }
 
     console.warn(
-      "[Horta Inteligente] A ponte de configurações não está disponível; "
+      "[Éden] A ponte de configurações não está disponível; "
       + "as escolhas desta sessão não serão persistidas.",
     );
     return false;
@@ -671,7 +671,7 @@
       })
       .catch((erroPersistencia) => {
         console.warn(
-          "[Horta Inteligente] Não foi possível salvar as configurações.",
+          "[Éden] Não foi possível salvar as configurações.",
           erroPersistencia,
         );
       });
@@ -699,7 +699,7 @@
 
     Object.entries(alteracoes).forEach(([caminho, valor]) => {
       if (!caminhoExisteNoPadrao(caminho)) {
-        console.warn(`[Horta Inteligente] Configuração desconhecida ignorada: ${caminho}`);
+        console.warn(`[Éden] Configuração desconhecida ignorada: ${caminho}`);
         return;
       }
       escreverCaminhoNoObjeto(candidato, caminho, clonar(valor));
@@ -755,7 +755,7 @@
         pronto: configuracoesCarregadas,
       });
     } catch (erroAssinante) {
-      console.error("[Horta Inteligente] Falha em observador de configurações.", erroAssinante);
+      console.error("[Éden] Falha em observador de configurações.", erroAssinante);
     }
 
     return () => assinantes.delete(assinante);
@@ -832,7 +832,7 @@
         return armazenado ? JSON.parse(armazenado) : {};
       } catch (erroArmazenamento) {
         console.warn(
-          "[Horta Inteligente] As configurações locais não puderam ser lidas.",
+          "[Éden] As configurações locais não puderam ser lidas.",
           erroArmazenamento,
         );
       }
@@ -847,7 +847,7 @@
       origem = await carregarOrigem();
     } catch (erroCarregamento) {
       console.warn(
-        "[Horta Inteligente] Não foi possível carregar as configurações.",
+        "[Éden] Não foi possível carregar as configurações.",
         erroCarregamento,
       );
     }

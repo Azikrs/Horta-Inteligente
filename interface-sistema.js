@@ -550,7 +550,7 @@
       fecharConfirmacaoRedefinir();
       notificar({
         titulo: "Ajustes redefinidos",
-        mensagem: "A identidade Cultivo foi restaurada sem apagar sua biblioteca ou a horta.",
+        mensagem: "A identidade Cultivo foi restaurada sem apagar sua biblioteca ou os dados do Éden.",
         tipo: "sucesso",
       });
     } catch (erro) {
@@ -932,8 +932,8 @@
       : (modoFoco ? "foco" : "padrao");
 
     const nomeSistema = String(
-      obterConfiguracao("geral.nomeSistema", "Horta Inteligente"),
-    ).trim() || "Horta Inteligente";
+      obterConfiguracao("geral.nomeSistema", "Éden"),
+    ).trim() || "Éden";
     documento.querySelectorAll("[data-nome-sistema]").forEach((elemento) => {
       elemento.textContent = nomeSistema;
     });
@@ -1273,7 +1273,7 @@
 
     notificacao.className = `notificacao-sistema notificacao--${normalizarIdentificador(configuracao.tipo, "informacao")}`;
     notificacao.setAttribute("role", configuracao.tipo === "erro" ? "alert" : "status");
-    titulo.textContent = configuracao.titulo || "Horta Inteligente";
+    titulo.textContent = configuracao.titulo || "Éden";
     mensagem.textContent = configuracao.mensagem || "";
     mensagem.hidden = !mensagem.textContent;
     fechar.type = "button";

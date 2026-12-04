@@ -1,8 +1,8 @@
 {
-  "name": "horta-inteligente",
-  "productName": "Horta Inteligente",
+  "name": "eden",
+  "productName": "Éden",
   "version": "1.2.0-beta.3",
-  "description": "Aplicativo desktop para monitoramento da Horta Inteligente.",
+  "description": "Aplicativo desktop para monitoramento do Éden.",
   "main": "aplicativo.js",
   "scripts": {
     "start": "electron-forge start",
@@ -15,7 +15,7 @@
     "url": "git+https://github.com/Azikrs/Horta-Inteligente.git"
   },
   "keywords": [],
-  "author": "Equipe Horta Inteligente",
+  "author": "Equipe Éden",
   "license": "ISC",
   "type": "commonjs",
   "engines": {

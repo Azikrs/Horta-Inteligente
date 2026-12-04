@@ -9,13 +9,13 @@
     />
     <meta
       name="description"
-      content="Painel de monitoramento de reposição de água da Horta Inteligente."
+      content="Painel de monitoramento de reposição de água do Éden."
     />
     <meta name="theme-color" content="#07110f" />
-    <title>Horta Inteligente | Painel de monitoramento</title>
+    <title>Éden</title>
     <link
       rel="icon"
-      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230f3026'/%3E%3Cpath d='M32 51V30M32 38C21 38 15 31 15 20c11 0 17 7 17 18ZM32 30c0-11 7-17 18-17 0 11-7 17-18 17Z' fill='none' stroke='%236ee7a8' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"
+      href="recursos/icone-eden.svg"
     />
     <link rel="stylesheet" href="estilos.css" />
     <link rel="stylesheet" href="abertura-living.css" />
@@ -79,20 +79,10 @@
       <div class="limite-conteudo cabecalho-conteudo">
         <div class="marca">
           <div class="marca-simbolo" aria-hidden="true">
-            <svg viewBox="0 0 64 64">
-              <rect width="64" height="64" rx="16" fill="#0f3026" stroke="none" />
-              <path
-                d="M32 51V30M32 38C21 38 15 31 15 20c11 0 17 7 17 18ZM32 30c0-11 7-17 18-17 0 11-7 17-18 17Z"
-                fill="none"
-                stroke="#6ee7a8"
-                stroke-width="4"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-              />
-            </svg>
+            <svg viewBox="0 0 64 64"><image href="recursos/origin/living-leaf.svg" x="8" y="4" width="48" height="56" /></svg>
           </div>
           <div>
-            <h1>Horta Inteligente</h1>
+            <h1>Éden</h1>
               </div>
         </div>
 
@@ -136,7 +126,7 @@
     </svg>
     <nav class="dock-principal lm-vidro" aria-label="Áreas do software" aria-describedby="dock-instrucao">
       <span class="lm-lente" aria-hidden="true"></span>
-      <button id="nav-santuario" type="button" data-abrir-pagina="santuario" aria-current="page"><span class="dock-destino"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22v-9m0 3C6 16 3 12 3 6c5 0 9 4 9 10Zm0-3c0-5 3-9 9-9 0 6-4 9-9 9Z"/></svg><span>Santuário</span></span></button>
+      <button id="nav-santuario" type="button" data-abrir-pagina="santuario" aria-current="page"><span class="dock-destino"><svg viewBox="0 0 24 24" aria-hidden="true"><image href="recursos/origin/living-leaf.svg" width="24" height="24" /></svg><span>Santuário</span></span></button>
       <button type="button" data-abrir-pagina="estacao" aria-describedby="dock-estado-estacao">
         <span class="dock-destino">
           <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="18" r="4" /> <path d="M12 18V2l7 4" /></svg>
@@ -196,7 +186,7 @@
         <span id="texto-aviso-sistema"></span>
       </div>
 
-      <section class="grade-painel" aria-label="Indicadores da horta">
+      <section class="grade-painel" aria-label="Indicadores do Éden">
         <article class="cartao cartao-automacao">
           <header class="cabecalho-cartao">
             <h3>Automação</h3>
@@ -362,7 +352,7 @@
             <header class="santuario-intro">
               <p class="santuario-rotulo">Santuário</p>
               <h2 id="santuario-titulo" tabindex="-1">Um pequeno<br />ecossistema.</h2>
-              <p class="santuario-convite">Conheça a horta que cuida da própria água. Cada peça tem uma função.</p>
+              <p class="santuario-convite">Conheça o ecossistema que cuida da própria água. Cada peça tem uma função.</p>
             </header>
             <div class="santuario-acoes">
               <button id="experiencia-entrar" class="lm-vidro" type="button">Explorar montagem <span class="lm-seta" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></span></button>
@@ -489,7 +479,7 @@
                 <div>
                   <h3 id="titulo-musica-estacao">Escolha uma música</h3>
                   <p id="artista-musica-estacao">Sua biblioteca aparecerá abaixo</p>
-                  <span id="album-musica-estacao">ESTAÇÃO HORTA INTELIGENTE</span>
+                  <span id="album-musica-estacao">Estação Éden</span>
                 </div>
                 <button
                   class="botao-favorito-estacao"
@@ -698,9 +688,9 @@
         </button>
         <h2 id="studio-titulo">Arduino Uno</h2>
         <p class="studio-revisao">R3 DIP · Modelo de referência</p>
-        <p class="studio-funcao">Lê a boia e gerencia a reposição de água da horta.</p>
+        <p class="studio-funcao">Lê a boia e gerencia a reposição de água do Éden.</p>
         <div class="studio-telemetria">
-          <span>Automação da horta</span>
+          <span>Automação do Éden</span>
           <strong id="studio-estado" role="status">Aguardando telemetria</strong>
           <p id="studio-validade"></p>
         </div>
@@ -821,12 +811,12 @@
     </dialog>
 
     <footer class="rodape-aplicacao limite-conteudo">
-      <p><span aria-hidden="true"></span> Horta Inteligente <strong>•</strong> monitoramento local</p>
+      <p><span aria-hidden="true"></span> Éden <strong>•</strong> monitoramento local</p>
       <p id="texto-fonte-rodape">Dados simulados para desenvolvimento</p>
     </footer>
     </div>
 
-    <section class="modo-ambiente" id="modo-ambiente" hidden inert tabindex="-1" aria-label="Modo ambiente da Horta Inteligente">
+    <section class="modo-ambiente" id="modo-ambiente" hidden inert tabindex="-1" aria-label="Modo ambiente do Éden">
       <div class="ambiente-cena" aria-hidden="true"><img alt="" width="1600" height="1000" draggable="false" /></div>
       <div class="ambiente-composicao">
       <div class="centro-modo-ambiente">
@@ -859,7 +849,7 @@
           </div>
         </div>
       </section>
-      <section id="central-notificacoes" aria-label="Notificações da horta" hidden>
+      <section id="central-notificacoes" aria-label="Notificações do Éden" hidden>
         <button class="central-limpar notificacao-vidro" id="central-limpar" type="button" aria-label="Limpar notificações" aria-controls="central-lista">Limpar</button>
         <div class="central-rolagem" id="central-cartoes">
           <ol id="central-lista" aria-label="Painel"></ol>
@@ -972,11 +962,11 @@
       <h2 class="rotulo-oculto" id="titulo-paleta-comandos">Paleta de comandos</h2>
       <header><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m16 16 5 5" /></svg><label for="busca-comandos" class="rotulo-oculto">Buscar ação</label><input id="busca-comandos" type="search" placeholder="Buscar uma ação..." autocomplete="off" /><kbd>ESC</kbd></header>
       <div><small>AÇÕES RÁPIDAS</small><ul id="lista-comandos"></ul></div>
-      <footer><span><kbd>↑</kbd><kbd>↓</kbd> navegar</span><span><kbd>Enter</kbd> executar</span><span>HORTA / COMMAND</span></footer>
+      <footer><span><kbd>↑</kbd><kbd>↓</kbd> navegar</span><span><kbd>Enter</kbd> executar</span><span>Éden</span></footer>
     </dialog>
 
     <div class="regiao-notificacoes" id="regiao-notificacoes" popover="manual" aria-live="polite" aria-atomic="true"></div>
-    <aside id="banner-horta" class="notificacao-vidro" popover="manual" aria-label="Notificação da horta">
+    <aside id="banner-horta" class="notificacao-vidro" popover="manual" aria-label="Notificação do Éden">
       <article id="banner-horta-conteudo" class="notificacao-conteudo" inert></article>
     </aside>
     <div id="anuncio-notificacao-horta" class="rotulo-oculto" role="status" aria-atomic="true"></div>

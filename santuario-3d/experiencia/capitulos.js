@@ -11,7 +11,7 @@ export const capitulos = Object.freeze([
     campo:"bomba", rotulo:"Comando enviado à bomba", partes:["bomba"] },
   { id:"reservatorio", titulo:"Reservatório e mangueira", funcao:"Armazena a água usada na reposição automática e abriga a bomba.",
     rotulo:"Nível do reservatório", nota:"O sistema não mede esse nível.", partes:["reservatorio","mangueira"] },
-  { id:"lcd", titulo:"LCD 16 × 2", funcao:"Exibe localmente o estado da horta.",
+  { id:"lcd", titulo:"LCD 16 × 2", funcao:"Exibe localmente o estado do Éden.",
     campo:"lcd", rotulo:"Disponibilidade do visor", partes:["lcd"] },
 ]);
 

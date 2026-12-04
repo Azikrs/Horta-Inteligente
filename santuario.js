@@ -35,7 +35,7 @@
   const componentes = [
     ["aquario", "Aquário · boia", 50.85, 46.48, -49, -62, "A boia informa nível baixo ou normal. A altura da água ilustrada é parte do cenário."],
     ["arduino", "Arduino Uno", 66.57, 59.79, -125, -26, "O Arduino monitora a boia e gerencia a reposição de forma autônoma."],
-    ["lcd", "LCD", 71.26, 54.04, -3, -64, "O visor local exibe o estado da horta. A falha do LCD não indica perda da comunicação serial."],
+    ["lcd", "LCD", 71.26, 54.04, -3, -64, "O visor local exibe o estado do Éden. A falha do LCD não indica perda da comunicação serial."],
     ["reservatorio", "Reservatório", 87.16, 52.86, -19, -50, "O reservatório de reposição é separado do aquário. Seu nível não é medido."],
     ["bomba", "Bomba · relé", 82.17, 61.6, 8, 27, "O aplicativo exibe o comando de reposição reportado pelo Arduino, sem medir vazão."],
   ];

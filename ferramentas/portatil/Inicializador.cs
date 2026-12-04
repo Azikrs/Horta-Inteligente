@@ -6,9 +6,12 @@ using System.Reflection;
 using System.Threading;
 using System.Windows.Forms;
 
+[assembly: AssemblyTitle("Éden")]
+[assembly: AssemblyProduct("Éden")]
+
 internal static class Inicializador
 {
-    private const string Executavel = "Horta Inteligente.exe";
+    private const string Executavel = "Éden.exe";
 
     [STAThread]
     private static int Main()
@@ -47,8 +50,8 @@ internal static class Inicializador
         }
         catch (Exception erro)
         {
-            MessageBox.Show("Não foi possível abrir a Horta Inteligente.\n\n" + erro.Message,
-                "Horta Inteligente", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            MessageBox.Show("Não foi possível abrir o Éden.\n\n" + erro.Message,
+                "Éden", MessageBoxButtons.OK, MessageBoxIcon.Error);
             return 1;
         }
     }

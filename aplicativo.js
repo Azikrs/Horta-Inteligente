@@ -9,7 +9,7 @@ const {
   shell,
 } = require("electron");
 const caminho = require("node:path");
-const { createReadStream: criarFluxoLeitura } = require("node:fs");
+const { createReadStream: criarFluxoLeitura, existsSync } = require("node:fs");
 const arquivos = require("node:fs/promises");
 const { Readable: FluxoLegivel } = require("node:stream");
 const { pathToFileURL } = require("node:url");
@@ -27,7 +27,7 @@ try {
 }
 const ORIGEM_APLICATIVO = `${ESQUEMA_APLICATIVO}://aplicativo`;
 const URL_PRINCIPAL = `${ORIGEM_APLICATIVO}/index.html`;
-const caminhoIcone = caminho.join(__dirname, "recursos", "icone-horta.ico");
+const caminhoIcone = caminho.join(__dirname, "recursos", "icone-eden.ico");
 const extensoesPublicas = new Set([
   ".html",
   ".css",
@@ -408,6 +408,7 @@ function criarJanelaPrincipal() {
   encerramentoLiberado = false;
   encerramentoEmAndamento = false;
   janelaPrincipal = new BrowserWindow({
+    title: app.getName(),
     width: Math.min(1440, larguraDisponivel),
     height: Math.min(960, alturaDisponivel),
     minWidth: 360,
@@ -499,7 +500,7 @@ function prepararServicos() {
 
 // Registra o ciclo de vida usado somente quando o usuário abre o aplicativo normalmente.
 function iniciarAplicativo() {
-  app.setAppUserModelId("com.squirrel.HortaInteligente.HortaInteligente");
+  app.setAppUserModelId("com.squirrel.Eden.Éden");
   app.on("second-instance", () => {
     if (!janelaPrincipal || janelaPrincipal.isDestroyed() || encerramentoSolicitado) return;
     if (janelaPrincipal.isMinimized()) janelaPrincipal.restore();
@@ -518,7 +519,7 @@ function iniciarAplicativo() {
       });
     })
     .catch((erro) => {
-      console.error("Não foi possível iniciar a Horta Inteligente:", erro);
+      console.error("Não foi possível iniciar o Éden:", erro);
       app.quit();
     });
 
@@ -539,6 +540,12 @@ function iniciarAplicativo() {
 
 // Durante instalação, atualização ou remoção, o Squirrel chama o aplicativo com
 // argumentos especiais. Nesses casos, ele deve encerrar antes de criar a janela normal.
+app.setName("Éden");
+const pastaLegada = caminho.join(app.getPath("appData"), "Horta Inteligente");
+// Uma atualização de marca deve continuar usando as preferências e a biblioteca existentes.
+if (app.getPath("userData") === caminho.join(app.getPath("appData"), app.getName()) && existsSync(pastaLegada)) {
+  app.setPath("userData", pastaLegada);
+}
 if (iniciouPorEventoSquirrel || !app.requestSingleInstanceLock()) {
   app.quit();
 } else {

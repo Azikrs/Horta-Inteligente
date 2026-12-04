@@ -1,10 +1,10 @@
-# Horta Inteligente
+# Éden
 
 Software desktop local para acompanhar uma horta automatizada no CaseMod. No Electron, o painel recebe as leituras reais do Arduino pela porta serial. Abrir `index.html` diretamente no navegador mantém a demonstração com dados simulados.
 
 ## Executar ou retomar o projeto
 
-- Para usar no laboratório, baixe o portátil Windows x64 na [release Core Solidification](https://github.com/Azikrs/Horta-Inteligente/releases/tag/v1.2.0-beta.2). Veja o [guia rápido SENAC](GUIA_SENAC.md).
+- Para usar no laboratório, abra `Éden.exe`, o portátil Windows x64 descrito abaixo. A [release Core Solidification](https://github.com/Azikrs/Horta-Inteligente/releases/tag/v1.2.0-beta.2) contém a edição anterior. Veja o [guia rápido SENAC](GUIA_SENAC.md).
 - Para desenvolver em outro computador, peça ao Codex que clone a referência abaixo. Use Node.js 22.12 ou superior e Git no ambiente de desenvolvimento. Um Node portátil atende quando o computador já dispõe dele.
 
 ```powershell
@@ -47,4 +47,4 @@ npm.cmd run package -- --platform win32 --arch x64
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File ferramentas/portatil/empacotar.ps1
 ```
 
-O executável gerado em `out/` inclui Electron e os módulos nativos SerialPort. O GitHub recebe os binários como assets de release. Músicas particulares, `node_modules/` e `out/` ficam fora do controle de versão.
+O executável `out/Éden.exe` inclui Electron e os módulos nativos SerialPort. O GitHub recebe os binários como assets de release. O atalho local `out/Éden.lnk` aponta para o portátil. Músicas particulares, `node_modules/` e `out/` ficam fora do controle de versão.

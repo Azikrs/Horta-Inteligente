@@ -7,7 +7,8 @@ const { spawnSync } = require('node:child_process');
 module.exports = {
   packagerConfig: {
     asar: true,
-    icon: caminho.join(__dirname, 'recursos', 'icone-horta'),
+    win32metadata: { ProductName: 'Éden', FileDescription: 'Éden' },
+    icon: caminho.join(__dirname, 'recursos', 'icone-eden'),
     afterCopy: [(pasta, _versao, _plataforma, _arquitetura, terminar) => {
       const resultado = spawnSync('git', ['rev-parse', 'HEAD'], { cwd: __dirname, encoding: 'utf8', windowsHide: true });
       const commit = resultado.stdout?.trim();
@@ -34,8 +35,9 @@ module.exports = {
     {
       name: '@electron-forge/maker-squirrel',
       config: {
-        name: 'HortaInteligente',
-        setupIcon: caminho.join(__dirname, 'recursos', 'icone-horta.ico'),
+        name: 'Eden',
+        title: 'Éden',
+        setupIcon: caminho.join(__dirname, 'recursos', 'icone-eden.ico'),
       },
     },
     {

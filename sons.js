@@ -1,4 +1,4 @@
-/* Sessão musical, barramentos e ciclo de vida do áudio da Horta Inteligente. */
+/* Sessão musical, barramentos e ciclo de vida do áudio do Éden. */
 (function prepararSistemaSonoro(escopoAplicacao) {
   "use strict";
 
@@ -115,7 +115,7 @@
   function informarErro(erro, contexto) {
     ultimoErro = `${contexto}: ${erro?.message || String(erro)}`;
     if (!erroJaInformado) {
-      console.warn("[Horta Inteligente] O sistema de som encontrou um problema.", erro);
+      console.warn("[Éden] O sistema de som encontrou um problema.", erro);
       erroJaInformado = true;
     }
     atualizarControlesSom();

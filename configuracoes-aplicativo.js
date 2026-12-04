@@ -38,7 +38,7 @@ const esquemaConfiguracoes = {
     },
   },
   geral: {
-    nomeSistema: { tipo: "texto", padrao: "Horta Inteligente", maximo: 80 },
+    nomeSistema: { tipo: "texto", padrao: "Éden", maximo: 80 },
     perfilSistema: {
       tipo: "enum",
       padrao: "padrao",
@@ -231,6 +231,7 @@ const configuracoesPadrao = normalizarObjeto(esquemaConfiguracoes, {});
 
 function ajustarCoerencia(estado) {
   const ajustado = clonar(estado);
+  if (/^horta(?:[ -]?inteligente)?$/i.test(ajustado.geral.nomeSistema)) ajustado.geral.nomeSistema = "Éden";
 
   if (ajustado.horta.limiteUmidadeMinima > ajustado.horta.limiteUmidadeMaxima) {
     const limiteTemporario = ajustado.horta.limiteUmidadeMinima;
