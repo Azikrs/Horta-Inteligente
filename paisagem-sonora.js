@@ -328,7 +328,7 @@
       void conciliarAgua();
     }
 
-    function ajustar({ horario, perspectiva, ambienteLigado, efeitosLigados, musica, volume, ativo, fadeDeEntrada = .47 }) {
+    function ajustar({ horario, perspectiva, ambienteLigado, efeitosLigados, musica, volume, ativo, fadeDeEntrada = .47, chegadaMusical }) {
       if (fechado) return;
       const permitirAmbiente = ativo && ambienteLigado && volume > 0;
       const permitirEfeitos = ativo && efeitosLigados;
@@ -342,9 +342,10 @@
       const chave = Object.hasOwn(perspectivas, perspectiva) ? perspectiva : "santuario";
       if (area !== chave || volumes.musica !== musica || volumes.volume !== volume || ambienteAtivo !== permitirAmbiente) {
         const [ganho, corte] = perspectivas[chave];
+        const transicao = permitirAmbiente && ambienteAtivo && musica && !volumes.musica ? chegadaMusical : undefined;
         const duracao = permitirAmbiente && !ambienteAtivo ? fadeDeEntrada : .47;
-        rampa(contexto, ambiente.gain, permitirAmbiente ? ganho * volume * (musica ? .33 : 1) : 0, duracao);
-        rampa(contexto, hardware.gain, permitirAmbiente ? ganho * volume * (musica ? .48 : 1) : 0, .36);
+        rampa(contexto, ambiente.gain, permitirAmbiente ? ganho * volume * (musica ? .33 : 1) : 0, transicao?.duracao ?? duracao, transicao?.curva);
+        rampa(contexto, hardware.gain, permitirAmbiente ? ganho * volume * (musica ? .48 : 1) : 0, transicao?.duracao ?? .36, transicao?.curva);
         rampa(contexto, filtro.frequency, corte, .55);
         rampa(contexto, posicaoAgua.pan, chave === "inspecao" ? .18 : .32, .55);
         area = chave;

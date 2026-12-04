@@ -86,6 +86,12 @@
       for (const { target } of alteracoes) criarFiltro(target, { raio: 10, escala: 4, faixa: 4 });
     });
     document.addEventListener("criacaolegendadock", ({ detail }) => observarLegendas.observe(detail));
+    const instrumento = document.querySelector(".pagina-estacao .san-instrumento-musica");
+    if (instrumento) {
+      new ResizeObserver(() => {
+        criarFiltro(instrumento, { raio: 24, escala: 7, faixa: 7 });
+      }).observe(instrumento, { box: "border-box" });
+    }
   }
   document.addEventListener("geometriadockcontexto", ({ detail }) => criarFiltro?.(contextoDock, detail));
   document.addEventListener("geometriabannerhorta", ({ detail }) => criarFiltro?.(bannerHorta, detail));

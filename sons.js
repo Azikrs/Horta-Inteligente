@@ -143,6 +143,12 @@
 
   let ambienteOriginIniciado = false;
   let salaMusicalDaOriginPronta = false;
+  let preparandoChegadaMusical = false;
+  const duracaoChegadaMusical = 3.2;
+  const curvaChegadaMusical = Float32Array.from({ length: 64 }, (_, i) => {
+    const t = i / 63;
+    return t ** 3 * (t * (6 * t - 15) + 10);
+  });
 
   function atualizarSalaMusical(area) {
     const sala = escopoAplicacao.HortaInteligente.ambienteMusical;
@@ -172,6 +178,7 @@
       volume: estadoAudioUsuario.volumeAmbiente,
       ativo: (introducaoEncerrada || ambienteOriginIniciado) && somAtivado && contextoAudio?.state === "running" && !document.hidden,
       fadeDeEntrada: ambienteOriginIniciado && !introducaoEncerrada ? 4 : undefined,
+      chegadaMusical: preparandoChegadaMusical ? { duracao: duracaoChegadaMusical, curva: curvaChegadaMusical } : undefined,
     });
   }
 
@@ -1522,21 +1529,23 @@
       salaMusicalDaOriginPronta = true;
       atualizarSalaMusical(areaSonoraAtual());
     },
-    definirGanhoDaChegada(valor, duracao = 0) {
+    prepararChegadaMusical() {
+      const ganho = nosAudio.ganhoMusicaInicializacao?.gain;
+      if (!ganho || !contextoAudio) return;
+      preparandoChegadaMusical = true;
+      const agora = contextoAudio.currentTime;
+      ganho.cancelAndHoldAtTime(agora);
+      ganho.setValueAtTime(0, agora);
+    },
+    concluirChegadaMusical(iniciou) {
+      if (!preparandoChegadaMusical) return;
+      preparandoChegadaMusical = false;
       const ganho = nosAudio.ganhoMusicaInicializacao?.gain;
       if (!ganho || !contextoAudio) return;
       const agora = contextoAudio.currentTime;
       ganho.cancelAndHoldAtTime(agora);
-      if (!duracao) {
-        ganho.setValueAtTime(valor, agora);
-        return;
-      }
-      // Degraus inaudíveis e velocidade zero nas extremidades da curva.
-      const curva = Float32Array.from({ length: 64 }, (_, i) => {
-        const t = i / 63;
-        return valor * t * t * (3 - 2 * t);
-      });
-      ganho.setValueCurveAtTime(curva, agora, duracao);
+      if (iniciou) ganho.setValueCurveAtTime(curvaChegadaMusical, agora, duracaoChegadaMusical);
+      else ganho.setValueAtTime(1, agora);
     },
     aplicarTratamentoMusicaInicializacao,
     removerTratamentoMusicaInicializacao,

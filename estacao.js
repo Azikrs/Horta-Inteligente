@@ -1482,13 +1482,13 @@
     if (!elementos.audio.paused) return true;
     const sons = raiz.sons;
     await sons?.conectarElementoMusica?.(elementos.audio);
-    sons?.definirGanhoDaChegada(0);
+    sons?.prepararChegadaMusical();
     let iniciou = false;
     try {
       iniciou = await reproduzir(false, estado.tokenTroca, { silencioso: true });
       return iniciou;
     } finally {
-      sons?.definirGanhoDaChegada(1, iniciou ? 1.8 : 0);
+      sons?.concluirChegadaMusical(iniciou);
     }
   }
 
