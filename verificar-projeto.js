@@ -47,6 +47,7 @@ const arquivosObrigatorios = [
   "santuario-3d/experiencia/lcd.js",
   "santuario-3d/experiencia/visor-estufa.js",
   "santuario-3d/experiencia/conteudo.js",
+  "santuario-3d/experiencia/flow.js",
   "santuario-3d/experiencia/interface.js",
   "santuario-3d/experiencia/visual.css",
   "santuario-3d/experiencia/ritmo.js",

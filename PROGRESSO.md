@@ -426,3 +426,9 @@ O portátil publicado é a candidata `v1.2.0-beta.2`, com runtime `1f748e7`. Os 
 - A Origin prepara o cenário, fontes, sessão e efeitos já carregados pelo motor de áudio. O dock e o Crystal Player passam pelo layout e pelas animações reais entre frames, com aquecimento opcional limitado à janela da introdução. Se um recurso essencial atrasar, a mensagem de preparo permanece até liberar a sequência.
 - Comparação no Electron com composição por software, em uma rodada de 20 frames por interação: o pior intervalo inicial do dock passou de 60,6 para 42,4 ms. Intervalos acima de 25 ms na mesma janela passaram de 3 para 5. O Crystal Player ficou em 30,3 ms no primeiro uso. O computador do SENAC ainda precisa ser medido.
 - `npm.cmd test`: 73 testes aprovados. Firmware e transporte Serial preservados. A validação elétrica e USB permanece pendente no Arduino físico.
+
+## Éden — Anatomy
+
+- Branch `eden-anatomy`, base `3e468f9`. Visão geral, nove peças, miniaturas de ângulos, zoom ancorado, navegação local com a mola do dock e roteiro manual de 12 etapas. A bancada usa renders existentes e áreas vetoriais. Mangueira e jiboia usam enquadramentos de renders da montagem e do aquário.
+- Flow didático funciona offline e segue cinco etapas. O Flow ao vivo usa telemetria V6 atual, distingue estados de espera, pausa e proteção e remove trajetos ativos ao desconectar. SFX originais da Montagem receberam aproximadamente +3 dB.
+- Validação em Electron com composição por software. Conferi seleção, ângulos, zoom, roteiro e Flow em 1366 × 768, layout estreito e os estados V6 simulados de reposição, proteção e desconexão. Capturas e vídeo com a saída de áudio do app em `../Eden-Anatomy`. Arduino físico e desempenho no computador da apresentação permanecem pendentes.

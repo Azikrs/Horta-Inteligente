@@ -149,6 +149,7 @@
     mola.velocidade = amortecido * (mola.velocidade * cosseno - (frequencia ** 2 * delta + decaimento * mola.velocidade) * seno);
     return true;
   }
+  horta.moverMolaDock = moverMola;
 
   function desenhar(geometria = true) {
     if (!medidas) return;
